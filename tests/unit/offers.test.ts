@@ -241,11 +241,12 @@ describe('drawOffer (PLAN-paliers §3.4)', () => {
         expect(offer.cards).toHaveLength(n);
         expect(new Set(offer.cards.map((c) => c.card)).size).toBe(n);
       }
-      // The real catalogue has only 3 objects left once both Éventail are taken: 3 cards.
+      // Both Éventail taken, the real catalogue still has 4 objects at level 14: the two
+      // editions, the Concaténateur and the Trieur.
       const real = drawOffer(
         ctxAt(14, { seed, picks: { eventail: 1, 'eventail-2': 1 }, unlockedBuildings: withMult }),
       );
-      expect(real.cards).toHaveLength(3);
+      expect(real.cards).toHaveLength(4);
     }
   });
 

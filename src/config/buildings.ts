@@ -15,7 +15,8 @@ export type SpecialType = 'concat';
 export type OperatorType = BaseOperatorType | SpecialType;
 
 /** Building kinds that occupy tiles (belts and bridges are handled separately). */
-export type BuildingType = 'hub' | 'extractor' | BaseOperatorType | 'storage' | SpecialType;
+export type BuildingType =
+  'hub' | 'extractor' | BaseOperatorType | 'storage' | 'sorter' | SpecialType;
 
 /** Role of a footprint tile (PLAN §6.1). `any` ports follow the building's `anyRole`. */
 export type PortRole = 'A' | 'B' | 'O' | 'Q' | 'R' | 'any' | 'body';
@@ -107,6 +108,21 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
       { x: 1, y: 0, role: 'B', faces: [N, W, E] },
       { x: 0, y: 1, role: 'A', faces: [N, W, S] },
       { x: 1, y: 1, role: 'O', faces: [E, S] },
+    ],
+  },
+  /**
+   * Trieur (docs/objets/sorter.md), shaped like the divider: one input on the top row (both
+   * tiles feed the `A` buffer), ✓ (`Q`) bottom left, ✗ (`R`) bottom right.
+   */
+  sorter: {
+    w: 2,
+    h: 2,
+    rotatable: true,
+    tiles: [
+      { x: 0, y: 0, role: 'A', faces: [N, W] },
+      { x: 1, y: 0, role: 'A', faces: [N, E] },
+      { x: 0, y: 1, role: 'Q', faces: [W, S] },
+      { x: 1, y: 1, role: 'R', faces: [S, E] },
     ],
   },
 };

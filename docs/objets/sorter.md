@@ -1,6 +1,6 @@
 # Trieur (`sorter`)
 
-> **État** : proposé
+> **État** : codé (réglage : le régleur garde les valeurs de départ ; partie de test à faire)
 > Proposition de l'auteur (2026-11-28) : un bâtiment débloqué pour de bon, une entrée, deux sorties (ce qui passe le filtre, le reste), un type de tri réglable par bâtiment ; les types de tri arrivent plus tard par les offres ; vitesse de tri sur une piste d'amélioration. Trois cartes : le Trieur (`sorter`) et deux cartes de types de tri (`sorter-compare`, `sorter-multiple`).
 
 ## 1. Idée et effet
@@ -63,12 +63,25 @@ Pas de bouton de vitesse : le Trieur n'est pas un bâtiment spécial et le modè
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                                                      | Verdict (1 / 2 / 3 / 4)                                                                                                      | Valeurs                   | Remarque                                                                                                                                                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-28 | `npm run sim`                                                 | `sorter` ✓ 100 % / n/a / ✓ 93 % / n/a ; `sorter-compare` ✓ / n/a / ✓ 100 % / n/a ; `sorter-multiple` ✓ / n/a / ✓ 100 % / n/a | `weightScale` = 1 (les 3) | 1re offre en médiane aux niveaux 8, 12 et 16 (le niveau minimum). Les 8 objets passent. Autres objets, avant → après : Édition brillante visible 97 → 92 %, critère 4 29 → 18 % ; légendaire 100 → 98 %, 32 → 21 % ; Concaténateur 1re offre niveau 9 → 10. Partie `random` : niveau 20 en 1,7 h (1,6 h avant), niveau 30 inchangé (3,3 h) |
+| 2026-11-28 | `npm run sim`, `minLevel` du Trieur à 6, 10 et 12             | 3. visible : ✓ 100 % / ✓ 75 % / ✗ 0 % (repère 12)                                                                            | `weightScale` = 1         | la 1re offre tombe au niveau minimum (6, 10, 12) : c'est lui qui fixe le déblocage. À 6 (sans prérequis ×), l'Édition brillante passe à 88 % de visibilité ; à 12, il faudrait repousser le repère                                                                                                                                         |
+| 2026-11-28 | `npm run tune -- sorter`, `sorter-compare`, `sorter-multiple` | réglage et contrôle ✓                                                                                                        | inchangées (1)            | les valeurs de départ respectent déjà les critères : rien à appliquer                                                                                                                                                                                                                                                                      |
 
 ## 8. Décisions
 
+- 2026-11-28, **plan validé par l'auteur** (« ok ») : 3 cartes, niveaux 8, 12 et 16, piste `sorter`, filtres « = », « > », « < », « multiple de ».
 - 2026-11-28, **proposition** : un bâtiment ordinaire (posé sans limite une fois débloqué), pas un bâtiment spécial, et hors du registre des opérations (une seule entrée, aucun calcul). Il a sa propre étape dans le tick, comme le stockage.
+
+- 2026-11-28, **code** :
+  - **Ports** : le Trieur réutilise les rôles du diviseur (entrée `A` sur ses deux tuiles du haut, ✓ = `Q`, ✗ = `R`) et leurs tampons (`inA`, `outQ`, `outR`). Tampons, vidage des sorties, priorités, déplacement et sauvegarde suivent sans code en plus ; seul le dessin écrit ✓ et ✗ au lieu de Q et R.
+  - **Cycle** : un item à la fois, comme un opérateur ; l'item en tête attend si sa sortie est pleine (blocage en tête de file). Pas de flash de fin de cycle (à la vitesse d'un tapis, il clignoterait).
+  - **Filtres possédés** : lus dans les choix (`picks`), pas d'état en plus. Le genre de carte `filter` est nouveau (étiquette « Tri » sur la carte).
+  - **Réglage** : bouton « Filtre » dans la bulle du bâtiment sélectionné, puis une fenêtre (types possédés, nombre avec − et +, raccourci « Cible du niveau »). Changer un filtre s'annule (Ctrl+Z). Copier, coller et déplacer gardent le filtre. Un nouveau Trieur reprend le dernier filtre réglé ou posé ; le tout premier vaut « = cible du niveau ».
+  - **Sauvegarde** : version inchangée (3). Le filtre est un champ optionnel du bâtiment ; une sauvegarde sans la piste `sorter` se charge avec la piste au niveau 1.
+  - **Piste** : `sorter` ajoutée en dernier dans `TRACKS` (son rang sert au tirage de sa suite : les suites des autres pistes ne changent pas).
+- 2026-11-28, **simulation** : `minLevel` est le seul vrai réglage du niveau de déblocage (le filet de sécurité et un petit tas d'objets font sortir la carte dès qu'elle est disponible). Gardé à 8 ; le simulateur ne dit pas si le Trieur est utile si tôt, la partie de test tranche.
 
 ## 9. Retours de parties de test
 

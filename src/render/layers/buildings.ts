@@ -1,4 +1,7 @@
 import { BUILDING_COLORS, CHALK, COLORS, FONT_NUM } from '../../config/colors';
+import { filterLabel } from '../../config/sorter';
+import { formatCompact } from '../../core/format';
+import { DEFAULT_SORTER_FILTER } from '../../sim/sorter';
 import { buildingSize, type Building, isOperator } from '../../sim/entities';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
@@ -86,7 +89,14 @@ export function drawBuilding(
 ): void {
   if (b.type === 'extractor') drawExtractor(ctx, cam, b);
   else if (b.type === 'storage') drawStorage(ctx, cam, b);
-  else if (isOperator(b.type)) {
+  else if (b.type === 'sorter') {
+    drawOperator(ctx, cam, 'sorter', b.x, b.y, b.rot, {
+      flash,
+      mirror: b.mirror === true,
+      edition: b.edition,
+      label: filterLabel(b.filter ?? DEFAULT_SORTER_FILTER, formatCompact),
+    });
+  } else if (isOperator(b.type)) {
     drawOperator(ctx, cam, b.type, b.x, b.y, b.rot, {
       flash,
       mirror: b.mirror === true,

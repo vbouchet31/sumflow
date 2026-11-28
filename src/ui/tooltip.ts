@@ -1,3 +1,5 @@
+import { filterLabel } from '../config/sorter';
+import { DEFAULT_SORTER_FILTER, sorterCycle } from '../sim/sorter';
 import { formatFull } from '../core/format';
 import { key } from '../core/grid';
 import { getLocale, t } from '../i18n';
@@ -91,6 +93,23 @@ function describeObject(world: World, x: number, y: number): string[] {
         ? t('tip.storeValue', { value: num(b.storeValue) })
         : t('tip.storeEmpty'),
       t('tip.storeFill', { n: num(count), max: num(storageCapacity(b)) }),
+      ...editionLines(world, b),
+    ];
+  }
+  if (b?.type === 'sorter') {
+    const list = (buf: number[] | undefined): string =>
+      buf && buf.length > 0 ? buf.map(num).join(', ') : t('tip.none');
+    const filter = b.filter ?? DEFAULT_SORTER_FILTER;
+    const rate = 1 / sorterCycle(world.state, b);
+    return [
+      t('tool.sorter'),
+      t('tip.sorterFilter', { filter: filterLabel(filter, num) }),
+      t('tip.bufIn', { items: list(b.inA) }),
+      t('tip.bufPass', { items: list(b.outQ) }),
+      t('tip.bufRest', { items: list(b.outR) }),
+      t('tip.sorterSpeed', {
+        rate: rate.toLocaleString(getLocale(), { maximumFractionDigits: 3 }),
+      }),
       ...editionLines(world, b),
     ];
   }

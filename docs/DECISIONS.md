@@ -440,3 +440,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Concaténateur, 3 exemplaires au plus** (décision de l'auteur, P6) : `maxPicks: 3` plutôt que `weightScale` = 0,2 (proposé par le régleur). Le cumul est plafonné sans rendre l'objet rare (indice 0,88 à 0,94 en le prenant à chaque fois). Détail dans la fiche [`docs/objets/concat.md`](objets/concat.md).
 - **Critère 3, un plancher** (décision de l'auteur, P6) : `CRITERIA.visible` passe à `{ min: 0.5, max: 1 }` (au moins 50 % des parties). Avec des offres fréquentes et 5 objets, tout objet est vu avant le niveau 15 dans 85 à 100 % des parties, quel que soit son poids ; sans ce changement, tous les objets restaient « à revoir » et le régleur ne concluait jamais. Le critère 4 tient le rôle de la borne haute. `robustDistance` n'ajoute plus de marge haute quand `max` = 1. Texte du critère : « ≥ 50 % des parties, offert avant le niveau n ».
 - **Équilibrage** : voir [`docs/paliers-equilibrage.md`](paliers-equilibrage.md). Rythme dans la cible ; les 5 objets respectent tous les critères.
+
+## Trieur (docs/objets/sorter.md)
+
+- **Un bâtiment ordinaire hors registre des opérations** : le Trieur (`sorter`) se pose sans limite une fois débloqué. Une entrée, aucun calcul : il a sa propre étape dans le tick (`sim/sorter.ts`, après les opérateurs) et réutilise les ports et tampons du diviseur (`A` en entrée, `Q` = ✓, `R` = ✗).
+- **Une carte de déblocage tirable** : `{ kind: 'unlock', building: 'sorter' }` avec `drawable: true`, `maxPicks: 1` et `pity: 4`. Seules les cartes du fil rouge restent interdites au tirage ; un déblocage hors fil rouge passe par les offres.
+- **Nouveau genre de carte `filter`** : `{ kind: 'filter', modes }` ajoute des filtres à tous les Trieurs. Les filtres possédés se lisent dans les choix (`ownedFilterModes`), sans état sauvegardé en plus.
+- **Nouvelle piste d'amélioration `sorter`** : vitesse en items par seconde (2 à 10, puis + 0,1 par niveau, plafond 20). Ajoutée en dernier dans `TRACKS`. Une sauvegarde de version 3 sans elle se charge (piste au niveau 1).
+- **Réglage d'un bâtiment** : premier bâtiment à réglage propre (`Building.filter`). Il passe par les instantanés d'annulation (`BuildingSnap.filter`), le presse-papiers (`ClipBuilding.filter`) et la sauvegarde ; le changer est une action annulable (`World.setSorterFilter`).

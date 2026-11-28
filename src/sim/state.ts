@@ -6,6 +6,7 @@ import {
   START_BUILDINGS,
   START_MAX_EXTRACTION,
   type Track,
+  TRACKS,
 } from '../config/balance';
 import type { Edition, PassiveId, SpecialEdition } from '../config/cards';
 import { toSeed } from '../core/rng';
@@ -143,9 +144,15 @@ export function createInitialState(seed: number): GameState {
     maxExtraction: START_MAX_EXTRACTION,
     unlockedBuildings: [...START_BUILDINGS],
     unlockedFeatures: [],
-    upgrades: { belt: 1, extractor: 1, adder: 1, multiplier: 1, subdiv: 1, exponent: 1 },
-    upgradeSeqs: { belt: [], extractor: [], adder: [], multiplier: [], subdiv: [], exponent: [] },
-    upgradeReqs: { belt: [], extractor: [], adder: [], multiplier: [], subdiv: [], exponent: [] },
+    upgrades: Object.fromEntries(TRACKS.map((tr) => [tr, 1])) as Record<Track, number>,
+    upgradeSeqs: Object.fromEntries(TRACKS.map((tr) => [tr, [] as number[]])) as Record<
+      Track,
+      number[]
+    >,
+    upgradeReqs: Object.fromEntries(TRACKS.map((tr) => [tr, [] as Requirement[]])) as Record<
+      Track,
+      Requirement[]
+    >,
     autoBuyUpgrades: false,
     belts: new Map(),
     bridges: new Map(),

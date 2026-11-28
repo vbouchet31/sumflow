@@ -3,6 +3,7 @@ import {
   extractorCapacity,
   MAPGEN,
   operatorSpeed,
+  sorterSpeed,
   type Track,
   TRACKS,
   UPGRADE_CAPS,
@@ -30,6 +31,7 @@ export function currentExtractorRate(state: GameState): number {
 export function trackValue(track: Track, level: number): number {
   if (track === 'belt') return beltSpeed(level);
   if (track === 'extractor') return extractorCapacity(level);
+  if (track === 'sorter') return sorterSpeed(level);
   return operatorSpeed(track, level);
 }
 
@@ -93,6 +95,8 @@ export function isTrackUnlocked(state: GameState, track: Track): boolean {
       return state.unlockedBuildings.includes('subtractor');
     case 'exponent':
       return state.unlockedBuildings.includes('exponent');
+    case 'sorter':
+      return state.unlockedBuildings.includes('sorter');
   }
 }
 
@@ -102,9 +106,11 @@ export function isTrackMaxed(state: GameState, track: Track): boolean {
   if (track === 'extractor') return L >= UPGRADE_CAPS.extractorLevel;
   if (track === 'belt' && beltSpeed(L) >= UPGRADE_CAPS.beltSpeed) return true;
   if (track === 'adder' && operatorSpeed(track, L) >= UPGRADE_CAPS.adderSpeed) return true;
+  if (track === 'sorter' && sorterSpeed(L) >= UPGRADE_CAPS.sorterSpeed) return true;
   if (
     track !== 'belt' &&
     track !== 'adder' &&
+    track !== 'sorter' &&
     operatorSpeed(track, L) >= UPGRADE_CAPS.operatorSpeed
   )
     return true;

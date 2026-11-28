@@ -61,6 +61,7 @@ const BUTTONS: readonly ToolButton[] = [
   operatorButton('exponent', 'tool.exponent', '7'),
   { tool: 'storage', label: 'tool.storage', key: '8', icon: '▦' },
   { tool: 'bridge', label: 'tool.bridge', key: '9', icon: '≡' },
+  { tool: 'sorter', label: 'tool.sorter', key: 'T', icon: '⑂' },
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },

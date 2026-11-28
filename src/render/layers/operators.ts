@@ -2,6 +2,7 @@ import { BUILDINGS, isSpecial, operationOf } from '../../config/buildings';
 import { BUILDING_COLORS, CHALK, COLORS, FONT_NUM, SPECIAL_ORNAMENT } from '../../config/colors';
 import { DX, DY, type Rot, transformLocal } from '../../core/grid';
 import { buildingSize, type OperatorType, portFaces } from '../../sim/entities';
+import type { PortRole } from '../../config/buildings';
 import type { SpecialEdition } from '../../config/cards';
 import type { Camera } from '../camera';
 import { chalkSquare, sketchRect, shade, tileSeed } from '../chalk';
@@ -18,6 +19,25 @@ export interface OperatorDrawOptions {
   mirror?: boolean;
   /** Drawn in the chalk of this edition (PLAN-recompenses §3.4). */
   edition?: SpecialEdition | undefined;
+  /** Text in the centre instead of the symbol (a Trieur's filter, « = 47 »). */
+  label?: string;
+}
+
+/** Buildings drawn by `drawOperator`: the operators, and the Trieur (docs/objets/sorter.md). */
+export type DrawnOperator = OperatorType | 'sorter';
+
+/** Glyph of a Trieur that has no filter to show (tool icon, card picture). */
+export const SORTER_SYMBOL = '⑂';
+
+/** Letter written on a port tile, or null for none. The Trieur marks ✓ and ✗ only. */
+export function portLetter(type: DrawnOperator, role: PortRole): string | null {
+  if (type === 'sorter') return role === 'Q' ? '✓' : role === 'R' ? '✗' : null;
+  return role === 'A' || role === 'B' || role === 'Q' || role === 'R' ? role : null;
+}
+
+/** Symbol in the centre: the operation's, or the Trieur's. */
+export function centreSymbol(type: DrawnOperator): string {
+  return type === 'sorter' ? SORTER_SYMBOL : operationOf(type).symbol;
 }
 
 /**
@@ -30,7 +50,7 @@ export interface OperatorDrawOptions {
 export function drawOperator(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
-  type: OperatorType,
+  type: DrawnOperator,
   ox: number,
   oy: number,
   rot: Rot,
@@ -105,7 +125,8 @@ export function drawOperator(
     ctx.textBaseline = 'middle';
     ctx.font = `700 ${0.34 * s}px ${FONT_NUM}`;
     for (const t of def.tiles) {
-      if (t.role !== 'A' && t.role !== 'B' && t.role !== 'Q' && t.role !== 'R') continue;
+      const letter = portLetter(type, t.role);
+      if (letter === null) continue;
       const p = transformLocal(t.x, t.y, def.w, def.h, rot, mirror);
       const tc = cam.worldToScreen(ox + p.x + 0.5, oy + p.y + 0.5);
       const vx = tc.x - center.x;
@@ -114,7 +135,22 @@ export function drawOperator(
       // Push letters away from a symbol at a tile corner; none needed when it sits on a tile.
       const push = def.tiles.length < def.w * def.h ? 0 : 0.14 * s;
       ctx.fillStyle = COLORS.text;
-      ctx.fillText(t.role, tc.x + (vx / len2) * push, tc.y + (vy / len2) * push);
+      ctx.fillText(letter, tc.x + (vx / len2) * push, tc.y + (vy / len2) * push);
+    }
+
+    if (opts.label !== undefined) {
+      // A Trieur's filter on a dark pill, as wide as the text.
+      ctx.font = `700 ${0.42 * s}px ${FONT_NUM}`;
+      const w = ctx.measureText(opts.label).width + 0.24 * s;
+      ctx.fillStyle = CHALK.shadow;
+      ctx.beginPath();
+      ctx.roundRect(center.x - w / 2, center.y - 0.28 * s, w, 0.56 * s, 0.28 * s);
+      ctx.fill();
+      ctx.fillStyle = COLORS.text;
+      ctx.fillText(opts.label, center.x, center.y + 0.03 * s);
+      drawFlash(ctx, cam, type, ox, oy, rot, mirror, inset, opts.flash);
+      ctx.globalAlpha = 1;
+      return;
     }
 
     // Operator symbol in a disc at the centre of the footprint box (ringed on a special one).
@@ -131,20 +167,36 @@ export function drawOperator(
     }
     ctx.fillStyle = COLORS.text;
     ctx.font = `700 ${0.62 * s}px ${FONT_NUM}`;
-    ctx.fillText(operationOf(type).symbol, center.x, center.y + 0.04 * s);
+    ctx.fillText(centreSymbol(type), center.x, center.y + 0.04 * s);
   }
 
-  if (opts.flash && opts.flash > 0) {
-    ctx.fillStyle = `rgba(242, 239, 230, ${0.35 * opts.flash})`;
-    for (const t of def.tiles) {
-      const p = transformLocal(t.x, t.y, def.w, def.h, rot, mirror);
-      const sp = cam.worldToScreen(ox + p.x, oy + p.y);
-      ctx.beginPath();
-      ctx.roundRect(sp.x + inset, sp.y + inset, s - 2 * inset, s - 2 * inset, 0.18 * s);
-      ctx.fill();
-    }
-  }
+  drawFlash(ctx, cam, type, ox, oy, rot, mirror, inset, opts.flash);
   ctx.globalAlpha = 1;
+}
+
+/** White overlay of a cycle end, `flash` ∈ 0..1. */
+function drawFlash(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  type: DrawnOperator,
+  ox: number,
+  oy: number,
+  rot: Rot,
+  mirror: boolean,
+  inset: number,
+  flash: number | undefined,
+): void {
+  if (!flash || flash <= 0) return;
+  const s = cam.scale;
+  const def = BUILDINGS[type];
+  ctx.fillStyle = `rgba(242, 239, 230, ${0.35 * flash})`;
+  for (const t of def.tiles) {
+    const p = transformLocal(t.x, t.y, def.w, def.h, rot, mirror);
+    const sp = cam.worldToScreen(ox + p.x, oy + p.y);
+    ctx.beginPath();
+    ctx.roundRect(sp.x + inset, sp.y + inset, s - 2 * inset, s - 2 * inset, 0.18 * s);
+    ctx.fill();
+  }
 }
 
 /**

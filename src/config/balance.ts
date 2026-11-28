@@ -11,7 +11,8 @@ export type PlaceableType =
   | 'divider'
   | 'exponent'
   | 'storage'
-  | 'bridge';
+  | 'bridge'
+  | 'sorter';
 
 export type Feature = 'upgrades' | 'priorities';
 
@@ -185,7 +186,9 @@ export const STORAGE_CAPACITY = 10_000;
 export const INPUT_BUFFER_SIZE = 4;
 export const OUTPUT_BUFFER_SIZE = 2;
 
-export type Track = 'belt' | 'extractor' | 'adder' | 'multiplier' | 'subdiv' | 'exponent';
+export type Track =
+  'belt' | 'extractor' | 'adder' | 'multiplier' | 'subdiv' | 'exponent' | 'sorter';
+/** Upgrade tracks. A new one goes last: its index salts the draw of its sequence. */
 export const TRACKS: readonly Track[] = [
   'belt',
   'extractor',
@@ -193,17 +196,21 @@ export const TRACKS: readonly Track[] = [
   'multiplier',
   'subdiv',
   'exponent',
+  'sorter',
 ];
 
 /** Upgrade values for levels 1..8 (PLAN §7.3). Index 0 is level 1. */
 const BELT_SPEED = [1, 2, 3, 4, 5, 6, 7, 8];
 const ADDER_SPEED = [0.25, 0.333, 0.4, 0.5, 0.667, 1, 1.5, 2];
 const OPERATOR_SPEED = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1];
+/** Trieur (docs/objets/sorter.md): items sorted per second, close to the belt speed. */
+const SORTER_SPEED = [2, 3, 4, 5, 6, 7, 8, 10];
 
 export const UPGRADE_CAPS = {
   beltSpeed: 20,
   adderSpeed: 4,
   operatorSpeed: 3,
+  sorterSpeed: 20,
   extractorLevel: 12,
 } as const;
 
@@ -230,6 +237,13 @@ export function operatorSpeed(track: Track, level: number): number {
   return Math.min(UPGRADE_CAPS.operatorSpeed, v);
 }
 
+/** Items per second of a Trieur at upgrade level L (docs/objets/sorter.md). */
+export function sorterSpeed(level: number): number {
+  const L = Math.max(1, Math.floor(level));
+  const v = L <= 8 ? (SORTER_SPEED[L - 1] ?? 2) : 10 + 0.1 * (L - 8);
+  return Math.min(UPGRADE_CAPS.sorterSpeed, v);
+}
+
 /** Base sequences t1..t10 per track, before randomisation (PLAN §7.3). */
 export const UPGRADE_SEQUENCES: Record<Track, readonly number[]> = {
   belt: [1, 16, 22, 34, 121, 247, 562, 839, 1_526, 4_294],
@@ -238,6 +252,7 @@ export const UPGRADE_SEQUENCES: Record<Track, readonly number[]> = {
   multiplier: [45, 110, 202, 574, 905, 2_571, 6_901, 15_000, 36_446, 64_331],
   subdiv: [280, 520, 1_100, 2_300, 4_700, 9_800, 21_000, 43_000, 88_000, 180_000],
   exponent: [650, 1_874, 3_900, 8_100, 17_000, 35_000, 72_000, 150_000, 310_000, 640_000],
+  sorter: [40, 130, 300, 700, 1_500, 3_200, 7_000, 15_000, 32_000, 68_000],
 };
 
 export const UPGRADE_GEN = {
@@ -272,6 +287,7 @@ export const UPGRADE_TRACK_FACTOR: Record<Track, number> = {
   multiplier: 1,
   subdiv: 1,
   exponent: 1,
+  sorter: 1,
 };
 
 /** Editing tools (PLAN §8.2). */

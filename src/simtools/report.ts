@@ -105,6 +105,7 @@ const KIND: Record<string, string> = {
   edition: 'édition',
   passive: 'passif',
   meta: 'méta',
+  filter: 'filtre de tri',
 };
 
 /** Median index after the first pick of `card` with the strategy `name`, or null. */

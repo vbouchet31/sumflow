@@ -76,10 +76,10 @@ function finishCycle(world: World, b: Building, type: OperatorType): void {
   b.flashTick = world.state.tick;
 }
 
-/** Step 3 of the tick: buildings empty their output buffers (PLAN §11.2). */
+/** Step 3 of the tick: buildings empty their output buffers (PLAN §11.2), Trieurs too. */
 export function stepOutputs(world: World): void {
   for (const b of world.state.buildings.values()) {
-    if (!isOperator(b.type)) continue;
+    if (!isOperator(b.type) && b.type !== 'sorter') continue;
     drain(world, b, b.out, 'O');
     drain(world, b, b.outQ, 'Q');
     drain(world, b, b.outR, 'R');

@@ -6,7 +6,14 @@
  */
 import type { Edition } from '../config/cards';
 import { BUILDINGS, isSpecial } from '../config/buildings';
-import { CHALK, COLORS, EDITION_COLORS, FONT_NUM, HUB_COLORS } from '../config/colors';
+import {
+  BUILDING_COLORS,
+  CHALK,
+  COLORS,
+  EDITION_COLORS,
+  FONT_NUM,
+  HUB_COLORS,
+} from '../config/colors';
 import { formatCompact } from '../core/format';
 import { chalkLine, chalkStroke, sketchCircle, sketchRect } from './chalk';
 import { drawEditionSparkle, drawEditionStar, editionGradient } from './editions';
@@ -21,7 +28,12 @@ export type CardArt =
   | { kind: 'upgrades' }
   | { kind: 'passive' }
   | { kind: 'eventail' }
+  /** A filter card of the Trieur (docs/objets/sorter.md): its filters written in a funnel. */
+  | { kind: 'filter'; glyph: string }
   | { kind: 'unknown' };
+
+/** What a filter card shows, by its icon name. */
+const FILTER_GLYPHS: Readonly<Record<string, string>> = { gt: '> <', mul: '÷' };
 
 /** Feature cards drawn as the tool they bring. */
 const FEATURE_TOOL: Readonly<Record<string, IconTool>> = { priorities: 'priority' };
@@ -53,6 +65,10 @@ export function cardArt(icon: string, edition: Edition, value?: number): CardArt
       return { kind: 'passive' };
     case 'meta':
       return name === 'eventail' ? { kind: 'eventail' } : { kind: 'unknown' };
+    case 'filter': {
+      const glyph = FILTER_GLYPHS[name];
+      return glyph === undefined ? { kind: 'unknown' } : { kind: 'filter', glyph };
+    }
     default:
       return { kind: 'unknown' };
   }
@@ -92,6 +108,9 @@ export function drawCardArt(
       break;
     case 'eventail':
       drawFan(ctx, size);
+      break;
+    case 'filter':
+      drawFilter(ctx, art.glyph, size);
       break;
     case 'unknown':
       ctx.fillStyle = COLORS.text;
@@ -228,6 +247,44 @@ function drawUpgrades(ctx: CanvasRenderingContext2D, size: number): void {
   chalkLine(ctx, 0.24 * s, 0.62 * s, tip.x, tip.y + 0.02 * s, 81, CHALK.yellow, lw * 1.3);
   chalkLine(ctx, tip.x, tip.y, tip.x - 0.2 * s, tip.y + 0.04 * s, 82, CHALK.yellow, lw * 1.3);
   chalkLine(ctx, tip.x, tip.y, tip.x + 0.02 * s, tip.y + 0.2 * s, 83, CHALK.yellow, lw * 1.3);
+}
+
+/** A filter card: a chalk funnel, its filters written in its mouth, two drops below (✓, ✗). */
+function drawFilter(ctx: CanvasRenderingContext2D, glyph: string, size: number): void {
+  const s = size;
+  const lw = Math.max(2, s * 0.045);
+  const color = BUILDING_COLORS.sorter;
+  // The funnel: a wide mouth narrowing to a spout.
+  const pts: [number, number][] = [
+    [0.12, 0.16],
+    [0.88, 0.16],
+    [0.58, 0.6],
+    [0.58, 0.74],
+    [0.42, 0.74],
+    [0.42, 0.6],
+  ];
+  ctx.save();
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s)));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.55;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  chalkStroke(ctx, COLORS.text, lw);
+  ctx.restore();
+  ctx.fillStyle = COLORS.text;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${s * (glyph.length > 1 ? 0.22 : 0.28)}px ${FONT_NUM}`;
+  ctx.fillText(glyph, s / 2, s * 0.32);
+  // Two outlets: what passes on the left, the rest on the right.
+  ctx.font = `700 ${s * 0.16}px ${FONT_NUM}`;
+  ctx.fillStyle = CHALK.yellow;
+  ctx.fillText('✓', s * 0.3, s * 0.86);
+  ctx.fillText('✗', s * 0.7, s * 0.86);
+  chalkLine(ctx, 0.46 * s, 0.76 * s, 0.34 * s, 0.8 * s, 95, CHALK.markFaint, lw * 0.7);
+  chalkLine(ctx, 0.54 * s, 0.76 * s, 0.66 * s, 0.8 * s, 96, CHALK.markFaint, lw * 0.7);
 }
 
 /** A passive rule: a chalk lightning bolt (everything runs faster). */

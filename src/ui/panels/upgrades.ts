@@ -15,6 +15,7 @@ const UNIT: Record<Track, MessageKey> = {
   multiplier: 'upg.unitOps',
   subdiv: 'upg.unitOps',
   exponent: 'upg.unitOps',
+  sorter: 'upg.unitItems',
 };
 
 function fmtValue(track: Track, level: number): string {

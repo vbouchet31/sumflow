@@ -1,5 +1,6 @@
 import type { BuildingType } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
+import type { SorterFilter } from '../config/sorter';
 import type { Dir, Rot } from '../core/grid';
 
 /**
@@ -42,6 +43,8 @@ export interface ClipBuilding {
    * never copied (PLAN-recompenses §3.5): ordinary buildings are always pasted in base.
    */
   edition?: SpecialEdition;
+  /** Filter of a Trieur (docs/objets/sorter.md). */
+  filter?: SorterFilter;
 }
 
 /** A text marker on a tile (PLAN §8.2). */

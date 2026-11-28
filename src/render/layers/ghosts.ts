@@ -64,7 +64,7 @@ export function drawGhosts(ctx: CanvasRenderingContext2D, cam: Camera, ghost: Gh
     ctx.stroke();
   }
   for (const g of ghost.buildings) {
-    if (isOperator(g.type)) {
+    if (isOperator(g.type) || g.type === 'sorter') {
       // Real look, translucent, so ports and letters are visible before placing.
       const mirror = g.mirror === true;
       drawOperator(ctx, cam, g.type, g.x, g.y, g.rot, {

@@ -1,4 +1,4 @@
-import { BUILDINGS, isSpecial, operationOf } from '../config/buildings';
+import { BUILDINGS, isSpecial } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
 import {
   BELT_COLORS,
@@ -14,12 +14,14 @@ import { buildingSize, OPERATOR_TYPES, type OperatorType } from '../sim/entities
 import type { Camera } from './camera';
 import { chalkLine, chalkSquare, shade } from './chalk';
 import { editionFrame } from './editions';
-import { drawOperator } from './layers/operators';
+import { centreSymbol, type DrawnOperator, drawOperator, portLetter } from './layers/operators';
 
 /** Tools drawn as a picture of what they build in the build bar (special buildings too). */
-export type IconTool = 'belt' | 'extractor' | OperatorType | 'storage' | 'bridge' | 'priority';
+export type IconTool =
+  'belt' | 'extractor' | OperatorType | 'storage' | 'bridge' | 'priority' | 'sorter';
 
-const OPERATORS: readonly string[] = OPERATOR_TYPES;
+/** Drawn like an operator (chalk tiles, port letters, symbol): the Trieur too. */
+const OPERATORS: readonly string[] = [...OPERATOR_TYPES, 'sorter'];
 
 export function isIconTool(tool: string): tool is IconTool {
   return (
@@ -87,7 +89,7 @@ function iconCamera(s: number, ox: number, oy: number): Camera {
  */
 function drawOperatorIcon(
   ctx: CanvasRenderingContext2D,
-  type: OperatorType,
+  type: DrawnOperator,
   rot: Rot,
   size: number,
   edition?: SpecialEdition,
@@ -115,12 +117,13 @@ function drawOperatorIcon(
   ctx.textBaseline = 'middle';
   ctx.font = `700 ${Math.max(8, 0.5 * s)}px ${FONT_NUM}`;
   for (const t of def.tiles) {
-    if (t.role !== 'A' && t.role !== 'B' && t.role !== 'Q' && t.role !== 'R') continue;
+    const letter = portLetter(type, t.role);
+    if (letter === null) continue;
     const p = transformLocal(t.x, t.y, def.w, def.h, rot, false);
     const c = at(p.x + 0.5, p.y + 0.5);
-    // Inputs in white, the divider's two outputs in yellow.
+    // Inputs in white, the divider's (and the Trieur's) two outputs in yellow.
     ctx.fillStyle = t.role === 'A' || t.role === 'B' ? COLORS.text : CHALK.yellow;
-    ctx.fillText(t.role, c.x, c.y + 0.5);
+    ctx.fillText(letter, c.x, c.y + 0.5);
   }
   ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
   ctx.beginPath();
@@ -136,7 +139,7 @@ function drawOperatorIcon(
   }
   ctx.fillStyle = COLORS.text;
   ctx.font = `700 ${Math.max(11, 0.66 * s)}px ${FONT_NUM}`;
-  ctx.fillText(operationOf(type).symbol, centre.x, centre.y + 1);
+  ctx.fillText(centreSymbol(type), centre.x, centre.y + 1);
 }
 
 /** Notches on the 12 outer faces of a 3 × 3 block, as on an extractor. */

@@ -1,5 +1,6 @@
 import { type BuildingType, isSpecial } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
+import type { SorterFilter } from '../config/sorter';
 import { isInBounds, key, type Rot } from '../core/grid';
 import { buildingSize, footprintTiles, type FreeBuildingType } from '../sim/entities';
 import type { Building } from '../sim/entities';
@@ -23,6 +24,8 @@ export interface BuildingPlan {
    * being placed, its native edition (absent = base): it is placed with it.
    */
   edition?: SpecialEdition;
+  /** Trieur only: the filter it is placed with (docs/objets/sorter.md). */
+  filter?: SorterFilter;
 }
 
 /**
@@ -124,6 +127,9 @@ export function applyBuildingPlan(world: World, plan: BuildingPlan): Building | 
     if (!canPlaceType(world.state, plan.type, plan.edition ?? 'base')) return null;
     const extra = plan.edition ? { native: plan.edition } : {};
     return world.addBuilding(plan.type, plan.x, plan.y, plan.rot, extra);
+  }
+  if (plan.type === 'sorter' && plan.filter) {
+    return world.addBuilding(plan.type, plan.x, plan.y, plan.rot, { filter: plan.filter });
   }
   return world.addBuilding(plan.type, plan.x, plan.y, plan.rot);
 }
