@@ -174,22 +174,28 @@ describe('criteria', () => {
     });
   });
 
-  it('3. visible: offered before the benchmark level in 50 to 80 % of the games', () => {
+  it('3. visible: offered before the benchmark level in at least 50 % of the games', () => {
     const seen = game([1], [], { x: 5 });
     const late = game([1], [], { x: 15 });
     const never = game([1]);
-    expect(visibleCriterion(run([seen, seen, late, never]), 'x', 15, t)).toMatchObject({
+    const half = visibleCriterion(run([seen, seen, late, never]), 'x', 15, t);
+    expect(half).toMatchObject({ status: 'pass', value: 0.5 });
+    expect(half.target).toBe('≥ 50 % des parties, offert avant le niveau 15');
+    // A floor only (PLAN-paliers, P6): seen in every game passes.
+    expect(visibleCriterion(run([seen, seen]), 'x', 15, t)).toMatchObject({
       status: 'pass',
-      value: 0.5,
+      value: 1,
+      distance: 0,
     });
-    expect(visibleCriterion(run([seen, seen, seen, seen, never]), 'x', 15, t).status).toBe('pass');
-    expect(visibleCriterion(run([seen, seen, seen, seen, late]), 'x', 15, t)).toMatchObject({
-      status: 'pass',
-      value: 0.8,
-    });
-    const always = visibleCriterion(run([seen, seen]), 'x', 15, t);
+    const rare = visibleCriterion(run([seen, late, late, never]), 'x', 15, t);
+    expect(rare).toMatchObject({ status: 'fail', value: 0.25 });
+    expect(rare.distance).toBeCloseTo(0.25);
+    // A bound can come back (one value in config.ts, or per object).
+    const bounded = { ...t, visible: { min: 0.5, max: 0.8 } };
+    const always = visibleCriterion(run([seen, seen]), 'x', 15, bounded);
     expect(always).toMatchObject({ status: 'fail', value: 1 });
     expect(always.distance).toBeCloseTo(0.2);
+    expect(always.target).toBe('50 % à 80 % des parties, offert avant le niveau 15');
     // No offer before the first palier (level 6): the criterion does not apply.
     expect(visibleCriterion(run([seen]), 'x', 6, t).status).toBe('n/a');
   });

@@ -16,6 +16,7 @@ import {
   knobGrid,
   failsWithinNoise,
   noiseMargin,
+  robustDistance,
   roundSig,
   tune,
   tuneOutcome,
@@ -197,6 +198,11 @@ describe('regressions and noise', () => {
     const far = evalOf('x', { ...crit(0.95, false), distance: 0.15 });
     expect(failsWithinNoise(far)).toEqual([]);
     expect(failsWithinNoise(evalOf('x', crit(0.7, true)))).toEqual([]);
+  });
+
+  it('criterion 3 is a floor: seen in every game costs nothing, even with the safety margin', () => {
+    expect(robustDistance(evalOf('x', crit(1, true)), 0.05)).toBe(0);
+    expect(robustDistance(evalOf('x', crit(0.52, true)), 0.05)).toBeCloseTo(0.03);
   });
 
   it('the tuner refuses a socle card', async () => {

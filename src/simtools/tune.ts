@@ -259,7 +259,8 @@ export function robustDistance(e: ObjectEvaluation, slack: number): number {
     d += Math.max(
       0,
       t.visible.min + slack - visible.value,
-      visible.value - (t.visible.max - slack),
+      // No upper margin when the criterion is a floor only (max = 1).
+      t.visible.max < 1 ? visible.value - (t.visible.max - slack) : 0,
     );
   return d;
 }

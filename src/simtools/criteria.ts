@@ -3,7 +3,7 @@
  * object, against the `none` games of the same seeds (the fil rouge alone):
  * 1. not essential, with `object:<id>` (taken every time it is offered: the abuse test);
  * 2. not useless, with `once:<id>` (taken the first time only: is it worth a choice);
- * 3. visible (offered before its benchmark level);
+ * 3. visible (offered before its benchmark level in enough games: a floor by default);
  * 4. not invasive (not in too many of the offers drawn while it is available).
  * Thresholds in `config.ts`. The socle (natural sequence) is never drawn nor judged.
  */
@@ -184,7 +184,10 @@ export function visibleCriterion(
   t: CriteriaThresholds,
 ): CriterionResult {
   const { min, max } = t.visible;
-  const target = `${pct(min)} à ${pct(max)} des parties, offert avant le niveau ${benchmark}`;
+  const target =
+    max >= 1
+      ? `≥ ${pct(min)} des parties, offert avant le niveau ${benchmark}`
+      : `${pct(min)} à ${pct(max)} des parties, offert avant le niveau ${benchmark}`;
   if (benchmark <= firstPalierLevel())
     return {
       status: 'n/a',

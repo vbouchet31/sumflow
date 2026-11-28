@@ -1,6 +1,6 @@
 # Équilibrage après les paliers (jalon P6)
 
-> Rapport du simulateur (`npm run sim`, 60 graines, niveaux 1 à 60) et du régleur (`npm run tune -- concat`), après les jalons P1 à P5 de [`PLAN-paliers.md`](../PLAN-paliers.md). **Rien n'est appliqué** : chaque changement de valeur attend l'accord de l'auteur (PLAN-objets §5).
+> Rapport du simulateur (`npm run sim`, 60 graines, niveaux 1 à 60) et du régleur (`npm run tune -- concat`), après les jalons P1 à P5 de [`PLAN-paliers.md`](../PLAN-paliers.md). Les trois décisions du §2 ont été prises par l'auteur et appliquées ; **les 5 objets respectent tous les critères**.
 
 ---
 
@@ -24,7 +24,7 @@ Temps entre deux récompenses (un palier ou la fin d'un niveau), dans le modèle
 
 ---
 
-## 2. Ce qui demande une décision
+## 2. Les décisions prises
 
 ### 2.1 Le passif factice se cumulait sans limite : **retiré** (décision de l'auteur)
 
@@ -38,15 +38,13 @@ Temps entre deux récompenses (un palier ou la fin d'un niveau), dans le modèle
 - Deux pistes simulées : le régleur proposait `weightScale` = 0,2 (l'objet devient rare : 18 % des offres où il peut sortir ; indice encore 0,66 en le prenant à chaque fois) ; ou 3 exemplaires au plus.
 - **Décision : `maxPicks: 3`.** Il sort toujours souvent, son cumul est plafonné : indice 0,88 à 0,94 en le prenant à chaque fois (critère 1 ✓ 100 %, critère 2 ✓ 98 %, critère 4 n/a). Avec des objets pris au hasard, le niveau 30 est fini en 3,3 h, avec une récompense toutes les 2 à 3 minutes.
 
-### 2.3 Le critère 3 « visible » ne peut plus être tenu
+### 2.3 Le critère 3 « visible » ne pouvait plus être tenu : **devenu un plancher** (décision de l'auteur)
 
-- Il demande qu'un objet soit offert avant son niveau repère (15) dans 50 à 80 % des parties.
-- Avec une offre toutes les 3 minutes et un catalogue de 5 objets, **tous les objets sont vus avant le niveau 15 dans 85 à 100 % des parties**, quel que soit leur poids. Même à `weightScale` = 0,2, le Concaténateur est vu dans 85 % des parties.
-- Les poids ne peuvent pas corriger ça tant que le catalogue est petit : quand il n'y a que 4 cartes disponibles et que l'offre en montre 2 ou 3, chacune sort presque à chaque fois.
-- **Propositions** (au choix) :
-  - relever la borne haute à 100 % (on garde seulement « au moins 50 % ») ;
-  - mesurer autre chose : le niveau médian de la 1re offre, attendu avant le niveau repère ;
-  - garder le critère et attendre que le catalogue grossisse.
+- Il demandait qu'un objet soit offert avant son niveau repère (15) dans 50 à 80 % des parties.
+- Avec une offre toutes les 3 minutes et un catalogue de 5 objets, **tous les objets sont vus avant le niveau 15 dans 85 à 100 % des parties**, quel que soit leur poids. Même à `weightScale` = 0,2, le Concaténateur est vu dans 85 % des parties. Il faudrait une vingtaine d'objets disponibles pour redescendre sous 80 %.
+- Sans changement, tous les objets restaient « à revoir », le régleur baissait les poids sans jamais conclure, et une baisse de visibilité ne se voyait plus.
+- **Décision : on garde seulement le plancher** (`visible: { min: 0.5, max: 1 }`) : au moins 50 % des parties. Le critère 4 « pas envahissant » joue le rôle de la borne haute. La marge de sécurité du régleur ne pénalise plus un objet vu partout. La borne pourra revenir quand le catalogue aura grossi (une valeur dans `src/simtools/config.ts`, ou par objet dans `CRITERIA_OVERRIDES`).
+- **Résultat** : les 5 objets respectent tous les critères.
 
 ---
 

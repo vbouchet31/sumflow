@@ -146,7 +146,7 @@ export function objectNotes(e: ObjectEvaluation, result: RunResult): string[] {
   const visible = e.criteria.visible;
   if (visible.status === 'fail')
     notes.push(
-      `critère 3 : offert ${visible.value > 0.5 ? 'trop souvent' : 'trop rarement'} avant le niveau ${e.benchmark} (le bouton \`weightScale\` agit sur ce critère)`,
+      `critère 3 : offert ${visible.value > thresholdsOf(e.card).visible.max ? 'trop souvent' : 'trop rarement'} avant le niveau ${e.benchmark} (le bouton \`weightScale\` agit sur ce critère)`,
     );
   return notes;
 }

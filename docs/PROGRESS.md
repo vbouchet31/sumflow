@@ -47,15 +47,15 @@ Branche `claude/hub-objectives-reward-choices-kdavx9`. **Phase 1 terminée** (mo
 
 Récompenses plus fréquentes : le fil rouge est donné d'office, les choix viennent des paliers.
 
-| Jalon                                                    | État                                |
-| -------------------------------------------------------- | ----------------------------------- |
-| P1 Réglages des paliers et des quantités                 | ✅ terminé                          |
-| P2 Fil rouge d'office, paliers, file des offres, sauv. 3 | ✅ terminé                          |
-| P3 Tirage en un seul tas, Éventail I et II, filet        | ✅ terminé                          |
-| P4 Interface                                             | ✅ terminé                          |
-| P5 Simulateur à paliers                                  | ✅ terminé                          |
-| P6 Réglage                                               | 🚧 rapport livré, décisions à venir |
-| P7 Documentation                                         | ✅ terminé                          |
+| Jalon                                                    | État       |
+| -------------------------------------------------------- | ---------- |
+| P1 Réglages des paliers et des quantités                 | ✅ terminé |
+| P2 Fil rouge d'office, paliers, file des offres, sauv. 3 | ✅ terminé |
+| P3 Tirage en un seul tas, Éventail I et II, filet        | ✅ terminé |
+| P4 Interface                                             | ✅ terminé |
+| P5 Simulateur à paliers                                  | ✅ terminé |
+| P6 Réglage                                               | ✅ terminé |
+| P7 Documentation                                         | ✅ terminé |
 
 ## Objets répétables (PLAN-objets.md)
 

@@ -1,6 +1,6 @@
 # PLAN-paliers.md : des récompenses plus fréquentes, des choix sur les objets
 
-> **État : jalons P1 à P5 et P7 faits ; P6, rapport d’équilibrage livré ([`docs/paliers-equilibrage.md`](docs/paliers-equilibrage.md)), décisions de l’auteur en attente.** Branche `ccr-ef7ff23f-njv12p`. Ce plan **remplace une partie** de [`PLAN-recompenses.md`](PLAN-recompenses.md) (fil rouge dans les offres, emplacements Nombres / Atelier / Joker, refus) et complète [`PLAN-objets.md`](PLAN-objets.md) (simulateur, critères). Les choix faits en cours de route iront dans [`docs/DECISIONS.md`](docs/DECISIONS.md), l'avancement dans [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> **État : jalons P1 à P7 faits.** Décisions d’équilibrage prises et appliquées ([`docs/paliers-equilibrage.md`](docs/paliers-equilibrage.md)) ; reste la partie de test de l’auteur.
 
 ---
 
@@ -222,8 +222,8 @@ Le simulateur (`npm run sim`) et le régleur (`npm run tune`) suivent le nouveau
 
 1. **Pas indispensable** : inchangé, mesuré avec `object:<id>` contre `none`.
 2. **Pas inutile** : inchangé, mesuré avec `once:<id>` contre `none`.
-3. **Visible** : inchangé dans sa forme (offert au moins une fois avant son niveau repère dans 50 à 80 % des parties). Avec beaucoup plus d'offres, il faudra sans doute baisser les poids, ou relever les bornes.
-4. **Proposition, nouveau : pas envahissant.** En médiane, l'objet apparaît dans au plus 40 % des offres où il est disponible. Avec une offre toutes les 3 minutes, revoir sans cesse la même carte use vite. Seuil réglable, critère à valider.
+3. **Visible** : offert au moins une fois avant son niveau repère dans **au moins 50 %** des parties. Décidé au jalon P6 : la borne haute de 80 % est levée (avec des offres fréquentes et un petit catalogue, tout objet est vu tôt) ; le critère 4 tient ce rôle.
+4. **Nouveau : pas envahissant.** En médiane, l'objet apparaît dans au plus 40 % des offres où il est disponible. Avec une offre toutes les 3 minutes, revoir sans cesse la même carte use vite. Seuil réglable ; « n/a » pour une carte à `maxPicks`.
 
 ### 5.4 Rapport et options
 

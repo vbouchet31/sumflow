@@ -101,7 +101,11 @@ export interface CriteriaThresholds {
    * pick with an index under `below` is at least `levels`.
    */
   useful: { below: number; levels: number };
-  /** 3. Visible: offered at least once before the benchmark level in `min` to `max` of the games. */
+  /**
+   * 3. Visible: offered at least once before the benchmark level in `min` to `max` of the
+   * games. `max` = 1: a floor only (PLAN-paliers, P6: with frequent offers and a small
+   * catalogue, every object is seen early; criterion 4 now guards against too often).
+   */
   visible: { min: number; max: number };
   /**
    * 4. Not invasive (PLAN-paliers §5.3): the median over the games of the share of the offers
@@ -113,7 +117,7 @@ export interface CriteriaThresholds {
 export const CRITERIA: CriteriaThresholds = {
   essential: { below: 0.5, maxRun: 3, games: 0.9 },
   useful: { below: 1, levels: 1 / 3 },
-  visible: { min: 0.5, max: 0.8 },
+  visible: { min: 0.5, max: 1 },
   invasive: { max: 0.4 },
 };
 

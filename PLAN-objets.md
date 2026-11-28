@@ -90,9 +90,9 @@ Pour chaque objet du catalogue, sauf les objets factices (signalés à part) et 
 
 1. **Pas indispensable** : avec la stratégie `object:<id>`, l'indice ne descend pas sous **0,5** (pas plus de 2 fois plus facile que la référence) pendant plus de **3 niveaux de suite**, pour au moins 90 % des parties.
 2. **Pas inutile** : avec la stratégie `once:<id>`, l'indice est **sous 1** sur au moins **un tiers** des niveaux qui suivent sa première prise (en médiane sur les parties).
-3. **Visible** : l'objet apparaît au moins une fois dans une offre dans **50 à 80 %** des parties, avant son **niveau repère** (déclaré dans sa fiche, par exemple 15 pour le Concaténateur).
+3. **Visible** : l'objet apparaît au moins une fois dans une offre dans **au moins 50 %** des parties (50 à 80 % avant les paliers, voir `PLAN-paliers.md` §5.3), avant son **niveau repère** (déclaré dans sa fiche, par exemple 15 pour le Concaténateur).
 
-Les seuils (0,5 ; 3 niveaux ; un tiers ; 50 à 80 %) sont des constantes de configuration, modifiables objet par objet si la fiche le justifie.
+Les seuils (0,5 ; 3 niveaux ; un tiers ; au moins 50 %) sont des constantes de configuration, modifiables objet par objet si la fiche le justifie.
 
 **Bruit** : 60 graines par défaut. Une bascule d'un autre objet n'est une régression que si la mesure bouge de plus de max(7 points, 2 écarts types d'une proportion) ; sinon elle est « à surveiller » et ne bloque pas.
 
