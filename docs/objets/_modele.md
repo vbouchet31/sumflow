@@ -1,7 +1,7 @@
 # <Nom de l'objet> (`<id>`)
 
-> **État** : idée | en discussion | codé | réglé | validé en jeu
-> Fiche à copier pour chaque nouvel objet (`docs/objets/<id>.md`). La skill `ajouter-objet` la remplit avec l'auteur, une question à la fois. Une section sans réponse reste « à discuter ».
+> **État** : idée | proposé | codé | réglé | validé en jeu
+> Fiche à copier pour chaque nouvel objet (`docs/objets/<id>.md`). La skill `ajouter-objet` la remplit entièrement à partir de la proposition de l'auteur, puis lui présente le plan à valider en une fois ; ses modifications y sont reportées.
 
 ## 1. Idée et effet
 

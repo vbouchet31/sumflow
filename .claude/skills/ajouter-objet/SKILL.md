@@ -1,6 +1,6 @@
 ---
 name: ajouter-objet
-description: Recette répétable pour ajouter, modifier ou rééquilibrer un objet de récompense de Sumflow (bâtiment spécial, nouvelle opération, carte Édition, passif, méta). Utiliser dès que l'auteur propose une idée d'objet, veut changer les effets ou les poids d'un objet existant, ou demande de relancer l'équilibrage (npm run sim, npm run tune).
+description: Recette répétable pour ajouter, modifier ou rééquilibrer un objet de récompense de Sumflow (bâtiment spécial, nouvelle opération, carte Édition, passif, méta). À partir de la proposition de l'auteur, présente un plan complet à valider en une fois (pas de série de questions). Utiliser dès que l'auteur propose une idée d'objet, veut changer les effets ou les poids d'un objet existant, ou demande de relancer l'équilibrage (npm run sim, npm run tune).
 ---
 
 # Ajouter un objet de récompense
@@ -14,18 +14,52 @@ Cette skill est la recette de `PLAN-objets.md`. Elle sert d'une conversation à 
 3. Sinon, copier `docs/objets/_modele.md` vers `docs/objets/<id>.md` (identifiant court, en anglais, en kebab-case, comme les ids de cartes : `concat`, `hub-relay`).
 4. Travailler sur la branche de développement indiquée par la session, jamais directement sur `main`.
 
-## 1. Discussion avec l'auteur (remplir la fiche)
+## 1. Proposition complète (remplir la fiche d'un coup)
 
-- **Une question à la fois**, et seulement si la réponse change quelque chose. Proposer une valeur par défaut argumentée à chaque question, pour que l'auteur puisse répondre « oui ».
-- Ordre conseillé (sections de la fiche) :
-  1. idée et effet en une phrase, puis 1 à 3 exemples concrets ;
-  2. genre de carte (`special`, `edition`, `passive`, `meta`). Il n'y a plus d'emplacement : les offres de palier tirent dans un seul tas, avec une règle de diversité par genre. Les genres `value`, `unlock` et `feature` sont réservés au fil rouge, donné d'office à chaque niveau (`drawable: false`) ;
-  3. pour un bâtiment : opération exacte (cas limites : négatifs, 0, saturation à `INT_MIN` / `INT_MAX`), empreinte et ports, piste d'amélioration, vitesse de base ;
-  4. éditions (effet commun ou propre) ;
-  5. prérequis, niveau minimum, courbe de poids de départ, **niveau repère**, nombre de prises (`maxPicks` : un objet sans limite revient à chaque palier et se cumule) et, si l'objet doit être vu à coup sûr, un **filet de sécurité** (`pity` : forcé après N offres sans lui) ;
-  6. **boutons du régleur et leurs bornes** (rien d'autre ne pourra être réglé automatiquement) ;
-  7. critères particuliers (sinon les 4 critères standard).
-- Écrire chaque réponse dans la fiche au fur et à mesure (état « en discussion »). Résumer la fiche à l'auteur et attendre son accord avant de coder.
+L'auteur valide presque toujours la recommandation : ne pas lui poser une question par point. **Trancher seul, présenter un plan complet en une seule réponse, puis appliquer les modifications qu'il demande.**
+
+1. À partir de la proposition de l'auteur, **choisir une valeur pour chaque point de la fiche**, en s'appuyant sur le catalogue (`src/config/cards.ts`), les fiches existantes (`docs/objets/`) et les repères de `PLAN-objets.md` et `PLAN-paliers.md` :
+   1. idée et effet en une phrase, puis 1 à 3 exemples chiffrés (avec et sans l'objet) ;
+   2. genre de carte (`special`, `edition`, `passive`, `meta`). Il n'y a pas d'emplacement : les offres de palier tirent dans un seul tas, avec une règle de diversité par genre. Les genres `value`, `unlock` et `feature` sont réservés au fil rouge, donné d'office à chaque niveau (`drawable: false`) ;
+   3. pour un bâtiment : opération exacte (cas limites : négatifs, 0, saturation à `INT_MIN` / `INT_MAX`), empreinte et ports, piste d'amélioration, vitesse de base, dessin à la craie ;
+   4. éditions (effet commun ou propre) ;
+   5. prérequis, niveau minimum, courbe de poids de départ, **niveau repère**, nombre de prises (`maxPicks` : un objet sans limite revient à chaque palier et se cumule) et filet de sécurité (`pity`) si l'objet doit être vu à coup sûr ;
+   6. **boutons du régleur et leurs bornes** (rien d'autre ne pourra être réglé automatiquement) ;
+   7. critères particuliers (sinon les 4 critères standard).
+2. Remplir **toute** la fiche (état « proposé »), puis présenter le plan au format ci-dessous, en une seule réponse.
+3. **Pas de liste de questions.** Un arbitrage d'équilibre se tranche par défaut et se signale dans « Choix structurants ». Ne poser une question (2 au maximum, dans la même réponse que le plan) que si **l'effet même** de l'objet est ambigu dans la proposition de l'auteur.
+4. Si l'auteur répond « ok » : passer à la §2, puis à la §3, sans autre confirmation jusqu'au résumé de la §4. S'il demande des changements : les reporter dans la fiche et ne remontrer que les lignes modifiées.
+
+Format du plan (une réponse, un écran) :
+
+```markdown
+## <Nom> (`<id>`) : plan
+
+**En une phrase** : …
+**Ce que ça change pour le joueur** : … (1 exemple chiffré, avec et sans l'objet)
+
+| Point    | Choix                                                     | Pourquoi (1 phrase) |
+| -------- | --------------------------------------------------------- | ------------------- |
+| Carte    | genre, exemplaires, `maxPicks`, `pity`                    | …                   |
+| Arrivée  | prérequis, niveau minimum, courbe de poids, niveau repère | …                   |
+| Règle    | calcul exact et cas limites (bâtiment)                    | …                   |
+| Bâtiment | empreinte et ports, piste, vitesse de base, dessin        | …                   |
+| Éditions | effet commun ou propre                                    | …                   |
+| Régleur  | boutons et bornes                                         | …                   |
+| Critères | standard ou seuil adapté                                  | …                   |
+
+**Choix structurants** (1 à 3, ceux qui changent le plus l'équilibre) :
+
+- <choix retenu> plutôt que <alternative> : … (en une phrase)
+
+**Ce que je vais faire** : fichiers touchés (une ligne), tests, `npm run sim -- --object <id>` puis `npm run tune -- <id>`.
+
+**À surveiller** : 1 ou 2 risques d'équilibre.
+
+→ Réponds « ok » pour lancer, ou indique ce qu'il faut changer.
+```
+
+Omettre les lignes sans objet (pas de ligne « Règle » ni « Bâtiment » pour une carte Édition).
 
 ## 2. Code
 
