@@ -135,7 +135,7 @@ Un modèle (`docs/objets/_modele.md`) avec les sections :
 
 Elle se déclenche quand l'auteur veut ajouter, modifier ou rééquilibrer un objet. Elle décrit :
 
-1. **Discussion**, une question à la fois : remplir la fiche à partir du modèle.
+1. **Proposition complète** : remplir toute la fiche à partir de la proposition de l'auteur, puis lui présenter un plan d'un écran à valider en une fois (pas de série de questions).
 2. **Code** : la liste des fichiers à toucher pour chaque genre d'objet, et les tests obligatoires.
 3. **Simulation** avant et après, puis **réglage** (`npm run tune`), avec un rapport montré à l'auteur.
 4. **Validation** par l'auteur, puis `--apply`, mise à jour de la fiche, vérifications, commit, pull request.
