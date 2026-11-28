@@ -31,7 +31,7 @@ import {
   runSimulation,
   type SeedRunner,
 } from './run';
-import type { Strategy } from './strategies';
+import { REFERENCE, type Strategy } from './strategies';
 
 export type KnobValues = Partial<Record<KnobId, number>>;
 
@@ -259,7 +259,8 @@ export function robustDistance(e: ObjectEvaluation, slack: number): number {
     d += Math.max(
       0,
       t.visible.min + slack - visible.value,
-      visible.value - (t.visible.max - slack),
+      // No upper margin when the criterion is a floor only (max = 1).
+      t.visible.max < 1 ? visible.value - (t.visible.max - slack) : 0,
     );
   return d;
 }
@@ -351,11 +352,11 @@ export async function tune(opts: TuneOptions): Promise<TuneResult> {
   const base = opts.base ?? TUNED;
   const knobs = KNOBS[opts.card];
   const def = CARDS.find((c) => c.id === opts.card);
+  if (isSocle(opts.card)) throw new Error(`${opts.card}: socle card, the criteria do not apply`);
   if (!knobs || !def) throw new Error(`${opts.card}: no such object with knobs`);
   const current = currentKnobs(opts.card, base);
   const runner = opts.runner ?? localRunner();
-  if (isSocle(opts.card)) throw new Error(`${opts.card}: socle card, the criteria do not apply`);
-  const strategies: Strategy[] = [{ kind: 'natural' }, ...objectStrategies(opts.card)];
+  const strategies: Strategy[] = [REFERENCE, ...objectStrategies(opts.card)];
   const evaluations = new Map<string, ObjectEvaluation | null>();
   const evaluate = async (values: KnobValues): Promise<ObjectEvaluation | null> => {
     const key = JSON.stringify(values);

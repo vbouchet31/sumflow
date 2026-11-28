@@ -24,11 +24,38 @@ test('HUD, levels panel and level-complete toast', async ({ page }) => {
   expect(state?.level).toBe(2);
   expect(state?.unlockedBuildings).toContain('adder');
   await expect(page.locator('.hud-target')).toHaveText('2');
+  // No palier before level 6: no mark, no next palier.
+  await expect(page.locator('.hud-tick')).toHaveCount(0);
+  await expect(page.locator('.hud-palier')).toBeHidden();
 
   expect(errors).toEqual([]);
 });
 
-test('from level 3 an offer waits across a reload; a debug choice takes it and the screen follows', async ({
+test('the paliers of a level: marks on the HUD bar, the next one, the Levels panel', async ({
+  page,
+}) => {
+  await page.goto(gameUrl('', 'none'));
+  await page.evaluate(() => window.__sumflow?.setLevel(16));
+  // Level 16: 3 000 items, paliers at 750, 1 500 and 2 250.
+  const ticks = page.locator('.hud-bar .hud-tick');
+  await expect(ticks).toHaveCount(3);
+  await expect(page.locator('.hud-palier')).toHaveText(/750 \(1 \/ 3\)/);
+  await page.evaluate(() => {
+    const r = window.__sumflow?.getState().levelRequirement;
+    if (r) window.__sumflow?.deliver(r.value, 800);
+  });
+  await expect(page.locator('.hud-tick.is-reached')).toHaveCount(1);
+  await expect(page.locator('.hud-palier')).toHaveText(/1[\s,.]?500 \(2 \/ 3\)/);
+  await expect(page.locator('.toast', { hasText: /1 \/ 3/ })).toBeVisible();
+
+  await expect(page.locator('.offer-overlay')).toBeVisible();
+  await page.keyboard.press('Escape'); // See the map
+  await page.keyboard.press('l');
+  const first = page.locator('.levels-panel tbody tr').first();
+  await expect(first).toContainText('3 choi');
+});
+
+test('from the first palier an offer waits across a reload; a debug choice takes it and the screen follows', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -40,12 +67,17 @@ test('from level 3 an offer waits across a reload; a debug choice takes it and t
     api.deliver(1, 10);
     api.deliver(2, 20);
     api.deliver(3, 35);
+    api.setLevel(6);
+    const st = api.getState();
+    const r = st.levelRequirement;
+    if (!r) throw new Error('no level');
+    api.deliver(r.value, st.paliers[0] ?? 0);
     return api.offer();
   });
-  expect(offer.pendingLevels).toEqual([3]);
-  expect(offer.current?.level).toBe(3);
+  expect(offer.pendingOffers).toEqual([{ level: 6, palier: 1 }]);
+  expect(offer.current).toMatchObject({ level: 6, palier: 1 });
   expect(offer.current?.cards).toHaveLength(2);
-  expect(offer.slots.map((s) => s.slot)).toEqual(['nombres', 'atelier']);
+  expect(offer.draws).toHaveLength(2);
   await page.evaluate(() => window.__sumflow?.save());
 
   await page.reload();
@@ -57,12 +89,12 @@ test('from level 3 an offer waits across a reload; a debug choice takes it and t
   await expect(screen).toBeHidden();
   await expect(page.locator('.toast', { hasText: /Obtained|Obtenu/ })).toBeVisible();
   const state = await page.evaluate(() => window.__sumflow?.getState());
-  expect(state?.pendingLevels).toEqual([]);
-  expect(state?.picks).toBe(3);
+  expect(state?.pendingOffers).toEqual([]);
+  expect(state?.picks).toBe(6);
   expect(errors).toEqual([]);
 });
 
-test('with ?pick=natural the natural card is taken by itself, without the screen', async ({
+test('levels give their reward at once; with ?pick=first a palier offer is taken by itself', async ({
   page,
 }) => {
   await page.goto(gameUrl());
@@ -72,11 +104,21 @@ test('with ?pick=natural the natural card is taken by itself, without the screen
     api?.deliver(2, 20);
     api?.deliver(3, 35);
   });
-  await expect
-    .poll(() => page.evaluate(() => window.__sumflow?.getState().pendingLevels.length))
-    .toBe(0);
-  const state = await page.evaluate(() => window.__sumflow?.getState());
+  let state = await page.evaluate(() => window.__sumflow?.getState());
   expect(state?.picks).toBe(3);
+  expect(state?.maxExtraction).toBe(2);
   expect(state?.level).toBe(4);
+  await page.evaluate(() => {
+    const api = window.__sumflow;
+    api?.setLevel(6);
+    const r = api?.getState().levelRequirement;
+    if (r) api?.deliver(r.value, r.required);
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.__sumflow?.getState().pendingOffers.length))
+    .toBe(0);
+  state = await page.evaluate(() => window.__sumflow?.getState());
+  expect(state?.picks).toBe(7); // levels 1 to 6, and the palier of level 6
+  expect(state?.level).toBe(7);
   await expect(page.locator('.offer-overlay')).toBeHidden();
 });
