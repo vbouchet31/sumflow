@@ -4,7 +4,13 @@ import type { Camera } from '../render/camera';
 import { el } from './dom';
 
 type BubbleAction =
-  'rotate' | 'copy' | 'editionBrillante' | 'editionLegendaire' | 'removeEdition' | 'delete';
+  | 'rotate'
+  | 'filter'
+  | 'copy'
+  | 'editionBrillante'
+  | 'editionLegendaire'
+  | 'removeEdition'
+  | 'delete';
 
 interface BubbleDef {
   id: BubbleAction;
@@ -29,6 +35,14 @@ const ACTIONS: readonly BubbleDef[] = [
     icon: ['M20 11a8 8 0 1 1-2.6-5.9', 'M20 4v5h-5'],
     run: (tools) => tools.rotate(1),
     shown: (tools) => tools.canRotate,
+  },
+  {
+    // Trieur (docs/objets/sorter.md): opens the filter dialog (`SelectionBubble.onFilter`).
+    id: 'filter',
+    label: 'act.filter',
+    icon: ['M4 5h16l-6 7v6l-4 2v-8z'],
+    run: () => undefined,
+    shown: (tools) => tools.canFilterSelection,
   },
   {
     id: 'copy',
@@ -107,6 +121,8 @@ export class SelectionBubble {
   /** Lowest y the bubble may reach (top of the bars at the bottom), measured on show. */
   private floor = 0;
   private pos = '';
+  /** The Filter button was pressed on the selected Trieur (its building id). */
+  onFilter: ((id: number) => void) | null = null;
 
   constructor(
     root: HTMLElement,
@@ -129,7 +145,9 @@ export class SelectionBubble {
       if (def.className) btn.classList.add(def.className);
       btn.title = t(`${def.label}Title` as MessageKey);
       btn.addEventListener('click', (e) => {
-        def.run(tools);
+        const selected = tools.selectedBuilding;
+        if (def.id === 'filter' && selected) this.onFilter?.(selected.id);
+        else def.run(tools);
         // Mouse clicks give the keyboard back to the game; keyboard users keep their place.
         if (e.detail > 0) btn.blur();
       });

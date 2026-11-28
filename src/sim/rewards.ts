@@ -84,6 +84,9 @@ export function applyCard(state: GameState, card: OfferCard): number | undefined
     case 'meta':
       // Read from the picks by `offerSize` (Éventail adds a card to the next offers).
       break;
+    case 'filter':
+      // Read from the picks by `ownedFilterModes` (sim/sorter.ts).
+      break;
   }
   syncUpgradeRequirements(state);
   return value;

@@ -51,6 +51,8 @@ export const BUILDING_COLORS = {
   exponent: '#9a832a',
   storage: '#8a8f86',
   bridge: '#4f6f8f',
+  /** Trieur (docs/objets/sorter.md): slate blue chalk. */
+  sorter: '#4a6588',
   /** Concaténateur (docs/objets/concat.md): teal chalk. */
   concat: '#2f8a86',
 } as const;

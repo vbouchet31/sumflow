@@ -1,5 +1,6 @@
 import type { BuildingType } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
+import type { SorterFilter } from '../config/sorter';
 import type { Dir, Rot } from '../core/grid';
 
 /**
@@ -22,6 +23,8 @@ export interface BuildingSnap {
   edition: SpecialEdition | null;
   /** The edition comes from an edition card (false for none or a native edition). */
   editionApplied: boolean;
+  /** Trieur filter (docs/objets/sorter.md): changing it is undoable. Absent otherwise. */
+  filter?: SorterFilter;
 }
 
 export interface SlotChange<T> {

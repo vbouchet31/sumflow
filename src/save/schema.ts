@@ -1,6 +1,7 @@
 import type { Feature, PlaceableType, Track } from '../config/balance';
 import { TRACKS } from '../config/balance';
 import { type BuildingType, isSpecial, SPECIAL_TYPES } from '../config/buildings';
+import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
 import {
   CARDS,
   type Edition,
@@ -71,6 +72,8 @@ export interface SavedBuilding {
   edition?: SpecialEdition;
   /** Present (true) only for an edition applied from a card. */
   editionApplied?: boolean;
+  /** Trieur only (docs/objets/sorter.md). */
+  filter?: SorterFilter;
 }
 
 export interface SavedRequirement {
@@ -210,6 +213,7 @@ const PLACEABLE: readonly PlaceableType[] = [
   'exponent',
   'storage',
   'bridge',
+  'sorter',
 ];
 const FEATURES: readonly Feature[] = ['upgrades', 'priorities'];
 const BUILDING_TYPES: readonly BuildingType[] = [
@@ -221,6 +225,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'divider',
   'exponent',
   'storage',
+  'sorter',
   ...SPECIAL_TYPES,
 ];
 
@@ -290,11 +295,30 @@ function requirement(v: unknown, path: string): SavedRequirement {
   };
 }
 
-function perTrack<T>(v: unknown, path: string, f: (x: unknown, p: string) => T): Record<Track, T> {
+/**
+ * One value per track. A track added after version 3 (`sorter`) may be missing from older
+ * saves: it then reads as `missing` (level 1, nothing generated yet).
+ */
+function perTrack<T>(
+  v: unknown,
+  path: string,
+  f: (x: unknown, p: string) => T,
+  missing: unknown,
+): Record<Track, T> {
   const o = obj(v, path);
   const out = {} as Record<Track, T>;
-  for (const tr of TRACKS) out[tr] = f(o[tr], `${path}.${tr}`);
+  for (const tr of TRACKS) {
+    const x = tr === 'sorter' && o[tr] === undefined ? missing : o[tr];
+    out[tr] = f(x, `${path}.${tr}`);
+  }
   return out;
+}
+
+/** A Trieur filter: a known mode and its value in range (docs/objets/sorter.md). */
+function sorterFilter(v: unknown, path: string): SorterFilter {
+  const o = obj(v, path);
+  const mode = oneOf(o['mode'], FILTER_MODES, `${path}.mode`);
+  return { mode, n: int(o['n'], `${path}.n`, filterMin(mode), 2 ** 31 - 1) };
 }
 
 function lane(v: unknown, path: string): SavedLane | null {
@@ -343,6 +367,10 @@ function building(v: unknown, path: string): SavedBuilding {
     }
   } else if (o['editionApplied'] !== undefined) {
     fail(`${path}.editionApplied`);
+  }
+  if (o['filter'] !== undefined) {
+    if (b.type !== 'sorter') fail(`${path}.filter`);
+    b.filter = sorterFilter(o['filter'], `${path}.filter`);
   }
   return b;
 }
@@ -397,6 +425,9 @@ function clip(v: unknown, path: string): Clip {
         ...(b['edition'] === undefined
           ? {}
           : { edition: clipEdition(b['edition'], b['type'], `${p}.edition`) }),
+        ...(b['filter'] === undefined
+          ? {}
+          : { filter: clipFilter(b['filter'], b['type'], `${p}.filter`) }),
       };
     }),
   };
@@ -407,6 +438,12 @@ function clipEdition(v: unknown, type: unknown, path: string): SpecialEdition {
   const e = oneOf(v, SPECIAL_EDITIONS, path);
   if (typeof type !== 'string' || !isSpecial(type)) fail(path);
   return e;
+}
+
+/** Filter of a Trieur in a clip: refused on any other building. */
+function clipFilter(v: unknown, type: unknown, path: string): SorterFilter {
+  if (type !== 'sorter') fail(path);
+  return sorterFilter(v, path);
 }
 
 function pendingOffer(v: unknown, path: string): { level: number; palier: number } {
@@ -465,12 +502,18 @@ export function validateSave(raw: unknown): SaveData {
     unlockedFeatures: arr(o['unlockedFeatures'], '$.unlockedFeatures').map((x, i) =>
       oneOf(x, FEATURES, `$.unlockedFeatures[${i}]`),
     ),
-    upgrades: perTrack(o['upgrades'], '$.upgrades', (x, p) => int(x, p, 1)),
-    upgradeSeqs: perTrack(o['upgradeSeqs'], '$.upgradeSeqs', (x, p) =>
-      arr(x, p).map((v, i) => int(v, `${p}[${i}]`)),
+    upgrades: perTrack(o['upgrades'], '$.upgrades', (x, p) => int(x, p, 1), 1),
+    upgradeSeqs: perTrack(
+      o['upgradeSeqs'],
+      '$.upgradeSeqs',
+      (x, p) => arr(x, p).map((v, i) => int(v, `${p}[${i}]`)),
+      [],
     ),
-    upgradeReqs: perTrack(o['upgradeReqs'], '$.upgradeReqs', (x, p) =>
-      arr(x, p).map((v, i) => requirement(v, `${p}[${i}]`)),
+    upgradeReqs: perTrack(
+      o['upgradeReqs'],
+      '$.upgradeReqs',
+      (x, p) => arr(x, p).map((v, i) => requirement(v, `${p}[${i}]`)),
+      [],
     ),
     autoBuyUpgrades: bool(o['autoBuyUpgrades'], '$.autoBuyUpgrades'),
     totalDelivered: int(o['totalDelivered'], '$.totalDelivered', 0),

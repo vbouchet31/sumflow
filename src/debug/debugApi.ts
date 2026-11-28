@@ -1,3 +1,4 @@
+import type { SorterFilter } from '../config/sorter';
 import { clearArea, demolishArea, selectionRect } from '../build/area';
 import { applyBeltPlan, computeLPath, planBeltPath } from '../build/beltPath';
 import { applyPaste, planPaste, transformClip } from '../build/clipboard';
@@ -143,6 +144,8 @@ export interface DebugApi {
     x: number,
     y: number,
   ) => { id: number; edition: SpecialEdition | null; applied: boolean } | null;
+  /** Filter of the Trieur covering (x, y), or null (docs/objets/sorter.md). */
+  filterAt: (x: number, y: number) => SorterFilter | null;
   /** Apply a free edition card on building `id` (undoable, like the Edition tool). */
   applyEdition: (id: number, edition: SpecialEdition) => boolean;
   /** Take the applied edition of building `id` back (undoable). */
@@ -269,6 +272,10 @@ export function installDebugApi(ctx: DebugContext): void {
       const b = world.buildingAt(x, y);
       if (!b) return null;
       return { id: b.id, edition: b.edition ?? null, applied: b.editionApplied === true };
+    },
+    filterAt: (x, y) => {
+      const b = world.buildingAt(x, y);
+      return b?.type === 'sorter' && b.filter ? { ...b.filter } : null;
     },
     applyEdition: (id, edition) => {
       const b = world.state.buildings.get(id);

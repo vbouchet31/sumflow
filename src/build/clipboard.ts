@@ -1,5 +1,6 @@
 import { BUILDINGS, isSpecial } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
+import type { SorterFilter } from '../config/sorter';
 import { EDIT } from '../config/balance';
 import {
   type Dir,
@@ -16,7 +17,7 @@ import type { Clip, ClipBuilding } from '../sim/clip';
 import { axisOf, buildingSize, footprintTiles } from '../sim/entities';
 import { canPlaceType, freeSpecials, nativeEdition, specialKey } from '../sim/inventory';
 import { isBuildingUnlocked } from '../sim/state';
-import { singleOutput, type World } from '../sim/world';
+import { type PlaceExtra, singleOutput, type World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
 import { buildingsInArea, type Rect, tilesInArea } from './area';
 
@@ -84,6 +85,7 @@ export function copyArea(world: World, r: Rect): Clip | null {
     };
     const native = nativeEdition(b);
     if (isSpecial(b.type) && native !== 'base') entry.edition = native;
+    if (b.filter) entry.filter = { ...b.filter };
     clip.buildings.push(entry);
   }
   return clip;
@@ -140,6 +142,7 @@ export function transformClip(clip: Clip, rot: number, mirror: boolean): Clip {
           : null,
       };
       if (b.edition) out.edition = b.edition;
+      if (b.filter) out.filter = b.filter;
       return out;
     }),
   };
@@ -163,6 +166,8 @@ export interface PastePlan {
     value?: number;
     /** Native edition of a special building (absent = base). */
     edition?: SpecialEdition;
+    /** Filter of a Trieur. */
+    filter?: SorterFilter;
   }[];
 }
 
@@ -231,6 +236,7 @@ export function planPaste(
     };
     if (value !== undefined) entry.value = value;
     if (b.edition) entry.edition = b.edition;
+    if (b.filter) entry.filter = b.filter;
     plan.buildings.push(entry);
   }
   for (const b of clip.belts) {
@@ -253,9 +259,8 @@ export function applyPaste(world: World, plan: PastePlan): number {
   for (const b of plan.buildings) {
     // Re-check: an earlier copy of a row may now be in the way.
     if (!b.ok || !world.isFootprintFree(b.type, b.x, b.y, b.rot, b.mirror)) continue;
-    const extra: { extractValue?: number; mirror?: boolean; native?: SpecialEdition } = {
-      mirror: b.mirror,
-    };
+    const extra: PlaceExtra = { mirror: b.mirror };
+    if (b.filter) extra.filter = { ...b.filter };
     if (b.type === 'extractor') {
       if (b.value === undefined) continue;
       extra.extractValue = b.value;

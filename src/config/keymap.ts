@@ -50,6 +50,8 @@ export const TOOL_CODES = {
    * Only one special type exists (the Concaténateur); a second one would need a key of its own.
    */
   Digit0: 'concat',
+  /** Trieur (docs/objets/sorter.md): a letter, every digit is taken. */
+  KeyT: 'sorter',
 } as const;
 
 /** Keys by event.key. */

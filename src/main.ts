@@ -37,6 +37,8 @@ import { TRACKS } from './config/balance';
 import { isTrackUnlocked, isUpgradeReady } from './sim/upgrades';
 import { StatusBar } from './ui/statusBar';
 import { MarkerEditor } from './ui/markerEditor';
+import { FilterEditor } from './ui/filterEditor';
+import { DEFAULT_SORTER_FILTER, ownedFilterModes } from './sim/sorter';
 import { ToolActions } from './ui/toolActions';
 import { SelectionBubble } from './ui/selectionBubble';
 import { describeTile, Tooltip } from './ui/tooltip';
@@ -225,6 +227,20 @@ async function bootstrap(): Promise<void> {
     }
   });
   markerEditor = new MarkerEditor(uiRoot);
+  // Trieur (docs/objets/sorter.md): its bubble button opens the filter dialog.
+  const filterEditor = new FilterEditor(uiRoot);
+  selectionBubble.onFilter = (id) => {
+    const b = state.buildings.get(id);
+    if (b?.type !== 'sorter') return;
+    filterEditor.open(
+      b.filter ?? DEFAULT_SORTER_FILTER,
+      ownedFilterModes(state),
+      state.levelRequirement?.value ?? 1,
+      (filter) => {
+        if (filter) tools.setSorterFilter(id, filter.mode, filter.n);
+      },
+    );
+  };
   const tutorial = new TutorialCard(uiRoot);
   // Demos show a finger or a mouse arrow, after the pointer the player last used.
   let lastPointer: string | null = null;
@@ -252,7 +268,7 @@ async function bootstrap(): Promise<void> {
   const showPendingTip = (): void => {
     if (!autoTutorials || tutorial.isOpen || menu.isOpen || endScreen.isOpen) return;
     if (offerScreen.isOpen) return;
-    if (markerEditor?.isOpen) return;
+    if (markerEditor?.isOpen || filterEditor.isOpen) return;
     const pending = pendingTips(state);
     const tip = pending[0];
     if (!tip) {
@@ -309,7 +325,12 @@ async function bootstrap(): Promise<void> {
     canOpenOffer({
       newest: newestOffer(),
       minimized: minimizedLevel,
-      modal: menu.isOpen || tutorial.isOpen || endScreen.isOpen || (markerEditor?.isOpen ?? false),
+      modal:
+        menu.isOpen ||
+        tutorial.isOpen ||
+        endScreen.isOpen ||
+        (markerEditor?.isOpen ?? false) ||
+        filterEditor.isOpen,
       gesture: pointer.pressed || tools.gesturing,
       catchingUp: loop.catchUpProgress !== null,
       tipPending: autoTutorials && pendingTips(state).length > 0,
@@ -525,7 +546,8 @@ async function bootstrap(): Promise<void> {
       endScreen.isOpen ||
       tutorial.isOpen ||
       offerScreen.isOpen ||
-      (markerEditor?.isOpen ?? false),
+      (markerEditor?.isOpen ?? false) ||
+      filterEditor.isOpen,
   );
   /** A press without a tool that starts and ends on the hub reopens a waiting offer. */
   let hubPress = false;

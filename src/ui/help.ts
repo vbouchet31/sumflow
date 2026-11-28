@@ -4,6 +4,7 @@ import type { MessageKey } from '../i18n';
 import { type CardArt, cardArt } from '../render/cardArt';
 import { offerSize } from '../sim/offers';
 import { offerContext } from '../sim/rewards';
+import { ownedFilterModes } from '../sim/sorter';
 import { isBuildingUnlocked, isFeatureUnlocked, type GameState } from '../sim/state';
 import type { DemoId } from '../tutorial/scenes';
 
@@ -137,6 +138,31 @@ export const HELP_TIPS: readonly HelpTip[] = [
     demo: 'storage',
     icon: '▦',
     when: (s) => isBuildingUnlocked(s, 'storage'),
+  },
+  {
+    // Trieur (docs/objets/sorter.md), then its filter cards.
+    id: 'sorter',
+    title: 'tool.sorter',
+    text: 'help.sorter',
+    icon: '⑂',
+    art: () => cardArt('building:sorter', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'sorter'),
+  },
+  {
+    id: 'sorter.compare',
+    title: 'card.sorterCompare.title',
+    text: 'help.sorter.compare',
+    icon: '>',
+    art: () => cardArt('filter:gt', 'base'),
+    when: (s) => ownedFilterModes(s).includes('gt'),
+  },
+  {
+    id: 'sorter.multiple',
+    title: 'card.sorterMultiple.title',
+    text: 'help.sorter.multiple',
+    icon: '÷',
+    art: () => cardArt('filter:mul', 'base'),
+    when: (s) => ownedFilterModes(s).includes('mul'),
   },
   {
     id: 'concat',

@@ -132,6 +132,9 @@ export const UNMODELED: Readonly<Record<string, string>> = {
   storage: 'un stockage ne calcule rien',
   eventail: 'la carte d’offre en plus ne change aucun coût',
   'eventail-2': 'la carte d’offre en plus ne change aucun coût',
+  sorter: 'le modèle ne simule ni tapis mélangés ni boucles : un Trieur ne change aucun coût',
+  'sorter-compare': 'un filtre de Trieur ne change aucun coût dans le modèle',
+  'sorter-multiple': 'un filtre de Trieur ne change aucun coût dans le modèle',
 };
 
 /**
@@ -154,7 +157,12 @@ export const CRITERIA_OVERRIDES: Readonly<
  * Benchmark level of an object (criterion 3), from its sheet. Without one: the level whose
  * natural reward is the card (LEVEL_TABLE), else `DEFAULT_BENCHMARK`.
  */
-export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {};
+export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
+  // Trieur (docs/objets/sorter.md): seen early, its filters later.
+  sorter: 12,
+  'sorter-compare': 18,
+  'sorter-multiple': 22,
+};
 export const DEFAULT_BENCHMARK = 15;
 
 /** Index comparisons ignore differences below this (floating point noise). */

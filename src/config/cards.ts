@@ -5,6 +5,7 @@
 import type { MessageKey } from '../i18n';
 import type { Feature, PlaceableType } from './balance';
 import type { BuildingType, SpecialType } from './buildings';
+import type { FilterMode } from './sorter';
 
 export type { SpecialType } from './buildings';
 
@@ -41,7 +42,9 @@ export type CardEffect =
   | { kind: 'special'; building: SpecialType; count: number }
   | { kind: 'edition'; edition: SpecialEdition }
   | { kind: 'passive'; id: PassiveId }
-  | { kind: 'meta'; id: MetaId };
+  | { kind: 'meta'; id: MetaId }
+  /** Filters added to every Trieur (docs/objets/sorter.md). */
+  | { kind: 'filter'; modes: readonly FilterMode[] };
 
 export interface CardDef {
   id: string;
@@ -127,6 +130,7 @@ export const EDITION_EFFECTS: Partial<
   exponent: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
+  sorter: operatorEdition,
   concat: operatorEdition,
 };
 
@@ -311,6 +315,47 @@ export const CARDS: readonly CardDef[] = [
     icon: 'special:concat',
     title: 'card.concat.title',
     text: 'card.concat.text',
+  },
+  {
+    // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter.
+    id: 'sorter',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'sorter' },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 8,
+    maxPicks: 1,
+    weight: flat(6),
+    pity: 4,
+    tip: 'sorter',
+    icon: 'building:sorter',
+    title: 'card.sorter.title',
+    text: 'card.sorter.text',
+  },
+  {
+    id: 'sorter-compare',
+    drawable: true,
+    effect: { kind: 'filter', modes: ['gt', 'lt'] },
+    requires: [{ card: 'sorter' }],
+    minLevel: 12,
+    maxPicks: 1,
+    weight: flat(5),
+    tip: 'sorter.compare',
+    icon: 'filter:gt',
+    title: 'card.sorterCompare.title',
+    text: 'card.sorterCompare.text',
+  },
+  {
+    id: 'sorter-multiple',
+    drawable: true,
+    effect: { kind: 'filter', modes: ['mul'] },
+    requires: [{ card: 'sorter' }],
+    minLevel: 16,
+    maxPicks: 1,
+    weight: flat(4),
+    tip: 'sorter.multiple',
+    icon: 'filter:mul',
+    title: 'card.sorterMultiple.title',
+    text: 'card.sorterMultiple.text',
   },
   {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.

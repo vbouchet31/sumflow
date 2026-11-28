@@ -1365,11 +1365,13 @@ body::after {
   }
 }
 
-.marker-overlay {
+.marker-overlay,
+.filter-overlay {
   background: color-mix(in srgb, var(--overlay) 45%, transparent);
 }
 
-.marker-card {
+.marker-card,
+.filter-card {
   display: grid;
   gap: 12px;
   width: min(360px, calc(100vw - 32px));
@@ -1383,12 +1385,14 @@ body::after {
     0 8px 24px rgb(0 0 0 / 45%);
 }
 
-.marker-card h2 {
+.marker-card h2,
+.filter-card h2 {
   margin: 0;
   font: 700 16px var(--font-ui);
 }
 
-.marker-input {
+.marker-input,
+.filter-input {
   width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--chalk-line-strong);
@@ -1399,15 +1403,68 @@ body::after {
 }
 
 .marker-input:focus-visible,
+.filter-input:focus-visible,
 .secondary-btn:focus-visible {
   outline: 2px solid var(--chalk-yellow);
   outline-offset: 1px;
 }
 
-.marker-actions {
+.marker-actions,
+.filter-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+
+/* Filter of a Trieur (docs/objets/sorter.md): mode buttons, then the number with − and +. */
+.filter-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.filter-mode {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.filter-mode b {
+  min-width: 1.2em;
+  font: 700 20px var(--font-num);
+}
+
+.filter-mode.active {
+  border-color: var(--chalk-yellow);
+  background: var(--chalk-yellow-bg);
+  color: var(--chalk-yellow);
+}
+
+.filter-value {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  gap: 8px;
+}
+
+.filter-step {
+  min-height: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.filter-input {
+  text-align: center;
+  font-size: 20px;
+}
+
+.filter-actions {
+  flex-wrap: wrap;
+}
+
+.filter-target {
+  margin-right: auto;
 }
 
 .secondary-btn {
@@ -1983,7 +2040,8 @@ body::after {
 }
 
 /* Little height: the marker editor goes to the very top, on one line. */
-.ui-compact .marker-overlay {
+.ui-compact .marker-overlay,
+.ui-compact .filter-overlay {
   place-items: start center;
   padding-top: calc(var(--edge-t) + 4px);
 }

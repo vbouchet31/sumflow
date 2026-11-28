@@ -1,6 +1,7 @@
 import { stepBelts } from './belts';
 import { stepExtractors } from './extractor';
 import { stepOperators, stepOutputs } from './operators';
+import { stepSorters } from './sorter';
 import { stepStorages } from './storage';
 import type { World } from './world';
 
@@ -15,6 +16,7 @@ export function tick(world: World): void {
   stepBelts(world);
   stepOutputs(world);
   stepOperators(world);
+  stepSorters(world);
   stepStorages(world);
 }
 

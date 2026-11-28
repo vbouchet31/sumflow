@@ -1,5 +1,6 @@
 import { isSpecial, type SpecialType } from '../config/buildings';
 import type { Edition, SpecialEdition } from '../config/cards';
+import { type FilterMode, makeFilter, type SorterFilter } from '../config/sorter';
 import { type Dir, key, normalizeRot, type Rot, rotateDir } from '../core/grid';
 import type { Clip } from '../sim/clip';
 import {
@@ -22,6 +23,7 @@ import {
   specialStock,
 } from '../sim/inventory';
 import { togglePriorityAt } from '../sim/priority';
+import { ownedFilterModes } from '../sim/sorter';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
 import { singleOutput, type World } from '../sim/world';
 import { clearArea, demolishArea, type Rect, rectSize, selectionRect } from './area';
@@ -173,6 +175,11 @@ export class ToolController {
   private variant: SpecialEdition = 'brillante';
   /** Special building tools: the native edition placed by each (PLAN-recompenses §4.5). */
   private readonly specialVariants: Partial<Record<SpecialType, Edition>> = {};
+  /**
+   * Filter of the last Trieur set or placed (docs/objets/sorter.md): a new Trieur takes it.
+   * Null until then: the first one filters « = target of the level ».
+   */
+  private lastSorterFilter: SorterFilter | null = null;
   private hover: { x: number; y: number } | null = null;
   private selected: Selection | null = null;
   /** Zone selected with the `select` tool (kept until a new drag, a click or another tool). */
@@ -865,6 +872,7 @@ export class ToolController {
         for (const p of plans) {
           // Re-check: an earlier copy of the row may now occupy the spot.
           if (p.ok && this.world.isFootprintFree(p.type, p.x, p.y, p.rot)) {
+            if (p.type === 'sorter') p.filter = this.nextSorterFilter();
             if (applyBuildingPlan(this.world, p)) n++;
           }
         }
@@ -873,6 +881,32 @@ export class ToolController {
       if (placed > 0) this.built();
       else this.events.onError?.();
     }
+  }
+
+  /** The selection is a Trieur whose filter can be set (bubble button). */
+  get canFilterSelection(): boolean {
+    return this.tool === 'none' && this.selectedBuilding?.type === 'sorter';
+  }
+
+  /** Filter a new Trieur is placed with: the last one used, else « = target of the level ». */
+  nextSorterFilter(): SorterFilter {
+    if (this.lastSorterFilter) return { ...this.lastSorterFilter };
+    return makeFilter('eq', this.world.state.levelRequirement?.value ?? 1);
+  }
+
+  /**
+   * Set the filter of a Trieur (undoable) and remember it for the next one. Only a mode
+   * the player owns is accepted. Returns false when nothing changed.
+   */
+  setSorterFilter(id: number, mode: FilterMode, n: number): boolean {
+    const b = this.world.state.buildings.get(id);
+    if (b?.type !== 'sorter' || !ownedFilterModes(this.world.state).includes(mode)) return false;
+    const filter = makeFilter(mode, n);
+    this.lastSorterFilter = filter;
+    if (b.filter?.mode === filter.mode && b.filter.n === filter.n) return false;
+    this.history.run(() => this.world.setSorterFilter(b, filter));
+    this.notify();
+    return true;
   }
 
   private applyArea(tool: AreaTool, drag: Drag | null): void {

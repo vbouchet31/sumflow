@@ -11,6 +11,15 @@
       "weightScale": 1,
       "speed": 1
     },
+    "sorter": {
+      "weightScale": 1
+    },
+    "sorter-compare": {
+      "weightScale": 1
+    },
+    "sorter-multiple": {
+      "weightScale": 1
+    },
     "eventail": {
       "weightScale": 1
     },

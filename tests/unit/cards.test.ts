@@ -38,6 +38,9 @@ describe('card catalogue', () => {
       'edition-brillante': [],
       'edition-legendaire': [],
       concat: [{ building: 'multiplier' }],
+      sorter: [{ building: 'multiplier' }],
+      'sorter-compare': [{ card: 'sorter' }],
+      'sorter-multiple': [{ card: 'sorter' }],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -64,6 +67,16 @@ describe('card catalogue', () => {
     expect(card('eventail-2')).toMatchObject({ minLevel: 12, maxPicks: 1, pity: 4 });
     expect(card('eventail-2').effect).toEqual(card('eventail').effect);
     expect(card('concat').placeholder).toBeUndefined();
+    // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
+    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 4 });
+    expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });
+    expect(at('sorter', 30)).toBe(6);
+    expect(card('sorter-compare')).toMatchObject({ minLevel: 12, maxPicks: 1 });
+    expect(card('sorter-compare').effect).toEqual({ kind: 'filter', modes: ['gt', 'lt'] });
+    expect(at('sorter-compare', 30)).toBe(5);
+    expect(card('sorter-multiple')).toMatchObject({ minLevel: 16, maxPicks: 1 });
+    expect(card('sorter-multiple').effect).toEqual({ kind: 'filter', modes: ['mul'] });
+    expect(at('sorter-multiple', 30)).toBe(4);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });
@@ -71,7 +84,7 @@ describe('card catalogue', () => {
   it('has every card kind and texts in every locale', () => {
     const kinds = new Set(CARDS.map((c) => c.effect.kind));
     expect([...kinds].sort()).toEqual(
-      ['edition', 'feature', 'meta', 'special', 'unlock', 'value'].sort(),
+      ['edition', 'feature', 'filter', 'meta', 'special', 'unlock', 'value'].sort(),
     );
     for (const c of CARDS) {
       for (const messages of Object.values(MESSAGES)) {

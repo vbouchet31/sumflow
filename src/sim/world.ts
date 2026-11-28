@@ -1,4 +1,5 @@
 import { BUILDINGS, type BuildingType, isSpecial, operationOf } from '../config/buildings';
+import type { SorterFilter } from '../config/sorter';
 import {
   EDITION_RULES,
   type EditionRules,
@@ -25,6 +26,7 @@ import {
   portKey,
 } from './entities';
 import { type BuildingSnap, type Change, sameSnap, type TileSnap } from './journal';
+import { DEFAULT_SORTER_FILTER } from './sorter';
 import {
   appliedEdition,
   freeEditionCards,
@@ -81,6 +83,16 @@ export function singleOutput(b: Belt): Dir | null {
  * buckets, belt order). All mutations go through this class so indexes stay in sync.
  * No DOM, no rendering (PLAN §13.2).
  */
+/** What a new building carries besides its type and place. */
+export interface PlaceExtra {
+  extractValue?: number;
+  mirror?: boolean;
+  /** Native edition of a special building. */
+  native?: SpecialEdition;
+  /** Filter of a Trieur (docs/objets/sorter.md); absent = `DEFAULT_SORTER_FILTER`. */
+  filter?: SorterFilter;
+}
+
 export class World {
   readonly events = new EventBus<SimEvents>();
   /** Tile key → building id. */
@@ -283,6 +295,7 @@ export class World {
       extractValue: b.extractValue ?? null,
       edition: b.edition ?? null,
       editionApplied: b.editionApplied === true,
+      ...(b.filter ? { filter: { ...b.filter } } : {}),
     };
   }
 
@@ -321,6 +334,7 @@ export class World {
       if (cur) {
         cur.priority = target.priority;
         if (target.extractValue !== null) cur.extractValue = target.extractValue;
+        if (target.filter) cur.filter = { ...target.filter };
       } else if (this.canRestore(target)) {
         this.insertBuilding(this.makeBuilding(id, target), target.priority);
       }
@@ -421,6 +435,13 @@ export class World {
   setBuildingPriority(b: Building, portKey: number | null): void {
     this.noteBuilding(b.id);
     b.priority = portKey;
+  }
+
+  /** Set the filter of a Trieur (docs/objets/sorter.md), undoable. Items in it are kept. */
+  setSorterFilter(b: Building, filter: SorterFilter): void {
+    if (b.type !== 'sorter') return;
+    this.noteBuilding(b.id);
+    b.filter = { ...filter };
   }
 
   /** Create, edit (non-empty text) or delete (null or empty text) the marker of a tile. */
@@ -551,7 +572,7 @@ export class World {
     x: number,
     y: number,
     rot: Rot,
-    extra: { extractValue?: number; mirror?: boolean; native?: SpecialEdition } = {},
+    extra: PlaceExtra = {},
   ): Building {
     const b = this.makeBuilding(this.state.nextBuildingId, {
       type,
@@ -564,6 +585,7 @@ export class World {
       // The native edition of a special building, which never leaves it.
       edition: extra.native ?? null,
       editionApplied: false,
+      ...(extra.filter ? { filter: extra.filter } : {}),
     });
     return this.insertBuilding(b, null);
   }
@@ -590,6 +612,13 @@ export class World {
     if (s.type === 'storage') {
       b.storeValue = null;
       b.storeCount = 0;
+    }
+    if (s.type === 'sorter') {
+      b.inA = [];
+      b.outQ = [];
+      b.outR = [];
+      b.cycle = -1;
+      b.filter = s.filter ? { ...s.filter } : { ...DEFAULT_SORTER_FILTER };
     }
     if (isOperator(s.type)) {
       b.inA = [];
