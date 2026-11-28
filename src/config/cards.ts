@@ -294,12 +294,13 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.editionLegendaire.text',
   },
   {
-    // Concaténateur (docs/objets/concat.md).
+    // Concaténateur (docs/objets/concat.md). 3 copies at most (PLAN-paliers, P6).
     id: 'concat',
     drawable: true,
     effect: { kind: 'special', building: 'concat', count: 1 },
     requires: [{ building: 'multiplier' }],
     minLevel: 8,
+    maxPicks: 3,
     weight: [
       { level: 8, w: 2 },
       { level: 12, w: 5 },

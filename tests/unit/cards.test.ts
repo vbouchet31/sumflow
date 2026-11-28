@@ -53,7 +53,7 @@ describe('card catalogue', () => {
     expect(at('edition-brillante', 30)).toBe(6);
     expect(at('edition-legendaire', 30)).toBe(2);
     // Concaténateur (docs/objets/concat.md): from level 8, 2 → 5 → 5 → 3.
-    expect(card('concat')).toMatchObject({ drawable: true, minLevel: 8 });
+    expect(card('concat')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 3 });
     expect([8, 10, 12, 20, 25, 30, 60].map((L) => at('concat', L))).toEqual([
       2, 3.5, 5, 5, 4, 3, 3,
     ]);

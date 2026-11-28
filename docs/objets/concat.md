@@ -19,7 +19,7 @@
 | Genre                     | `special` (décidé, Q1)                                                                                        |
 | Emplacement               | Atelier (décidé, Q3)                                                                                          |
 | Exemplaires par carte     | 1 (décidé, Q2)                                                                                                |
-| Carte unique (`maxPicks`) | non, reprise possible                                                                                         |
+| Carte unique (`maxPicks`) | non : 3 exemplaires au plus (`maxPicks: 3`, décidé avec les paliers)                                          |
 | Prérequis                 | × débloquée (`requires: [{ building: 'multiplier' }]`)                                                        |
 | Niveau minimum            | 8 (décidé, Q10)                                                                                               |
 | Courbe de poids de départ | `[(8, 2), (12, 5), (20, 5), (30, 3)]` (décidé, Q10). Repères : valeur 20, déblocage ≤ 20, Édition brillante 3 |
@@ -55,10 +55,11 @@ Aucun (les 3 critères standard, niveau repère 15).
 
 ## 7. Historique des simulations
 
-| Date       | Commande                 | Verdict (1 / 2 / 3)                                         | Valeurs                        | Remarque                                                                              |
-| ---------- | ------------------------ | ----------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------- |
-| 2026-11-25 | `npm run sim`            | ✓ 100 % / ✓ 89 % / ✓ 75 %                                   | `weightScale` = 1, `speed` = 1 | indice après prise 0,97 (`once`), 0,90 (`object`) ; 1re offre au niveau 12 en médiane |
-| 2026-11-25 | `npm run tune -- concat` | réglage ✓ / ✓ / ✓ 75 % ; contrôle ✓ 100 % / ✓ 86 % / ✓ 75 % | inchangées (1 et 1)            | les valeurs de départ respectent déjà les critères : rien à appliquer                 |
+| Date       | Commande                                   | Verdict (1 / 2 / 3)                                         | Valeurs                                        | Remarque                                                                                                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-11-25 | `npm run sim`                              | ✓ 100 % / ✓ 89 % / ✓ 75 %                                   | `weightScale` = 1, `speed` = 1                 | indice après prise 0,97 (`once`), 0,90 (`object`) ; 1re offre au niveau 12 en médiane                                                                                                                                                                                                      |
+| 2026-11-25 | `npm run tune -- concat`                   | réglage ✓ / ✓ / ✓ 75 % ; contrôle ✓ 100 % / ✓ 86 % / ✓ 75 % | inchangées (1 et 1)                            | les valeurs de départ respectent déjà les critères : rien à appliquer                                                                                                                                                                                                                      |
+| 2026-11-28 | `npm run sim -- --object concat` (paliers) | ✓ 100 % / ✓ 98 % / ✗ 100 % / n/a                            | `weightScale` = 1, `speed` = 1, `maxPicks` = 3 | avec les paliers et sans limite : critère 1 ✗ (indice 0,41 avec `object`) ; `npm run tune` proposait `weightScale` = 0,2 ; l'auteur choisit 3 exemplaires au plus : indice 0,88 à 0,94 avec `object` ; critère 3 hors d'atteinte pour tous les objets (voir `docs/paliers-equilibrage.md`) |
 
 ## 8. Décisions
 
@@ -79,6 +80,8 @@ Constat à l'origine du mélange (2026-11-25, lecture de `src/simtools/config.ts
 
 - 2026-11-25, **code** : l'Additionneur ancien (objet factice) est retiré, sans reprise des sauvegardes qui en contiennent (elles sont refusées au chargement : nouvelle partie, l'ancienne gardée à part). Conséquence mesurée : l'Atelier s'allège et l'Édition brillante passe de 73 % à 92 % de visibilité avant le niveau 15 (graines 1 à 60) ; le régleur propose `weightScale` = 0,3 pour elle (68 à 72 %), appliqué après accord de l'auteur ; `npm run sim` : les 4 objets jugés passent les critères (Concaténateur ✓ 100 % / ✓ 88 % / ✓ 77 %).
 - 2026-11-25, **mélange, mise en œuvre** : la recette qui passe par la ligne est cherchée avec la ligne au prix de 2 fois l'opération ordinaire la moins chère (`LINE_SEARCH_SCALES`), puis mélangée au prix réel. Les essais avec 0,5, 1 et 2 donnent les mêmes verdicts que 2 seul, trois fois plus lentement. Simulation complète : 37 s (environ 35 s avant).
+
+- 2026-11-28, **paliers** (`PLAN-paliers.md`) : les offres reviennent à chaque palier, et le Concaténateur pouvait se cumuler sans fin (indice environ 0,41 en le prenant à chaque fois). Deux pistes simulées : poids × 0,2 (proposé par le régleur) ou 3 exemplaires au plus. **Choix de l'auteur : `maxPicks: 3`**, qui plafonne le cumul sans rendre l'objet rare. Le critère 4 (pas envahissant) ne s'applique plus (nombre de prises limité).
 
 ## 9. Retours de parties de test
 

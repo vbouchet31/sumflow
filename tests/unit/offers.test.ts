@@ -175,6 +175,9 @@ describe('availability (PLAN-paliers §3.4)', () => {
     };
     expect(isAvailable(concat, ctxAt(7, withMult))).toBe(false);
     expect(isAvailable(concat, ctxAt(8, withMult))).toBe(true);
+    // 3 copies at most (PLAN-paliers, P6): the cumul has a ceiling.
+    expect(isAvailable(concat, ctxAt(20, { ...withMult, picks: { concat: 2 } }))).toBe(true);
+    expect(isAvailable(concat, ctxAt(20, { ...withMult, picks: { concat: 3 } }))).toBe(false);
   });
 
   it('Éventail I from level 6, Éventail II after it from level 12, each once', () => {
