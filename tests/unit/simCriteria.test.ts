@@ -239,6 +239,7 @@ describe('criteria', () => {
       'sorter',
       'sorter-compare',
       'sorter-multiple',
+      'satellite',
       'eventail',
       'eventail-2',
     ]);

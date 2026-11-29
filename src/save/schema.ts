@@ -214,6 +214,7 @@ const PLACEABLE: readonly PlaceableType[] = [
   'storage',
   'bridge',
   'sorter',
+  'satellite',
 ];
 const FEATURES: readonly Feature[] = ['upgrades', 'priorities'];
 const BUILDING_TYPES: readonly BuildingType[] = [
@@ -226,6 +227,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'exponent',
   'storage',
   'sorter',
+  'satellite',
   ...SPECIAL_TYPES,
 ];
 

@@ -52,6 +52,8 @@ export const TOOL_CODES = {
   Digit0: 'concat',
   /** Trieur (docs/objets/sorter.md): a letter, every digit is taken. */
   KeyT: 'sorter',
+  /** Hub satellite (docs/objets/satellite.md): H is taken by « home ». */
+  KeyJ: 'satellite',
 } as const;
 
 /** Keys by event.key. */

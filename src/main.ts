@@ -552,7 +552,8 @@ async function bootstrap(): Promise<void> {
   /** A press without a tool that starts and ends on the hub reopens a waiting offer. */
   let hubPress = false;
   const onHub = (x: number, y: number): boolean =>
-    x >= HUB.x && x < HUB.x + HUB.size && y >= HUB.y && y < HUB.y + HUB.size;
+    (x >= HUB.x && x < HUB.x + HUB.size && y >= HUB.y && y < HUB.y + HUB.size) ||
+    world.buildingAt(x, y)?.type === 'satellite';
   const pointer = new PointerInput(canvas, camera, {
     onDown: (x, y, mods) => {
       hubPress = tools.tool === 'none' && onHub(x, y);

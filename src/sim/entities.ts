@@ -144,10 +144,10 @@ export function isOperator(type: string): type is OperatorType {
 }
 
 /** Buildings placed freely with the generic tool (centred ghost, rows by dragging). */
-export type FreeBuildingType = OperatorType | 'storage' | 'sorter';
+export type FreeBuildingType = OperatorType | 'storage' | 'sorter' | 'satellite';
 
 export function isFreeBuilding(type: string): type is FreeBuildingType {
-  return type === 'storage' || type === 'sorter' || isOperator(type);
+  return type === 'storage' || type === 'sorter' || type === 'satellite' || isOperator(type);
 }
 
 export type PortKind = 'A' | 'B' | 'O' | 'Q' | 'R' | 'in' | 'out' | 'dynamic';

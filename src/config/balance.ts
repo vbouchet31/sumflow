@@ -12,7 +12,8 @@ export type PlaceableType =
   | 'exponent'
   | 'storage'
   | 'bridge'
-  | 'sorter';
+  | 'sorter'
+  | 'satellite';
 
 export type Feature = 'upgrades' | 'priorities';
 

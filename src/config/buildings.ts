@@ -16,7 +16,7 @@ export type OperatorType = BaseOperatorType | SpecialType;
 
 /** Building kinds that occupy tiles (belts and bridges are handled separately). */
 export type BuildingType =
-  'hub' | 'extractor' | BaseOperatorType | 'storage' | 'sorter' | SpecialType;
+  'hub' | 'extractor' | BaseOperatorType | 'storage' | 'sorter' | 'satellite' | SpecialType;
 
 /** Role of a footprint tile (PLAN §6.1). `any` ports follow the building's `anyRole`. */
 export type PortRole = 'A' | 'B' | 'O' | 'Q' | 'R' | 'any' | 'body';
@@ -58,6 +58,8 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
   hub: { w: 6, h: 6, tiles: block(6), anyRole: 'input', rotatable: false },
   extractor: { w: 3, h: 3, tiles: block(3), anyRole: 'output', rotatable: false },
   storage: { w: 3, h: 3, tiles: block(3), anyRole: 'dynamic', rotatable: false },
+  /** Hub satellite (docs/objets/satellite.md): a 2×2 hub, inputs on every outer face. */
+  satellite: { w: 2, h: 2, tiles: block(2), anyRole: 'input', rotatable: false },
   adder: {
     w: 2,
     h: 2,

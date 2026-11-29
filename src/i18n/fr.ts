@@ -139,6 +139,9 @@ export const fr = {
   'deliv.unitToggle': 'Changer l’unité du débit',
   'tool.storage': 'Stockage',
   'tool.sorter': 'Trieur',
+  'tool.satellite': 'Hub satellite',
+  'tip.satellite':
+    'Livre comme le Hub : chaque nombre compte pour l’objectif et les améliorations.',
   'tip.storeValue': 'Contient : {value}',
   'tip.storeEmpty': 'Vide (accepte la première valeur reçue)',
   'tip.storeFill': 'Remplissage : {n} / {max}',
@@ -336,6 +339,8 @@ export const fr = {
     'Ton Trieur sait maintenant comparer : « > 40 » laisse passer 41 et plus, « < 9 » laisse passer 8 et moins.',
   'help.sorter.multiple':
     'Ton Trieur sait maintenant garder les multiples : « ÷ 3 » laisse passer 3, 6, 9… et 0.',
+  'help.satellite':
+    'Hub satellite : un petit Hub à poser près de tes modules lointains. Ce qu’il reçoit compte exactement comme au Hub (objectif, paliers, améliorations). Pose-en autant que tu veux.',
   'help.title.value': 'Nouvelle valeur',
   'help.value':
     'Les gisements de {n} sont maintenant extractibles. Chaque nouvelle valeur débloque la suivante.',
@@ -401,6 +406,9 @@ export const fr = {
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
+  'card.satellite.title': 'Hub satellite',
+  'card.satellite.text':
+    'Un petit Hub à poser sans limite : il livre sur place, sans long tapis jusqu’au centre.',
   'card.sorterCompare.title': 'Tri : comparer',
   'card.sorterCompare.text': 'Tes Trieurs savent filtrer « > n » et « < n ».',
   'card.sorterMultiple.title': 'Tri : multiples',

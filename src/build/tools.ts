@@ -1,4 +1,4 @@
-import { isSpecial, type SpecialType } from '../config/buildings';
+import { BUILDINGS, isSpecial, type SpecialType } from '../config/buildings';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { type FilterMode, makeFilter, type SorterFilter } from '../config/sorter';
 import { type Dir, key, normalizeRot, type Rot, rotateDir } from '../core/grid';
@@ -459,7 +459,10 @@ export class ToolController {
       return b !== null && isRotatable(b);
     }
     return (
-      t === 'belt' || t === 'bridge' || t === 'paste' || (isFreeBuilding(t) && t !== 'storage')
+      t === 'belt' ||
+      t === 'bridge' ||
+      t === 'paste' ||
+      (isFreeBuilding(t) && BUILDINGS[t].rotatable)
     );
   }
 

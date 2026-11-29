@@ -135,6 +135,7 @@ export const UNMODELED: Readonly<Record<string, string>> = {
   sorter: 'le modèle ne simule ni tapis mélangés ni boucles : un Trieur ne change aucun coût',
   'sorter-compare': 'un filtre de Trieur ne change aucun coût dans le modèle',
   'sorter-multiple': 'un filtre de Trieur ne change aucun coût dans le modèle',
+  satellite: 'le modèle ne simule ni tapis ni distances : un hub satellite ne change aucun coût',
 };
 
 /**
@@ -162,6 +163,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   sorter: 12,
   'sorter-compare': 18,
   'sorter-multiple': 22,
+  // Hub satellite (docs/objets/satellite.md).
+  satellite: 18,
 };
 export const DEFAULT_BENCHMARK = 15;
 

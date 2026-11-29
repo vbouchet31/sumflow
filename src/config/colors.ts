@@ -53,6 +53,8 @@ export const BUILDING_COLORS = {
   bridge: '#4f6f8f',
   /** Trieur (docs/objets/sorter.md): slate blue chalk. */
   sorter: '#4a6588',
+  /** Hub satellite (docs/objets/satellite.md): drawn ruled like the hub, this is its frame. */
+  satellite: '#f2efe6',
   /** Concaténateur (docs/objets/concat.md): teal chalk. */
   concat: '#2f8a86',
 } as const;

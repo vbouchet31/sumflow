@@ -358,6 +358,21 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.sorterMultiple.text',
   },
   {
+    // Hub satellite (docs/objets/satellite.md): unlocked for good, placed without limit.
+    id: 'satellite',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'satellite' },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 12,
+    maxPicks: 1,
+    weight: flat(5),
+    pity: 4,
+    tip: 'satellite',
+    icon: 'building:satellite',
+    title: 'card.satellite.title',
+    text: 'card.satellite.text',
+  },
+  {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.
     id: 'eventail',
     drawable: true,

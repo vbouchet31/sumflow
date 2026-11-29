@@ -149,6 +149,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'sorter'),
   },
   {
+    // Hub satellite (docs/objets/satellite.md).
+    id: 'satellite',
+    title: 'tool.satellite',
+    text: 'help.satellite',
+    icon: '◎',
+    art: () => cardArt('building:satellite', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'satellite'),
+  },
+  {
     id: 'sorter.compare',
     title: 'card.sorterCompare.title',
     text: 'help.sorter.compare',

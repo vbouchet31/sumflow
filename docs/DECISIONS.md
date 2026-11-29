@@ -448,3 +448,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Nouveau genre de carte `filter`** : `{ kind: 'filter', modes }` ajoute des filtres à tous les Trieurs. Les filtres possédés se lisent dans les choix (`ownedFilterModes`), sans état sauvegardé en plus.
 - **Nouvelle piste d'amélioration `sorter`** : vitesse en items par seconde (2 à 10, puis + 0,1 par niveau, plafond 20). Ajoutée en dernier dans `TRACKS`. Une sauvegarde de version 3 sans elle se charge (piste au niveau 1).
 - **Réglage d'un bâtiment** : premier bâtiment à réglage propre (`Building.filter`). Il passe par les instantanés d'annulation (`BuildingSnap.filter`), le presse-papiers (`ClipBuilding.filter`) et la sauvegarde ; le changer est une action annulable (`World.setSorterFilter`).
+
+## Hub satellite (docs/objets/satellite.md)
+
+- **Un petit hub ordinaire** : le satellite (`satellite`) est un bâtiment 2×2, non pivotable, entrées sur ses 8 faces extérieures (`block(2)`, `anyRole: 'input'`). Il se pose sans limite une fois débloqué, se déplace, se copie et se démolit ; seul le Hub principal reste indestructible et unique (id 0).
+- **Même livraison que le Hub** : `resolveTarget` renvoie la cible `hub` pour le Hub et pour un satellite. Tout passe donc par `deliver` : objectif du niveau, paliers, pistes d'amélioration, compteurs et statistiques. Absorption instantanée, aucune piste, aucune édition.
+- **Carte de déblocage tirable** : `{ kind: 'unlock', building: 'satellite' }`, niveau 12, × débloquée, `flat(5)`, `maxPicks: 1`, `pity: 4`, niveau repère 18. Non modélisée par le simulateur (ni tapis ni distances).
+- **Dessin** : le cadre réglé du Hub en petit (fonctions `drawFrame` et `drawProgressBar` partagées dans `render/layers/hub.ts`), avec la cible, « livré / demandé » et la barre ; « ✓ » en jeu libre. Un clic sans outil sur un satellite rouvre l'offre en attente, comme sur le Hub. Touche J (H sert déjà au retour au Hub).

@@ -1,6 +1,6 @@
 # Hub satellite (`satellite`)
 
-> **État** : proposé
+> **État** : codé (réglage : le régleur garde les valeurs de départ ; partie de test à faire)
 > Proposition de l'auteur (2026-11-29) : un petit hub (2×2) qui reprend l'objectif du hub principal, pour éviter les tapis très longs ; utile seulement quand l'usine s'étend ; nombre illimité une fois débloqué ; affiche l'objectif et la progression.
 
 ## 1. Idée et effet
@@ -57,8 +57,10 @@ Pas de bouton de vitesse : le satellite ne calcule rien.
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                            | Verdict (1 / 2 / 3 / 4)                  | Valeurs             | Remarque                                                                   |
+| ---------- | ----------------------------------- | ---------------------------------------- | ------------------- | -------------------------------------------------------------------------- |
+| 2026-11-29 | `npm run sim -- --object satellite` | ✓ 100 % / n/a / ✓ 100 % / n/a            | `weightScale` 1     | première offre au niveau 12 ; aucune régression du catalogue (9 objets OK) |
+| 2026-11-29 | `npm run tune -- satellite`         | ✓ 100 % / n/a / ✓ 100 % / n/a (contrôle) | `weightScale` 1 → 1 | rien à changer ; critère 4 n/a (carte unique)                              |
 
 ## 8. Décisions
 
@@ -67,4 +69,4 @@ Pas de bouton de vitesse : le satellite ne calcule rien.
 
 ## 9. Retours de parties de test
 
--
+- Partie de test proposée : `?debug=1`, puis dans la console `__sumflow.setLevel(12)` et `__sumflow.forceOffer(['satellite'])` (ou `__sumflow.grant('satellite')`), touche J pour poser des satellites près d'un module éloigné.
