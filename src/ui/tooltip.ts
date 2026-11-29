@@ -7,10 +7,11 @@ import { beltStatus, storageCapacity } from '../sim/belts';
 import { type Building, OUTPUT_BUFFER } from '../sim/entities';
 import { extractorRate } from '../sim/extractor';
 import { editionEffect } from '../sim/inventory';
+import { partnerOf } from '../sim/teleporter';
 import { connectedOutputs } from '../sim/outputs';
 import { isOperator } from '../sim/entities';
 import { cycleDuration, passiveSpeed } from '../sim/operators';
-import { isSpecial, operationOf } from '../config/buildings';
+import { isSpecial, isTeleporter, operationOf } from '../config/buildings';
 import type { OutputPort } from '../config/operations';
 import { type MessageKey } from '../i18n';
 import type { World } from '../sim/world';
@@ -87,6 +88,17 @@ function describeObject(world: World, x: number, y: number): string[] {
       }),
       t('tip.satellite'),
     ];
+  }
+  if (b && isTeleporter(b.type)) {
+    // Téléporteur (docs/objets/teleporter.md): which end it is, and how far the other one is.
+    const n = (b.pair ?? 0) + 1;
+    const other = partnerOf(world.state, b);
+    const lines = [t(b.type === 'tele-in' ? 'tip.teleIn' : 'tip.teleOut', { n })];
+    if (other) {
+      const d = Math.round(Math.hypot(other.x - b.x, other.y - b.y));
+      lines.push(t('tip.teleFar', { d }));
+    }
+    return lines;
   }
   if (b?.type === 'extractor') {
     const outs = connectedOutputs(world, b);

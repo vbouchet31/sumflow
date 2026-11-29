@@ -240,6 +240,7 @@ describe('criteria', () => {
       'sorter-compare',
       'sorter-multiple',
       'satellite',
+      'teleporter',
       'eventail',
       'eventail-2',
     ]);

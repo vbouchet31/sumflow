@@ -1,4 +1,4 @@
-import { BUILDINGS, isSpecial } from '../config/buildings';
+import { BUILDINGS, isSpecial, isTeleporter } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
 import type { SorterFilter } from '../config/sorter';
 import { EDIT } from '../config/balance';
@@ -27,7 +27,8 @@ import { buildingsInArea, type Rect, tilesInArea } from './area';
  * copied. Returns null when the zone holds nothing.
  */
 export function copyArea(world: World, r: Rect): Clip | null {
-  const buildings = buildingsInArea(world, r);
+  // A téléporteur piece is one of a limited pair: it is never copied.
+  const buildings = buildingsInArea(world, r).filter((b) => !isTeleporter(b.type));
   const { belts, bridges } = tilesInArea(world, r);
   if (buildings.length + belts.length + bridges.length === 0) return null;
   let minX = Infinity;

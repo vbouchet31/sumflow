@@ -109,6 +109,8 @@ export interface Building {
    * passes) and `outR` (✗, the rest) for its outputs, and `cycle` for the item in progress.
    */
   filter?: SorterFilter;
+  /** Téléporteur (docs/objets/teleporter.md): pair number (0-based) of a start or an arrival. */
+  pair?: number;
   /** Storage: stored value (null when empty) and count (PLAN §6.3). */
   storeValue?: number | null;
   storeCount?: number;

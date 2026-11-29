@@ -1,7 +1,9 @@
+import { TICK_RATE } from '../../config/balance';
 import { BUILDING_COLORS, CHALK, COLORS, FONT_NUM } from '../../config/colors';
 import { filterLabel } from '../../config/sorter';
 import { formatCompact } from '../../core/format';
 import { DEFAULT_SORTER_FILTER } from '../../sim/sorter';
+import { isTeleporter } from '../../config/buildings';
 import { buildingSize, type Building, isOperator } from '../../sim/entities';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
@@ -12,6 +14,7 @@ import { editionFrame } from '../editions';
 import { drawHub, drawSatellite } from './hub';
 import { drawOperator } from './operators';
 import { drawStorage } from './storage';
+import { drawTeleporterTile } from './teleporter';
 
 /**
  * Chalk colours of an extractor: the colour of its items, a little darker for the hatching.
@@ -86,9 +89,16 @@ export function drawBuilding(
   cam: Camera,
   b: Building,
   flash = 0,
+  time?: number,
 ): void {
   if (b.type === 'extractor') drawExtractor(ctx, cam, b);
-  else if (b.type === 'storage') drawStorage(ctx, cam, b);
+  else if (isTeleporter(b.type)) {
+    // Moving chalk only when animations are on and the spiral is big enough to show it.
+    const moving = time !== undefined && cam.zoom >= LOD.buildingText;
+    drawTeleporterTile(ctx, cam, b.type, b.x, b.y, b.pair ?? 0, {
+      ...(moving ? { time, flash } : {}),
+    });
+  } else if (b.type === 'storage') drawStorage(ctx, cam, b);
   else if (b.type === 'sorter') {
     drawOperator(ctx, cam, 'sorter', b.x, b.y, b.rot, {
       flash,
@@ -132,6 +142,12 @@ export function drawBuildings(
       continue;
     }
     const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;
-    drawBuilding(ctx, cam, b, !reducedMotion && age < FLASH_TICKS ? 1 - age / FLASH_TICKS : 0);
+    drawBuilding(
+      ctx,
+      cam,
+      b,
+      !reducedMotion && age < FLASH_TICKS ? 1 - age / FLASH_TICKS : 0,
+      reducedMotion ? undefined : state.tick / TICK_RATE,
+    );
   }
 }

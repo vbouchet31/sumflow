@@ -70,6 +70,7 @@ function saveBuilding(b: Building): SavedBuilding {
   if (b.edition !== undefined) s.edition = b.edition;
   if (b.editionApplied === true) s.editionApplied = true;
   if (b.filter) s.filter = { ...b.filter };
+  if (b.pair !== undefined) s.pair = b.pair;
   return s;
 }
 
@@ -96,6 +97,7 @@ function loadBuilding(s: SavedBuilding): Building {
   if (s.edition !== undefined) b.edition = s.edition;
   if (s.editionApplied === true) b.editionApplied = true;
   if (s.filter) b.filter = { ...s.filter };
+  if (s.pair !== undefined) b.pair = s.pair;
   return b;
 }
 

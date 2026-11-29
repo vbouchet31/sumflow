@@ -42,6 +42,7 @@ describe('card catalogue', () => {
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
       satellite: [{ building: 'multiplier' }],
+      teleporter: [],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -89,7 +90,7 @@ describe('card catalogue', () => {
   it('has every card kind and texts in every locale', () => {
     const kinds = new Set(CARDS.map((c) => c.effect.kind));
     expect([...kinds].sort()).toEqual(
-      ['edition', 'feature', 'filter', 'meta', 'special', 'unlock', 'value'].sort(),
+      ['edition', 'feature', 'filter', 'meta', 'special', 'teleporter', 'unlock', 'value'].sort(),
     );
     for (const c of CARDS) {
       for (const messages of Object.values(MESSAGES)) {

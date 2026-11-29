@@ -5,7 +5,7 @@
  * counted. The only stored adjustment is `editionsLost`, for permanent editions.
  */
 import type { PlaceableType } from '../config/balance';
-import { type BuildingType, isSpecial, type SpecialType } from '../config/buildings';
+import { type BuildingType, isSpecial, isTeleporter, type SpecialType } from '../config/buildings';
 import {
   EDITION_EFFECTS,
   type Edition,
@@ -16,6 +16,7 @@ import {
 } from '../config/cards';
 import type { Building } from './entities';
 import { type GameState, isBuildingUnlocked } from './state';
+import { freePair } from './teleporter';
 import type { World } from './world';
 
 /** Edition of a building that never leaves it (special buildings), base otherwise. */
@@ -129,6 +130,8 @@ export function canPlaceType(
 ): boolean {
   if (type === 'hub') return false;
   if (isSpecial(type)) return freeSpecials(state, specialKey(type, edition)) > 0;
+  // A téléporteur piece goes by pairs (docs/objets/teleporter.md): one must be free.
+  if (isTeleporter(type)) return freePair(state) !== null;
   return isBuildingUnlocked(state, type satisfies PlaceableType);
 }
 

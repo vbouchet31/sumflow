@@ -106,6 +106,7 @@ const KIND: Record<string, string> = {
   passive: 'passif',
   meta: 'méta',
   filter: 'filtre de tri',
+  teleporter: 'téléporteur',
 };
 
 /** Median index after the first pick of `card` with the strategy `name`, or null. */

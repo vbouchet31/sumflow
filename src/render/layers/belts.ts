@@ -1,4 +1,5 @@
 import { BELT_COLORS, BELT_SHAPE, CHALK, COLORS } from '../../config/colors';
+import { TELEPORTER_RING_RADIUS } from '../../config/teleporter';
 import { DIRS, type Dir, DX, DY, opposite } from '../../core/grid';
 import { axisOf, type Belt, hasOutput } from '../../sim/entities';
 import type { Camera } from '../camera';
@@ -199,7 +200,25 @@ function drawRails(
       const a = cam.worldToScreen(end.x + px * K, end.y + py * K);
       const b = cam.worldToScreen(end.x - px * K, end.y - py * K);
       const seed = tileSeed(Math.round(end.x * 4), Math.round(end.y * 4));
-      if (end.kind === 'door') {
+      if (end.kind === 'door' && end.round) {
+        // Against a round piece: each rail runs on to the ring and ends on it, so the belt
+        // fits the circle instead of stopping at a straight line.
+        const reach = 0.5 - Math.sqrt(Math.max(0, TELEPORTER_RING_RADIUS ** 2 - K ** 2));
+        const ex = DX[end.d] * reach;
+        const ey = DY[end.d] * reach;
+        ctx.strokeStyle = BELT_COLORS.line;
+        ctx.lineWidth = Math.max(1, 0.055 * s);
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        for (const side of [1, -1] as const) {
+          const from = cam.worldToScreen(end.x + px * K * side, end.y + py * K * side);
+          const to = cam.worldToScreen(end.x + px * K * side + ex, end.y + py * K * side + ey);
+          ctx.moveTo(from.x, from.y);
+          ctx.lineTo(to.x, to.y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (end.kind === 'door') {
         chalkLine(ctx, a.x, a.y, b.x, b.y, seed, CHALK.threshold, Math.max(1, 0.06 * s));
       } else if (end.kind === 'wall') {
         chalkLine(ctx, a.x, a.y, b.x, b.y, seed, CHALK.rail, Math.max(1, 0.055 * s));

@@ -113,6 +113,8 @@ export function givesLabel(card: OfferCard): string {
       return t('offer.gives.passive');
     case 'meta':
       return t('offer.gives.meta');
+    case 'teleporter':
+      return t('offer.gives.teleporter');
     default:
       return '';
   }

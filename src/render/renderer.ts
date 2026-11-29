@@ -15,6 +15,7 @@ import { drawBuildings } from './layers/buildings';
 import { drawDeposits } from './layers/deposits';
 import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
+import { drawTeleporterLink } from './layers/teleporter';
 import { drawGrid } from './layers/grid';
 import { clearItemSprites, drawItems } from './layers/items';
 import { drawMarkers } from './layers/markers';
@@ -39,6 +40,12 @@ export class Renderer {
   itemValuesAlways = false;
   /** Tile rectangle outlined on the map: the object inspected by a tap (touch screens). */
   selection: { x: number; y: number; w: number; h: number } | null = null;
+  /** The selected téléporteur pair, to draw its dotted line (docs/objets/teleporter.md). */
+  teleporterLink: {
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+    pair: number;
+  } | null = null;
   private dpr = 1;
   private reduced = false;
   private readonly depositCache = new RegionCache();
@@ -160,6 +167,12 @@ export class Renderer {
       ctx.strokeStyle = COLORS.text;
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x + 1, p.y + 1, sel.w * camera.scale - 2, sel.h * camera.scale - 2);
+    }
+    if (this.teleporterLink) {
+      const l = this.teleporterLink;
+      drawTeleporterLink(ctx, camera, l.from, l.to, l.pair, {
+        ...(this.reducedMotion ? {} : { nowMs }),
+      });
     }
     this.effects.drawOver(ctx, camera, nowMs);
     drawMarkers(ctx, camera, state.markers.values());

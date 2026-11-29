@@ -542,7 +542,7 @@ describe('save version 3', () => {
         unknown
       >;
     const cases: ((d: Record<string, unknown>) => void)[] = [
-      (d) => Object.assign((d['picks'] as object[])[0] ?? {}, { card: 'teleporter' }),
+      (d) => Object.assign((d['picks'] as object[])[0] ?? {}, { card: 'no-such-card' }),
       (d) => Object.assign((d['picks'] as object[])[0] ?? {}, { edition: 'gold' }),
       (d) => Object.assign((d['picks'] as object[])[0] ?? {}, { palier: 0 }),
       (d) =>

@@ -3,7 +3,13 @@ import { clearArea, demolishArea, selectionRect } from '../build/area';
 import { applyBeltPlan, computeLPath, planBeltPath } from '../build/beltPath';
 import { applyPaste, planPaste, transformClip } from '../build/clipboard';
 import type { ToolController } from '../build/tools';
-import { applyBuildingPlan, planExtractor, planOperator } from '../build/placement';
+import {
+  applyBuildingPlan,
+  placeTeleporterPair,
+  planExtractor,
+  planOperator,
+} from '../build/placement';
+import { freePair } from '../sim/teleporter';
 import { FEATURES, PLACEABLE_TYPES, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { type Dir, normalizeRot, rotateDir } from '../core/grid';
@@ -99,6 +105,11 @@ export interface DebugApi {
     edition?: SpecialEdition,
   ) => boolean;
   beltPath: (x1: number, y1: number, x2: number, y2: number, ctrl?: boolean) => number;
+  /**
+   * Place the next free téléporteur pair, start at (x1, y1) and arrival at (x2, y2), as one
+   * undoable action (docs/objets/teleporter.md). False when no pair is free or a tile is taken.
+   */
+  placeTeleporter: (x1: number, y1: number, x2: number, y2: number) => boolean;
   /** Simulate `seconds` immediately (synchronously). */
   step: (seconds: number) => void;
   setTimeScale: (x: number) => void;
@@ -247,6 +258,13 @@ export function installDebugApi(ctx: DebugContext): void {
         const plan = planOperator(world, type, x, y, normalizeRot(rot), edition);
         return applyBuildingPlan(world, plan) !== null;
       }),
+    placeTeleporter: (x1, y1, x2, y2) => {
+      const pair = freePair(world.state);
+      return (
+        pair !== null &&
+        history.run(() => placeTeleporterPair(world, { x: x1, y: y1 }, { x: x2, y: y2 }, pair))
+      );
+    },
     beltPath: (x1, y1, x2, y2, ctrl = false) =>
       history.run(() =>
         applyBeltPlan(world, planBeltPath(world, computeLPath(x1, y1, x2, y2, ctrl))),

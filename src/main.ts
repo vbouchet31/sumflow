@@ -3,6 +3,7 @@ import { Sfx } from './audio/sfx';
 import { ToolController } from './build/tools';
 import { CATCH_UP, HUB } from './config/balance';
 import { isSpecial } from './config/buildings';
+import { ownedPairs } from './sim/teleporter';
 import { FONT_NUM } from './config/colors';
 import { CAMERA } from './config/keymap';
 import { toSeed } from './core/rng';
@@ -226,6 +227,8 @@ async function bootstrap(): Promise<void> {
       tools.placePastePreview(centre.x, centre.y);
     }
   });
+  // Téléporteur (docs/objets/teleporter.md): centre the view on the other end of the pair.
+  selectionBubble.onGoToPartner = (x, y) => camera.centerOn(x, y);
   markerEditor = new MarkerEditor(uiRoot);
   // Trieur (docs/objets/sorter.md): its bubble button opens the filter dialog.
   const filterEditor = new FilterEditor(uiRoot);
@@ -633,6 +636,15 @@ async function bootstrap(): Promise<void> {
     renderer.selection = sel
       ? { x: sel.x0, y: sel.y0, w: sel.x1 - sel.x0 + 1, h: sel.y1 - sel.y0 + 1 }
       : null;
+    // A selected téléporteur shows the dotted line to the other end of its pair.
+    const link = tools.isMoving ? null : tools.selectedLink;
+    renderer.teleporterLink = link
+      ? {
+          from: { x: link.from.x, y: link.from.y },
+          to: { x: link.to.x, y: link.to.y },
+          pair: link.pair,
+        }
+      : null;
 
     const simStart = performance.now();
     const ticks = loop.advance(dt, () => performance.now() - simStart > CATCH_UP.frameBudgetMs);
@@ -657,7 +669,7 @@ async function bootstrap(): Promise<void> {
       'upgrades',
       TRACKS.some((tr) => isUpgradeReady(state, tr)),
     );
-    const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}`;
+    const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}|${ownedPairs(state)}`;
     if (barKey !== unlockedKey) {
       unlockedKey = barKey;
       buildBar.refresh();

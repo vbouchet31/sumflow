@@ -44,7 +44,9 @@ export type CardEffect =
   | { kind: 'passive'; id: PassiveId }
   | { kind: 'meta'; id: MetaId }
   /** Filters added to every Trieur (docs/objets/sorter.md). */
-  | { kind: 'filter'; modes: readonly FilterMode[] };
+  | { kind: 'filter'; modes: readonly FilterMode[] }
+  /** One pair of téléporteurs (docs/objets/teleporter.md); read from the picks. */
+  | { kind: 'teleporter' };
 
 export interface CardDef {
   id: string;
@@ -371,6 +373,24 @@ export const CARDS: readonly CardDef[] = [
     icon: 'building:satellite',
     title: 'card.satellite.title',
     text: 'card.satellite.text',
+  },
+  {
+    // Téléporteur (docs/objets/teleporter.md): one pair per pick, five at most, rare.
+    id: 'teleporter',
+    drawable: true,
+    effect: { kind: 'teleporter' },
+    minLevel: 18,
+    maxPicks: 5,
+    weight: [
+      { level: 18, w: 3 },
+      { level: 26, w: 4 },
+      { level: 40, w: 4 },
+    ],
+    pity: 6,
+    tip: 'teleporter',
+    icon: 'teleporter:pair',
+    title: 'card.teleporter.title',
+    text: 'card.teleporter.text',
   },
   {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.

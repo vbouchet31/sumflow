@@ -1,4 +1,10 @@
-import { BUILDINGS, isSpecial, type SpecialType } from '../config/buildings';
+import {
+  BUILDINGS,
+  type BuildingType,
+  isSpecial,
+  isTeleporter,
+  type SpecialType,
+} from '../config/buildings';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { type FilterMode, makeFilter, type SorterFilter } from '../config/sorter';
 import { type Dir, key, normalizeRot, type Rot, rotateDir } from '../core/grid';
@@ -24,6 +30,7 @@ import {
 } from '../sim/inventory';
 import { togglePriorityAt } from '../sim/priority';
 import { ownedFilterModes } from '../sim/sorter';
+import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
 import { singleOutput, type World } from '../sim/world';
 import { clearArea, demolishArea, type Rect, rectSize, selectionRect } from './area';
@@ -57,6 +64,8 @@ import {
   demolishTarget,
   planExtractor,
   planOperatorRow,
+  placeTeleporterPair,
+  planTeleporterPiece,
 } from './placement';
 
 /** A press being dragged: start tile, and the tiles crossed for a freehand belt. */
@@ -82,6 +91,7 @@ export type ToolId =
   | 'paste'
   | 'marker'
   | 'edition'
+  | 'teleporter'
   | AreaTool
   | FreeBuildingType;
 
@@ -106,6 +116,8 @@ export interface Ghost {
   tints?: { x: number; y: number; line: number }[];
   /** Edition tool: the hovered building as it would look with the edition (a copy). */
   preview?: Building;
+  /** Téléporteur tool: the dotted line from the placed start to the cursor, in the pair's chalk. */
+  link?: { from: { x: number; y: number }; to: { x: number; y: number }; pair: number };
 }
 
 /** A building being dragged to a new place (no tool). */
@@ -191,6 +203,12 @@ export class ToolController {
    * up, until `confirmPaste` (a finger hides what is under it, and a paste is large).
    */
   private pending: { x: number; y: number } | null = null;
+  /**
+   * Téléporteur tool: the start put down, waiting for its arrival. It is only a ghost until the
+   * arrival is placed (then both go to the map as one action): stopping drops it, so a piece
+   * is never left alone (docs/objets/teleporter.md).
+   */
+  private teleStart: { x: number; y: number; pair: number } | null = null;
   private pendingBefore: { x: number; y: number } | null = null;
   /** A finger is moving the paste preview. */
   private touchPaste = false;
@@ -254,6 +272,7 @@ export class ToolController {
   }
 
   private dropPending(): void {
+    this.teleStart = null;
     this.pending = null;
     this.pendingBefore = null;
     this.touchPaste = false;
@@ -264,6 +283,8 @@ export class ToolController {
     const { state } = this.world;
     // A special building's tool shows once a copy is owned (all placed: greyed, see the bar).
     if (isSpecial(tool)) return ownsSpecial(state, tool);
+    // Shown once a pair is owned (all placed: greyed in the bar, the ghost is red).
+    if (tool === 'teleporter') return ownedPairs(state) > 0;
     if (isFreeBuilding(tool) || tool === 'bridge') return isBuildingUnlocked(state, tool);
     if (tool === 'priority') return isFeatureUnlocked(state, 'priorities');
     if (tool === 'paste') return state.clipboard.length > 0;
@@ -415,7 +436,11 @@ export class ToolController {
   cancel(): void {
     if (this.moving) this.moving = null;
     else if (this.drag) this.drag = null;
-    else if (this.tool === 'none') this.clearSelection();
+    else if (this.teleStart) {
+      // Stopping halfway takes the start back: no piece is left alone.
+      this.teleStart = null;
+      this.notify();
+    } else if (this.tool === 'none') this.clearSelection();
     else if (this.zone) this.clearZone();
     else this.setTool('none');
   }
@@ -551,14 +576,15 @@ export class ToolController {
     const t = this.selectionTile;
     if (!t) return false;
     const b = this.world.buildingAt(t.x, t.y);
-    if (b) return b.type !== 'hub' && this.isAvailable(b.type);
+    if (b) return toolOf(b.type) !== null && this.isAvailable(toolOf(b.type) as ToolId);
     return this.world.beltAt(t.x, t.y) !== null || this.world.bridgeAt(t.x, t.y) !== null;
   }
 
   /** The selected object is a building that can be copied (not the hub). */
   get canCopySelection(): boolean {
     const b = this.selectedBuilding;
-    return b !== null && b.type !== 'hub';
+    // A téléporteur piece is one of a limited pair: it is moved or demolished, never copied.
+    return b !== null && b.type !== 'hub' && !isTeleporter(b.type);
   }
 
   /**
@@ -655,7 +681,7 @@ export class ToolController {
     this.clipIndex = 0;
     this.pasteRot = 0;
     this.pasteMirror = false;
-    if (cut) this.history.run(() => demolishArea(this.world, rect));
+    if (cut) this.history.run(() => demolishArea(this.world, rect, { keepTeleporters: true }));
     this.forceTool('paste');
     return true;
   }
@@ -830,6 +856,10 @@ export class ToolController {
       else this.events.onError?.();
       return;
     }
+    if (tool === 'teleporter') {
+      this.placeTeleporter(x, y);
+      return;
+    }
     if (tool === 'bridge') {
       const plan = planManualBridge(this.world, x, y, this.beltDir);
       if (plan) {
@@ -884,6 +914,96 @@ export class ToolController {
       if (placed > 0) this.built();
       else this.events.onError?.();
     }
+  }
+
+  // ---- téléporteur -------------------------------------------------------
+
+  /** Pair the tool is placing: the one in progress, else the next free one (null: none left). */
+  get teleporterPair(): number | null {
+    return this.teleStart?.pair ?? freePair(this.world.state);
+  }
+
+  /** Pairs owned and still free to place (the bar counter). */
+  get teleporterStock(): { owned: number; free: number } {
+    return { owned: ownedPairs(this.world.state), free: freePairs(this.world.state) };
+  }
+
+  /** The start is down and the tool waits for the arrival (the bar and the hint read it). */
+  get teleporterWaiting(): boolean {
+    return this.tool === 'teleporter' && this.teleStart !== null;
+  }
+
+  /**
+   * One click of the téléporteur tool: the first puts the start down (a ghost), the second the
+   * arrival, which places both as one undoable action. Escape or another tool in between
+   * drops the start.
+   */
+  private placeTeleporter(x: number, y: number): void {
+    const start = this.teleStart;
+    if (!start) {
+      const pair = freePair(this.world.state);
+      if (pair === null || !planTeleporterPiece(this.world, 'tele-in', x, y, pair).ok) {
+        this.events.onError?.();
+        return;
+      }
+      this.teleStart = { x, y, pair };
+      this.notify();
+      return;
+    }
+    const ok = this.history.run(() => placeTeleporterPair(this.world, start, { x, y }, start.pair));
+    if (!ok) {
+      this.events.onError?.();
+      return;
+    }
+    this.teleStart = null;
+    this.built();
+    // Nothing left to place: put the tool down.
+    if (freePair(this.world.state) === null) this.forceTool('none');
+    else this.notify();
+  }
+
+  /** The pair of the selected téléporteur piece, with both ends, for the dotted line. */
+  get selectedLink(): { from: Building; to: Building; pair: number } | null {
+    const b = this.tool === 'none' ? this.selectedBuilding : null;
+    if (!b || !isTeleporter(b.type) || b.pair === undefined) return null;
+    const other = partnerOf(this.world.state, b);
+    if (!other) return null;
+    return b.type === 'tele-in'
+      ? { from: b, to: other, pair: b.pair }
+      : { from: other, to: b, pair: b.pair };
+  }
+
+  /** The ghost of the téléporteur tool: the piece to place, and the dotted line once the start is down. */
+  private teleporterGhost(): Ghost {
+    const empty: Ghost = { belts: [], buildings: [], demolish: null, area: null };
+    const { hover } = this;
+    const start = this.teleStart;
+    const pair = start?.pair ?? freePair(this.world.state);
+    if (pair === null) {
+      // Every pair is on the map: a red start where the pointer is.
+      return hover
+        ? { ...empty, buildings: [{ type: 'tele-in', x: hover.x, y: hover.y, rot: 0, ok: false }] }
+        : empty;
+    }
+    if (!start) {
+      return hover
+        ? {
+            ...empty,
+            buildings: [planTeleporterPiece(this.world, 'tele-in', hover.x, hover.y, pair)],
+          }
+        : empty;
+    }
+    const ghost: Ghost = {
+      ...empty,
+      buildings: [{ type: 'tele-in', x: start.x, y: start.y, rot: 0, ok: true, pair }],
+    };
+    if (hover) {
+      const end = planTeleporterPiece(this.world, 'tele-out', hover.x, hover.y, pair);
+      if (hover.x === start.x && hover.y === start.y) end.ok = false;
+      ghost.buildings.push(end);
+      ghost.link = { from: { x: start.x, y: start.y }, to: { x: hover.x, y: hover.y }, pair };
+    }
+    return ghost;
   }
 
   /** The selection is a Trieur whose filter can be set (bubble button). */
@@ -965,12 +1085,13 @@ export class ToolController {
     const h = at;
     if (!h) return false;
     const b = this.world.buildingAt(h.x, h.y);
-    if (b && b.type !== 'hub') {
-      if (!this.isAvailable(b.type)) return false;
+    const tool = b ? toolOf(b.type) : null;
+    if (b && tool) {
+      if (!this.isAvailable(tool)) return false;
       this.rot = b.rot;
       // A special building is taken with its native edition (an applied one stays behind).
       if (isSpecial(b.type)) this.specialVariants[b.type] = nativeEdition(b);
-      this.forceTool(b.type);
+      this.forceTool(tool);
       return true;
     }
     if (this.world.bridgeAt(h.x, h.y) && this.isAvailable('bridge')) {
@@ -1094,6 +1215,7 @@ export class ToolController {
     if (tool === 'select' && this.zone && !drag?.moved) {
       return { ...empty, area: { rect: this.zone, kind: tool } };
     }
+    if (tool === 'teleporter') return this.teleporterGhost();
     if (!this.hover) return empty;
     if (tool === 'belt') return { ...empty, belts: this.beltPlan(drag) };
     if (tool === 'edition') return this.editionGhost(this.hover.x, this.hover.y);
@@ -1123,6 +1245,12 @@ export class ToolController {
     }
     return empty;
   }
+}
+
+/** The tool that builds `type`, or null when none does (the hub). */
+function toolOf(type: BuildingType): ToolId | null {
+  if (type === 'hub') return null;
+  return isTeleporter(type) ? 'teleporter' : type;
 }
 
 function otherEdition(e: SpecialEdition): SpecialEdition {

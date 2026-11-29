@@ -25,6 +25,8 @@ export interface BuildingSnap {
   editionApplied: boolean;
   /** Trieur filter (docs/objets/sorter.md): changing it is undoable. Absent otherwise. */
   filter?: SorterFilter;
+  /** Téléporteur pair number (docs/objets/teleporter.md). Absent otherwise. */
+  pair?: number;
 }
 
 export interface SlotChange<T> {

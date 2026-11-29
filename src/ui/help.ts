@@ -6,6 +6,7 @@ import { offerSize } from '../sim/offers';
 import { offerContext } from '../sim/rewards';
 import { ownedFilterModes } from '../sim/sorter';
 import { isBuildingUnlocked, isFeatureUnlocked, type GameState } from '../sim/state';
+import { ownedPairs } from '../sim/teleporter';
 import type { DemoId } from '../tutorial/scenes';
 
 export interface HelpTip {
@@ -156,6 +157,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     icon: '◎',
     art: () => cardArt('building:satellite', 'base'),
     when: (s) => isBuildingUnlocked(s, 'satellite'),
+  },
+  {
+    // Téléporteur (docs/objets/teleporter.md).
+    id: 'teleporter',
+    title: 'tool.teleporter',
+    text: 'help.teleporter',
+    icon: '◉',
+    art: () => cardArt('teleporter:pair', 'base'),
+    when: (s) => ownedPairs(s) > 0,
   },
   {
     id: 'sorter.compare',
