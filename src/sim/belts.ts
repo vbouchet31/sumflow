@@ -47,7 +47,8 @@ export function resolveTarget(world: World, x: number, y: number, d: Dir): Targe
     return { kind: 'storage', building: ref.building };
   }
   if (ref && isInputKind(ref.port.kind)) {
-    if (ref.building.type === 'hub') return { kind: 'hub' };
+    // The hub and its satellites take everything (docs/objets/satellite.md).
+    if (ref.building.type === 'hub' || ref.building.type === 'satellite') return { kind: 'hub' };
     return {
       kind: 'port',
       building: ref.building,

@@ -141,6 +141,8 @@ export const en: Record<MessageKey, string> = {
   'deliv.unitToggle': 'Change rate unit',
   'tool.storage': 'Storage',
   'tool.sorter': 'Sorter',
+  'tool.satellite': 'Satellite hub',
+  'tip.satellite': 'Delivers like the Hub: every number counts for the goal and the upgrades.',
   'tip.storeValue': 'Holds: {value}',
   'tip.storeEmpty': 'Empty (takes the first value received)',
   'tip.storeFill': 'Fill: {n} / {max}',
@@ -337,6 +339,8 @@ export const en: Record<MessageKey, string> = {
   'help.sorter.compare':
     'Your sorters can now compare: “> 40” lets 41 and up through, “< 9” lets 8 and below through.',
   'help.sorter.multiple': 'Your sorters can now keep multiples: “÷ 3” lets 3, 6, 9… and 0 through.',
+  'help.satellite':
+    'Satellite hub: a small Hub to place next to your distant modules. What it receives counts exactly as at the Hub (goal, milestones, upgrades). Place as many as you like.',
   'help.title.value': 'New value',
   'help.value': 'Deposits of {n} can now be extracted. Each new value unlocks the next one.',
   'help.edition.brillante':
@@ -402,6 +406,9 @@ export const en: Record<MessageKey, string> = {
   'card.sorter.title': 'Sorter',
   'card.sorter.text':
     'A building placed without limit: ✓ for the numbers passing its filter (= n), ✗ for the rest.',
+  'card.satellite.title': 'Satellite hub',
+  'card.satellite.text':
+    'A small Hub to place without limit: it delivers on the spot, no long belt to the centre.',
   'card.sorterCompare.title': 'Sort: compare',
   'card.sorterCompare.text': 'Your sorters can filter “> n” and “< n”.',
   'card.sorterMultiple.title': 'Sort: multiples',

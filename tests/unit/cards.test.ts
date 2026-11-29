@@ -41,6 +41,7 @@ describe('card catalogue', () => {
       sorter: [{ building: 'multiplier' }],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
+      satellite: [{ building: 'multiplier' }],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -77,6 +78,10 @@ describe('card catalogue', () => {
     expect(card('sorter-multiple')).toMatchObject({ minLevel: 16, maxPicks: 1 });
     expect(card('sorter-multiple').effect).toEqual({ kind: 'filter', modes: ['mul'] });
     expect(at('sorter-multiple', 30)).toBe(4);
+    // Hub satellite (docs/objets/satellite.md): unlocked for good, placed without limit.
+    expect(card('satellite')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1, pity: 4 });
+    expect(card('satellite').effect).toEqual({ kind: 'unlock', building: 'satellite' });
+    expect(at('satellite', 30)).toBe(5);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

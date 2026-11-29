@@ -66,15 +66,17 @@ function drawPendingTag(
   ctx.fillText(text, x + w / 2, y + 0.03 * s);
 }
 
-export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameState): void {
-  const s = cam.scale;
-  const tl = cam.worldToScreen(HUB.x, HUB.y);
-  const size = HUB.size * s;
-  const inset = Math.max(1, 0.08 * s);
-  const x = tl.x + inset;
-  const y = tl.y + inset;
-  const w = size - 2 * inset;
-
+/**
+ * The ruled double frame of the hub (and of its satellites), `w` pixels wide, its corners
+ * and lines scaled by the tile size `s`.
+ */
+function drawFrame(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  s: number,
+): void {
   ctx.fillStyle = HUB_COLORS.fill;
   roundRect(ctx, x, y, w, w, Math.max(2, 0.4 * s));
   ctx.fill();
@@ -85,6 +87,97 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
   ctx.strokeStyle = HUB_COLORS.innerFrame;
   ctx.lineWidth = Math.max(1, 0.05 * s);
   ctx.stroke();
+}
+
+/** Progress bar of the level's requirement, with its palier marks (PLAN-paliers §4.3). */
+function drawProgressBar(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  barX: number,
+  barY: number,
+  barW: number,
+  barH: number,
+  s: number,
+): void {
+  const req = state.levelRequirement;
+  if (!req) return;
+  const ratio = req.required > 0 ? Math.min(1, req.delivered / req.required) : 1;
+  ctx.fillStyle = HUB_COLORS.barTrack;
+  roundRect(ctx, barX, barY, barW, barH, barH / 2);
+  ctx.fill();
+  if (ratio > 0) {
+    ctx.fillStyle = HUB_COLORS.barFill;
+    roundRect(ctx, barX, barY, Math.max(barH, barW * ratio), barH, barH / 2);
+    ctx.fill();
+  }
+  // Palier marks: pink ahead, dark once passed.
+  const tickW = Math.max(1, 0.06 * s);
+  for (const at of levelPaliers(state)) {
+    ctx.fillStyle = at <= req.delivered ? HUB_COLORS.palierTickReached : HUB_COLORS.palierTick;
+    const tx = barX + (barW * at) / Math.max(1, req.required);
+    ctx.fillRect(tx - tickW / 2, barY - 0.08 * s, tickW, barH + 0.16 * s);
+  }
+}
+
+/**
+ * Hub satellite (docs/objets/satellite.md): the hub's ruled frame on 2×2 tiles, with the
+ * level's target, its count and progress bar (no level number nor reward: no room). From far
+ * away, the frame alone; once the game is finished, a tick.
+ */
+export function drawSatellite(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  bx: number,
+  by: number,
+  state: GameState,
+  alpha = 1,
+): void {
+  const s = cam.scale;
+  const tl = cam.worldToScreen(bx, by);
+  const inset = Math.max(1, 0.08 * s);
+  const x = tl.x + inset;
+  const y = tl.y + inset;
+  const w = 2 * s - 2 * inset;
+  ctx.globalAlpha = alpha;
+  drawFrame(ctx, x, y, w, s * 0.6);
+  if (cam.zoom >= LOD.buildingText) {
+    const cx = x + w / 2;
+    const req = state.levelRequirement;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (!req) {
+      ctx.fillStyle = COLORS.text;
+      ctx.font = `700 ${0.9 * s}px ${FONT_UI}`;
+      ctx.fillText('✓', cx, y + w / 2);
+    } else {
+      const text = formatCompact(req.value);
+      ctx.fillStyle = COLORS.text;
+      ctx.font = `700 ${(text.length >= 4 ? 0.5 : 0.68) * s}px ${FONT_NUM}`;
+      ctx.fillText(text, cx, y + 0.68 * s);
+      ctx.fillStyle = HUB_COLORS.textMuted;
+      ctx.font = `600 ${0.24 * s}px ${FONT_NUM}`;
+      ctx.fillText(
+        `${formatCompact(req.delivered)} / ${formatCompact(req.required)}`,
+        cx,
+        y + 1.2 * s,
+      );
+      const barH = 0.14 * s;
+      drawProgressBar(ctx, state, x + 0.3 * s, y + 1.44 * s, w - 0.6 * s, barH, s * 0.6);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameState): void {
+  const s = cam.scale;
+  const tl = cam.worldToScreen(HUB.x, HUB.y);
+  const size = HUB.size * s;
+  const inset = Math.max(1, 0.08 * s);
+  const x = tl.x + inset;
+  const y = tl.y + inset;
+  const w = size - 2 * inset;
+
+  drawFrame(ctx, x, y, w, s);
   const pending = state.pendingOffers.length;
   if (pending > 0) drawPendingTag(ctx, cam, x, y, w, pending);
 
@@ -126,22 +219,7 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
   const barW = w - 1.2 * s;
   const barY = y + 4.15 * s;
   const barH = 0.28 * s;
-  const ratio = req.required > 0 ? Math.min(1, req.delivered / req.required) : 1;
-  ctx.fillStyle = HUB_COLORS.barTrack;
-  roundRect(ctx, barX, barY, barW, barH, barH / 2);
-  ctx.fill();
-  if (ratio > 0) {
-    ctx.fillStyle = HUB_COLORS.barFill;
-    roundRect(ctx, barX, barY, Math.max(barH, barW * ratio), barH, barH / 2);
-    ctx.fill();
-  }
-  // Palier marks (PLAN-paliers §4.3): pink ahead, dark once passed.
-  const tickW = Math.max(1, 0.06 * s);
-  for (const at of levelPaliers(state)) {
-    ctx.fillStyle = at <= req.delivered ? HUB_COLORS.palierTickReached : HUB_COLORS.palierTick;
-    const tx = barX + (barW * at) / Math.max(1, req.required);
-    ctx.fillRect(tx - tickW / 2, barY - 0.08 * s, tickW, barH + 0.16 * s);
-  }
+  drawProgressBar(ctx, state, barX, barY, barW, barH, s);
 
   // Next reward icon: the fil rouge card the level gives (PLAN-paliers §3.1).
   const r = 0.38 * s;

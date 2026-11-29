@@ -73,6 +73,21 @@ function describeObject(world: World, x: number, y: number): string[] {
       }),
     ];
   }
+  if (b?.type === 'satellite') {
+    // Hub satellite (docs/objets/satellite.md): the level's goal, as on the hub.
+    const r = world.state.levelRequirement;
+    if (!r) return [t('tool.satellite'), t('hub.finished')];
+    return [
+      t('tool.satellite'),
+      t('tip.hubLevel', {
+        n: world.state.level,
+        value: num(r.value),
+        delivered: num(r.delivered),
+        required: num(r.required),
+      }),
+      t('tip.satellite'),
+    ];
+  }
   if (b?.type === 'extractor') {
     const outs = connectedOutputs(world, b);
     return [

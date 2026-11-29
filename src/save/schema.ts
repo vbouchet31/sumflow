@@ -1,5 +1,5 @@
 import type { Feature, PlaceableType, Track } from '../config/balance';
-import { TRACKS } from '../config/balance';
+import { FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
 import { type BuildingType, isSpecial, SPECIAL_TYPES } from '../config/buildings';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
 import {
@@ -204,18 +204,7 @@ const int32 = (v: unknown, path: string): number => int(v, path, -(2 ** 31), 2 *
 const ints = (v: unknown, path: string): number[] =>
   arr(v, path).map((x, i) => int32(x, `${path}[${i}]`));
 
-const PLACEABLE: readonly PlaceableType[] = [
-  'extractor',
-  'adder',
-  'multiplier',
-  'subtractor',
-  'divider',
-  'exponent',
-  'storage',
-  'bridge',
-  'sorter',
-];
-const FEATURES: readonly Feature[] = ['upgrades', 'priorities'];
+const PLACEABLE: readonly PlaceableType[] = PLACEABLE_TYPES;
 const BUILDING_TYPES: readonly BuildingType[] = [
   'hub',
   'extractor',
@@ -226,6 +215,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'exponent',
   'storage',
   'sorter',
+  'satellite',
   ...SPECIAL_TYPES,
 ];
 

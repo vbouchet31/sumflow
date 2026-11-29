@@ -9,7 +9,7 @@ import { itemColor } from '../itemColor';
 import { LOD } from '../lod';
 import { chalkSquare, shade, tileSeed } from '../chalk';
 import { editionFrame } from '../editions';
-import { drawHub } from './hub';
+import { drawHub, drawSatellite } from './hub';
 import { drawOperator } from './operators';
 import { drawStorage } from './storage';
 
@@ -125,6 +125,10 @@ export function drawBuildings(
       continue;
     if (b.type === 'hub') {
       drawHub(ctx, cam, state);
+      continue;
+    }
+    if (b.type === 'satellite') {
+      drawSatellite(ctx, cam, b.x, b.y, state);
       continue;
     }
     const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;

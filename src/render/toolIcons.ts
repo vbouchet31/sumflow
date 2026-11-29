@@ -18,7 +18,7 @@ import { centreSymbol, type DrawnOperator, drawOperator, portLetter } from './la
 
 /** Tools drawn as a picture of what they build in the build bar (special buildings too). */
 export type IconTool =
-  'belt' | 'extractor' | OperatorType | 'storage' | 'bridge' | 'priority' | 'sorter';
+  'belt' | 'extractor' | OperatorType | 'storage' | 'bridge' | 'priority' | 'sorter' | 'satellite';
 
 /** Drawn like an operator (chalk tiles, port letters, symbol): the Trieur too. */
 const OPERATORS: readonly string[] = [...OPERATOR_TYPES, 'sorter'];
@@ -29,6 +29,7 @@ export function isIconTool(tool: string): tool is IconTool {
     tool === 'belt' ||
     tool === 'extractor' ||
     tool === 'storage' ||
+    tool === 'satellite' ||
     tool === 'bridge' ||
     tool === 'priority'
   );
@@ -68,6 +69,7 @@ export function drawToolIcon(
   else if (tool === 'extractor') drawExtractor(ctx, size, edition);
   else if (tool === 'storage') drawStorage(ctx, size, edition);
   else if (tool === 'priority') drawPriority(ctx, size);
+  else if (tool === 'satellite') drawSatellite(ctx, size);
   else drawOperatorIcon(ctx, tool, rot, size, edition);
 }
 
@@ -213,6 +215,37 @@ function drawStorage(ctx: CanvasRenderingContext2D, size: number, edition?: Spec
   const bw = 1.9 * s;
   const by = 1 + 1.75 * s;
   const bh = 0.3 * s;
+  ctx.fillStyle = HUB_COLORS.barTrack;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw, bh, bh / 2);
+  ctx.fill();
+  ctx.fillStyle = HUB_COLORS.barFill;
+  ctx.beginPath();
+  ctx.roundRect(bx, by, bw * 0.55, bh, bh / 2);
+  ctx.fill();
+}
+
+/** Hub satellite: the hub's ruled double frame in small, a half-full bar inside. */
+function drawSatellite(ctx: CanvasRenderingContext2D, size: number): void {
+  const s = (size - 2) / 2;
+  const x = 1 + 0.08 * s;
+  const w = 2 * s - 0.16 * s;
+  ctx.fillStyle = HUB_COLORS.fill;
+  ctx.beginPath();
+  ctx.roundRect(x, x, w, w, 0.3 * s);
+  ctx.fill();
+  ctx.strokeStyle = HUB_COLORS.frame;
+  ctx.lineWidth = Math.max(1.5, 0.1 * s);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.roundRect(x + 0.16 * s, x + 0.16 * s, w - 0.32 * s, w - 0.32 * s, 0.2 * s);
+  ctx.strokeStyle = HUB_COLORS.innerFrame;
+  ctx.lineWidth = Math.max(1, 0.05 * s);
+  ctx.stroke();
+  const bx = x + 0.4 * s;
+  const bw = w - 0.8 * s;
+  const by = x + w / 2 - 0.1 * s;
+  const bh = 0.2 * s;
   ctx.fillStyle = HUB_COLORS.barTrack;
   ctx.beginPath();
   ctx.roundRect(bx, by, bw, bh, bh / 2);

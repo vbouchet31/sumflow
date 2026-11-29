@@ -4,7 +4,7 @@ import { applyBeltPlan, computeLPath, planBeltPath } from '../build/beltPath';
 import { applyPaste, planPaste, transformClip } from '../build/clipboard';
 import type { ToolController } from '../build/tools';
 import { applyBuildingPlan, planExtractor, planOperator } from '../build/placement';
-import { type PlaceableType, TICK_RATE, type Track, TRACKS } from '../config/balance';
+import { FEATURES, PLACEABLE_TYPES, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { type Dir, normalizeRot, rotateDir } from '../core/grid';
 import type { Camera } from '../render/camera';
@@ -310,18 +310,10 @@ export function installDebugApi(ctx: DebugContext): void {
     },
     unlockAll: () => {
       const st = world.state;
-      const all: PlaceableType[] = [
-        'adder',
-        'multiplier',
-        'subtractor',
-        'divider',
-        'exponent',
-        'storage',
-        'bridge',
-      ];
-      for (const building of all)
+      // Every placeable building and feature, read from their single lists (config/balance).
+      for (const building of PLACEABLE_TYPES)
         if (!st.unlockedBuildings.includes(building)) st.unlockedBuildings.push(building);
-      for (const feature of ['upgrades', 'priorities'] as const)
+      for (const feature of FEATURES)
         if (!st.unlockedFeatures.includes(feature)) st.unlockedFeatures.push(feature);
       st.maxExtraction = Math.max(st.maxExtraction, 80);
       syncUpgradeRequirements(st);

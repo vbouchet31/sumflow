@@ -20,6 +20,9 @@
     "sorter-multiple": {
       "weightScale": 1
     },
+    "satellite": {
+      "weightScale": 1
+    },
     "eventail": {
       "weightScale": 1
     },

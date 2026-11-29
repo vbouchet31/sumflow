@@ -2,19 +2,29 @@
  * All gameplay balance values (PLAN §1.3). Nothing gameplay-related is hard-coded elsewhere.
  */
 
-/** Buildings the player can place. */
-export type PlaceableType =
-  | 'extractor'
-  | 'adder'
-  | 'multiplier'
-  | 'subtractor'
-  | 'divider'
-  | 'exponent'
-  | 'storage'
-  | 'bridge'
-  | 'sorter';
+/**
+ * Buildings the player can place, in build order. The single list: the type, the save
+ * schema and the debug `unlockAll` all derive from it, so a new building is never forgotten.
+ */
+export const PLACEABLE_TYPES = [
+  'extractor',
+  'adder',
+  'multiplier',
+  'subtractor',
+  'divider',
+  'exponent',
+  'storage',
+  'bridge',
+  'sorter',
+  'satellite',
+] as const;
 
-export type Feature = 'upgrades' | 'priorities';
+export type PlaceableType = (typeof PLACEABLE_TYPES)[number];
+
+/** Features a card can unlock (same rule as `PLACEABLE_TYPES`). */
+export const FEATURES = ['upgrades', 'priorities'] as const;
+
+export type Feature = (typeof FEATURES)[number];
 
 export type Reward =
   | { kind: 'building'; building: PlaceableType }
