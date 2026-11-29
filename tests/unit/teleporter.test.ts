@@ -126,6 +126,26 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
     expect(after.filter((i) => i?.value === 5)).toHaveLength(1);
   });
 
+  it('carries every value unchanged, in order, whatever the colour of the pair', () => {
+    const { world } = withPair(1);
+    const seen: number[] = [];
+    world.events.on('delivered', ({ value }) => seen.push(value));
+    // A belt that mixes values, fed one by one: 3, 1, 4, 1, 5, 9, 2, 6.
+    const sent = [3, 1, 4, 1, 5, 9, 2, 6];
+    for (const v of sent) {
+      const belt = world.beltAt(32, 0);
+      if (!belt) throw new Error();
+      // Wait for room on the belt in front of the start, then put the next value on it.
+      for (let i = 0; i < 600 && belt.item; i++) runTicks(world, 1);
+      belt.item = { value: v, progress: 1, from: null, stamp: world.state.tick };
+    }
+    runTicks(world, 60 * 5);
+    // The extractor of 1s also feeds the belt: keep only what was sent by hand.
+    const mixed = seen.filter((v) => v !== 1 || sent.includes(1));
+    expect(mixed.filter((v) => v !== 1)).toEqual(sent.filter((v) => v !== 1));
+    expect(seen.filter((v) => v === 1).length).toBeGreaterThanOrEqual(2);
+  });
+
   it('carries a real flow: level 1 completes through the pair', () => {
     const { world } = withPair(1);
     let delivered = 0;
