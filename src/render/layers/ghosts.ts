@@ -5,6 +5,8 @@ import { DX, DY } from '../../core/grid';
 import type { Ghost } from '../../build/tools';
 import { buildingSize, isOperator } from '../../sim/entities';
 import { drawOperator } from './operators';
+import { isTeleporter } from '../../config/buildings';
+import { drawTeleporterLink, drawTeleporterTile } from './teleporter';
 import type { Camera } from '../camera';
 
 /** Construction ghosts (PLAN §10.2 layer 7): green new, orange replace, red impossible. */
@@ -63,7 +65,17 @@ export function drawGhosts(ctx: CanvasRenderingContext2D, cam: Camera, ghost: Gh
     );
     ctx.stroke();
   }
+  // Téléporteur tool: the dotted line from the start put down to the cursor, under the pieces.
+  if (ghost.link)
+    drawTeleporterLink(ctx, cam, ghost.link.from, ghost.link.to, ghost.link.pair, { alpha: 0.7 });
   for (const g of ghost.buildings) {
+    if (isTeleporter(g.type)) {
+      drawTeleporterTile(ctx, cam, g.type, g.x, g.y, g.pair ?? 0, {
+        alpha: g.ok ? 0.85 : 0.5,
+        ...(g.ok ? {} : { tint: GHOST_COLORS.blocked }),
+      });
+      continue;
+    }
     if (isOperator(g.type) || g.type === 'sorter') {
       // Real look, translucent, so ports and letters are visible before placing.
       const mirror = g.mirror === true;

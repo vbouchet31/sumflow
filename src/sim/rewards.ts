@@ -87,6 +87,9 @@ export function applyCard(state: GameState, card: OfferCard): number | undefined
     case 'filter':
       // Read from the picks by `ownedFilterModes` (sim/sorter.ts).
       break;
+    case 'teleporter':
+      // Read from the picks by `ownedPairs` (sim/teleporter.ts).
+      break;
   }
   syncUpgradeRequirements(state);
   return value;

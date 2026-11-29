@@ -54,6 +54,8 @@ export const TOOL_CODES = {
   KeyT: 'sorter',
   /** Hub satellite (docs/objets/satellite.md): H is taken by « home ». */
   KeyJ: 'satellite',
+  /** Téléporteur (docs/objets/teleporter.md). */
+  KeyK: 'teleporter',
 } as const;
 
 /** Keys by event.key. */

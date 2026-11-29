@@ -14,11 +14,21 @@ import { buildingSize, OPERATOR_TYPES, type OperatorType } from '../sim/entities
 import type { Camera } from './camera';
 import { chalkLine, chalkSquare, shade } from './chalk';
 import { editionFrame } from './editions';
+import { teleporterColor } from '../config/teleporter';
+import { drawTeleporterPiece } from './layers/teleporter';
 import { centreSymbol, type DrawnOperator, drawOperator, portLetter } from './layers/operators';
 
 /** Tools drawn as a picture of what they build in the build bar (special buildings too). */
 export type IconTool =
-  'belt' | 'extractor' | OperatorType | 'storage' | 'bridge' | 'priority' | 'sorter' | 'satellite';
+  | 'belt'
+  | 'extractor'
+  | OperatorType
+  | 'storage'
+  | 'bridge'
+  | 'priority'
+  | 'sorter'
+  | 'satellite'
+  | 'teleporter';
 
 /** Drawn like an operator (chalk tiles, port letters, symbol): the Trieur too. */
 const OPERATORS: readonly string[] = [...OPERATOR_TYPES, 'sorter'];
@@ -30,6 +40,7 @@ export function isIconTool(tool: string): tool is IconTool {
     tool === 'extractor' ||
     tool === 'storage' ||
     tool === 'satellite' ||
+    tool === 'teleporter' ||
     tool === 'bridge' ||
     tool === 'priority'
   );
@@ -70,6 +81,7 @@ export function drawToolIcon(
   else if (tool === 'storage') drawStorage(ctx, size, edition);
   else if (tool === 'priority') drawPriority(ctx, size);
   else if (tool === 'satellite') drawSatellite(ctx, size);
+  else if (tool === 'teleporter') drawTeleporterIcon(ctx, size);
   else drawOperatorIcon(ctx, tool, rot, size, edition);
 }
 
@@ -223,6 +235,31 @@ function drawStorage(ctx: CanvasRenderingContext2D, size: number, edition?: Spec
   ctx.beginPath();
   ctx.roundRect(bx, by, bw * 0.55, bh, bh / 2);
   ctx.fill();
+}
+
+/**
+ * Téléporteur: a start and an arrival, the first pair's chalk, joined by a dotted line. The
+ * start sits low on the left, the arrival high on the right.
+ */
+function drawTeleporterIcon(ctx: CanvasRenderingContext2D, size: number): void {
+  const r = size * 0.27;
+  const a = { x: r + 1, y: size - r - 1 };
+  const b = { x: size - r - 1, y: r + 1 };
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const ux = (b.x - a.x) / len;
+  const uy = (b.y - a.y) / len;
+  ctx.save();
+  ctx.strokeStyle = teleporterColor(0);
+  ctx.lineCap = 'round';
+  ctx.lineWidth = Math.max(1.4, size * 0.06);
+  ctx.setLineDash([0.01, size * 0.12]);
+  ctx.beginPath();
+  ctx.moveTo(a.x + ux * r * 1.05, a.y + uy * r * 1.05);
+  ctx.lineTo(b.x - ux * r * 1.05, b.y - uy * r * 1.05);
+  ctx.stroke();
+  ctx.restore();
+  drawTeleporterPiece(ctx, a.x, a.y, r, 'tele-in', 0);
+  drawTeleporterPiece(ctx, b.x, b.y, r, 'tele-out', 0);
 }
 
 /** Hub satellite: the hub's ruled double frame in small, a half-full bar inside. */

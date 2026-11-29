@@ -1,6 +1,7 @@
 import type { Feature, PlaceableType, Track } from '../config/balance';
 import { FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
-import { type BuildingType, isSpecial, SPECIAL_TYPES } from '../config/buildings';
+import { type BuildingType, isSpecial, isTeleporter, SPECIAL_TYPES } from '../config/buildings';
+import { MAX_TELEPORTERS, TELEPORTER_CARD } from '../config/teleporter';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
 import {
   CARDS,
@@ -74,6 +75,8 @@ export interface SavedBuilding {
   editionApplied?: boolean;
   /** Trieur only (docs/objets/sorter.md). */
   filter?: SorterFilter;
+  /** Téléporteur pieces only (docs/objets/teleporter.md): pair number, 0-based. */
+  pair?: number;
 }
 
 export interface SavedRequirement {
@@ -216,6 +219,8 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'storage',
   'sorter',
   'satellite',
+  'tele-in',
+  'tele-out',
   ...SPECIAL_TYPES,
 ];
 
@@ -362,6 +367,8 @@ function building(v: unknown, path: string): SavedBuilding {
     if (b.type !== 'sorter') fail(`${path}.filter`);
     b.filter = sorterFilter(o['filter'], `${path}.filter`);
   }
+  if (isTeleporter(b.type)) b.pair = int(o['pair'], `${path}.pair`, 0, MAX_TELEPORTERS - 1);
+  else if (o['pair'] !== undefined) fail(`${path}.pair`);
   return b;
 }
 
@@ -397,7 +404,10 @@ function clip(v: unknown, path: string): Clip {
       return {
         type: oneOf(
           b['type'],
-          BUILDING_TYPES.filter((t) => t !== 'hub') as Exclude<BuildingType, 'hub'>[],
+          BUILDING_TYPES.filter((t) => t !== 'hub' && !isTeleporter(t)) as Exclude<
+            BuildingType,
+            'hub'
+          >[],
           `${p}.type`,
         ),
         x: int(b['x'], `${p}.x`),
@@ -600,5 +610,18 @@ export function validateSave(raw: unknown): SaveData {
     placed.set(k, (placed.get(k) ?? 0) + 1);
   }
   for (const [k, n] of placed) if (n > (data.specials[k] ?? 0)) fail(`$.specials.${k}`);
+  // Téléporteurs: pairs are whole (one start, one arrival) and never more than obtained.
+  const owned = data.picks.filter((p) => p.card === TELEPORTER_CARD).length;
+  const pieces = new Map<number, { in: number; out: number }>();
+  for (const b of data.buildings) {
+    if (!isTeleporter(b.type) || b.pair === undefined) continue;
+    const e = pieces.get(b.pair) ?? { in: 0, out: 0 };
+    if (b.type === 'tele-in') e.in++;
+    else e.out++;
+    pieces.set(b.pair, e);
+  }
+  for (const [pair, e] of pieces) {
+    if (e.in !== 1 || e.out !== 1 || pair >= owned) fail(`$.buildings.pair.${pair}`);
+  }
   return data;
 }

@@ -1,5 +1,6 @@
 import { EDIT } from '../config/balance';
 import { key } from '../core/grid';
+import { isTeleporter } from '../config/buildings';
 import { type Building, footprintTiles } from '../sim/entities';
 import type { World } from '../sim/world';
 
@@ -59,10 +60,20 @@ export function tilesInArea(world: World, r: Rect): { belts: number[]; bridges: 
   return { belts, bridges };
 }
 
-/** Demolish every belt, bridge and building (except the hub) in the zone. */
-export function demolishArea(world: World, r: Rect): number {
+/**
+ * Demolish every belt, bridge and building (except the hub) in the zone. A téléporteur piece
+ * takes its partner with it; `keepTeleporters` (a cut, which copies none) spares them.
+ */
+export function demolishArea(
+  world: World,
+  r: Rect,
+  opts: { keepTeleporters?: boolean } = {},
+): number {
   let n = 0;
-  for (const b of buildingsInArea(world, r)) if (world.removeBuilding(b.id)) n++;
+  for (const b of buildingsInArea(world, r)) {
+    if (opts.keepTeleporters && isTeleporter(b.type)) continue;
+    if (world.removeBuilding(b.id)) n++;
+  }
   const { belts, bridges } = tilesInArea(world, r);
   for (const k of belts) {
     const b = world.state.belts.get(k);

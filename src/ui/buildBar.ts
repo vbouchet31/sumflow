@@ -63,6 +63,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'bridge', label: 'tool.bridge', key: '9', icon: '≡' },
   { tool: 'sorter', label: 'tool.sorter', key: 'T', icon: '⑂' },
   { tool: 'satellite', label: 'tool.satellite', key: 'J', icon: '◎' },
+  { tool: 'teleporter', label: 'tool.teleporter', key: 'K', icon: '◉' },
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },
@@ -140,6 +141,8 @@ interface Picture {
   drawn: string;
   /** Special building: its counter of free copies, drawn in the native edition chosen. */
   special?: { type: SpecialType; badge: HTMLElement; key: string };
+  /** Téléporteur: its counter of free pairs. */
+  teleporter?: { badge: HTMLElement; key: string };
 }
 
 /** Badge glyph of each native edition (as on the edition cards). */
@@ -207,6 +210,11 @@ export class BuildBar {
           badge.className = 'build-badge';
           btn.append(badge);
           picture.special = { type: def.tool, badge, key: '' };
+        } else if (def.tool === 'teleporter') {
+          const badge = document.createElement('span');
+          badge.className = 'build-badge';
+          btn.append(badge);
+          picture.teleporter = { badge, key: '' };
         }
         this.pictures.push(picture);
       } else if (def.tool === 'edition') {
@@ -321,6 +329,7 @@ export class BuildBar {
     }
     this.updateEdition();
     this.updateSpecials();
+    this.updateTeleporter();
     this.updateTray();
   }
 
@@ -350,6 +359,21 @@ export class BuildBar {
       p.btn.title = `${name}${digit ? ` (${digit})` : ''} · ${t('tool.specialFree', { list })}`;
       p.btn.classList.toggle('build-btn-empty', free === 0);
       this.draw(p, performance.now() / 1000);
+    }
+  }
+
+  /** Téléporteur tool: the free pairs in its badge, the picture greyed when none is free. */
+  private updateTeleporter(): void {
+    for (const p of this.pictures) {
+      const tp = p.teleporter;
+      if (!tp || p.btn.hidden) continue;
+      const { owned, free } = this.tools.teleporterStock;
+      const key = `${owned}|${free}`;
+      if (key === tp.key) continue;
+      tp.key = key;
+      tp.badge.textContent = `×${free}`;
+      p.btn.title = `${t('tool.teleporter')} (K) · ${t('tool.teleporterFree', { n: free, total: owned })}`;
+      p.btn.classList.toggle('build-btn-empty', free === 0);
     }
   }
 

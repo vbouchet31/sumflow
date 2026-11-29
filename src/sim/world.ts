@@ -1,4 +1,10 @@
-import { BUILDINGS, type BuildingType, isSpecial, operationOf } from '../config/buildings';
+import {
+  BUILDINGS,
+  type BuildingType,
+  isSpecial,
+  isTeleporter,
+  operationOf,
+} from '../config/buildings';
 import type { SorterFilter } from '../config/sorter';
 import {
   EDITION_RULES,
@@ -27,6 +33,7 @@ import {
 } from './entities';
 import { type BuildingSnap, type Change, sameSnap, type TileSnap } from './journal';
 import { DEFAULT_SORTER_FILTER } from './sorter';
+import { canRestorePiece, partnerOf } from './teleporter';
 import {
   appliedEdition,
   freeEditionCards,
@@ -91,6 +98,8 @@ export interface PlaceExtra {
   native?: SpecialEdition;
   /** Filter of a Trieur (docs/objets/sorter.md); absent = `DEFAULT_SORTER_FILTER`. */
   filter?: SorterFilter;
+  /** Téléporteur pair number (docs/objets/teleporter.md). */
+  pair?: number;
 }
 
 export class World {
@@ -126,6 +135,8 @@ export class World {
   private journalDepth = 0;
   /** Undo / redo is putting slots back: removals are not demolitions (no card is lost). */
   private replaying = false;
+  /** A téléporteur is handing an item over: another one cannot chain (runtime only). */
+  teleporting = false;
 
   constructor(
     readonly state: GameState,
@@ -296,6 +307,7 @@ export class World {
       edition: b.edition ?? null,
       editionApplied: b.editionApplied === true,
       ...(b.filter ? { filter: { ...b.filter } } : {}),
+      ...(b.pair !== undefined ? { pair: b.pair } : {}),
     };
   }
 
@@ -375,6 +387,8 @@ export class World {
    * that cannot be placed; the rest of the change still applies.
    */
   private canRestore(s: BuildingSnap): boolean {
+    if (isTeleporter(s.type))
+      return s.pair !== undefined && canRestorePiece(this.state, s.type, s.pair);
     if (!isSpecial(s.type)) return true;
     return (
       freeSpecials(this.state, specialKey(s.type, snapNative(s.edition, s.editionApplied))) > 0
@@ -586,6 +600,7 @@ export class World {
       edition: extra.native ?? null,
       editionApplied: false,
       ...(extra.filter ? { filter: extra.filter } : {}),
+      ...(extra.pair !== undefined ? { pair: extra.pair } : {}),
     });
     return this.insertBuilding(b, null);
   }
@@ -613,6 +628,7 @@ export class World {
       b.storeValue = null;
       b.storeCount = 0;
     }
+    if (isTeleporter(s.type) && s.pair !== undefined) b.pair = s.pair;
     if (s.type === 'sorter') {
       b.inA = [];
       b.outQ = [];
@@ -653,10 +669,14 @@ export class World {
     if (applied && !this.replaying && !this.editionRules.returnOnDemolish) {
       this.state.editionsLost[applied] += 1;
     }
+    // A téléporteur piece never stays alone: its partner goes with it (undo and redo put
+    // both back themselves, the change holds both).
+    const partner = this.replaying ? null : partnerOf(this.state, b);
     this.state.buildings.delete(id);
     this.unindexBuilding(b);
     this.emitFootprint(b);
     this.invalidate();
+    if (partner) this.removeBuilding(partner.id);
     return b;
   }
 

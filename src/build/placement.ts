@@ -1,10 +1,11 @@
-import { type BuildingType, isSpecial } from '../config/buildings';
+import { type BuildingType, isSpecial, type TeleporterType } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
 import type { SorterFilter } from '../config/sorter';
 import { isInBounds, key, type Rot } from '../core/grid';
 import { buildingSize, footprintTiles, type FreeBuildingType } from '../sim/entities';
 import type { Building } from '../sim/entities';
 import { canPlaceType, freeSpecials, specialKey } from '../sim/inventory';
+import { ownedPairs, placedPairs } from '../sim/teleporter';
 import { HUB_ID } from '../sim/state';
 import type { World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
@@ -26,6 +27,8 @@ export interface BuildingPlan {
   edition?: SpecialEdition;
   /** Trieur only: the filter it is placed with (docs/objets/sorter.md). */
   filter?: SorterFilter;
+  /** Téléporteur piece only: its pair number (docs/objets/teleporter.md). */
+  pair?: number;
 }
 
 /**
@@ -74,6 +77,44 @@ export function planOperator(
   const plan: BuildingPlan = { type, x, y, rot, ok };
   if (edition !== undefined && isSpecial(type)) plan.edition = edition;
   return plan;
+}
+
+/**
+ * One piece of a téléporteur at `(x, y)` (docs/objets/teleporter.md): valid if the pair is
+ * owned and not on the map yet, and the tile is in bounds and free of buildings.
+ */
+export function planTeleporterPiece(
+  world: World,
+  type: TeleporterType,
+  x: number,
+  y: number,
+  pair: number,
+): BuildingPlan {
+  const ok =
+    pair < ownedPairs(world.state) &&
+    !placedPairs(world.state).has(pair) &&
+    isInBounds(x, y) &&
+    world.isFootprintFree(type, x, y, 0);
+  return { type, x, y, rot: 0, ok, pair };
+}
+
+/**
+ * Place a whole pair, start and arrival, or nothing: a piece never stays alone. Both tiles
+ * must be valid and different. Run inside one history action so it is undone as a whole.
+ */
+export function placeTeleporterPair(
+  world: World,
+  start: { x: number; y: number },
+  arrival: { x: number; y: number },
+  pair: number,
+): boolean {
+  if (start.x === arrival.x && start.y === arrival.y) return false;
+  const a = planTeleporterPiece(world, 'tele-in', start.x, start.y, pair);
+  const b = planTeleporterPiece(world, 'tele-out', arrival.x, arrival.y, pair);
+  if (!a.ok || !b.ok) return false;
+  world.addBuilding('tele-in', start.x, start.y, 0, { pair });
+  world.addBuilding('tele-out', arrival.x, arrival.y, 0, { pair });
+  return true;
 }
 
 /**

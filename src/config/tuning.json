@@ -23,6 +23,9 @@
     "satellite": {
       "weightScale": 1
     },
+    "teleporter": {
+      "weightScale": 1
+    },
     "eventail": {
       "weightScale": 1
     },

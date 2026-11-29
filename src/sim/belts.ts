@@ -9,7 +9,9 @@ import {
   type PortKind,
 } from './entities';
 import { editionEffect } from './inventory';
+import { pushOut } from './outputs';
 import { deliver } from './progression';
+import { partnerOf } from './teleporter';
 import { currentBeltSpeed } from './upgrades';
 import type { World } from './world';
 
@@ -22,6 +24,8 @@ export type Target =
   | { kind: 'hub' }
   | { kind: 'storage'; building: Building }
   | { kind: 'port'; building: Building; port: PortKind; face: number }
+  /** Start of a téléporteur: the item comes out of its arrival at once (docs/objets/teleporter.md). */
+  | { kind: 'teleport'; arrival: Building }
   | { kind: 'none' }
   | { kind: 'blocked' };
 
@@ -49,6 +53,10 @@ export function resolveTarget(world: World, x: number, y: number, d: Dir): Targe
   if (ref && isInputKind(ref.port.kind)) {
     // The hub and its satellites take everything (docs/objets/satellite.md).
     if (ref.building.type === 'hub' || ref.building.type === 'satellite') return { kind: 'hub' };
+    if (ref.building.type === 'tele-in') {
+      const arrival = partnerOf(world.state, ref.building);
+      return arrival ? { kind: 'teleport', arrival } : { kind: 'none' };
+    }
     return {
       kind: 'port',
       building: ref.building,
@@ -115,6 +123,17 @@ export function offer(
       return true;
     case 'storage':
       return storeItem(target.building, value);
+    case 'teleport': {
+      // No buffer: the item leaves the arrival now, or the start refuses it and it waits on
+      // its belt. An arrival next to another start cannot chain (the guard refuses it).
+      if (world.teleporting) return false;
+      world.teleporting = true;
+      try {
+        return pushOut(world, target.arrival, 'out', value);
+      } finally {
+        world.teleporting = false;
+      }
+    }
     case 'port': {
       const buf = inputBuffer(target.building, target.port);
       if (!buf || buf.length >= INPUT_BUFFER_SIZE) return false;

@@ -61,6 +61,9 @@ export function cardArt(icon: string, edition: Edition, value?: number): CardArt
       if (tool) return { kind: 'building', tool, edition: 'base' };
       return name === 'upgrades' ? { kind: 'upgrades' } : { kind: 'unknown' };
     }
+    case 'teleporter':
+      // The pair, as on the build bar.
+      return { kind: 'building', tool: 'teleporter', edition: 'base' };
     case 'passive':
       return { kind: 'passive' };
     case 'meta':

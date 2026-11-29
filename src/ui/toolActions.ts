@@ -265,6 +265,12 @@ export class ToolActions {
         return t('hint.marker');
       case 'edition':
         return t('hint.edition');
+      case 'teleporter':
+        return tools.teleporterPair === null
+          ? t('hint.teleporterNone')
+          : tools.teleporterWaiting
+            ? t('hint.teleporterEnd')
+            : t('hint.teleporterStart');
       default:
         return t(`tool.${tools.tool}`);
     }

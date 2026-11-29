@@ -6,6 +6,7 @@ import { el } from './dom';
 type BubbleAction =
   | 'rotate'
   | 'filter'
+  | 'teleGo'
   | 'copy'
   | 'editionBrillante'
   | 'editionLegendaire'
@@ -43,6 +44,15 @@ const ACTIONS: readonly BubbleDef[] = [
     icon: ['M4 5h16l-6 7v6l-4 2v-8z'],
     run: () => undefined,
     shown: (tools) => tools.canFilterSelection,
+  },
+  {
+    // Téléporteur (docs/objets/teleporter.md): centres the view on the other end of the pair
+    // (`SelectionBubble.onGoToPartner`).
+    id: 'teleGo',
+    label: 'act.teleGo',
+    icon: ['M4 12h13', 'M12 6l6 6-6 6', 'M20 5v14'],
+    run: () => undefined,
+    shown: (tools) => tools.selectedLink !== null,
   },
   {
     id: 'copy',
@@ -123,6 +133,8 @@ export class SelectionBubble {
   private pos = '';
   /** The Filter button was pressed on the selected Trieur (its building id). */
   onFilter: ((id: number) => void) | null = null;
+  /** The « go to the other point » button was pressed on a selected téléporteur piece. */
+  onGoToPartner: ((x: number, y: number) => void) | null = null;
 
   constructor(
     root: HTMLElement,
@@ -147,7 +159,14 @@ export class SelectionBubble {
       btn.addEventListener('click', (e) => {
         const selected = tools.selectedBuilding;
         if (def.id === 'filter' && selected) this.onFilter?.(selected.id);
-        else def.run(tools);
+        else if (def.id === 'teleGo') {
+          // The other end of the pair from the selected piece.
+          const link = tools.selectedLink;
+          if (link && selected) {
+            const other = link.from.id === selected.id ? link.to : link.from;
+            this.onGoToPartner?.(other.x + 0.5, other.y + 0.5);
+          }
+        } else def.run(tools);
         // Mouse clicks give the keyboard back to the game; keyboard users keep their place.
         if (e.detail > 0) btn.blur();
       });
