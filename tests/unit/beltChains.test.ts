@@ -56,6 +56,26 @@ describe('belt chains (chalk rails)', () => {
     expect(gaps).toEqual([]);
   });
 
+  it('a doorway against a round building (téléporteur piece) is marked round', () => {
+    const list = [belt(0, 0, E), belt(1, 0, E)];
+    const links: BeltLinks = {
+      from: (b) => (b.x === 0 ? 1 << W : 0),
+      into: (b) => (b.x === 1 ? 1 << E : 0),
+      leads: (b) => b.outputs,
+      round: () => (1 << W) | (1 << E),
+    };
+    const { chains } = beltChains(list, inputsFrom(list, { '0,0': 1 << W }), links);
+    expect(chains[0]?.start).toMatchObject({ kind: 'door', round: true });
+    expect(chains[0]?.end).toMatchObject({ kind: 'door', round: true });
+    // Without the round flag the doorways stay straight thresholds.
+    const plain = beltChains(list, inputsFrom(list, { '0,0': 1 << W }), {
+      ...links,
+      round: () => 0,
+    });
+    expect(plain.chains[0]?.start.round).toBeUndefined();
+    expect(plain.chains[0]?.end.round).toBeUndefined();
+  });
+
   it('a belt fed by a building and feeding another ends in doorways', () => {
     const list = [belt(0, 0, E), belt(1, 0, E)];
     const links: BeltLinks = {

@@ -5,15 +5,17 @@
  * a selected pair.
  */
 import type { TeleporterType } from '../../config/buildings';
-import { COLORS, FONT_NUM } from '../../config/colors';
-import { teleporterColor } from '../../config/teleporter';
+import { BELT_COLORS, COLORS, FONT_NUM } from '../../config/colors';
+import { TELEPORTER_TILE_RADIUS, teleporterColor } from '../../config/teleporter';
 import type { Camera } from '../camera';
 import { LOD } from '../lod';
 
 const TAU = Math.PI * 2;
 
-/** Chalk of the spiral: white, whatever the pair. */
-const SPIRAL_CHALK = '#f2efe6';
+/** Chalk of the spiral: that of the belt chevrons, whatever the pair. */
+const SPIRAL_CHALK = BELT_COLORS.chevron;
+/** The brighter dashes that run along the spiral, and the pulse when an item goes through. */
+const STREAK_CHALK = 'rgba(242, 239, 230, 0.95)';
 
 export interface PieceOptions {
   /** Opacity of the whole piece (ghosts). */
@@ -22,6 +24,13 @@ export interface PieceOptions {
   digit?: boolean;
   /** Wash over the piece, for a ghost that cannot be placed. */
   tint?: string;
+  /**
+   * Time in seconds: the spiral then shows chalk drawn in toward its heart (start) or out of
+   * it (arrival), as if the numbers were sucked in. Absent = still (ghosts, reduced motion).
+   */
+  time?: number;
+  /** 1 just after an item went through, down to 0: a ring closes in (start) or opens (arrival). */
+  flash?: number;
 }
 
 /** Spiral of a piece centred on the origin, turning inward (start) or outward (arrival). */
@@ -78,18 +87,40 @@ export function drawTeleporterPiece(
   ctx.lineWidth = Math.max(1.5, r * 0.1);
   spiralPath(ctx, r * 0.95, role);
   ctx.stroke();
+  if (opts.time !== undefined) {
+    // Brighter dashes run along the same line: toward the heart for the start, away from it
+    // for the arrival (the path is drawn in that direction), which sucks the numbers in.
+    ctx.strokeStyle = STREAK_CHALK;
+    ctx.setLineDash([r * 0.8, r * 1.9]);
+    ctx.lineDashOffset = -opts.time * r * 1.8;
+    spiralPath(ctx, r * 0.95, role);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   // The heart: solid for the start, an open ring for the arrival.
-  const heart = r * 0.17;
+  const flash = opts.flash ?? 0;
+  const heart = r * (0.17 + 0.1 * flash);
   ctx.beginPath();
   ctx.arc(0, 0, heart, 0, TAU);
   if (role === 'tele-in') {
-    ctx.fillStyle = SPIRAL_CHALK;
+    ctx.fillStyle = flash > 0 ? STREAK_CHALK : SPIRAL_CHALK;
     ctx.fill();
   } else {
     ctx.fillStyle = COLORS.background;
     ctx.fill();
     ctx.lineWidth = Math.max(1.2, r * 0.08);
+    ctx.strokeStyle = flash > 0 ? STREAK_CHALK : SPIRAL_CHALK;
     ctx.stroke();
+  }
+  if (flash > 0) {
+    // An item just went through: a ring closes in on the start, opens out from the arrival.
+    ctx.globalAlpha = (opts.alpha ?? 1) * flash;
+    ctx.strokeStyle = STREAK_CHALK;
+    ctx.lineWidth = Math.max(1.2, r * 0.07);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * (role === 'tele-in' ? 0.45 + 0.75 * flash : 1.25 - 0.75 * flash), 0, TAU);
+    ctx.stroke();
+    ctx.globalAlpha = opts.alpha ?? 1;
   }
   if (opts.digit) {
     // The pair number on a small pastel badge, so the colour is never the only cue.
@@ -127,7 +158,7 @@ export function drawTeleporterTile(
 ): void {
   const s = cam.scale;
   const p = cam.worldToScreen(x, y);
-  drawTeleporterPiece(ctx, p.x + s / 2, p.y + s / 2, s * 0.46, type, pair, {
+  drawTeleporterPiece(ctx, p.x + s / 2, p.y + s / 2, s * TELEPORTER_TILE_RADIUS, type, pair, {
     ...opts,
     digit: opts.digit ?? cam.zoom >= LOD.buildingText,
   });

@@ -25,7 +25,7 @@ export type Target =
   | { kind: 'storage'; building: Building }
   | { kind: 'port'; building: Building; port: PortKind; face: number }
   /** Start of a téléporteur: the item comes out of its arrival at once (docs/objets/teleporter.md). */
-  | { kind: 'teleport'; arrival: Building }
+  | { kind: 'teleport'; start: Building; arrival: Building }
   | { kind: 'none' }
   | { kind: 'blocked' };
 
@@ -55,7 +55,7 @@ export function resolveTarget(world: World, x: number, y: number, d: Dir): Targe
     if (ref.building.type === 'hub' || ref.building.type === 'satellite') return { kind: 'hub' };
     if (ref.building.type === 'tele-in') {
       const arrival = partnerOf(world.state, ref.building);
-      return arrival ? { kind: 'teleport', arrival } : { kind: 'none' };
+      return arrival ? { kind: 'teleport', start: ref.building, arrival } : { kind: 'none' };
     }
     return {
       kind: 'port',
@@ -129,7 +129,10 @@ export function offer(
       if (world.teleporting) return false;
       world.teleporting = true;
       try {
-        return pushOut(world, target.arrival, 'out', value);
+        const moved = pushOut(world, target.arrival, 'out', value);
+        // Both pieces pulse for a moment (drawing only, never saved).
+        if (moved) target.start.flashTick = target.arrival.flashTick = state.tick;
+        return moved;
       } finally {
         world.teleporting = false;
       }

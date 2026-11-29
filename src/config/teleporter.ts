@@ -20,3 +20,11 @@ export const TELEPORTER_COLORS = ['#8fd5f2', '#f6a9cf', '#b4e58f', '#ffc78a', '#
 export function teleporterColor(pair: number): string {
   return TELEPORTER_COLORS[pair] ?? TELEPORTER_COLORS[0];
 }
+
+/**
+ * Size of a piece, in tiles: the dark disc reaches `TELEPORTER_TILE_RADIUS` from the middle of
+ * its tile, the coloured ring sits at `TELEPORTER_RING_RADIUS`. The belts that reach or leave
+ * a piece draw their rails up to that ring, so they follow its round shape.
+ */
+export const TELEPORTER_TILE_RADIUS = 0.46;
+export const TELEPORTER_RING_RADIUS = TELEPORTER_TILE_RADIUS * 0.9;

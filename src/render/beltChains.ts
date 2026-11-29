@@ -30,6 +30,8 @@ export interface Pt {
 export interface ChainEnd extends Pt {
   kind: 'rail' | 'door' | 'loose' | 'wall' | 'open';
   d: Dir;
+  /** A `door` against a round building (a téléporteur piece): the rails follow its circle. */
+  round?: true;
 }
 
 export interface BeltChain {
@@ -186,6 +188,7 @@ export function beltChains(
           : (DIRS.find((d) => fed & (1 << d)) ?? opposite(out0 ?? 0));
       const kind = links.from(head) & (1 << side) ? 'door' : fed ? 'open' : 'loose';
       start = { x: h.x + DX[side] * 0.5, y: h.y + DY[side] * 0.5, d: side, kind };
+      if (kind === 'door' && links.round && links.round(head) & (1 << side)) start.round = true;
     }
 
     // End: against the rail of the belt it merges into, else at the tile edge. A splitter
@@ -223,6 +226,7 @@ export function beltChains(
               ? 'open'
               : 'loose';
         end = { x: c.x + DX[straight] * 0.5, y: c.y + DY[straight] * 0.5, d: straight, kind };
+        if (kind === 'door' && links.round && links.round(tail) & (1 << straight)) end.round = true;
       }
     } else if (to.length > 1 && ahead !== undefined) {
       // A T junction: the branches leave to the sides, nothing goes on ahead.

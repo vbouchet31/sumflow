@@ -1,4 +1,5 @@
 import { DIRS, type Dir, DX, DY, opposite } from '../core/grid';
+import { isTeleporter } from '../config/buildings';
 import { axisOf, type Belt, hasOutput, isInputKind, isOutputKind } from '../sim/entities';
 import type { PortRef, World } from '../sim/world';
 import type { InputsOf } from './layers/belts';
@@ -37,6 +38,11 @@ export interface BeltLinks {
   from: (b: Belt) => number;
   into: (b: Belt) => number;
   leads: (b: Belt) => number;
+  /**
+   * Sides where the building against the belt is round (a téléporteur piece): its rails then
+   * follow the circle instead of ending on a straight threshold. Optional: absent = none.
+   */
+  round?: (b: Belt) => number;
 }
 
 /** Without a world (bridge lanes, previews): no building around, every output leads on. */
@@ -62,6 +68,14 @@ export function beltLinks(world: World): BeltLinks {
         const kind = port(b, d)?.port.kind;
         return kind !== undefined && (isInputKind(kind) || kind === 'dynamic');
       }),
+    round: (b) => {
+      let mask = 0;
+      for (const d of DIRS) {
+        const type = port(b, d)?.building.type;
+        if (type !== undefined && isTeleporter(type)) mask |= 1 << d;
+      }
+      return mask;
+    },
     leads: (b) =>
       sides(
         b,

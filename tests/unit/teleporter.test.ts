@@ -146,6 +146,20 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
     expect(seen.filter((v) => v === 1).length).toBeGreaterThanOrEqual(2);
   });
 
+  it('both pieces pulse when an item goes through (drawing only)', () => {
+    const { world, start, arrival } = withPair(1);
+    expect(start.flashTick).toBeUndefined();
+    const belt = world.beltAt(32, 0);
+    if (!belt) throw new Error();
+    belt.item = { value: 5, progress: 1, from: null, stamp: 0 };
+    runTicks(world, 1);
+    expect(start.flashTick).toBe(world.state.tick);
+    expect(arrival.flashTick).toBe(world.state.tick);
+    // Never saved.
+    const json = JSON.stringify(serialize(world, CAM));
+    expect(json).not.toContain('flashTick');
+  });
+
   it('carries a real flow: level 1 completes through the pair', () => {
     const { world } = withPair(1);
     let delivered = 0;
