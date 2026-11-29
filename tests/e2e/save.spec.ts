@@ -100,13 +100,15 @@ test('a tutorial card opens on a new game, then one per unlock, and is not shown
   await expect(card).toBeHidden();
 
   // Each unlock brings its card; Escape closes one and the next follows.
+  // `unlockAll` brings one card per building and feature, plus the value: a new building
+  // adds one.
   await page.evaluate(() => window.__sumflow?.unlockAll());
   await expect(card).toHaveAttribute('data-tip', 'adder');
-  await expect(card.locator('.tut-count')).toHaveText('1 / 10');
+  await expect(card.locator('.tut-count')).toHaveText('1 / 12');
   await expect(card.locator('.tut-ok')).toHaveText('Next');
   await page.keyboard.press('Escape');
   await expect(card).toHaveAttribute('data-tip', 'upgrades');
-  await expect(card.locator('.tut-count')).toHaveText('2 / 10');
+  await expect(card.locator('.tut-count')).toHaveText('2 / 12');
   await expect(card.locator('.tut-canvas')).toHaveCount(0);
   await card.locator('.tut-ok').click();
   // The values given by `unlockAll` bring their card, with the highest one.
@@ -125,7 +127,7 @@ test('the Help menu replays any card already met', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.locator('.menu-card .menu-btn').nth(6).click(); // Help
   const tips = page.locator('.menu-card .help-tip');
-  await expect(tips).toHaveCount(11); // the buildings, the features and the first value
+  await expect(tips).toHaveCount(13); // the start, the buildings, the features and the first value
   await tips.filter({ hasText: 'Divider' }).click();
   const card = page.locator('.tut-card');
   await expect(card).toHaveAttribute('data-tip', 'divider');

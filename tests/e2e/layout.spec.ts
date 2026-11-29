@@ -55,16 +55,16 @@ async function layoutIssues(page: Page, blocks = true): Promise<string[]> {
         if (r.width < min - EPS || r.height < min - EPS) {
           issues.push(`too small: ${name(c)} ${Math.round(r.width)}×${Math.round(r.height)}`);
         }
-        // Covered? Only where the control is actually on screen.
+        // Covered? Only where the control is actually on screen: a centre on the very edge
+        // of a scrolling bar is scrolled out of view (clipped), not covered.
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         const visible =
           cx >= 0 &&
           cy >= 0 &&
-          cx <= vw &&
-          cy <= vh &&
-          (!frame ||
-            (cx >= frame.left && cx <= frame.right && cy >= frame.top && cy <= frame.bottom));
+          cx < vw &&
+          cy < vh &&
+          (!frame || (cx > frame.left && cx < frame.right && cy > frame.top && cy < frame.bottom));
         if (visible) {
           const top = document.elementFromPoint(cx, cy);
           const label = c.id ? root.querySelector(`label[for="${c.id}"]`) : null;
