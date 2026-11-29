@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Balise, propositions visuelles</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --yellow: #f3e08a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 18px 0 6px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      .lead {
+        max-width: 780px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .reco {
+        border-color: rgba(243, 224, 138, 0.55);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f2a24;
+        background: var(--yellow);
+        border-radius: 6px;
+        padding: 0 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      svg text {
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+      }
+      .states {
+        display: flex;
+        gap: 18px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      .states figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .row {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      .row > .scene-wrap {
+        flex: 1 1 560px;
+        min-width: 0;
+      }
+      .row > .offer-wrap {
+        flex: 0 1 240px;
+        margin: 0 auto;
+      }
+      .scene,
+      .offer {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      ul {
+        margin: 10px 0 0;
+        padding-left: 20px;
+      }
+      .pulse {
+        animation: pulse 2.4s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.55;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse {
+          animation: none;
+        }
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 6px 0 10px;
+      }
+      .toggle button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--text);
+        background: transparent;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 12px;
+        cursor: pointer;
+      }
+      .toggle button[aria-pressed='true'] {
+        border-color: var(--yellow);
+        color: var(--yellow);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Balise : propositions visuelles</h1>
+      <p class="lead">
+        Trois façons de dessiner la balise à la craie, dans la DA du tableau noir (pas de halo doré
+        façon néon comme dans la PR 31). Chaque proposition montre la balise dans ses 4 états, une
+        scène sur la carte et la carte d’offre. Dans les scènes, la balise 1 brûle des
+        <b>112</b> ; un <b>56</b> arrive par erreur et attend, refusé.
+      </p>
+
+      <section class="card">
+        <h2>La règle de la zone, en image</h2>
+        <p>
+          Cercle de rayon 5 cases autour du centre de la balise (2×2). Une case compte dès qu’une
+          partie touche le cercle : 88 cases. Un bâtiment est accéléré si une seule de ses cases
+          compte. Les cases hachurées sont celles qui comptent.
+        </p>
+        <div id="rule"></div>
+      </section>
+
+      <section class="card reco">
+        <h2>A. Soleil à la craie <span class="tag">recommandé</span></h2>
+        <p>
+          Un rond à la craie jaune avec son nombre au centre, comme la cible écrite dans le Hub.
+          Huit rayons autour : <b>la réserve se lit aux rayons</b> (4 items = 8 rayons, chaque item
+          brûlé en efface deux). Éteinte, le rond est gris et sans rayon. La zone est un
+          <b>cercle tracé au compas</b>, en tirets, avec un léger voile de poussière de craie. Un
+          bâtiment accéléré porte un petit <b>»</b> jaune dans un coin.
+        </p>
+        <div class="states" id="states-a"></div>
+        <div class="row">
+          <div class="scene-wrap">
+            <div class="toggle" data-scene="a"></div>
+            <div id="scene-a"></div>
+          </div>
+          <div class="offer-wrap" id="offer-a"></div>
+        </div>
+        <ul>
+          <li>
+            Pour : se lit d’un coup d’œil (nombre, allumée ou non, réserve) ; cohérent avec le Hub.
+          </li>
+          <li>
+            Contre : 8 rayons à 4 px de zoom deviennent une étoile floue (on garde le rond seul sous
+            le seuil de détail).
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>B. Flamme sur un socle</h2>
+        <p>
+          Un socle carré à la craie avec le nombre gravé dessus, une flamme dessinée au-dessus.
+          <b>La hauteur de la flamme suit la réserve.</b> Éteinte : une mèche et un filet de fumée.
+          La zone est faite de <b>cases hachurées</b> (exactement celles qui comptent), sans cercle.
+          Un bâtiment accéléré porte une petite flamme.
+        </p>
+        <div class="states" id="states-b"></div>
+        <div class="row">
+          <div class="scene-wrap">
+            <div class="toggle" data-scene="b"></div>
+            <div id="scene-b"></div>
+          </div>
+          <div class="offer-wrap" id="offer-b"></div>
+        </div>
+        <ul>
+          <li>
+            Pour : « on brûle » se comprend sans texte ; la zone montre la règle exacte des cases.
+          </li>
+          <li>
+            Contre : la zone en escalier est plus chargée ; la flamme rappelle un objet du réel plus
+            qu’un dessin de maîtresse.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>C. Étoile et cercle en escalier</h2>
+        <p>
+          Une étoile à 8 branches tracée à main levée, le nombre sur une étiquette en dessous, la
+          réserve en 4 points. La zone est le <b>contour en escalier</b> des cases qui comptent, en
+          pointillés. Un bâtiment accéléré porte l’étiquette <b>×1,5</b>.
+        </p>
+        <div class="states" id="states-c"></div>
+        <div class="row">
+          <div class="scene-wrap">
+            <div class="toggle" data-scene="c"></div>
+            <div id="scene-c"></div>
+          </div>
+          <div class="offer-wrap" id="offer-c"></div>
+        </div>
+        <ul>
+          <li>Pour : l’étiquette ×1,5 dit le gain exact ; le contour colle à la règle.</li>
+          <li>
+            Contre : l’étoile ressemble au ✷ de la PR 31 ; l’étiquette ajoute du texte partout.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>Commun aux trois</h2>
+        <ul>
+          <li>
+            <b>Numéro</b> : pastille 1, 2 ou 3 dans un coin (comme les paires de téléporteurs).
+          </li>
+          <li>
+            <b>Éditions</b> : le cadre nacré ou doré habituel, et la craie de la zone change : jaune
+            (×1,5), nacrée (×1,75), dorée (×2).
+          </li>
+          <li>
+            <b>Quand voir la zone</b> : en pose (fantôme) et à la sélection, avec les cases
+            hachurées et les bâtiments qui seraient accélérés ; sinon, seulement le cercle discret
+            des balises allumées. Une option « Zones des balises » dans le menu d’affichage peut
+            tout masquer.
+          </li>
+          <li>
+            <b>Refus</b> : un mauvais nombre qui attend à l’entrée fait apparaître un petit ✗ rouge
+            sur la face concernée.
+          </li>
+          <li>
+            <b>Info-bulles</b> : « Balise 1 · brûle des 112 · réserve 3 / 4 · 7 bâtiments ×1,5 » ;
+            sur un bâtiment : « Accéléré ×1,5 (balise 1) ».
+          </li>
+          <li><b>Mouvement réduit</b> : aucune pulsation, la réserve reste lisible.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      const T = 22; // tile size in the scenes
+      const C = {
+        bg: '#26332b',
+        grid: 'rgba(242,239,230,0.06)',
+        white: '#f2efe6',
+        yellow: '#f3e08a',
+        red: '#f29b8f',
+        faint: 'rgba(242,239,230,0.35)',
+        rail: 'rgba(242,239,230,0.38)',
+        pearl: ['#cfe0f5', '#f3d6ec', '#d6f1e2', '#e3d9f7'],
+        gold: ['#d9a23a', '#f8dc84', '#e9b949', '#c98f2c'],
+        bld: {
+          extractor: '#3f6f7a',
+          adder: '#4f7f4a',
+          multiplier: '#b0703a',
+          subtractor: '#a84a4a',
+          divider: '#6f5a95',
+        },
+      };
+      const EDITIONS = {
+        base: { zone: C.yellow, label: '×1,5' },
+        brillante: { zone: '#e3e6ff', label: '×1,75' },
+        legendaire: { zone: '#f2c65a', label: '×2' },
+      };
+
+      let uid = 0;
+      const id = (p) => `${p}${++uid}`;
+
+      function defs() {
+        return `<defs>
+          <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+          </filter>
+          <linearGradient id="pearl" x1="0" y1="0" x2="1" y2="1">
+            ${C.pearl.map((c, i) => `<stop offset="${i / 3}" stop-color="${c}"/>`).join('')}
+          </linearGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            ${C.gold.map((c, i) => `<stop offset="${i / 3}" stop-color="${c}"/>`).join('')}
+          </linearGradient>
+        </defs>`;
+      }
+
+      function hatch(pid, color, op = 0.35, step = 5) {
+        return `<pattern id="${pid}" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="${step}" stroke="${color}" stroke-width="1.2" opacity="${op}"/></pattern>`;
+      }
+
+      /** Edition frame around a square of side s centred at 0,0. */
+      function editionFrame(ed, s) {
+        if (ed === 'base') return '';
+        const g = ed === 'brillante' ? 'url(#pearl)' : 'url(#gold)';
+        const h = s / 2 + 3;
+        const mark =
+          ed === 'legendaire'
+            ? `<path d="M ${h - 2} ${-h - 6} l 2 4 4 .5 -3 3 .8 4.5 -3.8 -2 -3.8 2 .8 -4.5 -3 -3 4 -.5 z" fill="#fff1b8" stroke="#8f6420" stroke-width=".8"/>`
+            : `<path d="M ${h - 1} ${-h - 7} v 10 M ${h - 6} ${-h - 2} h 10" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>`;
+        return `<rect x="${-h - 3}" y="${-h - 3}" width="${2 * h + 6}" height="${2 * h + 6}" rx="5" fill="none" stroke="${ed === 'brillante' ? C.pearl[1] : C.gold[1]}" stroke-width="7" opacity=".22"/>
+          <rect x="${-h}" y="${-h}" width="${2 * h}" height="${2 * h}" rx="4" fill="none" stroke="${g}" stroke-width="3" filter="url(#chalk)"/>${mark}`;
+      }
+
+      function badge(n, x, y, r = 6) {
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1f2a24" stroke="${C.white}" stroke-width="1.1"/>
+          <text x="${x}" y="${y + r * 0.45}" font-size="${r * 1.35}" text-anchor="middle" fill="${C.white}">${n}</text>`;
+      }
+
+      // ---- Beacon drawings: s = side in px (2 tiles), reserve 0..4, centred at 0,0 ----
+      function beaconA(s, reserve, ed, num = 112, n = 1) {
+        const lit = reserve > 0;
+        const col = lit ? C.yellow : C.faint;
+        const r = s * 0.3;
+        let rays = '';
+        for (let i = 0; i < 8; i++) {
+          const on = i < reserve * 2;
+          const a = (i * Math.PI) / 4 - Math.PI / 2;
+          const r1 = r + s * 0.05;
+          const r2 = r + s * (i % 2 ? 0.12 : 0.17);
+          rays += `<line x1="${Math.cos(a) * r1}" y1="${Math.sin(a) * r1}" x2="${Math.cos(a) * r2}" y2="${Math.sin(a) * r2}" stroke="${on ? C.yellow : 'rgba(242,239,230,.14)'}" stroke-width="${s * 0.035}" stroke-linecap="round"/>`;
+        }
+        return `<g filter="url(#chalk)">
+          <rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.08}" fill="rgba(0,0,0,.16)" stroke="${C.rail}" stroke-width="1.2"/>
+          ${lit ? `<g class="pulse"><circle r="${r * 1.05}" fill="${C.yellow}" opacity=".10"/></g>` : ''}
+          <circle r="${r}" fill="none" stroke="${col}" stroke-width="${s * 0.035}"/>
+          ${rays}
+          <text y="${s * 0.075}" font-size="${s * (num > 999 ? 0.16 : 0.21)}" text-anchor="middle" fill="${lit ? C.white : C.faint}">${num}</text>
+        </g>${badge(n, -s / 2 + s * 0.13, -s / 2 + s * 0.13, s * 0.08)}${editionFrame(ed, s)}`;
+      }
+
+      function beaconB(s, reserve, ed, num = 112, n = 1) {
+        const lit = reserve > 0;
+        const h = (s * 0.12 + s * 0.07 * reserve) * (lit ? 1 : 0);
+        const base = s * 0.1;
+        const flame = lit
+          ? `<path d="M 0 ${base - 2} C ${-s * 0.16} ${base - h * 0.35}, ${-s * 0.06} ${base - h * 0.8}, 0 ${base - h - s * 0.06}
+               C ${s * 0.06} ${base - h * 0.8}, ${s * 0.16} ${base - h * 0.35}, 0 ${base - 2} z" fill="rgba(243,224,138,.18)" stroke="${C.yellow}" stroke-width="${s * 0.03}" class="pulse"/>
+             <path d="M 0 ${base - 3} C ${-s * 0.06} ${base - h * 0.35}, 0 ${base - h * 0.6}, 0 ${base - h * 0.62} C ${s * 0.05} ${base - h * 0.4}, ${s * 0.05} ${base - h * 0.2}, 0 ${base - 3} z" fill="${C.red}" opacity=".7"/>`
+          : `<path d="M 0 ${base - 2} q -4 -8 2 -14 q 6 -6 0 -14" fill="none" stroke="${C.faint}" stroke-width="1.3" stroke-dasharray="2 3"/>`;
+        return `<g filter="url(#chalk)">
+          <rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.08}" fill="rgba(0,0,0,.16)" stroke="${C.rail}" stroke-width="1.2"/>
+          <line x1="0" y1="${base}" x2="0" y2="${base - 4}" stroke="${C.white}" stroke-width="1.4"/>
+          ${flame}
+          <rect x="${-s * 0.3}" y="${base}" width="${s * 0.6}" height="${s * 0.3}" rx="3" fill="rgba(0,0,0,.2)" stroke="${lit ? C.yellow : C.faint}" stroke-width="${s * 0.03}"/>
+          <text y="${base + s * 0.22}" font-size="${s * 0.19}" text-anchor="middle" fill="${lit ? C.white : C.faint}">${num}</text>
+        </g>${badge(n, -s / 2 + s * 0.13, -s / 2 + s * 0.13, s * 0.08)}${editionFrame(ed, s)}`;
+      }
+
+      function beaconC(s, reserve, ed, num = 112, n = 1) {
+        const lit = reserve > 0;
+        const col = lit ? C.yellow : C.faint;
+        let pts = '';
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8 - Math.PI / 2;
+          const r = i % 2 ? s * 0.1 : i % 4 ? s * 0.2 : s * 0.3;
+          pts += `${Math.cos(a) * r},${Math.sin(a) * r - s * 0.08} `;
+        }
+        let dots = '';
+        for (let i = 0; i < 4; i++)
+          dots += `<circle cx="${s * 0.3}" cy="${-s * 0.3 + i * s * 0.11}" r="${s * 0.03}" fill="${i < reserve ? C.yellow : 'none'}" stroke="${i < reserve ? C.yellow : C.faint}" stroke-width="1"/>`;
+        return `<g filter="url(#chalk)">
+          <rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.08}" fill="rgba(0,0,0,.16)" stroke="${C.rail}" stroke-width="1.2"/>
+          <polygon points="${pts}" fill="${lit ? 'rgba(243,224,138,.15)' : 'none'}" stroke="${col}" stroke-width="${s * 0.03}" stroke-linejoin="round" ${lit ? 'class="pulse"' : ''}/>
+          <rect x="${-s * 0.26}" y="${s * 0.22}" width="${s * 0.52}" height="${s * 0.2}" rx="3" fill="#1f2a24" stroke="${col}" stroke-width="1.1"/>
+          <text y="${s * 0.37}" font-size="${s * 0.16}" text-anchor="middle" fill="${lit ? C.white : C.faint}">${num}</text>
+          ${dots}
+        </g>${badge(n, -s / 2 + s * 0.13, -s / 2 + s * 0.13, s * 0.08)}${editionFrame(ed, s)}`;
+      }
+
+      const BEACONS = { a: beaconA, b: beaconB, c: beaconC };
+
+      function states(style) {
+        const draw = BEACONS[style];
+        const list = [
+          ['Éteinte', 0, 'base'],
+          ['Allumée, réserve 3 / 4 (×1,5)', 3, 'base'],
+          ['Brillante (×1,75)', 4, 'brillante'],
+          ['Légendaire (×2)', 2, 'legendaire'],
+        ];
+        return list
+          .map(
+            ([label, r, ed]) =>
+              `<figure><svg viewBox="-62 -62 124 124" width="150" height="150">${defs()}${draw(88, r, ed)}</svg><figcaption>${label}</figcaption></figure>`,
+          )
+          .join('');
+      }
+
+      // ---- Map scene ----
+      const W = 26;
+      const H = 15;
+      const BEACON = { x: 12, y: 6 }; // top-left tile; centre at (13, 7)
+      const CX = 13;
+      const CY = 7;
+      const R = 5;
+      function counts(x, y) {
+        const nx = Math.max(x, Math.min(CX, x + 1));
+        const ny = Math.max(y, Math.min(CY, y + 1));
+        return Math.hypot(nx - CX, ny - CY) < R;
+      }
+      const BUILDINGS = [
+        { t: 'extractor', x: 3, y: 5, w: 3, h: 3, sym: '8', chalk: '#f29bb8' },
+        { t: 'extractor', x: 7, y: 1, w: 3, h: 3, sym: '7', chalk: '#f5b07a' },
+        { t: 'multiplier', x: 8, y: 9, w: 3, h: 1, sym: '×' },
+        { t: 'adder', x: 15, y: 3, w: 2, h: 2, sym: '+' },
+        { t: 'subtractor', x: 17, y: 9, w: 2, h: 2, sym: '−' },
+        { t: 'divider', x: 21, y: 4, w: 2, h: 2, sym: '÷' },
+        { t: 'adder', x: 9, y: 4, w: 2, h: 2, sym: '+' },
+      ];
+      function accelerated(b) {
+        for (let x = b.x; x < b.x + b.w; x++)
+          for (let y = b.y; y < b.y + b.h; y++) if (counts(x, y)) return true;
+        return false;
+      }
+
+      function belt(x, y, dir) {
+        const px = x * T;
+        const py = y * T;
+        const horiz = dir === 'W' || dir === 'E';
+        const rails = horiz
+          ? `<line x1="${px}" y1="${py + 3}" x2="${px + T}" y2="${py + 3}"/><line x1="${px}" y1="${py + T - 3}" x2="${px + T}" y2="${py + T - 3}"/>`
+          : `<line x1="${px + 3}" y1="${py}" x2="${px + 3}" y2="${py + T}"/><line x1="${px + T - 3}" y1="${py}" x2="${px + T - 3}" y2="${py + T}"/>`;
+        const rot = { N: 0, E: 90, S: 180, W: 270 }[dir];
+        return `<g stroke="${C.rail}" stroke-width="1.2">${rails}</g>
+          <path d="M -4 2 L 0 -2 L 4 2" transform="translate(${px + T / 2} ${py + T / 2}) rotate(${rot})" fill="none" stroke="${C.faint}" stroke-width="1.3"/>`;
+      }
+      function item(x, y, v, col) {
+        return `<circle cx="${x * T + T / 2}" cy="${y * T + T / 2}" r="${T * 0.36}" fill="#2a382f" stroke="${col}" stroke-width="1.6"/>
+          <text x="${x * T + T / 2}" y="${y * T + T / 2 + 3.5}" font-size="${v > 99 ? 8.5 : 11}" text-anchor="middle" fill="${col}">${v}</text>`;
+      }
+
+      function building(b, hid, mark) {
+        const col = b.chalk || C.bld[b.t];
+        const px = b.x * T;
+        const py = b.y * T;
+        const w = b.w * T;
+        const h = b.h * T;
+        return `<g filter="url(#chalk)"><rect x="${px + 1}" y="${py + 1}" width="${w - 2}" height="${h - 2}" rx="3" fill="url(#${hid})" stroke="${col}" stroke-width="1.6"/></g>
+          <text x="${px + w / 2}" y="${py + h / 2 + 6}" font-size="17" text-anchor="middle" fill="${C.white}">${b.sym}</text>
+          ${accelerated(b) ? mark(px + w, py) : ''}`;
+      }
+
+      const MARKS = {
+        a: (zc) => (x, y) =>
+          `<text x="${x - 6}" y="${y + 11}" font-size="14" text-anchor="middle" fill="${zc}" font-weight="700">»</text>`,
+        b: (zc) => (x, y) =>
+          `<path d="M ${x - 6} ${y + 12} c -4 -3 -2 -7 0 -9 c 2 2 4 6 0 9 z" fill="${zc}" opacity=".9"/>`,
+        c: (zc, label) => (x, y) =>
+          `<rect x="${x - 25}" y="${y - 6}" width="24" height="12" rx="3" fill="#1f2a24" stroke="${zc}" stroke-width="1"/><text x="${x - 13}" y="${y + 3.5}" font-size="10" text-anchor="middle" fill="${zc}">${label}</text>`,
+      };
+
+      function zone(style, ed, selected) {
+        const zc = EDITIONS[ed].zone;
+        const cx = CX * T;
+        const cy = CY * T;
+        const pid = id('zh');
+        let out = `<defs>${hatch(pid, zc, 0.28, 6)}</defs>`;
+        const tiles = [];
+        for (let x = 0; x < W; x++)
+          for (let y = 0; y < H; y++) if (counts(x, y)) tiles.push([x, y]);
+        const hatchTiles = () =>
+          tiles
+            .map(
+              ([x, y]) =>
+                `<rect x="${x * T}" y="${y * T}" width="${T}" height="${T}" fill="url(#${pid})"/>`,
+            )
+            .join('');
+        if (style === 'a') {
+          out += `<circle cx="${cx}" cy="${cy}" r="${R * T}" fill="${zc}" opacity=".05"/>`;
+          if (selected) out += hatchTiles();
+          out += `<circle cx="${cx}" cy="${cy}" r="${R * T}" fill="none" stroke="${zc}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".8" filter="url(#chalk)"/>`;
+        } else if (style === 'b') {
+          out += hatchTiles();
+          if (selected)
+            out += `<circle cx="${cx}" cy="${cy}" r="${R * T}" fill="none" stroke="${zc}" stroke-width="1" stroke-dasharray="2 4" opacity=".5"/>`;
+        } else {
+          // Staircase outline: every edge between a counted tile and a non-counted one.
+          const set = new Set(tiles.map(([x, y]) => `${x},${y}`));
+          let d = '';
+          for (const [x, y] of tiles) {
+            if (!set.has(`${x},${y - 1}`)) d += `M ${x * T} ${y * T} h ${T} `;
+            if (!set.has(`${x},${y + 1}`)) d += `M ${x * T} ${(y + 1) * T} h ${T} `;
+            if (!set.has(`${x - 1},${y}`)) d += `M ${x * T} ${y * T} v ${T} `;
+            if (!set.has(`${x + 1},${y}`)) d += `M ${(x + 1) * T} ${y * T} v ${T} `;
+          }
+          out += `<path d="${d}" fill="none" stroke="${zc}" stroke-width="1.6" stroke-dasharray="3 3" opacity=".85" stroke-linecap="round"/>`;
+          if (selected) out += hatchTiles();
+        }
+        return out;
+      }
+
+      function scene(style, ed, selected) {
+        uid += 100;
+        let s = `<svg viewBox="0 0 ${W * T} ${H * T}" class="scene" role="img" aria-label="Balise sur la carte">${defs()}`;
+        s += `<rect width="${W * T}" height="${H * T}" fill="${C.bg}"/>`;
+        for (let x = 0; x <= W; x++)
+          s += `<line x1="${x * T}" y1="0" x2="${x * T}" y2="${H * T}" stroke="${C.grid}"/>`;
+        for (let y = 0; y <= H; y++)
+          s += `<line x1="0" y1="${y * T}" x2="${W * T}" y2="${y * T}" stroke="${C.grid}"/>`;
+        s += zone(style, ed, selected);
+        // Hatch patterns of the buildings.
+        const hids = {};
+        let pats = '';
+        for (const b of BUILDINGS) {
+          const col = b.chalk || C.bld[b.t];
+          if (!hids[col]) {
+            hids[col] = id('bh');
+            pats += hatch(hids[col], col, 0.55, 4);
+          }
+        }
+        s += `<defs>${pats}</defs>`;
+        // Fuel line: 112 coming up into the beacon from the south.
+        for (let y = 8; y < H; y++) s += belt(12, y, 'N');
+        for (const y of [9, 11, 13]) s += item(12, y, 112, C.yellow);
+        // A wrong number from the east, waiting.
+        for (let x = 14; x < 20; x++) s += belt(x, 7, 'W');
+        s += item(14, 7, 56, '#86d8cc');
+        s += item(16, 7, 56, '#86d8cc');
+        s += `<g stroke="${C.red}" stroke-width="2" stroke-linecap="round"><line x1="${14 * T - 4}" y1="${7 * T + 6}" x2="${14 * T + 3}" y2="${7 * T + 13}"/><line x1="${14 * T + 3}" y1="${7 * T + 6}" x2="${14 * T - 4}" y2="${7 * T + 13}"/></g>`;
+        const mark = MARKS[style](EDITIONS[ed].zone, EDITIONS[ed].label);
+        for (const b of BUILDINGS) s += building(b, hids[b.chalk || C.bld[b.t]], mark);
+        s += `<g transform="translate(${CX * T} ${CY * T})">${BEACONS[style](2 * T, 3, ed)}</g>`;
+        if (selected) {
+          const tx = 15.5 * T;
+          const ty = 11.6 * T;
+          s += `<g><rect x="${tx}" y="${ty}" width="${10 * T}" height="${3 * T}" rx="6" fill="#1f2a24" stroke="${C.faint}"/>
+            <text x="${tx + 10}" y="${ty + 22}" font-size="15" fill="${C.white}">Balise 1 · brûle des 112</text>
+            <text x="${tx + 10}" y="${ty + 42}" font-size="13" fill="${C.faint}">Réserve 3 / 4 · ${BUILDINGS.filter(accelerated).length} bâtiments ${EDITIONS[ed].label} · 56 refusé</text></g>`;
+        }
+        return s + '</svg>';
+      }
+
+      function offer(style, ed) {
+        const zc = EDITIONS[ed].zone;
+        return `<svg viewBox="0 0 220 300" class="offer" role="img" aria-label="Carte d’offre Balise">${defs()}
+          <rect width="220" height="300" fill="#2c3b32"/>
+          <rect x="12" y="12" width="196" height="276" rx="12" fill="rgba(0,0,0,.12)" stroke="${C.white}" stroke-width="2" filter="url(#chalk)"/>
+          <g transform="translate(110 104)">${BEACONS[style](96, 4, ed)}</g>
+          <text x="110" y="196" font-size="24" text-anchor="middle" fill="${C.white}">Balise 1</text>
+          <text x="110" y="222" font-size="17" text-anchor="middle" fill="${zc}">brûle des 112</text>
+          <text x="110" y="246" font-size="14" text-anchor="middle" fill="${C.faint}">opérateurs et extracteurs</text>
+          <text x="110" y="264" font-size="14" text-anchor="middle" fill="${C.faint}">${EDITIONS[ed].label} · rayon 5 cases</text>
+        </svg>`;
+      }
+
+      function rule() {
+        const s = 16;
+        const N = 14;
+        const cx = 7;
+        const cy = 7;
+        let out = `<svg viewBox="0 0 ${N * s} ${N * s}" width="300" height="300" style="display:block;margin:auto;max-width:100%">${defs()}<defs>${hatch('rh', C.yellow, 0.45, 5)}</defs>`;
+        let n = 0;
+        for (let x = 0; x < N; x++)
+          for (let y = 0; y < N; y++) {
+            const nx = Math.max(x, Math.min(cx, x + 1));
+            const ny = Math.max(y, Math.min(cy, y + 1));
+            const inside = Math.hypot(nx - cx, ny - cy) < 5;
+            if (inside) n++;
+            out += `<rect x="${x * s}" y="${y * s}" width="${s}" height="${s}" fill="${inside ? 'url(#rh)' : 'none'}" stroke="${C.grid}"/>`;
+          }
+        out += `<circle cx="${cx * s}" cy="${cy * s}" r="${5 * s}" fill="none" stroke="${C.yellow}" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <rect x="${(cx - 1) * s}" y="${(cy - 1) * s}" width="${2 * s}" height="${2 * s}" fill="#1f2a24" stroke="${C.yellow}" stroke-width="1.5"/>
+          <text x="${cx * s}" y="${cy * s + 4}" font-size="11" text-anchor="middle" fill="${C.white}">112</text></svg>
+          <p style="text-align:center">${n} cases comptent (balise comprise).</p>`;
+        return out;
+      }
+
+      document.getElementById('rule').innerHTML = rule();
+      for (const st of ['a', 'b', 'c']) {
+        document.getElementById(`states-${st}`).innerHTML = states(st);
+        document.getElementById(`offer-${st}`).innerHTML = offer(st, 'base');
+        const bar = document.querySelector(`.toggle[data-scene="${st}"]`);
+        const opts = [
+          ['Allumée', 'base', false],
+          ['Sélectionnée', 'base', true],
+          ['Légendaire', 'legendaire', false],
+        ];
+        const render = (i) => {
+          const [, ed, sel] = opts[i];
+          document.getElementById(`scene-${st}`).innerHTML = scene(st, ed, sel);
+          document.getElementById(`offer-${st}`).innerHTML = offer(st, ed);
+          bar
+            .querySelectorAll('button')
+            .forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+        };
+        opts.forEach(([label], i) => {
+          const b = document.createElement('button');
+          b.textContent = label;
+          b.onclick = () => render(i);
+          bar.appendChild(b);
+        });
+        render(1);
+      }
+    </script>
+  </body>
+</html>
