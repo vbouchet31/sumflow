@@ -12,6 +12,9 @@ import { LOD } from '../lod';
 
 const TAU = Math.PI * 2;
 
+/** Chalk of the spiral: white, whatever the pair. */
+const SPIRAL_CHALK = '#f2efe6';
+
 export interface PieceOptions {
   /** Opacity of the whole piece (ghosts). */
   alpha?: number;
@@ -62,22 +65,25 @@ export function drawTeleporterPiece(
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.92, 0, TAU);
   ctx.fill();
+  // The pair's chalk is the ring and the badge; the spiral itself is plain white chalk, so a
+  // piece is never taken for a coloured item.
   ctx.strokeStyle = color;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.lineWidth = Math.max(1.5, r * 0.1);
+  ctx.lineWidth = Math.max(2, r * 0.16);
   ctx.beginPath();
-  ctx.arc(0, 0, r * 0.92, 0, TAU);
+  ctx.arc(0, 0, r * 0.9, 0, TAU);
   ctx.stroke();
-  ctx.lineWidth = Math.max(1.5, r * 0.11);
-  spiralPath(ctx, r, role);
+  ctx.strokeStyle = SPIRAL_CHALK;
+  ctx.lineWidth = Math.max(1.5, r * 0.1);
+  spiralPath(ctx, r * 0.95, role);
   ctx.stroke();
   // The heart: solid for the start, an open ring for the arrival.
   const heart = r * 0.17;
   ctx.beginPath();
   ctx.arc(0, 0, heart, 0, TAU);
   if (role === 'tele-in') {
-    ctx.fillStyle = color;
+    ctx.fillStyle = SPIRAL_CHALK;
     ctx.fill();
   } else {
     ctx.fillStyle = COLORS.background;
