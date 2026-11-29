@@ -1,0 +1,4175 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Téléporteur, propositions visuelles</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 18px;
+        margin: 18px 0 6px;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .lead {
+        max-width: 760px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      svg text {
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+      }
+      .big {
+        display: flex;
+        gap: 28px;
+        justify-content: center;
+        margin: 8px 0;
+        flex-wrap: wrap;
+      }
+      .big figure {
+        margin: 0;
+        text-align: center;
+      }
+      .big figcaption {
+        color: var(--muted);
+        font-size: 16px;
+      }
+      .smalls {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .strip {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: space-between;
+      }
+      .pair {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0;
+        min-width: 112px;
+      }
+      .pair svg {
+        display: inline-block;
+      }
+      .pair {
+        flex-flow: row wrap;
+        justify-content: center;
+      }
+      .pair span {
+        flex-basis: 100%;
+        text-align: center;
+        font-size: 15px;
+      }
+      .scene {
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        display: block;
+      }
+      .offer {
+        width: 100%;
+        max-width: 400px;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+      }
+      .ants {
+        animation: ants 1.2s linear infinite;
+      }
+      @keyframes ants {
+        to {
+          stroke-dashoffset: -22;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .ants {
+          animation: none;
+        }
+      }
+      ul {
+        margin: 12px 0 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      .row {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+      .row > div {
+        flex: 1 1 300px;
+      }
+      .note {
+        font-size: 16px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Téléporteur : propositions visuelles</h1>
+      <p class="lead">
+        Trois façons de dessiner la paire, à la craie sur le tableau noir. Dans chaque scène, la
+        paire 2 (magenta) est cliquée : les pointillés défilent du départ vers l’arrivée. La paire 4
+        n’est pas sélectionnée, donc rien ne la relie. Les 5 couleurs sont plus vives que les craies
+        des items, et chaque paire porte aussi un chiffre (utile si on distingue mal les couleurs).
+      </p>
+      <section class="card">
+        <h2>A. Cible à chevrons</h2>
+        <p>
+          Un anneau, quatre chevrons qui entrent (départ) ou qui sortent (arrivée), centre plein ou
+          creux. Le numéro de la paire est dans une pastille.
+        </p>
+        <div class="big">
+          <figure>
+            <svg viewBox="-36 -36 72 72" width="150" height="150">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#f15bb5" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="#f15bb5" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+            </svg>
+            <figcaption>Départ</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="-36 -36 72 72" width="150" height="150">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#f15bb5" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="none" stroke="#f15bb5" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+            </svg>
+            <figcaption>Arrivée</figcaption>
+          </figure>
+        </div>
+        <div class="smalls">
+          <svg viewBox="-34 -34 68 68" width="30" height="30">
+            <circle r="22" fill="rgba(0,0,0,.30)" />
+            <circle r="23" fill="none" stroke="#f15bb5" stroke-width="3" />
+            <circle r="14" fill="none" stroke="#f15bb5" stroke-width="1.6" opacity=".55" />
+            <path
+              transform="rotate(0)"
+              d="M -5 -21 L 0 -15 L 5 -21"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -5 -21 L 0 -15 L 5 -21"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -5 -21 L 0 -15 L 5 -21"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -5 -21 L 0 -15 L 5 -21"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle r="5" fill="#f15bb5" />
+            <g transform="translate(16 16)">
+              <circle r="8" fill="#f15bb5" />
+              <text y="4.4" text-anchor="middle" font-size="12.5" fill="#1f2a24" font-weight="700">
+                2
+              </text>
+            </g></svg
+          ><svg viewBox="-34 -34 68 68" width="30" height="30">
+            <circle r="22" fill="rgba(0,0,0,.30)" />
+            <circle r="23" fill="none" stroke="#f15bb5" stroke-width="3" />
+            <circle r="14" fill="none" stroke="#f15bb5" stroke-width="1.6" opacity=".55" />
+            <path
+              transform="rotate(0)"
+              d="M -5 -15 L 0 -21 L 5 -15"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -5 -15 L 0 -21 L 5 -15"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -5 -15 L 0 -21 L 5 -15"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -5 -15 L 0 -21 L 5 -15"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle r="5" fill="none" stroke="#f15bb5" stroke-width="2" />
+            <g transform="translate(16 16)">
+              <circle r="8" fill="#f15bb5" />
+              <text y="4.4" text-anchor="middle" font-size="12.5" fill="#1f2a24" font-weight="700">
+                2
+              </text>
+            </g></svg
+          ><span>taille réelle (1 case = 32 px)</span>
+        </div>
+        <h3>Les 5 paires (départ et arrivée)</h3>
+        <div class="strip">
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#4cc9f0" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#4cc9f0" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="#4cc9f0" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#4cc9f0" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  1
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#4cc9f0" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#4cc9f0" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="none" stroke="#4cc9f0" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#4cc9f0" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  1
+                </text>
+              </g></svg
+            ><span style="color: #4cc9f0">Cyan</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#f15bb5" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="#f15bb5" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#f15bb5" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="none" stroke="#f15bb5" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g></svg
+            ><span style="color: #f15bb5">Magenta</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#9ef01a" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#9ef01a" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="#9ef01a" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#9ef01a" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  3
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#9ef01a" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#9ef01a" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="none" stroke="#9ef01a" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#9ef01a" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  3
+                </text>
+              </g></svg
+            ><span style="color: #9ef01a">Citron vert</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#ff9f1c" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#ff9f1c" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="#ff9f1c" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#ff9f1c" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  4
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#ff9f1c" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#ff9f1c" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="none" stroke="#ff9f1c" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#ff9f1c" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  4
+                </text>
+              </g></svg
+            ><span style="color: #ff9f1c">Orange</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#b388ff" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#b388ff" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -21 L 0 -15 L 5 -21"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="#b388ff" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#b388ff" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  5
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#b388ff" stroke-width="3" />
+              <circle r="14" fill="none" stroke="#b388ff" stroke-width="1.6" opacity=".55" />
+              <path
+                transform="rotate(0)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(90)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -5 -15 L 0 -21 L 5 -15"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle r="5" fill="none" stroke="#b388ff" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#b388ff" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  5
+                </text>
+              </g></svg
+            ><span style="color: #b388ff">Violet</span>
+          </div>
+        </div>
+        <h3>Sur la carte, une paire cliquée</h3>
+        <svg viewBox="0 0 640 280" class="scene" role="img" aria-label="Scène avec deux paires">
+          <rect width="640" height="280" fill="#26332b" />
+          <line x1="40" y1="0" x2="40" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="80" y1="0" x2="80" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="120" y1="0" x2="120" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="160" y1="0" x2="160" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="200" y1="0" x2="200" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="240" y1="0" x2="240" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="280" y1="0" x2="280" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="320" y1="0" x2="320" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="360" y1="0" x2="360" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="400" y1="0" x2="400" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="440" y1="0" x2="440" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="480" y1="0" x2="480" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="520" y1="0" x2="520" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="560" y1="0" x2="560" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="600" y1="0" x2="600" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="40" x2="640" y2="40" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="80" x2="640" y2="80" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="120" x2="640" y2="120" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="160" x2="640" y2="160" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="200" x2="640" y2="200" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="240" x2="640" y2="240" stroke="rgba(242,239,230,.045)" />
+          <line
+            x1="0"
+            y1="164.8"
+            x2="40"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="0"
+            y1="195.2"
+            x2="40"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 18 174.4 L 24 180 L 18 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="40"
+            y1="164.8"
+            x2="80"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="40"
+            y1="195.2"
+            x2="80"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 58 174.4 L 64 180 L 58 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="80"
+            y1="164.8"
+            x2="120"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="195.2"
+            x2="120"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 98 174.4 L 104 180 L 98 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="520"
+            y1="44.8"
+            x2="560"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="520"
+            y1="75.2"
+            x2="560"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 538 54.4 L 544 60 L 538 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="560"
+            y1="44.8"
+            x2="600"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="560"
+            y1="75.2"
+            x2="600"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 578 54.4 L 584 60 L 578 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="600"
+            y1="44.8"
+            x2="640"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="600"
+            y1="75.2"
+            x2="640"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 618 54.4 L 624 60 L 618 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="80"
+            y1="244.8"
+            x2="120"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="275.2"
+            x2="120"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 98 254.4 L 104 260 L 98 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="120"
+            y1="244.8"
+            x2="160"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="120"
+            y1="275.2"
+            x2="160"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 138 254.4 L 144 260 L 138 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="160"
+            y1="244.8"
+            x2="200"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="160"
+            y1="275.2"
+            x2="200"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 178 254.4 L 184 260 L 178 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="600"
+            y1="244.8"
+            x2="640"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="600"
+            y1="275.2"
+            x2="640"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 618 254.4 L 624 260 L 618 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <g transform="translate(28 180)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(76 180)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(548 60)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(608 60)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(120 260)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#f3e08a" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#f3e08a">4</text>
+          </g>
+          <g transform="translate(616 260)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#f3e08a" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#f3e08a">4</text>
+          </g>
+          <line
+            x1="140"
+            y1="180"
+            x2="500"
+            y2="60"
+            stroke="#f15bb5"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="2 9"
+            class="ants"
+          />
+          <path
+            transform="translate(248 144) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            transform="translate(320 120) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            transform="translate(392 96) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="140"
+            cy="180"
+            r="31.200000000000003"
+            fill="none"
+            stroke="#f2efe6"
+            stroke-width="1.4"
+            stroke-dasharray="3 4"
+            opacity=".8"
+          />
+          <circle
+            cx="500"
+            cy="60"
+            r="31.200000000000003"
+            fill="none"
+            stroke="#f2efe6"
+            stroke-width="1.4"
+            stroke-dasharray="3 4"
+            opacity=".8"
+          />
+          <g transform="translate(140 180)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle r="14.854166666666668" fill="none" stroke="#f15bb5" stroke-width="1.9375" />
+            <circle
+              r="9.041666666666668"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.0333333333333334"
+              opacity=".55"
+            />
+            <path
+              transform="rotate(0)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle r="3.229166666666667" fill="#f15bb5" />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#f15bb5" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                2
+              </text>
+            </g>
+          </g>
+          <g transform="translate(500 60)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle r="14.854166666666668" fill="none" stroke="#f15bb5" stroke-width="1.9375" />
+            <circle
+              r="9.041666666666668"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.0333333333333334"
+              opacity=".55"
+            />
+            <path
+              transform="rotate(0)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle
+              r="3.229166666666667"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.2916666666666667"
+            />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#f15bb5" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                2
+              </text>
+            </g>
+          </g>
+          <g transform="translate(220 260)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle r="14.854166666666668" fill="none" stroke="#ff9f1c" stroke-width="1.9375" />
+            <circle
+              r="9.041666666666668"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.0333333333333334"
+              opacity=".55"
+            />
+            <path
+              transform="rotate(0)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -3.229166666666667 -13.5625 L 0 -9.6875 L 3.229166666666667 -13.5625"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle r="3.229166666666667" fill="#ff9f1c" />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#ff9f1c" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                4
+              </text>
+            </g>
+          </g>
+          <g transform="translate(580 260)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle r="14.854166666666668" fill="none" stroke="#ff9f1c" stroke-width="1.9375" />
+            <circle
+              r="9.041666666666668"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.0333333333333334"
+              opacity=".55"
+            />
+            <path
+              transform="rotate(0)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -3.229166666666667 -9.6875 L 0 -13.5625 L 3.229166666666667 -9.6875"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <circle
+              r="3.229166666666667"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.2916666666666667"
+            />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#ff9f1c" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                4
+              </text>
+            </g>
+          </g>
+          <text x="140" y="226" text-anchor="middle" font-size="14" fill="#f15bb5">départ</text>
+          <text x="500" y="22" text-anchor="middle" font-size="14" fill="#f15bb5">
+            arrivée · 9 cases
+          </text>
+          <text x="220" y="300" text-anchor="middle" font-size="13" fill="rgba(242,239,230,.55)">
+            pas sélectionnée : pas de pointillés
+          </text>
+        </svg>
+        <ul>
+          <li><b>Pour :</b> Le sens se lit tout de suite, très « jeu de plateau ».</li>
+          <li>
+            <b>Contre :</b> Le détail (chevrons) disparaît en dézoomant ; il reste un anneau coloré.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>B. Spirale</h2>
+        <p>
+          Une spirale à la craie : elle tourne dans un sens vers le centre (départ), dans l’autre
+          vers l’extérieur (arrivée). Centre plein ou creux. Numéro dans une pastille.
+        </p>
+        <div class="big">
+          <figure>
+            <svg viewBox="-36 -36 72 72" width="150" height="150">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#f15bb5" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+            </svg>
+            <figcaption>Départ</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="-36 -36 72 72" width="150" height="150">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#1f2a24" stroke="#f15bb5" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+            </svg>
+            <figcaption>Arrivée</figcaption>
+          </figure>
+        </div>
+        <div class="smalls">
+          <svg viewBox="-34 -34 68 68" width="30" height="30">
+            <circle r="22" fill="rgba(0,0,0,.30)" />
+            <circle r="23" fill="none" stroke="#f15bb5" stroke-width="2.4" opacity=".9" />
+            <path
+              d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <circle r="4.4" fill="#f15bb5" />
+            <g transform="translate(16 16)">
+              <circle r="8" fill="#f15bb5" />
+              <text y="4.4" text-anchor="middle" font-size="12.5" fill="#1f2a24" font-weight="700">
+                2
+              </text>
+            </g></svg
+          ><svg viewBox="-34 -34 68 68" width="30" height="30">
+            <circle r="22" fill="rgba(0,0,0,.30)" />
+            <circle r="23" fill="none" stroke="#f15bb5" stroke-width="2.4" opacity=".9" />
+            <path
+              d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <circle r="4.4" fill="#1f2a24" stroke="#f15bb5" stroke-width="2" />
+            <g transform="translate(16 16)">
+              <circle r="8" fill="#f15bb5" />
+              <text y="4.4" text-anchor="middle" font-size="12.5" fill="#1f2a24" font-weight="700">
+                2
+              </text>
+            </g></svg
+          ><span>taille réelle (1 case = 32 px)</span>
+        </div>
+        <h3>Les 5 paires (départ et arrivée)</h3>
+        <div class="strip">
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#4cc9f0" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#4cc9f0" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#4cc9f0" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  1
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#4cc9f0" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+                fill="none"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#1f2a24" stroke="#4cc9f0" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#4cc9f0" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  1
+                </text>
+              </g></svg
+            ><span style="color: #4cc9f0">Cyan</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#f15bb5" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#f15bb5" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#1f2a24" stroke="#f15bb5" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#f15bb5" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g></svg
+            ><span style="color: #f15bb5">Magenta</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#9ef01a" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#9ef01a" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#9ef01a" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  3
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#9ef01a" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+                fill="none"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#1f2a24" stroke="#9ef01a" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#9ef01a" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  3
+                </text>
+              </g></svg
+            ><span style="color: #9ef01a">Citron vert</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#ff9f1c" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#ff9f1c" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#ff9f1c" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  4
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#ff9f1c" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+                fill="none"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#1f2a24" stroke="#ff9f1c" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#ff9f1c" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  4
+                </text>
+              </g></svg
+            ><span style="color: #ff9f1c">Orange</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#b388ff" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -20 L 5.33 -18.9 L 10.07 -16.43 L 13.88 -12.83 L 16.52 -8.42 L 17.83 -3.55 L 17.76 1.4 L 16.37 6.04 L 13.82 10.04 L 10.35 13.13 L 6.26 15.11 L 1.88 15.88 L -2.44 15.43 L -6.39 13.86 L -9.67 11.33 L -12.08 8.07 L -13.47 4.38 L -13.79 0.54 L -13.07 -3.14 L -11.41 -6.39 L -8.99 -8.99 L -6.03 -10.77 L -2.8 -11.65 L 0.46 -11.61 L 3.48 -10.7 L 6.05 -9.05 L 8 -6.83 L 9.22 -4.25 L 9.67 -1.53 L 9.36 1.11 L 8.37 3.47 L 6.83 5.38 L 4.9 6.74 L 2.76 7.48 L 0.6 7.58 L -1.41 7.1 L -3.12 6.13 L -4.42 4.78 L -5.24 3.21 L -5.56 1.57 L -5.42 0 L -4.86 -1.37 L -4 -2.45 L -2.93 -3.17 L -1.8 -3.53 L -0.7 -3.52 L 0.25 -3.22 L 0.99 -2.69 L 1.47 -2.02"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#b388ff" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#b388ff" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  5
+                </text>
+              </g></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="22" fill="rgba(0,0,0,.30)" />
+              <circle r="23" fill="none" stroke="#b388ff" stroke-width="2.4" opacity=".9" />
+              <path
+                d="M 0 -2.5 L -0.78 -2.76 L -1.69 -2.75 L -2.64 -2.44 L -3.53 -1.8 L -4.24 -0.84 L -4.67 0.37 L -4.74 1.75 L -4.38 3.18 L -3.58 4.54 L -2.35 5.68 L -0.77 6.47 L 1.08 6.79 L 3.03 6.57 L 4.94 5.78 L 6.63 4.43 L 7.93 2.58 L 8.69 0.34 L 8.81 -2.12 L 8.23 -4.61 L 6.92 -6.92 L 4.96 -8.86 L 2.46 -10.23 L -0.43 -10.88 L -3.48 -10.7 L -6.45 -9.66 L -9.11 -7.78 L -11.21 -5.17 L -12.55 -1.99 L -12.98 1.54 L -12.41 5.14 L -10.84 8.54 L -8.33 11.46 L -5.03 13.63 L -1.17 14.85 L 2.98 14.97 L 7.09 13.92 L 10.85 11.74 L 13.94 8.55 L 16.09 4.54 L 17.08 0 L 16.79 -4.74 L 15.19 -9.31 L 12.34 -13.35 L 8.42 -16.52 L 3.69 -18.54 L -1.51 -19.21 L -6.8 -18.42 L -11.76 -16.18"
+                fill="none"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <circle r="4.4" fill="#1f2a24" stroke="#b388ff" stroke-width="2" />
+              <g transform="translate(16 16)">
+                <circle r="8" fill="#b388ff" />
+                <text
+                  y="4.4"
+                  text-anchor="middle"
+                  font-size="12.5"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  5
+                </text>
+              </g></svg
+            ><span style="color: #b388ff">Violet</span>
+          </div>
+        </div>
+        <h3>Sur la carte, une paire cliquée</h3>
+        <svg viewBox="0 0 640 280" class="scene" role="img" aria-label="Scène avec deux paires">
+          <rect width="640" height="280" fill="#26332b" />
+          <line x1="40" y1="0" x2="40" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="80" y1="0" x2="80" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="120" y1="0" x2="120" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="160" y1="0" x2="160" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="200" y1="0" x2="200" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="240" y1="0" x2="240" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="280" y1="0" x2="280" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="320" y1="0" x2="320" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="360" y1="0" x2="360" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="400" y1="0" x2="400" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="440" y1="0" x2="440" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="480" y1="0" x2="480" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="520" y1="0" x2="520" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="560" y1="0" x2="560" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="600" y1="0" x2="600" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="40" x2="640" y2="40" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="80" x2="640" y2="80" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="120" x2="640" y2="120" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="160" x2="640" y2="160" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="200" x2="640" y2="200" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="240" x2="640" y2="240" stroke="rgba(242,239,230,.045)" />
+          <line
+            x1="0"
+            y1="164.8"
+            x2="40"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="0"
+            y1="195.2"
+            x2="40"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 18 174.4 L 24 180 L 18 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="40"
+            y1="164.8"
+            x2="80"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="40"
+            y1="195.2"
+            x2="80"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 58 174.4 L 64 180 L 58 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="80"
+            y1="164.8"
+            x2="120"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="195.2"
+            x2="120"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 98 174.4 L 104 180 L 98 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="520"
+            y1="44.8"
+            x2="560"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="520"
+            y1="75.2"
+            x2="560"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 538 54.4 L 544 60 L 538 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="560"
+            y1="44.8"
+            x2="600"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="560"
+            y1="75.2"
+            x2="600"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 578 54.4 L 584 60 L 578 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="600"
+            y1="44.8"
+            x2="640"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="600"
+            y1="75.2"
+            x2="640"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 618 54.4 L 624 60 L 618 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="80"
+            y1="244.8"
+            x2="120"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="275.2"
+            x2="120"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 98 254.4 L 104 260 L 98 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="120"
+            y1="244.8"
+            x2="160"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="120"
+            y1="275.2"
+            x2="160"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 138 254.4 L 144 260 L 138 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="160"
+            y1="244.8"
+            x2="200"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="160"
+            y1="275.2"
+            x2="200"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 178 254.4 L 184 260 L 178 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="600"
+            y1="244.8"
+            x2="640"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="600"
+            y1="275.2"
+            x2="640"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 618 254.4 L 624 260 L 618 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <g transform="translate(28 180)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(76 180)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(548 60)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(608 60)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(120 260)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#f3e08a" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#f3e08a">4</text>
+          </g>
+          <g transform="translate(616 260)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#f3e08a" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#f3e08a">4</text>
+          </g>
+          <line
+            x1="140"
+            y1="180"
+            x2="500"
+            y2="60"
+            stroke="#f15bb5"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="2 9"
+            class="ants"
+          />
+          <path
+            transform="translate(248 144) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            transform="translate(320 120) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            transform="translate(392 96) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="140"
+            cy="180"
+            r="31.200000000000003"
+            fill="none"
+            stroke="#f2efe6"
+            stroke-width="1.4"
+            stroke-dasharray="3 4"
+            opacity=".8"
+          />
+          <circle
+            cx="500"
+            cy="60"
+            r="31.200000000000003"
+            fill="none"
+            stroke="#f2efe6"
+            stroke-width="1.4"
+            stroke-dasharray="3 4"
+            opacity=".8"
+          />
+          <g transform="translate(140 180)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle
+              r="14.854166666666668"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.55"
+              opacity=".9"
+            />
+            <path
+              d="M 0 -12.92 L 3.44 -12.21 L 6.5 -10.61 L 8.97 -8.29 L 10.67 -5.44 L 11.51 -2.29 L 11.47 0.9 L 10.57 3.9 L 8.93 6.49 L 6.68 8.48 L 4.04 9.76 L 1.21 10.26 L -1.58 9.97 L -4.13 8.95 L -6.25 7.32 L -7.8 5.21 L -8.7 2.83 L -8.91 0.35 L -8.44 -2.03 L -7.37 -4.13 L -5.8 -5.8 L -3.9 -6.96 L -1.81 -7.52 L 0.29 -7.5 L 2.25 -6.91 L 3.91 -5.85 L 5.17 -4.41 L 5.96 -2.75 L 6.25 -0.99 L 6.05 0.72 L 5.41 2.24 L 4.41 3.48 L 3.16 4.35 L 1.78 4.83 L 0.39 4.9 L -0.91 4.59 L -2.02 3.96 L -2.85 3.09 L -3.38 2.07 L -3.59 1.01 L -3.5 0 L -3.14 -0.89 L -2.58 -1.58 L -1.9 -2.05 L -1.16 -2.28 L -0.45 -2.28 L 0.16 -2.08 L 0.64 -1.74 L 0.95 -1.31"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <circle r="2.8416666666666672" fill="#f15bb5" />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#f15bb5" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                2
+              </text>
+            </g>
+          </g>
+          <g transform="translate(500 60)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle
+              r="14.854166666666668"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.55"
+              opacity=".9"
+            />
+            <path
+              d="M 0 -1.61 L -0.5 -1.78 L -1.09 -1.78 L -1.7 -1.58 L -2.28 -1.16 L -2.74 -0.54 L -3.02 0.24 L -3.06 1.13 L -2.83 2.06 L -2.31 2.93 L -1.52 3.67 L -0.49 4.18 L 0.69 4.39 L 1.96 4.25 L 3.19 3.73 L 4.28 2.86 L 5.12 1.66 L 5.61 0.22 L 5.69 -1.37 L 5.31 -2.97 L 4.47 -4.47 L 3.2 -5.72 L 1.59 -6.61 L -0.28 -7.02 L -2.25 -6.91 L -4.17 -6.24 L -5.88 -5.02 L -7.24 -3.34 L -8.11 -1.28 L -8.38 0.99 L -8.02 3.32 L -7 5.52 L -5.38 7.4 L -3.25 8.8 L -0.75 9.59 L 1.92 9.67 L 4.58 8.99 L 7.01 7.58 L 9.01 5.52 L 10.39 2.93 L 11.03 0 L 10.85 -3.06 L 9.81 -6.01 L 7.97 -8.62 L 5.44 -10.67 L 2.38 -11.98 L -0.98 -12.41 L -4.39 -11.9 L -7.59 -10.45"
+              fill="none"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <circle
+              r="2.8416666666666672"
+              fill="#1f2a24"
+              stroke="#f15bb5"
+              stroke-width="1.2916666666666667"
+            />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#f15bb5" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                2
+              </text>
+            </g>
+          </g>
+          <g transform="translate(220 260)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle
+              r="14.854166666666668"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.55"
+              opacity=".9"
+            />
+            <path
+              d="M 0 -12.92 L 3.44 -12.21 L 6.5 -10.61 L 8.97 -8.29 L 10.67 -5.44 L 11.51 -2.29 L 11.47 0.9 L 10.57 3.9 L 8.93 6.49 L 6.68 8.48 L 4.04 9.76 L 1.21 10.26 L -1.58 9.97 L -4.13 8.95 L -6.25 7.32 L -7.8 5.21 L -8.7 2.83 L -8.91 0.35 L -8.44 -2.03 L -7.37 -4.13 L -5.8 -5.8 L -3.9 -6.96 L -1.81 -7.52 L 0.29 -7.5 L 2.25 -6.91 L 3.91 -5.85 L 5.17 -4.41 L 5.96 -2.75 L 6.25 -0.99 L 6.05 0.72 L 5.41 2.24 L 4.41 3.48 L 3.16 4.35 L 1.78 4.83 L 0.39 4.9 L -0.91 4.59 L -2.02 3.96 L -2.85 3.09 L -3.38 2.07 L -3.59 1.01 L -3.5 0 L -3.14 -0.89 L -2.58 -1.58 L -1.9 -2.05 L -1.16 -2.28 L -0.45 -2.28 L 0.16 -2.08 L 0.64 -1.74 L 0.95 -1.31"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <circle r="2.8416666666666672" fill="#ff9f1c" />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#ff9f1c" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                4
+              </text>
+            </g>
+          </g>
+          <g transform="translate(580 260)">
+            <circle r="14.208333333333334" fill="rgba(0,0,0,.30)" />
+            <circle
+              r="14.854166666666668"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.55"
+              opacity=".9"
+            />
+            <path
+              d="M 0 -1.61 L -0.5 -1.78 L -1.09 -1.78 L -1.7 -1.58 L -2.28 -1.16 L -2.74 -0.54 L -3.02 0.24 L -3.06 1.13 L -2.83 2.06 L -2.31 2.93 L -1.52 3.67 L -0.49 4.18 L 0.69 4.39 L 1.96 4.25 L 3.19 3.73 L 4.28 2.86 L 5.12 1.66 L 5.61 0.22 L 5.69 -1.37 L 5.31 -2.97 L 4.47 -4.47 L 3.2 -5.72 L 1.59 -6.61 L -0.28 -7.02 L -2.25 -6.91 L -4.17 -6.24 L -5.88 -5.02 L -7.24 -3.34 L -8.11 -1.28 L -8.38 0.99 L -8.02 3.32 L -7 5.52 L -5.38 7.4 L -3.25 8.8 L -0.75 9.59 L 1.92 9.67 L 4.58 8.99 L 7.01 7.58 L 9.01 5.52 L 10.39 2.93 L 11.03 0 L 10.85 -3.06 L 9.81 -6.01 L 7.97 -8.62 L 5.44 -10.67 L 2.38 -11.98 L -0.98 -12.41 L -4.39 -11.9 L -7.59 -10.45"
+              fill="none"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <circle
+              r="2.8416666666666672"
+              fill="#1f2a24"
+              stroke="#ff9f1c"
+              stroke-width="1.2916666666666667"
+            />
+            <g transform="translate(10.333333333333334 10.333333333333334)">
+              <circle r="5.166666666666667" fill="#ff9f1c" />
+              <text
+                y="2.8416666666666672"
+                text-anchor="middle"
+                font-size="8.072916666666668"
+                fill="#1f2a24"
+                font-weight="700"
+              >
+                4
+              </text>
+            </g>
+          </g>
+          <text x="140" y="226" text-anchor="middle" font-size="14" fill="#f15bb5">départ</text>
+          <text x="500" y="22" text-anchor="middle" font-size="14" fill="#f15bb5">
+            arrivée · 9 cases
+          </text>
+          <text x="220" y="300" text-anchor="middle" font-size="13" fill="rgba(242,239,230,.55)">
+            pas sélectionnée : pas de pointillés
+          </text>
+        </svg>
+        <ul>
+          <li><b>Pour :</b> Le plus « magique », se distingue bien des autres bâtiments.</li>
+          <li>
+            <b>Contre :</b> Le sens (entrée ou sortie) est le moins évident ; il repose sur le sens
+            de rotation.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>C. Disque et anneau (recommandé)</h2>
+        <p>
+          Le départ est un disque plein coloré avec des encoches qui entrent ; l’arrivée est un
+          anneau creux avec des rayons qui sortent. Le numéro de la paire est au centre.
+        </p>
+        <div class="big">
+          <figure>
+            <svg viewBox="-36 -36 72 72" width="150" height="150">
+              <circle r="23" fill="#f15bb5" opacity=".92" />
+              <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+              <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+              <path
+                transform="rotate(90)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+                2
+              </text>
+            </svg>
+            <figcaption>Départ</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="-36 -36 72 72" width="150" height="150">
+              <circle r="18" fill="#1f2a24" stroke="#f15bb5" stroke-width="3.4" />
+              <line
+                transform="rotate(0)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(45)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(90)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(135)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(180)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(225)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(270)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(315)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#f15bb5" font-weight="700">
+                2
+              </text>
+            </svg>
+            <figcaption>Arrivée</figcaption>
+          </figure>
+        </div>
+        <div class="smalls">
+          <svg viewBox="-34 -34 68 68" width="30" height="30">
+            <circle r="23" fill="#f15bb5" opacity=".92" />
+            <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+            <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+            <path transform="rotate(90)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+            <path transform="rotate(180)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+            <path transform="rotate(270)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+            <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+              2
+            </text></svg
+          ><svg viewBox="-34 -34 68 68" width="30" height="30">
+            <circle r="18" fill="#1f2a24" stroke="#f15bb5" stroke-width="3.4" />
+            <line
+              transform="rotate(0)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(45)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(90)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(135)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(180)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(225)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(270)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(315)"
+              x1="0"
+              y1="-22"
+              x2="0"
+              y2="-28.5"
+              stroke="#f15bb5"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <text y="7" text-anchor="middle" font-size="22" fill="#f15bb5" font-weight="700">
+              2
+            </text></svg
+          ><span>taille réelle (1 case = 32 px)</span>
+        </div>
+        <h3>Les 5 paires (départ et arrivée)</h3>
+        <div class="strip">
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="23" fill="#4cc9f0" opacity=".92" />
+              <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+              <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+              <path
+                transform="rotate(90)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+                1
+              </text></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="18" fill="#1f2a24" stroke="#4cc9f0" stroke-width="3.4" />
+              <line
+                transform="rotate(0)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(45)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(90)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(135)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(180)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(225)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(270)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(315)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#4cc9f0"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#4cc9f0" font-weight="700">
+                1
+              </text></svg
+            ><span style="color: #4cc9f0">Cyan</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="23" fill="#f15bb5" opacity=".92" />
+              <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+              <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+              <path
+                transform="rotate(90)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+                2
+              </text></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="18" fill="#1f2a24" stroke="#f15bb5" stroke-width="3.4" />
+              <line
+                transform="rotate(0)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(45)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(90)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(135)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(180)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(225)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(270)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(315)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#f15bb5" font-weight="700">
+                2
+              </text></svg
+            ><span style="color: #f15bb5">Magenta</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="23" fill="#9ef01a" opacity=".92" />
+              <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+              <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+              <path
+                transform="rotate(90)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+                3
+              </text></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="18" fill="#1f2a24" stroke="#9ef01a" stroke-width="3.4" />
+              <line
+                transform="rotate(0)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(45)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(90)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(135)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(180)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(225)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(270)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(315)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#9ef01a"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#9ef01a" font-weight="700">
+                3
+              </text></svg
+            ><span style="color: #9ef01a">Citron vert</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="23" fill="#ff9f1c" opacity=".92" />
+              <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+              <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+              <path
+                transform="rotate(90)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+                4
+              </text></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="18" fill="#1f2a24" stroke="#ff9f1c" stroke-width="3.4" />
+              <line
+                transform="rotate(0)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(45)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(90)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(135)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(180)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(225)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(270)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(315)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#ff9f1c"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#ff9f1c" font-weight="700">
+                4
+              </text></svg
+            ><span style="color: #ff9f1c">Orange</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="23" fill="#b388ff" opacity=".92" />
+              <circle r="23" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" />
+              <path transform="rotate(0)" d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z" fill="#1f2a24" />
+              <path
+                transform="rotate(90)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(180)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <path
+                transform="rotate(270)"
+                d="M -4.5 -23.5 L 0 -15.5 L 4.5 -23.5 Z"
+                fill="#1f2a24"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#1f2a24" font-weight="700">
+                5
+              </text></svg
+            ><svg viewBox="-34 -34 68 68" width="64" height="64">
+              <circle r="18" fill="#1f2a24" stroke="#b388ff" stroke-width="3.4" />
+              <line
+                transform="rotate(0)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(45)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(90)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(135)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(180)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(225)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(270)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <line
+                transform="rotate(315)"
+                x1="0"
+                y1="-22"
+                x2="0"
+                y2="-28.5"
+                stroke="#b388ff"
+                stroke-width="2.6"
+                stroke-linecap="round"
+              />
+              <text y="7" text-anchor="middle" font-size="22" fill="#b388ff" font-weight="700">
+                5
+              </text></svg
+            ><span style="color: #b388ff">Violet</span>
+          </div>
+        </div>
+        <h3>Sur la carte, une paire cliquée</h3>
+        <svg viewBox="0 0 640 280" class="scene" role="img" aria-label="Scène avec deux paires">
+          <rect width="640" height="280" fill="#26332b" />
+          <line x1="40" y1="0" x2="40" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="80" y1="0" x2="80" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="120" y1="0" x2="120" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="160" y1="0" x2="160" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="200" y1="0" x2="200" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="240" y1="0" x2="240" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="280" y1="0" x2="280" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="320" y1="0" x2="320" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="360" y1="0" x2="360" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="400" y1="0" x2="400" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="440" y1="0" x2="440" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="480" y1="0" x2="480" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="520" y1="0" x2="520" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="560" y1="0" x2="560" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="600" y1="0" x2="600" y2="280" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="40" x2="640" y2="40" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="80" x2="640" y2="80" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="120" x2="640" y2="120" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="160" x2="640" y2="160" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="200" x2="640" y2="200" stroke="rgba(242,239,230,.045)" />
+          <line x1="0" y1="240" x2="640" y2="240" stroke="rgba(242,239,230,.045)" />
+          <line
+            x1="0"
+            y1="164.8"
+            x2="40"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="0"
+            y1="195.2"
+            x2="40"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 18 174.4 L 24 180 L 18 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="40"
+            y1="164.8"
+            x2="80"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="40"
+            y1="195.2"
+            x2="80"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 58 174.4 L 64 180 L 58 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="80"
+            y1="164.8"
+            x2="120"
+            y2="164.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="195.2"
+            x2="120"
+            y2="195.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 98 174.4 L 104 180 L 98 185.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="520"
+            y1="44.8"
+            x2="560"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="520"
+            y1="75.2"
+            x2="560"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 538 54.4 L 544 60 L 538 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="560"
+            y1="44.8"
+            x2="600"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="560"
+            y1="75.2"
+            x2="600"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 578 54.4 L 584 60 L 578 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="600"
+            y1="44.8"
+            x2="640"
+            y2="44.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="600"
+            y1="75.2"
+            x2="640"
+            y2="75.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 618 54.4 L 624 60 L 618 65.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="80"
+            y1="244.8"
+            x2="120"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="80"
+            y1="275.2"
+            x2="120"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 98 254.4 L 104 260 L 98 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="120"
+            y1="244.8"
+            x2="160"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="120"
+            y1="275.2"
+            x2="160"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 138 254.4 L 144 260 L 138 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="160"
+            y1="244.8"
+            x2="200"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="160"
+            y1="275.2"
+            x2="200"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 178 254.4 L 184 260 L 178 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <line
+            x1="600"
+            y1="244.8"
+            x2="640"
+            y2="244.8"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <line
+            x1="600"
+            y1="275.2"
+            x2="640"
+            y2="275.2"
+            stroke="rgba(242,239,230,.38)"
+            stroke-width="2"
+          />
+          <path
+            d="M 618 254.4 L 624 260 L 618 265.6"
+            fill="none"
+            stroke="rgba(242,239,230,.45)"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+          <g transform="translate(28 180)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(76 180)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(548 60)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(608 60)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#86d8cc" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#86d8cc">6</text>
+          </g>
+          <g transform="translate(120 260)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#f3e08a" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#f3e08a">4</text>
+          </g>
+          <g transform="translate(616 260)">
+            <circle r="10" fill="rgba(242,239,230,.07)" />
+            <circle r="8.2" fill="#1f2a24" stroke="#f3e08a" stroke-width="2" />
+            <text y="4.6" text-anchor="middle" font-size="12.5" fill="#f3e08a">4</text>
+          </g>
+          <line
+            x1="140"
+            y1="180"
+            x2="500"
+            y2="60"
+            stroke="#f15bb5"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="2 9"
+            class="ants"
+          />
+          <path
+            transform="translate(248 144) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            transform="translate(320 120) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            transform="translate(392 96) rotate(-18.43)"
+            d="M -4 -5 L 3 0 L -4 5"
+            fill="none"
+            stroke="#f15bb5"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="140"
+            cy="180"
+            r="31.200000000000003"
+            fill="none"
+            stroke="#f2efe6"
+            stroke-width="1.4"
+            stroke-dasharray="3 4"
+            opacity=".8"
+          />
+          <circle
+            cx="500"
+            cy="60"
+            r="31.200000000000003"
+            fill="none"
+            stroke="#f2efe6"
+            stroke-width="1.4"
+            stroke-dasharray="3 4"
+            opacity=".8"
+          />
+          <g transform="translate(140 180)">
+            <circle r="14.854166666666668" fill="#f15bb5" opacity=".92" />
+            <circle
+              r="14.854166666666668"
+              fill="none"
+              stroke="rgba(255,255,255,.55)"
+              stroke-width="0.96875"
+            />
+            <path
+              transform="rotate(0)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <text
+              y="4.520833333333334"
+              text-anchor="middle"
+              font-size="14.208333333333334"
+              fill="#1f2a24"
+              font-weight="700"
+            >
+              2
+            </text>
+          </g>
+          <g transform="translate(500 60)">
+            <circle r="11.625" fill="#1f2a24" stroke="#f15bb5" stroke-width="2.1958333333333333" />
+            <line
+              transform="rotate(0)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(45)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(90)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(135)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(180)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(225)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(270)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(315)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#f15bb5"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <text
+              y="4.520833333333334"
+              text-anchor="middle"
+              font-size="14.208333333333334"
+              fill="#f15bb5"
+              font-weight="700"
+            >
+              2
+            </text>
+          </g>
+          <g transform="translate(220 260)">
+            <circle r="14.854166666666668" fill="#ff9f1c" opacity=".92" />
+            <circle
+              r="14.854166666666668"
+              fill="none"
+              stroke="rgba(255,255,255,.55)"
+              stroke-width="0.96875"
+            />
+            <path
+              transform="rotate(0)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <path
+              transform="rotate(90)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <path
+              transform="rotate(180)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <path
+              transform="rotate(270)"
+              d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+              fill="#1f2a24"
+            />
+            <text
+              y="4.520833333333334"
+              text-anchor="middle"
+              font-size="14.208333333333334"
+              fill="#1f2a24"
+              font-weight="700"
+            >
+              4
+            </text>
+          </g>
+          <g transform="translate(580 260)">
+            <circle r="11.625" fill="#1f2a24" stroke="#ff9f1c" stroke-width="2.1958333333333333" />
+            <line
+              transform="rotate(0)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(45)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(90)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(135)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(180)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(225)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(270)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <line
+              transform="rotate(315)"
+              x1="0"
+              y1="-14.208333333333334"
+              x2="0"
+              y2="-18.40625"
+              stroke="#ff9f1c"
+              stroke-width="1.679166666666667"
+              stroke-linecap="round"
+            />
+            <text
+              y="4.520833333333334"
+              text-anchor="middle"
+              font-size="14.208333333333334"
+              fill="#ff9f1c"
+              font-weight="700"
+            >
+              4
+            </text>
+          </g>
+          <text x="140" y="226" text-anchor="middle" font-size="14" fill="#f15bb5">départ</text>
+          <text x="500" y="22" text-anchor="middle" font-size="14" fill="#f15bb5">
+            arrivée · 9 cases
+          </text>
+          <text x="220" y="300" text-anchor="middle" font-size="13" fill="rgba(242,239,230,.55)">
+            pas sélectionnée : pas de pointillés
+          </text>
+        </svg>
+        <ul>
+          <li>
+            <b>Pour :</b> Plein contre creux : on distingue départ et arrivée même en dézoomant.
+            Couleur et chiffre en un coup d’œil.
+          </li>
+          <li>
+            <b>Contre :</b> Un peu moins « portail » que la spirale ; le disque plein est le plus
+            lourd à l’écran.
+          </li>
+        </ul>
+      </section>
+      <section class="card">
+        <h2>Éléments communs (style C)</h2>
+        <div class="row">
+          <div>
+            <h3>Carte d’offre</h3>
+            <svg viewBox="0 0 260 170" class="offer">
+              <rect
+                x="2"
+                y="2"
+                width="256"
+                height="166"
+                rx="10"
+                fill="#3b3550"
+                stroke="#c9a6ea"
+                stroke-width="2"
+              />
+              <g transform="translate(62 66)">
+                <circle r="21.083333333333332" fill="#f15bb5" opacity=".92" />
+                <circle
+                  r="21.083333333333332"
+                  fill="none"
+                  stroke="rgba(255,255,255,.55)"
+                  stroke-width="1.375"
+                />
+                <path
+                  transform="rotate(0)"
+                  d="M -4.125 -21.541666666666664 L 0 -14.208333333333332 L 4.125 -21.541666666666664 Z"
+                  fill="#1f2a24"
+                />
+                <path
+                  transform="rotate(90)"
+                  d="M -4.125 -21.541666666666664 L 0 -14.208333333333332 L 4.125 -21.541666666666664 Z"
+                  fill="#1f2a24"
+                />
+                <path
+                  transform="rotate(180)"
+                  d="M -4.125 -21.541666666666664 L 0 -14.208333333333332 L 4.125 -21.541666666666664 Z"
+                  fill="#1f2a24"
+                />
+                <path
+                  transform="rotate(270)"
+                  d="M -4.125 -21.541666666666664 L 0 -14.208333333333332 L 4.125 -21.541666666666664 Z"
+                  fill="#1f2a24"
+                />
+                <text
+                  y="6.416666666666666"
+                  text-anchor="middle"
+                  font-size="20.166666666666664"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+              <g transform="translate(198 66)">
+                <circle
+                  r="16.5"
+                  fill="#1f2a24"
+                  stroke="#f15bb5"
+                  stroke-width="3.1166666666666663"
+                />
+                <line
+                  transform="rotate(0)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(45)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(90)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(135)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(180)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(225)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(270)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(315)"
+                  x1="0"
+                  y1="-20.166666666666664"
+                  x2="0"
+                  y2="-26.125"
+                  stroke="#f15bb5"
+                  stroke-width="2.3833333333333333"
+                  stroke-linecap="round"
+                />
+                <text
+                  y="6.416666666666666"
+                  text-anchor="middle"
+                  font-size="20.166666666666664"
+                  fill="#f15bb5"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+              <line
+                x1="90"
+                y1="66"
+                x2="168"
+                y2="66"
+                stroke="#f15bb5"
+                stroke-width="3"
+                stroke-dasharray="2 8"
+                stroke-linecap="round"
+              />
+              <path
+                d="M 124 59 L 132 66 L 124 73"
+                fill="none"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <text x="130" y="122" text-anchor="middle" font-size="22" fill="#f2efe6">
+                Téléporteur
+              </text>
+              <text
+                x="130"
+                y="146"
+                text-anchor="middle"
+                font-size="13.5"
+                fill="rgba(242,239,230,.8)"
+              >
+                +1 paire : départ et arrivée instantanés
+              </text>
+            </svg>
+          </div>
+          <div>
+            <h3>Pose de l’arrivée : le pointillé suit le fantôme</h3>
+            <svg viewBox="0 0 400 130" class="offer">
+              <rect width="400" height="130" fill="#26332b" />
+              <line x1="40" y1="0" x2="40" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="80" y1="0" x2="80" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="120" y1="0" x2="120" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="160" y1="0" x2="160" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="200" y1="0" x2="200" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="240" y1="0" x2="240" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="280" y1="0" x2="280" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="320" y1="0" x2="320" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line x1="360" y1="0" x2="360" y2="130" stroke="rgba(242,239,230,.045)" />
+              <line
+                x1="60"
+                y1="65"
+                x2="320"
+                y2="65"
+                stroke="#f15bb5"
+                stroke-width="2.6"
+                stroke-dasharray="2 9"
+                stroke-linecap="round"
+                opacity=".65"
+              />
+              <g transform="translate(60 65)">
+                <circle r="14.854166666666668" fill="#f15bb5" opacity=".92" />
+                <circle
+                  r="14.854166666666668"
+                  fill="none"
+                  stroke="rgba(255,255,255,.55)"
+                  stroke-width="0.96875"
+                />
+                <path
+                  transform="rotate(0)"
+                  d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+                  fill="#1f2a24"
+                />
+                <path
+                  transform="rotate(90)"
+                  d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+                  fill="#1f2a24"
+                />
+                <path
+                  transform="rotate(180)"
+                  d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+                  fill="#1f2a24"
+                />
+                <path
+                  transform="rotate(270)"
+                  d="M -2.90625 -15.177083333333334 L 0 -10.010416666666668 L 2.90625 -15.177083333333334 Z"
+                  fill="#1f2a24"
+                />
+                <text
+                  y="4.520833333333334"
+                  text-anchor="middle"
+                  font-size="14.208333333333334"
+                  fill="#1f2a24"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+              <rect x="300" y="45" width="40" height="40" rx="6" fill="rgba(159,211,154,.3)" />
+              <g transform="translate(320 65)" opacity=".85">
+                <circle
+                  r="11.625"
+                  fill="#1f2a24"
+                  stroke="#f15bb5"
+                  stroke-width="2.1958333333333333"
+                />
+                <line
+                  transform="rotate(0)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(45)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(90)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(135)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(180)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(225)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(270)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <line
+                  transform="rotate(315)"
+                  x1="0"
+                  y1="-14.208333333333334"
+                  x2="0"
+                  y2="-18.40625"
+                  stroke="#f15bb5"
+                  stroke-width="1.679166666666667"
+                  stroke-linecap="round"
+                />
+                <text
+                  y="4.520833333333334"
+                  text-anchor="middle"
+                  font-size="14.208333333333334"
+                  fill="#f15bb5"
+                  font-weight="700"
+                >
+                  2
+                </text>
+              </g>
+              <text x="60" y="108" text-anchor="middle" font-size="13" fill="#f15bb5">
+                départ posé
+              </text>
+              <text x="320" y="30" text-anchor="middle" font-size="13" fill="rgba(242,239,230,.85)">
+                fantôme de l’arrivée
+              </text>
+            </svg>
+            <p class="note">
+              Pendant la pose, le pointillé relie déjà le départ au fantôme : on voit la distance
+              avant de poser.
+            </p>
+          </div>
+        </div>
+        <h3>Palette des 5 paires</h3>
+        <div class="strip">
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="52" height="52">
+              <circle r="26" fill="#4cc9f0" />
+              <text y="8" text-anchor="middle" font-size="24" fill="#1f2a24" font-weight="700">
+                1
+              </text></svg
+            ><span style="color: #4cc9f0">Cyan #4cc9f0</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="52" height="52">
+              <circle r="26" fill="#f15bb5" />
+              <text y="8" text-anchor="middle" font-size="24" fill="#1f2a24" font-weight="700">
+                2
+              </text></svg
+            ><span style="color: #f15bb5">Magenta #f15bb5</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="52" height="52">
+              <circle r="26" fill="#9ef01a" />
+              <text y="8" text-anchor="middle" font-size="24" fill="#1f2a24" font-weight="700">
+                3
+              </text></svg
+            ><span style="color: #9ef01a">Citron vert #9ef01a</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="52" height="52">
+              <circle r="26" fill="#ff9f1c" />
+              <text y="8" text-anchor="middle" font-size="24" fill="#1f2a24" font-weight="700">
+                4
+              </text></svg
+            ><span style="color: #ff9f1c">Orange #ff9f1c</span>
+          </div>
+          <div class="pair">
+            <svg viewBox="-34 -34 68 68" width="52" height="52">
+              <circle r="26" fill="#b388ff" />
+              <text y="8" text-anchor="middle" font-size="24" fill="#1f2a24" font-weight="700">
+                5
+              </text></svg
+            ><span style="color: #b388ff">Violet #b388ff</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
