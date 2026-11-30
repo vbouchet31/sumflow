@@ -154,6 +154,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'reverse'),
   },
   {
+    // Réducteur (docs/objets/reducer.md).
+    id: 'reducer',
+    title: 'tool.reducer',
+    text: 'help.reducer',
+    icon: 'Σ',
+    art: () => cardArt('building:reducer', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'reducer'),
+  },
+  {
     id: 'storage',
     title: 'tool.storage',
     text: 'help.storage',

@@ -25,7 +25,7 @@ const SAMPLES = [INT_MIN, -100_000, -17, -5, -2, -1, 0, 1, 2, 3, 5, 7, 17, 31, 1
 
 /** The ordinary operators as they were before the registry (phase 1): computation, symbol, track. */
 const LEGACY: Record<
-  Exclude<BaseOperatorType, 'reverse'>,
+  Exclude<BaseOperatorType, 'reverse' | 'reducer'>,
   { compute: (a: number, b: number) => OperationResult; symbol: string; track: Track }
 > = {
   adder: { compute: (a, b) => ({ O: add(a, b) }), symbol: '+', track: 'adder' },
@@ -44,13 +44,23 @@ const LEGACY: Record<
 
 describe('operations registry', () => {
   it('declares each operation under its own id, with valid ports', () => {
-    expect(OPERATION_IDS).toEqual(['add', 'mul', 'sub', 'div', 'pow', 'concat', 'reverse']);
+    expect(OPERATION_IDS).toEqual([
+      'add',
+      'mul',
+      'sub',
+      'div',
+      'pow',
+      'concat',
+      'reverse',
+      'digitsum',
+    ]);
+    const unary = new Set(['reverse', 'digitsum']);
     for (const id of OPERATION_IDS) {
       const op = OPERATIONS[id];
       expect(op.id).toBe(id);
-      // Every operation reads A and B, except the unary Inverseur (A only).
-      expect(op.inputs).toEqual(id === 'reverse' ? ['A'] : ['A', 'B']);
-      expect(isUnary(op)).toBe(id === 'reverse');
+      // Every operation reads A and B, except the unary Inverseur and Réducteur (A only).
+      expect(op.inputs).toEqual(unary.has(id) ? ['A'] : ['A', 'B']);
+      expect(isUnary(op)).toBe(unary.has(id));
       expect(op.outputs.length).toBeGreaterThan(0);
       expect(new Set(op.outputs).size).toBe(op.outputs.length);
       expect(op.symbol.length).toBeGreaterThan(0);
@@ -192,6 +202,53 @@ describe('reversal (docs/objets/reverse.md)', () => {
     }
     expect(b.inB).toBeUndefined();
     expect(b.out).toEqual([21, 21]);
+  });
+});
+
+describe('digit sum (docs/objets/reducer.md)', () => {
+  const sum = (a: number): number | undefined => OPERATIONS.digitsum.compute(a, 0).O;
+
+  it('adds up the digits once, keeps the sign', () => {
+    expect(sum(27)).toBe(9);
+    expect(sum(1_234)).toBe(10);
+    expect(sum(99)).toBe(18); // one pass, not 9
+    expect(sum(120)).toBe(3);
+    expect(sum(7)).toBe(7);
+    expect(sum(-34)).toBe(-7);
+    expect(sum(0)).toBe(0);
+    expect(Object.is(sum(0), -0)).toBe(false);
+  });
+
+  it('stays small at the saturation edges', () => {
+    expect(sum(INT_MAX)).toBe(46); // 2147483647
+    expect(sum(INT_MIN)).toBe(-46);
+    expect(sum(1_999_999_999)).toBe(82);
+  });
+
+  it('ignores B, on the adder track, in the same 1 × 2 column as the Inverseur', () => {
+    expect(OPERATIONS.digitsum).toMatchObject({
+      symbol: 'Σ',
+      inputs: ['A'],
+      outputs: ['O'],
+      track: 'adder',
+    });
+    expect(compute('reducer', 1_234, 5)).toEqual(compute('reducer', 1_234, -9));
+    expect(BUILDINGS.reducer).toEqual(BUILDINGS.reverse);
+    // An ordinary operator (unlocked for good by its card), not a special building.
+    expect(OPERATOR_BUILDINGS.reducer).toEqual({ op: 'digitsum' });
+    expect(Object.keys(SPECIAL_BUILDINGS)).not.toContain('reducer');
+  });
+
+  it('runs on its single input, never waiting for a B', () => {
+    const world = makeWorld();
+    const b = world.addBuilding('reducer', 50, 0, 0);
+    for (let i = 0; i < 60 * 10; i++) {
+      while ((b.inA?.length ?? 4) < 4) b.inA?.push(594);
+      stepOperators(world);
+      if ((b.out?.length ?? 0) >= 2) break;
+    }
+    expect(b.inB).toBeUndefined();
+    expect(b.out).toEqual([18, 18]);
   });
 });
 

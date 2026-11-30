@@ -416,6 +416,8 @@ export const fr = {
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
   'help.reverse':
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
+  'help.reducer':
+    'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. L’entrée en haut, le résultat en bas.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
     'Un bâtiment spécial se compte à l’unité : son outil (touche 0) montre combien il t’en reste. Le démolir te le rend, avec son édition.',
@@ -474,6 +476,9 @@ export const fr = {
   'card.reverse.title': 'Inverseur',
   'card.reverse.text':
     'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
+  'card.reducer.title': 'Réducteur',
+  'card.reducer.text':
+    'Un opérateur à poser sans limite, à une seule entrée : il additionne les chiffres (1 234 → 10).',
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
@@ -543,6 +548,7 @@ export const fr = {
   'tip.editionNative': 'D’origine',
   'tool.concat': 'Concaténateur',
   'tool.reverse': 'Inverseur',
+  'tool.reducer': 'Réducteur',
   'filter.title': 'Filtre du Trieur',
   'filter.mode.eq': 'Égal à',
   'filter.mode.gt': 'Plus grand que',

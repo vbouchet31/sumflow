@@ -16,7 +16,7 @@
  *   recipes, hence a cost never higher).
  */
 import type { OperationId } from '../config/operations';
-import { reverseDigits } from '../core/intmath';
+import { digitSum, reverseDigits } from '../core/intmath';
 
 export interface HintContext {
   /** Extractable values, ascending. */
@@ -124,6 +124,16 @@ export const OPERATION_HINTS: Readonly<Record<OperationId, OperationHint>> = {
     up: (n, ctx, emit) => {
       const r = reverseDigits(n);
       if (n % 10 !== 0 && r > n && r <= ctx.upBound(n)) emit(r, 0);
+    },
+  },
+  digitsum: {
+    // Unary: n = Σ m only for some m above n (a digit sum never grows a number of two digits
+    // or more), so an `up` last step within the bound. It almost never helps the model: the
+    // Réducteur recycles, which the model does not see (docs/objets/reducer.md).
+    up: (n, ctx, emit) => {
+      if (n < 1) return;
+      const bound = ctx.upBound(n);
+      for (let m = n + 1; m <= bound; m++) if (digitSum(m) === n) emit(m, 0);
     },
   },
 };

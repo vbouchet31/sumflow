@@ -40,6 +40,7 @@ describe('card catalogue', () => {
       'edition-legendaire': [],
       concat: [{ building: 'multiplier' }],
       reverse: [{ building: 'multiplier' }],
+      reducer: [{ building: 'multiplier' }],
       sorter: [{ building: 'multiplier' }],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
@@ -77,6 +78,11 @@ describe('card catalogue', () => {
     expect(card('reverse').effect).toEqual({ kind: 'unlock', building: 'reverse' });
     expect(card('reverse').pity).toBeUndefined();
     expect(at('reverse', 30)).toBe(5);
+    // Réducteur (docs/objets/reducer.md): unlocked for good from level 16, weight 4.
+    expect(card('reducer')).toMatchObject({ drawable: true, minLevel: 16, maxPicks: 1 });
+    expect(card('reducer').effect).toEqual({ kind: 'unlock', building: 'reducer' });
+    expect(card('reducer').pity).toBeUndefined();
+    expect(at('reducer', 30)).toBe(4);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
     expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });

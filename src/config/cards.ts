@@ -139,6 +139,7 @@ export const EDITION_EFFECTS: Partial<
   divider: operatorEdition,
   exponent: operatorEdition,
   reverse: operatorEdition,
+  reducer: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
@@ -354,6 +355,21 @@ export const CARDS: readonly CardDef[] = [
     icon: 'building:reverse',
     title: 'card.reverse.title',
     text: 'card.reverse.text',
+  },
+  {
+    // Réducteur (docs/objets/reducer.md): unlocked for good, once the numbers have several
+    // digits worth adding up.
+    id: 'reducer',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'reducer' },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 16,
+    maxPicks: 1,
+    weight: flat(4),
+    tip: 'reducer',
+    icon: 'building:reducer',
+    title: 'card.reducer.title',
+    text: 'card.reducer.text',
   },
   {
     // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter.

@@ -7,10 +7,10 @@
  * building that performs it (`config/buildings.ts`: footprint with matching ports, `op`),
  * its art and its texts.
  */
-import { add, concat, divmod, mul, pow, reverseDigits, sub } from '../core/intmath';
+import { add, concat, digitSum, divmod, mul, pow, reverseDigits, sub } from '../core/intmath';
 import type { Track } from './balance';
 
-export type OperationId = 'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse';
+export type OperationId = 'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse' | 'digitsum';
 
 export type InputPort = 'A' | 'B';
 export type OutputPort = 'O' | 'Q' | 'R';
@@ -24,7 +24,7 @@ export interface OperationDef {
   symbol: string;
   /**
    * Input ports: one item of each is consumed per cycle, `A` is the first operand. A unary
-   * operation (`['A']`, the Inverseur) never reads `B`: its building has no `B` port.
+   * operation (`['A']`, the Inverseur, the Réducteur) never reads `B`: its building has no `B` port.
    */
   inputs: readonly ['A', 'B'] | readonly ['A'];
   /**
@@ -112,6 +112,16 @@ export const OPERATIONS: Readonly<Record<OperationId, OperationDef>> = {
     outputs: ['O'],
     // Digits of A in reverse order, sign kept (docs/objets/reverse.md).
     compute: (a) => ({ O: reverseDigits(a) }),
+    commutative: false,
+    track: 'adder',
+  },
+  digitsum: {
+    id: 'digitsum',
+    symbol: 'Σ',
+    inputs: ['A'],
+    outputs: ['O'],
+    // Sum of the digits of A, sign kept, one pass (docs/objets/reducer.md).
+    compute: (a) => ({ O: digitSum(a) }),
     commutative: false,
     track: 'adder',
   },

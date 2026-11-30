@@ -52,6 +52,8 @@ export const TOOL_CODES = {
   Digit0: 'concat',
   /** Inverseur (docs/objets/reverse.md): I like Inverseur, every digit is taken. */
   KeyI: 'reverse',
+  /** Réducteur (docs/objets/reducer.md): M like a Σ lying on its side (R, S and D are taken). */
+  KeyM: 'reducer',
   /** Trieur (docs/objets/sorter.md): a letter, every digit is taken. */
   KeyT: 'sorter',
   /** Hub satellite (docs/objets/satellite.md): H is taken by « home ». */

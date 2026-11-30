@@ -61,6 +61,8 @@ export const BUILDING_COLORS = {
   concat: '#2f8a86',
   /** Inverseur (docs/objets/reverse.md): plum chalk. */
   reverse: '#94588a',
+  /** Réducteur (docs/objets/reducer.md): rose chalk. */
+  reducer: '#b8607a',
 } as const;
 
 /** Objects of the board (docs/obstacles): yellow paint, bare wood under it, ink marks. */
