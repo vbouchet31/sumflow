@@ -109,10 +109,13 @@ test('a tutorial card opens on a new game, then one per unlock, and is not shown
   await page.keyboard.press('Escape');
   await expect(card).toHaveAttribute('data-tip', 'upgrades');
   await expect(card.locator('.tut-count')).toHaveText('2 / 12');
-  await expect(card.locator('.tut-canvas')).toHaveCount(0);
+  // The upgrades card has a demo too: the factory, with the game's interface over it.
+  await expect(card.locator('.tut-canvas')).toHaveCount(1);
+  await expect(card.locator('.tut-ui')).toBeVisible();
   await card.locator('.tut-ok').click();
-  // The values given by `unlockAll` bring their card, with the highest one.
+  // The values given by `unlockAll` bring their card, with the highest one: a picture, no demo.
   await expect(card).toHaveAttribute('data-tip', 'value');
+  await expect(card.locator('.tut-canvas')).toHaveCount(0);
   await expect(card.locator('.tut-text')).toContainText('Deposits of 80');
   await card.locator('.tut-ok').click();
   await expect(card).toHaveAttribute('data-tip', 'bridge');
