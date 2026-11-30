@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Obstacles du tableau</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --red: #f29b8f;
+        --yellow: #f3e08a;
+        --green: #9fd39a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      ul {
+        margin: 6px 0 10px;
+        padding-left: 22px;
+      }
+      li {
+        margin: 3px 0;
+      }
+      b,
+      strong {
+        color: var(--text);
+        font-weight: 400;
+        text-decoration: underline;
+        text-decoration-color: rgba(243, 224, 138, 0.6);
+        text-underline-offset: 3px;
+      }
+      .lead {
+        max-width: 780px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .toggles {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 4px 0 12px;
+        color: var(--muted);
+        font-size: 17px;
+      }
+      .toggles label {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        cursor: pointer;
+      }
+      .toggles input {
+        accent-color: #f3e08a;
+        width: 18px;
+        height: 18px;
+      }
+      .scene-wrap {
+        position: relative;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+      }
+      .scene-wrap img,
+      .scene-wrap svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .scene-wrap svg {
+        position: absolute;
+        inset: 0;
+        height: 100%;
+      }
+      .foot,
+      .names,
+      .walls {
+        transition: opacity 0.2s;
+      }
+      body:not(.show-foot) .foot {
+        opacity: 0;
+      }
+      body:not(.show-names) .names {
+        opacity: 0;
+      }
+      body:not(.show-objects) .objects {
+        opacity: 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 14px;
+      }
+      .tool {
+        background: rgba(0, 0, 0, 0.12);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .tool svg {
+        display: block;
+        margin: 4px auto;
+        max-width: 100%;
+        height: auto;
+      }
+      .tool h3 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 400;
+      }
+      .tool .size {
+        color: var(--yellow);
+        font-size: 16px;
+      }
+      .tool p {
+        font-size: 16px;
+        margin: 0;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 0 8px;
+        margin-left: 6px;
+        color: var(--muted);
+        vertical-align: 2px;
+      }
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 12px;
+      }
+      .rule {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 10px 12px;
+        background: rgba(0, 0, 0, 0.12);
+      }
+      .rule .n {
+        color: var(--yellow);
+        font-size: 22px;
+        line-height: 1;
+      }
+      .rule h3 {
+        margin: 2px 0 4px;
+        font-size: 19px;
+        font-weight: 400;
+      }
+      .rule p {
+        font-size: 16px;
+        margin: 0;
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+      .duo figure {
+        margin: 0;
+      }
+      .duo figcaption {
+        font-size: 16px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .reco {
+        color: var(--green);
+      }
+      .ask li {
+        margin: 6px 0;
+      }
+      svg text {
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+      }
+      .chev {
+        animation: flow 1s linear infinite;
+      }
+      @keyframes flow {
+        to {
+          stroke-dashoffset: -40;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chev {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="show-objects">
+    <main>
+      <h1>Obstacles du tableau</h1>
+      <p class="lead">
+        Des objets de la classe restés posés sur le tableau, un peu de travers : craies, brosses,
+        règles, équerres et rapporteurs en bois peint en jaune. On ne construit pas dessus, on passe
+        à côté. Plus tard, un
+        <b>tunnel</b> permettra de passer dessous. D'ici là, ils ne doivent
+        <b>jamais bloquer</b> une partie.
+      </p>
+
+      <!-- 1. En jeu -->
+      <section class="card">
+        <h2>1. Sur la carte</h2>
+        <p>
+          Vraie capture du jeu (graine « craie », zoom 1), objets ajoutés par-dessus. Le tapis des 3
+          fait un petit crochet pour longer la règle, puis traverse la trace d'effacement de la
+          brosse : elle ne bloque rien.
+        </p>
+        <div class="toggles">
+          <label><input type="checkbox" id="t-objects" checked /> Objets</label>
+          <label><input type="checkbox" id="t-foot" /> Cases bloquées</label>
+          <label><input type="checkbox" id="t-names" /> Noms</label>
+        </div>
+        <div class="scene-wrap">
+          <img
+            src="scene.jpg"
+            width="1600"
+            height="900"
+            alt="Capture du jeu : le Hub, quatre extracteurs et leurs tapis."
+          />
+          <svg id="scene" viewBox="0 0 1600 900" aria-label="Objets posés sur le tableau"></svg>
+        </div>
+      </section>
+
+      <!-- 2. Planche -->
+      <section class="card">
+        <h2>2. Les objets</h2>
+        <p>
+          Chaque objet est montré avec une rotation tirée au hasard.
+          <span style="color: var(--red)">Hachures rouges</span> = cases où l'on ne peut rien poser
+          : celles que l'objet recouvre vraiment. Les trous de l'équerre et du rapporteur restent
+          bloqués : sinon ce serait un enclos qu'on ne peut atteindre qu'en tunnel.
+        </p>
+        <div class="toggles">
+          <label><input type="checkbox" id="t-foot2" checked /> Cases bloquées</label>
+        </div>
+        <div class="grid" id="tools"></div>
+      </section>
+
+      <!-- 3. Bois peint -->
+      <section class="card">
+        <h2>3. Bois peint en jaune</h2>
+        <p>
+          Une peinture jaune mate sur du bois. Elle s'écaille surtout sur les bords et dans les
+          coins, là où les objets se cognent, et laisse voir le bois brut. Les éclats sont tirés de
+          la graine de l'objet : deux règles ne s'abîment jamais pareil.
+        </p>
+        <div class="duo">
+          <figure>
+            <svg viewBox="0 0 820 130" width="100%" id="close-ruler"></svg>
+            <figcaption>Règle : bouts usés, quelques éclats le long des bords.</figcaption>
+          </figure>
+          <figure>
+            <svg viewBox="0 0 520 330" width="100%" id="close-protractor"></svg>
+            <figcaption>Rapporteur : l'arc et les coins de la base en ont pris le plus.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 4. Règles -->
+      <section class="card">
+        <h2>4. Jamais bloquant : les garde-fous</h2>
+        <p>Placement tiré de la graine, comme les gisements. Sept règles le rendent inoffensif :</p>
+        <div class="rules">
+          <div class="rule">
+            <div class="n">1</div>
+            <h3>Rien près du Hub</h3>
+            <p>Aucun objet à moins de 12 cases du centre : le début de partie reste dégagé.</p>
+          </div>
+          <div class="rule">
+            <div class="n">2</div>
+            <h3>Gisements dégagés</h3>
+            <p>
+              2 cases libres autour de chaque gisement : l'extracteur peut sortir de tous les côtés.
+            </p>
+          </div>
+          <div class="rule">
+            <div class="n">3</div>
+            <h3>Espacés</h3>
+            <p>
+              3 cases au moins entre deux objets : on passe toujours entre eux, avec un tapis ou un
+              opérateur.
+            </p>
+          </div>
+          <div class="rule">
+            <div class="n">4</div>
+            <h3>Petits</h3>
+            <p>
+              8 cases au plus de long. Le pire détour (couper la règle en son milieu) coûte une
+              dizaine de tapis ; le long d'un objet, 2.
+            </p>
+          </div>
+          <div class="rule">
+            <div class="n">5</div>
+            <h3>Rares</h3>
+            <p>
+              0 à 1 objet par bloc de 32 × 32 cases (environ 1 sur 2), moins de 1 % des cases. Les
+              craies sont les plus fréquentes, l'équerre et le rapporteur les plus rares.
+            </p>
+          </div>
+          <div class="rule">
+            <div class="n">6</div>
+            <h3>Parties en cours</h3>
+            <p>
+              Un objet qui tomberait sur une construction existante n'apparaît pas. Personne ne perd
+              une usine à la mise à jour.
+            </p>
+          </div>
+          <div class="rule">
+            <div class="n">7</div>
+            <h3>Posés de travers</h3>
+            <p>
+              Un quart de tour au hasard, puis une inclinaison de −15° à +15°. Bloquée = case
+              recouverte à plus de 2 %. Contrepartie : penchée, une pièce bloque plus de cases (la
+              brosse : 8 droite, 14 à 12°). Les règles 1 à 3 se mesurent sur ces cases-là.
+            </p>
+          </div>
+        </div>
+        <p style="margin-top: 12px">
+          La <b>trace d'effacement</b> de la brosse est du décor : on construit dessus, et elle
+          passe sous les tapis. Au survol d'un objet, sa fiche dit simplement : « Règle oubliée sur
+          le tableau. On ne peut pas construire dessus. » Le fantôme d'un tapis qui la traverse
+          passe en rouge sur ses cases, comme sur un autre bâtiment.
+        </p>
+      </section>
+
+      <!-- 5. Tunnel -->
+      <section class="card">
+        <h2>5. Plus tard : le tunnel</h2>
+        <p>
+          Un bâtiment à débloquer (niveau à fixer) : une entrée, une sortie, le tapis passe sous
+          l'objet. Portée de 4 cases : assez pour passer sous une craie, la règle, la brosse, et
+          sous le rapporteur ou l'équerre par leur côté étroit. Esquisse indicative, pas de cette
+          PR.
+        </p>
+        <svg
+          viewBox="0 0 640 220"
+          width="100%"
+          id="tunnel"
+          style="max-width: 720px; display: block; margin: 0 auto"
+        ></svg>
+      </section>
+
+      <!-- 6. Décisions -->
+      <section class="card">
+        <h2>6. Décidé</h2>
+        <ul class="ask">
+          <li><b>Style</b> : objets posés, en relief, avec une ombre.</li>
+          <li><b>Matière</b> : bois peint en jaune, un peu écaillé.</li>
+          <li><b>Densité</b> : environ un objet tous les deux blocs de 32 × 32.</li>
+          <li><b>Rotation</b> : au hasard, pour qu'ils ne soient jamais posés au cordeau.</li>
+          <li>
+            <b>Brosse</b> : toujours accompagnée d'une trace d'effacement, sans effet sur le jeu.
+          </li>
+          <li><b>Compas</b> : laissé de côté pour l'instant.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script>
+      /* Unit: 100 per tile. Each object is a <symbol> with viewBox 0 0 (w*100) (h*100). */
+      const NS = 'http://www.w3.org/2000/svg';
+      const U = 100;
+
+      /** Stable pseudo-random generator (no Math.random: same drawing on every load). */
+      function rng(seed) {
+        let t = seed >>> 0;
+        return () => {
+          t = (t + 0x6d2b79f5) >>> 0;
+          let r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const INK = '#3d2c06';
+      const WOOD_EDGE = '#7f5228';
+      function ticksLine(x0, y0, dir, count, step, inward) {
+        // Graduations along a straight edge: dir = unit vector of the edge, inward = normal.
+        let s = '';
+        for (let i = 0; i <= count; i++) {
+          const l = i % 10 === 0 ? 22 : i % 5 === 0 ? 15 : 9;
+          const x = x0 + dir[0] * i * step;
+          const y = y0 + dir[1] * i * step;
+          s += `M${x.toFixed(1)},${y.toFixed(1)}l${(inward[0] * l).toFixed(1)},${(inward[1] * l).toFixed(1)}`;
+        }
+        return `<path d="${s}" stroke="${INK}" stroke-width="2.2" opacity=".75" fill="none"/>`;
+      }
+
+      function dust(seed, cx, cy, rx, ry, n, color = '#f2efe6') {
+        const r = rng(seed);
+        let s = '';
+        for (let i = 0; i < n; i++) {
+          const a = r() * Math.PI * 2;
+          const d = Math.sqrt(r());
+          s += `<circle cx="${(cx + Math.cos(a) * rx * d).toFixed(1)}" cy="${(cy + Math.sin(a) * ry * d).toFixed(1)}" r="${(1.5 + r() * 3).toFixed(1)}" fill="${color}" opacity="${(0.15 + r() * 0.35).toFixed(2)}"/>`;
+        }
+        return s;
+      }
+
+      /** An irregular flake of paint gone, centred on (x, y), in symbol units. */
+      function flake(r, x, y, size) {
+        const n = 6 + Math.floor(r() * 3);
+        let d = '';
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2 + r() * 0.5;
+          const k = size * (0.45 + r() * 0.6);
+          d += `${i ? 'L' : 'M'}${(x + Math.cos(a) * k).toFixed(1)},${(y + Math.sin(a) * k * 0.8).toFixed(1)}`;
+        }
+        return (
+          `<path d="${d}Z" fill="#c69a64" stroke="#f6dc84" stroke-width="1.6" stroke-opacity=".8"/>` +
+          `<path d="${d}Z" fill="#9c6b3b" opacity=".45" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.55) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})"/>`
+        );
+      }
+
+      /**
+       * Wood painted yellow: the paint, the grain showing through, brush streaks, chipped
+       * flakes (mostly on edges and corners, drawn from the object's own seed) and the worn
+       * wooden edge.
+       */
+      function paintedWood(id, o, d, seed, flakes) {
+        const r = rng(seed);
+        const W = o.w * U;
+        const H = o.h * U;
+        let inner = '';
+        // Grain along the long side, faint under the paint.
+        const along = W >= H;
+        for (let i = 0; i < (along ? H : W) / 14; i++) {
+          const k = i * 14 + r() * 8;
+          const w1 = r() * 10 - 5;
+          const w2 = r() * 10 - 5;
+          inner += along
+            ? `<path d="M0,${k.toFixed(1)} C${W * 0.3},${(k + w1).toFixed(1)} ${W * 0.7},${(k + w2).toFixed(1)} ${W},${(k + r() * 4).toFixed(1)}" stroke="#8a6020" stroke-width="1.6" opacity=".14" fill="none"/>`
+            : `<path d="M${k.toFixed(1)},0 C${(k + w1).toFixed(1)},${H * 0.3} ${(k + w2).toFixed(1)},${H * 0.7} ${(k + r() * 4).toFixed(1)},${H}" stroke="#8a6020" stroke-width="1.6" opacity=".14" fill="none"/>`;
+        }
+        // Brush streaks.
+        for (let i = 0; i < 6; i++) {
+          const k = r() * (along ? H : W);
+          inner += along
+            ? `<path d="M${(r() * W * 0.3).toFixed(1)},${k.toFixed(1)} H${(W * (0.6 + r() * 0.4)).toFixed(1)}" stroke="#fff6cf" stroke-width="${(2 + r() * 3).toFixed(1)}" opacity=".16" stroke-linecap="round"/>`
+            : `<path d="M${k.toFixed(1)},${(r() * H * 0.3).toFixed(1)} V${(H * (0.6 + r() * 0.4)).toFixed(1)}" stroke="#fff6cf" stroke-width="${(2 + r() * 3).toFixed(1)}" opacity=".16" stroke-linecap="round"/>`;
+        }
+        // Flakes: points inside the shape and close to its edge (or in a corner).
+        let placed = 0;
+        for (let tries = 0; placed < flakes && tries < 4000; tries++) {
+          const x = r() * o.w;
+          const y = r() * o.h;
+          if (!o.inside(x, y)) continue;
+          const e = 0.09;
+          const edge =
+            !o.inside(x + e, y) ||
+            !o.inside(x - e, y) ||
+            !o.inside(x, y + e) ||
+            !o.inside(x, y - e);
+          if (!edge && r() > 0.12) continue;
+          inner += flake(r, x * U, y * U, edge ? 8 + r() * 12 : 4 + r() * 5);
+          placed++;
+        }
+        return (
+          `<clipPath id="clip-${id}"><path d="${d}" clip-rule="evenodd"/></clipPath>` +
+          `<path d="${d}" fill="url(#paint)" fill-rule="evenodd"/>` +
+          `<g clip-path="url(#clip-${id})">${inner}</g>` +
+          `<path d="${d}" fill="none" stroke="${WOOD_EDGE}" stroke-width="4" stroke-linejoin="round"/>`
+        );
+      }
+
+      const OBJECTS = {
+        ruler: {
+          name: 'Règle',
+          w: 8,
+          h: 1,
+          angle: -5,
+          note: 'Fine et longue : le détour le plus fréquent. Un tunnel de 1 case la franchit.',
+          inside: (x, y) => x > 0.03 && x < 7.97 && y > 0.1 && y < 0.9,
+          draw() {
+            const d =
+              'M11,10 H789 Q797,10 797,18 V82 Q797,90 789,90 H11 Q3,90 3,82 V18 Q3,10 11,10 Z';
+            let s = paintedWood('ruler', this, d, 101, 12);
+            s += ticksLine(20, 88, [1, 0], 76, 10, [0, -1]);
+            s += ticksLine(20, 12, [1, 0], 76, 10, [0, 1]);
+            for (let i = 0; i <= 7; i++)
+              s += `<text x="${20 + i * 100}" y="58" font-size="20" fill="${INK}" text-anchor="middle" opacity=".8">${i}</text>`;
+            return s;
+          },
+        },
+        square: {
+          name: 'Équerre',
+          w: 6,
+          h: 5,
+          angle: 97,
+          note: 'Trou en triangle. Ici un quart de tour et 7° de plus.',
+          inside: (x, y) => x / 6 + y / 5 < 1 && x > 0.04 && y > 0.04,
+          draw() {
+            const d = 'M4,4 H596 L4,496 Z M74,74 L74,347 L402,74 Z';
+            let s = paintedWood('square', this, d, 202, 16);
+            s += ticksLine(24, 6, [1, 0], 50, 10, [0, 1]);
+            s += ticksLine(6, 24, [0, 1], 40, 10, [1, 0]);
+            for (let i = 1; i <= 4; i++)
+              s += `<text x="${24 + i * 100}" y="52" font-size="20" fill="${INK}" text-anchor="middle" opacity=".8">${i}</text>`;
+            for (let i = 1; i <= 3; i++)
+              s += `<text x="46" y="${24 + i * 100 + 6}" font-size="20" fill="${INK}" text-anchor="middle" opacity=".8">${i}</text>`;
+            return s;
+          },
+        },
+        protractor: {
+          name: 'Rapporteur',
+          w: 5,
+          h: 3,
+          angle: -10,
+          note: 'Demi-disque posé à plat, légèrement de biais.',
+          inside: (x, y) => Math.hypot(x - 2.5, y - 2.96) < 2.46 && y < 2.96,
+          draw() {
+            const d = 'M4,296 A246,246 0 0 1 496,296 Z M125,240 A125,125 0 0 1 375,240 Z';
+            let s = paintedWood('protractor', this, d, 303, 14);
+            let t = '';
+            for (let a = 0; a <= 180; a += 5) {
+              const rad = Math.PI - (a * Math.PI) / 180;
+              const l = a % 30 === 0 ? 26 : a % 10 === 0 ? 17 : 10;
+              const c = Math.cos(rad);
+              const sn = Math.sin(rad);
+              t += `M${(250 + c * 242).toFixed(1)},${(296 - sn * 242).toFixed(1)}L${(250 + c * (242 - l)).toFixed(1)},${(296 - sn * (242 - l)).toFixed(1)}`;
+            }
+            s += `<path d="${t}" stroke="${INK}" stroke-width="2.2" opacity=".75"/>`;
+            for (let a = 30; a <= 150; a += 30) {
+              const rad = Math.PI - (a * Math.PI) / 180;
+              const x = 250 + Math.cos(rad) * 202;
+              const y = 296 - Math.sin(rad) * 202 + 6;
+              s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="19" fill="${INK}" text-anchor="middle" opacity=".8" transform="rotate(${90 - a} ${x.toFixed(1)} ${(y - 6).toFixed(1)})">${a}</text>`;
+            }
+            s += `<rect x="215" y="252" width="70" height="24" rx="6" fill="none" stroke="${INK}" stroke-width="2" opacity=".55"/>`;
+            s += `<path d="M250,282 V294" stroke="${INK}" stroke-width="2.5"/>`;
+            return s;
+          },
+        },
+        eraser: {
+          name: 'Brosse',
+          w: 4,
+          h: 2,
+          angle: 78,
+          note: 'Bois dessus, feutre blanchi de craie dessous. Toujours suivie de sa trace (ci-contre).',
+          inside: (x, y) => x > 0.08 && x < 3.92 && y > 0.05 && y < 1.92,
+          draw() {
+            let s = `<rect x="10" y="26" width="380" height="166" rx="16" fill="#d8d4c8"/>`;
+            s += `<rect x="10" y="150" width="380" height="42" rx="12" fill="#bdb8aa"/>`;
+            s += dust(7, 200, 176, 180, 14, 40, '#ffffff');
+            s += `<rect x="20" y="6" width="360" height="160" rx="30" fill="url(#wood)" stroke="#6e4422" stroke-width="3"/>`;
+            const r = rng(11);
+            for (let i = 0; i < 7; i++) {
+              const y = 26 + i * 20 + r() * 6;
+              s += `<path d="M40,${y.toFixed(1)} C140,${(y - 6 + r() * 12).toFixed(1)} 260,${(y - 6 + r() * 12).toFixed(1)} 360,${(y + r() * 4).toFixed(1)}" stroke="#4a2a10" stroke-width="2" fill="none" opacity=".22"/>`;
+            }
+            s += `<rect x="70" y="66" width="260" height="34" rx="17" fill="#3a2210" opacity=".35"/>`;
+            s += `<rect x="78" y="70" width="244" height="8" rx="4" fill="#fff" opacity=".18"/>`;
+            return s;
+          },
+        },
+        chalk: {
+          name: 'Craie',
+          w: 2,
+          h: 1,
+          angle: -18,
+          note: 'La plus fréquente. Blanche ou de couleur, parfois cassée en bout de 1 case.',
+          inside: (x, y) => x > 0.08 && x < 1.92 && y > 0.25 && y < 0.75,
+          draw: () => chalkStick('#f4f1e8', 3),
+        },
+        stub: {
+          name: 'Bout de craie',
+          w: 1,
+          h: 1,
+          angle: 35,
+          note: 'Le plus petit obstacle : une seule case, même de travers.',
+          inside: (x, y) => x > 0.15 && x < 0.85 && y > 0.32 && y < 0.68,
+          draw() {
+            let s = dust(5, 50, 50, 46, 40, 16);
+            s += `<path d="M22,36 H68 L74,44 L66,50 L76,58 L68,66 H22 A15,15 0 0 1 22,36 Z" fill="url(#chalk-yellow)" stroke="#bba94f" stroke-width="2"/>`;
+            s += `<path d="M24,41 H62" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>`;
+            return s;
+          },
+        },
+      };
+
+      function chalkStick(color, seed) {
+        const grad =
+          color === '#f4f1e8' ? 'chalk-white' : color === '#f29bb8' ? 'chalk-pink' : 'chalk-yellow';
+        let s = dust(seed, 30, 50, 30, 38, 22);
+        s += `<path d="M30,26 H174 A24,24 0 0 1 174,74 H30 Q12,66 12,50 Q12,34 30,26 Z" fill="url(#${grad})" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
+        s += `<path d="M32,34 H168" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>`;
+        s += `<ellipse cx="176" cy="50" rx="9" ry="23" fill="rgba(0,0,0,.08)"/>`;
+        return s;
+      }
+
+      /**
+       * Blocked cells of an object centred on (cx, cy) (tiles) and turned by `angle` degrees
+       * (clockwise, like SVG): every cell covered by more than 2 % of its area (12 × 12
+       * samples per cell).
+       */
+      function footprint(o, cx, cy, angle) {
+        const a = (angle * Math.PI) / 180;
+        const cos = Math.cos(a);
+        const sin = Math.sin(a);
+        const hw = o.w / 2;
+        const hh = o.h / 2;
+        const ex = Math.abs(hw * cos) + Math.abs(hh * sin);
+        const ey = Math.abs(hw * sin) + Math.abs(hh * cos);
+        const cells = [];
+        for (let ty = Math.floor(cy - ey); ty < Math.ceil(cy + ey); ty++)
+          for (let tx = Math.floor(cx - ex); tx < Math.ceil(cx + ex); tx++) {
+            let hit = 0;
+            for (let i = 0; i < 12; i++)
+              for (let j = 0; j < 12; j++) {
+                const dx = tx + (i + 0.5) / 12 - cx;
+                const dy = ty + (j + 0.5) / 12 - cy;
+                const u = dx * cos + dy * sin + hw;
+                const v = -dx * sin + dy * cos + hh;
+                if (u > 0 && u < o.w && v > 0 && v < o.h && o.inside(u, v)) hit++;
+              }
+            if (hit / 144 > 0.02) cells.push([tx, ty]);
+          }
+        return cells;
+      }
+
+      const DEFS = `
+        <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#eccb57"/><stop offset=".55" stop-color="#dfb73f"/><stop offset="1" stop-color="#c9a12e"/>
+        </linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c48d55"/><stop offset="1" stop-color="#9a6436"/>
+        </linearGradient>
+        <linearGradient id="chalk-white" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#d7d3c6"/>
+        </linearGradient>
+        <linearGradient id="chalk-pink" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f8c3d4"/><stop offset="1" stop-color="#d9849f"/>
+        </linearGradient>
+        <linearGradient id="chalk-yellow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f8edb6"/><stop offset="1" stop-color="#d9c56c"/>
+        </linearGradient>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+          <feDropShadow dx="2.5" dy="5" stdDeviation="3.5" flood-color="#000" flood-opacity=".5"/>
+        </filter>
+        <filter id="soft" x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur stdDeviation="1.1"/>
+        </filter>
+        <filter id="softer" x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur stdDeviation="6"/>
+        </filter>
+        <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="rgba(242,155,143,.12)"/>
+          <path d="M0,0 V8" stroke="#f29b8f" stroke-width="2.4" opacity=".75"/>
+        </pattern>
+        <pattern id="hatch-big" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="14" height="14" fill="rgba(242,155,143,.12)"/>
+          <path d="M0,0 V14" stroke="#f29b8f" stroke-width="3.5" opacity=".75"/>
+        </pattern>`;
+
+      // Every SVG of the page uses these shared defs and symbols.
+      let symbols = '';
+      for (const [id, o] of Object.entries(OBJECTS))
+        symbols += `<symbol id="sym-${id}" viewBox="0 0 ${o.w * U} ${o.h * U}" overflow="visible">${o.draw()}</symbol>`;
+      symbols += `<symbol id="sym-chalk-pink" viewBox="0 0 200 100" overflow="visible">${chalkStick('#f29bb8', 8)}</symbol>`;
+      const defsHolder = document.createElementNS(NS, 'svg');
+      defsHolder.setAttribute('width', '0');
+      defsHolder.setAttribute('height', '0');
+      defsHolder.style.position = 'absolute';
+      defsHolder.innerHTML = `<defs>${DEFS}${symbols}</defs>`;
+      document.body.prepend(defsHolder);
+
+      /**
+       * One object centred on (x, y) px, turned by `angle` degrees, a tile being `px` pixels.
+       * The shadow is cast after the rotation, so it always falls down and to the right.
+       */
+      function place(o, sym, x, y, px, angle) {
+        const w = o.w * px;
+        const h = o.h * px;
+        return `<g filter="url(#shadow)"><g transform="translate(${x} ${y}) rotate(${angle}) translate(${-w / 2} ${-h / 2})"><use href="#${sym}" width="${w}" height="${h}"/></g></g>`;
+      }
+
+      /** Hatched blocked cells, `toPx` turning a tile coordinate into pixels. */
+      function footSvg(cells, toPx, px, hatch = 'hatch') {
+        let s = '';
+        for (const [c, r] of cells) {
+          const p = toPx(c, r);
+          s += `<rect x="${p.x + 1}" y="${p.y + 1}" width="${px - 2}" height="${px - 2}" rx="3" fill="url(#${hatch})" stroke="#f29b8f" stroke-opacity=".7" stroke-width="1.5"/>`;
+        }
+        return s;
+      }
+
+      /**
+       * The mark the eraser left on the board: a band as wide as the eraser is long, from
+       * (x0, y) to (x1, y) px, smeared chalk with streaks of the felt. Decoration only.
+       * Fades out at the far end, where the wipe started.
+       */
+      function wipeTrace(seed, x0, x1, y, width, bend, id) {
+        const r = rng(seed);
+        const mid = (x0 + x1) / 2;
+        const path = (k) =>
+          `M${x0},${(y + k).toFixed(1)} Q${mid},${(y + bend + k).toFixed(1)} ${x1},${(y + k * 0.9).toFixed(1)}`;
+        // A point of the band's centre line at t (0 = eraser, 1 = far end), shifted by k.
+        const at = (t, k) => {
+          const u = 1 - t;
+          return [
+            u * u * x0 + 2 * u * t * mid + t * t * x1,
+            u * u * (y + k) + 2 * u * t * (y + bend + k) + t * t * (y + k * 0.9),
+          ];
+        };
+        let streaks = '';
+        for (let i = 0; i < 46; i++) {
+          const k = (r() - 0.5) * width * 0.92;
+          const t0 = r() * 0.15;
+          const t1 = Math.min(1, t0 + 0.3 + r() * 0.7);
+          const drift = (r() - 0.5) * width * 0.08;
+          let d = '';
+          for (let j = 0; j <= 8; j++) {
+            const t = t0 + ((t1 - t0) * j) / 8;
+            const p = at(t, k + drift * Math.sin(t * 6 + i));
+            d += `${j ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+          }
+          const sw = 1.5 + r() * (width / 16);
+          streaks += `<path d="${d}" stroke="#f2efe6" stroke-width="${sw.toFixed(1)}" stroke-opacity="${(0.05 + r() * 0.16).toFixed(2)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        const lo = Math.min(x0, x1);
+        const hi = Math.max(x0, x1);
+        return (
+          `<linearGradient id="${id}-fade" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x0}" y2="0">` +
+          `<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".3" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff"/></linearGradient>` +
+          `<mask id="${id}-mask" maskUnits="userSpaceOnUse" x="${lo - 40}" y="${y - width}" width="${hi - lo + 80}" height="${width * 2 + Math.abs(bend) * 2}"><rect x="${lo - 40}" y="${y - width}" width="${hi - lo + 80}" height="${width * 2 + Math.abs(bend) * 2}" fill="url(#${id}-fade)"/></mask>` +
+          `<g mask="url(#${id}-mask)">` +
+          `<path d="${path(0)}" stroke="#f2efe6" stroke-width="${width * 0.9}" stroke-opacity=".14" fill="none" stroke-linecap="round" filter="url(#softer)"/>` +
+          `<g filter="url(#soft)">${streaks}</g>` +
+          `</g>`
+        );
+      }
+
+      /* ---------- 1. Scene ---------- */
+      (() => {
+        const PX = 32;
+        const sx = (x) => 800 + (x - 12) * PX;
+        const sy = (y) => 450 + (y - 2) * PX;
+        // Centres in tiles (the cell (x, y) spans x..x+1), angles in degrees.
+        const items = [
+          { id: 'ruler', x: 16.5, y: 0.5, label: 'Règle', below: true },
+          { id: 'square', x: 29, y: -7, label: 'Équerre' },
+          { id: 'protractor', x: 33, y: 12, label: 'Rapporteur' },
+          { id: 'eraser', x: 31, y: 4.2, label: 'Brosse' },
+          { id: 'chalk', x: 8, y: 11.5, label: 'Craie' },
+          { id: 'chalk', sym: 'sym-chalk-pink', x: 16.5, y: 8, angle: 72, label: 'Craie' },
+          { id: 'stub', x: -7.5, y: -8.5, label: 'Bout de craie' },
+        ];
+        let objects = '';
+        let foot = '';
+        let names = '';
+        // The eraser's wipe, under the belt of the 3s: the tile column of that belt (x = 24)
+        // is cut out of the trace, as the game would draw the belt over it.
+        const beltX = sx(24) + 16;
+        objects +=
+          `<mask id="belt-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><rect width="1600" height="900" fill="#fff"/>` +
+          `<rect x="${beltX - 13}" y="0" width="26" height="900" rx="6" fill="#000"/></mask>` +
+          `<g mask="url(#belt-cut)">${wipeTrace(21, sx(30.6), sx(19.5), sy(4.3), 4 * PX, -22, 'scene-wipe')}</g>`;
+        for (const it of items) {
+          const o = OBJECTS[it.id];
+          const angle = it.angle ?? o.angle;
+          objects += place(o, it.sym ?? `sym-${it.id}`, sx(it.x), sy(it.y), PX, angle);
+          const cells = footprint(o, it.x, it.y, angle);
+          foot += footSvg(cells, (c, r) => ({ x: sx(c), y: sy(r) }), PX);
+          const top = Math.min(...cells.map((c) => c[1]));
+          const bottom = Math.max(...cells.map((c) => c[1])) + 1;
+          names += `<g transform="translate(${sx(it.x)} ${it.below ? sy(bottom) + 26 : sy(top) - 8})"><rect x="-${it.label.length * 5 + 10}" y="-20" width="${it.label.length * 10 + 20}" height="26" rx="8" fill="#1d2721" stroke="rgba(242,239,230,.35)"/><text y="0" font-size="18" fill="#f2efe6" text-anchor="middle">${it.label}</text></g>`;
+        }
+        document.getElementById('scene').innerHTML =
+          `<g class="objects">${objects}</g><g class="foot">${foot}</g><g class="names">${names}</g>`;
+      })();
+
+      /* ---------- 2. Tool sheet ---------- */
+      (() => {
+        const host = document.getElementById('tools');
+        const card = (title, size, svg, note) => {
+          const div = document.createElement('div');
+          div.className = 'tool';
+          div.innerHTML = `<h3>${title}</h3><div class="size">${size}</div>${svg}<p>${note}</p>`;
+          host.append(div);
+        };
+        const grid = (pad, cols, rows, px) => {
+          let g = '';
+          for (let c = 0; c <= cols; c++) g += `M${pad + c * px},${pad}V${pad + rows * px}`;
+          for (let r = 0; r <= rows; r++) g += `M${pad},${pad + r * px}H${pad + cols * px}`;
+          return `<rect x="${pad}" y="${pad}" width="${cols * px}" height="${rows * px}" fill="#26332b"/><path d="${g}" stroke="rgba(242,239,230,.12)" stroke-width="1"/>`;
+        };
+        for (const [id, o] of Object.entries(OBJECTS)) {
+          // Centre the object on a cell corner or middle so its footprint looks typical.
+          const cx = o.w % 2 ? 0.5 : 0;
+          const cy = 0.5;
+          const cells = footprint(o, cx, cy, o.angle);
+          const minX = Math.min(...cells.map((c) => c[0]));
+          const minY = Math.min(...cells.map((c) => c[1]));
+          const cols = Math.max(...cells.map((c) => c[0])) - minX + 1;
+          const rows = Math.max(...cells.map((c) => c[1])) - minY + 1;
+          const px = Math.min(52, Math.floor(290 / Math.max(cols, rows * 1.15)));
+          const pad = 14;
+          const W = cols * px + pad * 2;
+          const H = rows * px + pad * 2;
+          const toPx = (c, r) => ({ x: pad + (c - minX) * px, y: pad + (r - minY) * px });
+          const centre = toPx(cx, cy);
+          const svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+              ${grid(pad, cols, rows, px)}
+              ${place(o, `sym-${id}`, centre.x, centre.y, px, o.angle)}
+              <g class="foot2">${footSvg(cells, toPx, px, 'hatch-big')}</g>
+            </svg>`;
+          const sign = o.angle > 0 ? '+' : '−';
+          card(
+            o.name,
+            `${o.w} × ${o.h} · tourné de ${sign}${Math.abs(o.angle)}° · ${cells.length} cases bloquées`,
+            svg,
+            o.note,
+          );
+          if (id === 'eraser') {
+            // The trace that always goes with an eraser: a belt runs across it.
+            const tpx = 30;
+            const tw = 9;
+            const th = 6;
+            const tW = tw * tpx + pad * 2;
+            const tH = th * tpx + pad * 2;
+            const ey = pad + 3 * tpx;
+            const belt =
+              `<path d="M${pad + 2.5 * tpx},${pad} V${pad + th * tpx} M${pad + 3.5 * tpx},${pad} V${pad + th * tpx}" stroke="rgba(242,239,230,.4)" stroke-width="2.5"/>` +
+              `<path class="chev" d="M${pad + 3 * tpx},${pad} V${pad + th * tpx}" stroke="#9fd39a" stroke-width="3" stroke-dasharray="7 13"/>`;
+            card(
+              "Trace d'effacement",
+              'décor · 0 case bloquée',
+              `<svg viewBox="0 0 ${tW} ${tH}" width="${tW}" height="${tH}">
+                ${grid(pad, tw, th, tpx)}
+                ${wipeTrace(9, pad + 7.5 * tpx, pad + 0.4 * tpx, ey, 4 * tpx, 18, 'sheet-wipe')}
+                ${belt}
+                ${place(o, 'sym-eraser', pad + 7.7 * tpx, ey, tpx, 84)}
+              </svg>`,
+              'Plus marquée que les vieilles traces du tableau. On construit dessus : ici un tapis la traverse.',
+            );
+          }
+        }
+      })();
+
+      /* ---------- 3. Close-ups of the painted wood ---------- */
+      (() => {
+        document.getElementById('close-ruler').innerHTML = place(
+          OBJECTS.ruler,
+          'sym-ruler',
+          410,
+          62,
+          100,
+          0,
+        );
+        document.getElementById('close-protractor').innerHTML = place(
+          OBJECTS.protractor,
+          'sym-protractor',
+          260,
+          160,
+          100,
+          0,
+        );
+      })();
+
+      /* ---------- 5. Tunnel sketch ---------- */
+      (() => {
+        const px = 40;
+        const W = 640;
+        const H = 220;
+        let g = '';
+        for (let x = 0; x <= W; x += px) g += `M${x},0V${H}`;
+        for (let y = 0; y <= H; y += px) g += `M0,${y}H${W}`;
+        const y = 100;
+        const rail = (x0, x1) =>
+          `<path d="M${x0},${y} H${x1} M${x0},${y + 40} H${x1}" stroke="rgba(242,239,230,.45)" stroke-width="2.5"/>` +
+          `<path class="chev" d="M${x0 + 4},${y + 20} H${x1}" stroke="#9fd39a" stroke-width="3" stroke-dasharray="7 13"/>`;
+        // A tunnel end: one tile of yellow chalk, its arch opening toward the object.
+        const mouth = (x, flip) => {
+          const x0 = flip ? x : x - 40;
+          const ax = flip ? x0 + 8 : x0 + 32;
+          return (
+            `<rect x="${x0 + 2}" y="${y + 1}" width="36" height="38" rx="4" fill="rgba(243,224,138,.16)" stroke="#f3e08a" stroke-width="2.5" stroke-dasharray="26 2 14 2"/>` +
+            `<path d="M${ax},${y + 8} q${flip ? -16 : 16},12 0,24" stroke="#f3e08a" stroke-width="3" fill="rgba(0,0,0,.35)"/>`
+          );
+        };
+        document.getElementById('tunnel').innerHTML =
+          `<rect width="${W}" height="${H}" rx="10" fill="#26332b"/>` +
+          `<path d="${g}" stroke="rgba(242,239,230,.07)"/>` +
+          rail(20, 240) +
+          mouth(280, false) +
+          `<path d="M280,${y + 20} H360" stroke="#9fd39a" stroke-width="3" stroke-dasharray="4 10" opacity=".55"/>` +
+          place(OBJECTS.eraser, 'sym-eraser', 320, 120, px, 88) +
+          mouth(360, true) +
+          rail(400, 620) +
+          `<text x="230" y="${y + 70}" font-size="18" fill="#f3e08a" text-anchor="middle">entrée</text>` +
+          `<text x="410" y="${y + 70}" font-size="18" fill="#f3e08a" text-anchor="middle">sortie</text>` +
+          `<text x="500" y="${H - 14}" font-size="17" fill="#c9cfc2" text-anchor="middle">le tapis passe sous la brosse</text>`;
+      })();
+
+      /* ---------- Toggles ---------- */
+      const bind = (id, cls) => {
+        const el = document.getElementById(id);
+        const sync = () => document.body.classList.toggle(cls, el.checked);
+        el.addEventListener('change', sync);
+        sync();
+      };
+      bind('t-objects', 'show-objects');
+      bind('t-foot', 'show-foot');
+      bind('t-names', 'show-names');
+      const foot2 = document.getElementById('t-foot2');
+      const syncFoot2 = () =>
+        document
+          .querySelectorAll('.foot2')
+          .forEach((g) => (g.style.opacity = foot2.checked ? 1 : 0));
+      foot2.addEventListener('change', syncFoot2);
+      syncFoot2();
+    </script>
+  </body>
+</html>
