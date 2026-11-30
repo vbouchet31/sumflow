@@ -184,25 +184,21 @@ body::before {
     inset 0 0 40px rgb(0 0 0 / 55%);
 }
 
-/* Chalk dust and the marks of the eraser. */
-body::after {
-  content: '';
+/*
+ * Chalk dust and the marks of the eraser, drawn at fixed places of the world
+ * (render/boardMarks.ts): they move with the map, the UI stays clean above them.
+ */
+#board-marks {
   position: fixed;
   inset: 0;
-  z-index: 51;
+  display: block;
   pointer-events: none;
   opacity: 0.22;
   mix-blend-mode: screen;
-  background-image:
-    radial-gradient(ellipse 22% 5% at 18% 28%, rgb(255 255 255 / 55%), transparent 70%),
-    radial-gradient(ellipse 30% 6% at 72% 64%, rgb(255 255 255 / 45%), transparent 70%),
-    radial-gradient(ellipse 18% 4% at 40% 86%, rgb(255 255 255 / 40%), transparent 70%),
-    radial-gradient(ellipse 25% 7% at 85% 18%, rgb(255 255 255 / 35%), transparent 70%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  body::after {
+  #board-marks {
     display: none;
   }
 }

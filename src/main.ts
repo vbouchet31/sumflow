@@ -139,7 +139,12 @@ async function bootstrap(): Promise<void> {
     camera.y = loaded.camera.y;
     camera.zoom = Math.min(CAMERA.maxZoom, Math.max(CAMERA.minZoom, loaded.camera.zoom));
   }
-  const renderer = new Renderer(canvas, camera);
+  const marksCanvas = document.getElementById('board-marks');
+  const renderer = new Renderer(
+    canvas,
+    camera,
+    marksCanvas instanceof HTMLCanvasElement ? marksCanvas : undefined,
+  );
   // The map is written with the handwriting font: once it has loaded, redraw what was cached
   // with the fallback font (numbers on deposits and items).
   void document.fonts.load(`16px ${FONT_NUM}`).then(() => renderer.refreshText());
