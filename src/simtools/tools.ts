@@ -33,6 +33,8 @@ import {
   type TuningValues,
 } from '../config/tuning';
 import { passiveSpeed } from '../sim/operators';
+import { beaconFactor, ownedBeacons } from '../sim/beacon';
+import { BEACON } from '../config/beacon';
 import type { GameState } from '../sim/state';
 import { COST } from './config';
 import type { CostTools, PricedOperation } from './cost';
@@ -160,6 +162,37 @@ export function pricedOperations(
     else if (lim > 0) ops.push({ op, price: G / lim, limited: true });
   }
   return ops;
+}
+
+/**
+ * Generic capacity with the balises owned (COST.beacon, docs/objets/beacon.md): each one, best
+ * factor first, covers `share` of `capacity` (`maxShare` in all) and speeds it up, minus the
+ * capacity its number takes (`cost(fuel)` is the item cost of that number with these tools).
+ * Never below `capacity`: an unprofitable balise stays unfed.
+ */
+export function beaconCapacity(
+  state: Pick<GameState, 'picks'>,
+  capacity: number,
+  cost: (n: number) => number,
+  tuning: TuningValues = TUNED,
+): number {
+  const owned = ownedBeacons(state)
+    .map((b) => ({
+      fuel: b.fuel,
+      factor: beaconFactor(b.edition === 'base' ? {} : { edition: b.edition }, tuning),
+    }))
+    .sort((a, b) => b.factor - a.factor);
+  let left = COST.beacon.maxShare;
+  let best = capacity;
+  let total = capacity;
+  for (const b of owned) {
+    const share = Math.min(COST.beacon.share, left);
+    if (share <= 0) break;
+    left -= share;
+    total += capacity * share * (b.factor - 1) - cost(b.fuel) / BEACON.burnSeconds;
+    best = Math.max(best, total);
+  }
+  return best;
 }
 
 /**

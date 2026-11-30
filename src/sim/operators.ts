@@ -12,6 +12,7 @@ import {
   OUTPUT_BUFFER,
 } from './entities';
 import { editionEffect } from './inventory';
+import { beaconSpeed } from './beacon';
 import { outputGroup, pushOut } from './outputs';
 import type { GameState } from './state';
 import type { World } from './world';
@@ -28,19 +29,21 @@ const TUNED_SPEED = Object.fromEntries(
 
 /**
  * Seconds per operation of an operator: its track's upgrade level, the passives, its tuned
- * factor (PLAN-objets §5, 1 unless tuned) and its own edition (PLAN-recompenses §3.4), all
- * speed factors multiplied.
+ * factor (PLAN-objets §5, 1 unless tuned), its own edition (PLAN-recompenses §3.4) and, for a
+ * placed building (`id`), the best lit balise reaching it (docs/objets/beacon.md), all speed
+ * factors multiplied.
  */
 export function cycleDuration(
   world: World,
-  b: { type: OperatorType; edition?: SpecialEdition | undefined },
+  b: { type: OperatorType; edition?: SpecialEdition | undefined; id?: number },
 ): number {
   const track = trackOf(b.type);
   const speed =
     operatorSpeed(track, world.state.upgrades[track]) *
     passiveSpeed(world.state) *
     TUNED_SPEED[b.type];
-  return 1 / (speed * (editionEffect(b).speed ?? 1));
+  const beacon = b.id === undefined ? 1 : beaconSpeed(world, b.id);
+  return 1 / (speed * (editionEffect(b).speed ?? 1) * beacon);
 }
 
 /** Operator speed factor of the passive cards owned (PLAN-recompenses §5.3, placeholder). */
@@ -109,7 +112,7 @@ export function stepOperators(world: World): void {
     let cycle = b.cycle ?? -1;
     if (cycle < 0) {
       if (!canStart(b, type)) continue;
-      cycle = cycleDuration(world, { type, edition: b.edition });
+      cycle = cycleDuration(world, { type, edition: b.edition, id: b.id });
     }
     cycle -= TICK_DT;
     while (cycle <= EPS) {
@@ -118,7 +121,7 @@ export function stepOperators(world: World): void {
         cycle = -1;
         break;
       }
-      cycle += cycleDuration(world, { type, edition: b.edition });
+      cycle += cycleDuration(world, { type, edition: b.edition, id: b.id });
     }
     b.cycle = cycle;
   }

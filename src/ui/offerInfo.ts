@@ -3,7 +3,8 @@
  * the game state without touching the DOM: card names, the back of each card, its tags, the
  * "1 / 3" position, and when the screen may open by itself.
  */
-import { EDITION_EFFECTS, type EditionEffect } from '../config/cards';
+import { EDITION_EFFECTS, type EditionEffect, type SpecialEdition } from '../config/cards';
+import { beaconFactor } from '../sim/beacon';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { paliersFor } from '../sim/levels';
 import type { OfferCard } from '../sim/offers';
@@ -48,6 +49,10 @@ export interface OfferView {
   cards: OfferCardView[];
 }
 
+/**
+ * Effects listed on the back of an edition card. The balise's `boost` is left out: the back
+ * must fit a phone held sideways; the balise card and its tooltip say it.
+ */
 const EFFECT_KEYS = ['speed', 'rate', 'capacity'] as const satisfies (keyof EditionEffect)[];
 const GROUP_KEY: Record<(typeof EFFECT_KEYS)[number], MessageKey> = {
   speed: 'offer.effect.speed',
@@ -59,6 +64,11 @@ const OWN_KEY: Record<(typeof EFFECT_KEYS)[number], MessageKey> = {
   rate: 'offer.effect.ownRate',
   capacity: 'offer.effect.ownCapacity',
 };
+
+/** The edition of an offer card as a building's (base = none). */
+function editionOf(card: OfferCard): { edition?: SpecialEdition } {
+  return card.edition === 'base' ? {} : { edition: card.edition };
+}
 
 /** A multiplier in the current locale: 1.5 → "1,5" in French. */
 function factor(x: number): string {
@@ -84,6 +94,10 @@ export function editionEffectLines(card: OfferCard): string[] {
         lines.push(t(GROUP_KEY[key], { x: [...values].map(factor).join(' / ') }));
     }
     return lines;
+  }
+  if (e?.kind === 'beacon') {
+    // Balise (docs/objets/beacon.md): its acceleration, edition included.
+    return [t('offer.effect.beacon', { x: factor(beaconFactor(editionOf(card))) })];
   }
   if (e?.kind === 'special' && card.edition !== 'base') {
     const own = EDITION_EFFECTS[e.building]?.[card.edition] ?? {};
@@ -115,6 +129,8 @@ export function givesLabel(card: OfferCard): string {
       return t('offer.gives.meta');
     case 'teleporter':
       return t('offer.gives.teleporter');
+    case 'beacon':
+      return t('offer.gives.beacon');
     default:
       return '';
   }

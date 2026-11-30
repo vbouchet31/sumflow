@@ -27,8 +27,10 @@ import { buildingsInArea, type Rect, tilesInArea } from './area';
  * copied. Returns null when the zone holds nothing.
  */
 export function copyArea(world: World, r: Rect): Clip | null {
-  // A téléporteur piece is one of a limited pair: it is never copied.
-  const buildings = buildingsInArea(world, r).filter((b) => !isTeleporter(b.type));
+  // A téléporteur piece or a balise is one of a few: it is never copied.
+  const buildings = buildingsInArea(world, r).filter(
+    (b) => !isTeleporter(b.type) && b.type !== 'beacon',
+  );
   const { belts, bridges } = tilesInArea(world, r);
   if (buildings.length + belts.length + bridges.length === 0) return null;
   let minX = Infinity;

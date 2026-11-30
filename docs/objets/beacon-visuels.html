@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Balise, propositions visuelles</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --yellow: #f3e08a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 20px;
+        margin: 18px 0 6px;
+        font-weight: 400;
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      .lead {
+        max-width: 780px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .reco {
+        border-color: rgba(243, 224, 138, 0.55);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f2a24;
+        background: var(--yellow);
+        border-radius: 6px;
+        padding: 0 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      svg text {
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+      }
+      .states {
+        display: flex;
+        gap: 18px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 8px 0;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .scene {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      .marks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .marks .card {
+        margin: 0;
+      }
+      ul {
+        margin: 10px 0 0;
+        padding-left: 20px;
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 6px 0 10px;
+      }
+      .toggle button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--text);
+        background: transparent;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 12px;
+        cursor: pointer;
+      }
+      .toggle button[aria-pressed='true'] {
+        border-color: var(--yellow);
+        color: var(--yellow);
+      }
+      .tip {
+        display: inline-block;
+        background: #1f2a24;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin: 6px 10px 6px 0;
+        font-size: 16px;
+        vertical-align: top;
+      }
+      .tip b {
+        color: var(--text);
+      }
+      .tip span {
+        color: var(--muted);
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Balise : propositions visuelles (v2)</h1>
+      <p class="lead">
+        Après tes retours : <b>pas de jauge de réserve</b> ni de ✗ sur une entrée refusée (un
+        mauvais nombre reste bloqué sur son tapis, comme ailleurs). La balise est un <b>pulsar</b> :
+        des ondes partent du centre et grossissent. Seule information gardée sur la balise : son
+        nombre, et si elle est allumée ou non. Les animations s’arrêtent avec « mouvement réduit »
+        (bouton plus bas pour le voir).
+      </p>
+      <div class="toggle" id="motion"></div>
+
+      <section class="card reco">
+        <h2>1. La balise : un pulsar à la craie</h2>
+        <p>
+          Un petit disque au centre, avec le nombre brûlé. Allumée, trois cercles de craie en
+          partent, grossissent jusqu’au bord de la balise et s’effacent, en continu. Éteinte : le
+          disque en craie grise, aucune onde. La craie des ondes suit l’édition de la balise (jaune,
+          nacrée, dorée), en plus du cadre habituel.
+        </p>
+        <div class="states" id="states"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Sur la carte : l’onde qui montre la zone</h2>
+        <p>
+          Pas de cercle dessiné en permanence. Toutes les 3 secondes, une <b>grande onde</b>, très
+          légère, part de la balise et s’efface au bord de la zone (rayon 5). Quand elle passe sur
+          un bâtiment accéléré, le bâtiment <b>s’éclaire un instant</b>. On voit donc la zone et les
+          bâtiments touchés sans rien ajouter de fixe. En pose et à la sélection : cercle au compas
+          et cases hachurées (la règle exacte), comme avant.
+        </p>
+        <div class="toggle" id="scene-toggle"></div>
+        <div id="scene"></div>
+      </section>
+
+      <section class="card">
+        <h2>3. Marquer un bâtiment accéléré</h2>
+        <p>
+          Contrainte : un bâtiment peut déjà être brillant ou légendaire (cadre nacré ou doré, éclat
+          ou étoile en haut à droite), et les effets se multiplient. Le repère de balise ne doit
+          donc <b>ni toucher au contour, ni au coin en haut à droite</b>. Trois pistes, chacune
+          montrée sur un Additionneur normal, brillant, légendaire, puis hors zone.
+        </p>
+        <div class="marks" id="marks"></div>
+        <h3>Recommandation : <b>A, l’écho</b>, plus l’éclair au passage de l’onde</h3>
+        <ul>
+          <li>
+            L’écho est un repère fixe : on le lit à l’arrêt, avec « mouvement réduit », et sur une
+            capture. L’éclair fait le lien avec <b>quelle</b> balise accélère quoi.
+          </li>
+          <li>
+            Il reprend le dessin de la balise en tout petit : pas de nouveau symbole à apprendre.
+          </li>
+          <li>
+            Sa craie dit la force (jaune ×1,5, nacrée ×1,75, dorée ×2) ; le cadre du bâtiment reste
+            sa propre édition. Deux éléments séparés pour deux effets qui se multiplient.
+          </li>
+          <li>Sous le seuil de détail (très dézoomé), l’écho disparaît comme les textes.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>4. Le détail, dans les info-bulles</h2>
+        <p>Le calcul complet n’est jamais dessiné : il est dans l’info-bulle.</p>
+        <div class="tip">
+          <b>Balise 1 · brûle des 112</b>
+          <span>Allumée · 5 bâtiments ×1,5</span>
+        </div>
+        <div class="tip">
+          <b>Balise 2 · brûle des 287</b>
+          <span>Éteinte : apporte-lui des 287</span>
+        </div>
+        <div class="tip">
+          <b>Additionneur brillant · 1,25 op/s</b>
+          <span>0,67 (amélioration) × 1,25 (brillant) × 1,5 (balise 1)</span>
+        </div>
+        <div class="tip">
+          <b>Multiplicateur · 1,6 op/s</b>
+          <span>0,8 × 2 (balise 2) · balise 1 aussi à portée, sans cumul</span>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const T = 22;
+      const C = {
+        bg: '#26332b',
+        grid: 'rgba(242,239,230,0.06)',
+        white: '#f2efe6',
+        yellow: '#f3e08a',
+        faint: 'rgba(242,239,230,0.35)',
+        rail: 'rgba(242,239,230,0.38)',
+        pearl: ['#cfe0f5', '#f3d6ec', '#d6f1e2', '#e3d9f7'],
+        gold: ['#d9a23a', '#f8dc84', '#e9b949', '#c98f2c'],
+        bld: {
+          extractor: '#3f6f7a',
+          adder: '#4f7f4a',
+          multiplier: '#b0703a',
+          subtractor: '#a84a4a',
+          divider: '#6f5a95',
+        },
+      };
+      /** Chalk of the waves and of the echo, by beacon edition. */
+      const WAVE = { base: C.yellow, brillante: '#e8ecff', legendaire: '#f2c65a' };
+      let motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let uid = 0;
+      const id = (p) => `${p}${++uid}`;
+
+      function defs() {
+        return `<defs>
+          <filter id="chalk" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+          </filter>
+          <linearGradient id="pearl" x1="0" y1="0" x2="1" y2="1">
+            ${C.pearl.map((c, i) => `<stop offset="${i / 3}" stop-color="${c}"/>`).join('')}
+          </linearGradient>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            ${C.gold.map((c, i) => `<stop offset="${i / 3}" stop-color="${c}"/>`).join('')}
+          </linearGradient>
+        </defs>`;
+      }
+      function hatch(pid, color, op = 0.35, step = 5, scroll = false) {
+        const anim =
+          scroll && motion
+            ? `<animateTransform attributeName="patternTransform" type="translate" additive="sum" from="0 0" to="${step} 0" dur="0.5s" repeatCount="indefinite"/>`
+            : '';
+        return `<pattern id="${pid}" width="${step}" height="${step}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          ${anim}<line x1="0" y1="0" x2="0" y2="${step}" stroke="${color}" stroke-width="1.2" opacity="${op}"/></pattern>`;
+      }
+      /** Edition frame of a rectangle (map building or beacon). */
+      function editionFrame(ed, x, y, w, h) {
+        if (ed === 'base') return '';
+        const g = ed === 'brillante' ? 'url(#pearl)' : 'url(#gold)';
+        const halo = ed === 'brillante' ? C.pearl[1] : C.gold[1];
+        const u = Math.min(w, h);
+        const k = u * 0.09;
+        const mark =
+          ed === 'legendaire'
+            ? `<path transform="translate(${x + w - 2} ${y + 2}) scale(${u / 60})" d="M 0 -9 l 2.3 4.6 5 .7 -3.6 3.5 .9 5 -4.6 -2.4 -4.6 2.4 .9 -5 -3.6 -3.5 5 -.7 z" fill="#fff1b8" stroke="#8f6420" stroke-width="1"/>`
+            : `<path transform="translate(${x + w - 2} ${y + 2}) scale(${u / 60})" d="M 0 -9 v 18 M -9 0 h 18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`;
+        return `<rect x="${x - 2}" y="${y - 2}" width="${w + 4}" height="${h + 4}" rx="4" fill="none" stroke="${halo}" stroke-width="${k * 2}" opacity=".22"/>
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${g}" stroke-width="${Math.max(2, k)}" filter="url(#chalk)"/>${mark}`;
+      }
+      function badge(n, x, y, r) {
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="#1f2a24" stroke="${C.white}" stroke-width="1"/>
+          <text x="${x}" y="${y + r * 0.45}" font-size="${r * 1.35}" text-anchor="middle" fill="${C.white}">${n}</text>`;
+      }
+
+      /** Rings that grow from r0 to r1 and fade, `count` of them, staggered. */
+      function rings(col, r0, r1, sw, count = 3, dur = 2.4) {
+        if (!motion) {
+          let out = '';
+          for (let i = 1; i <= count - 1; i++) {
+            const r = r0 + ((r1 - r0) * i) / count;
+            out += `<circle r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" opacity="${0.8 - 0.3 * i}"/>`;
+          }
+          return out;
+        }
+        let out = '';
+        for (let i = 0; i < count; i++) {
+          const begin = `-${((dur * i) / count).toFixed(2)}s`;
+          out += `<circle r="${r0}" fill="none" stroke="${col}" stroke-width="${sw}">
+            <animate attributeName="r" from="${r0}" to="${r1}" dur="${dur}s" begin="${begin}" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.95;0.6;0" dur="${dur}s" begin="${begin}" repeatCount="indefinite"/>
+            <animate attributeName="stroke-width" from="${sw * 1.3}" to="${sw * 0.5}" dur="${dur}s" begin="${begin}" repeatCount="indefinite"/>
+          </circle>`;
+        }
+        return out;
+      }
+
+      /** The beacon, s = side in px (2 tiles), centred at 0,0. */
+      function beacon(s, lit, ed, num = 112, n = 1) {
+        const col = lit ? WAVE[ed] : C.faint;
+        const core = s * 0.21;
+        return `<rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * 0.08}" fill="rgba(0,0,0,.18)" stroke="${C.rail}" stroke-width="1.2" filter="url(#chalk)"/>
+          <g filter="url(#chalk)">${lit ? rings(col, core, s * 0.48, s * 0.03) : ''}
+          <circle r="${core}" fill="${lit ? 'rgba(243,224,138,.16)' : 'rgba(0,0,0,.12)'}" stroke="${col}" stroke-width="${s * 0.035}"/></g>
+          <text y="${s * 0.07}" font-size="${s * (num > 999 ? 0.15 : 0.19)}" text-anchor="middle" fill="${lit ? C.white : C.faint}">${num}</text>
+          ${badge(n, -s / 2 + s * 0.12, -s / 2 + s * 0.12, s * 0.075)}
+          ${editionFrame(ed, -s / 2, -s / 2, s, s)}`;
+      }
+
+      function states() {
+        const list = [
+          ['Éteinte', false, 'base'],
+          ['Allumée (×1,5)', true, 'base'],
+          ['Brillante (×1,75)', true, 'brillante'],
+          ['Légendaire (×2)', true, 'legendaire'],
+        ];
+        return list
+          .map(
+            ([label, lit, ed]) =>
+              `<figure><svg viewBox="-64 -64 128 128" width="160" height="160">${defs()}${beacon(96, lit, ed)}</svg><figcaption>${label}</figcaption></figure>`,
+          )
+          .join('');
+      }
+
+      // ---- Echo marks (piste A), symbol (piste B), scrolling hatch (piste C) ----
+      /** Small pulsar in the bottom-left corner: a dot and two arcs. */
+      function echo(x, y, u, col) {
+        const r = u * 0.09;
+        const a1 = u * 0.2;
+        const a2 = u * 0.32;
+        const arc = (rr) => `M ${x} ${y - rr} A ${rr} ${rr} 0 0 1 ${x + rr} ${y}`;
+        return `<g stroke="${col}" fill="none" stroke-linecap="round" stroke-width="${Math.max(1.2, u * 0.035)}">
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="none"/>
+          <path d="${arc(a1)}"/><path d="${arc(a2)}" opacity=".6"/></g>`;
+      }
+
+      function building(b, opts) {
+        const { mark = 'A', waveCol = C.yellow, accel = false, flash = null, u = T } = opts;
+        const col = b.chalk || C.bld[b.t];
+        const px = b.x * u;
+        const py = b.y * u;
+        const w = b.w * u;
+        const h = b.h * u;
+        const hid = id('bh');
+        const scroll = accel && mark === 'C';
+        let out = `<defs>${hatch(hid, col, 0.55, Math.max(4, u * 0.18), scroll)}</defs>
+          <g filter="url(#chalk)"><rect x="${px + 1}" y="${py + 1}" width="${w - 2}" height="${h - 2}" rx="3" fill="url(#${hid})" stroke="${col}" stroke-width="1.6"/></g>`;
+        if (flash !== null && motion) {
+          const a = Math.max(0, flash - 0.03);
+          const c = Math.min(0.99, flash + 0.12);
+          out += `<rect x="${px + 1}" y="${py + 1}" width="${w - 2}" height="${h - 2}" rx="3" fill="${waveCol}" opacity="0">
+            <animate attributeName="opacity" values="0;0;.38;0;0" keyTimes="0;${a.toFixed(3)};${Math.max(a + 0.001, flash).toFixed(3)};${c.toFixed(3)};1" dur="3s" repeatCount="indefinite"/></rect>`;
+        }
+        const symCol = accel && mark === 'B' ? waveCol : C.white;
+        out += `<text x="${px + w / 2}" y="${py + h / 2 + u * 0.27}" font-size="${u * 0.78}" text-anchor="middle" fill="${symCol}" ${accel && mark === 'B' ? 'font-weight="700"' : ''}>${b.sym}</text>`;
+        if (accel && mark === 'A') out += echo(px + u * 0.2, py + h - u * 0.2, u, waveCol);
+        out += editionFrame(b.ed || 'base', px + 1, py + 1, w - 2, h - 2);
+        return out;
+      }
+
+      function markCard(mark, title, text) {
+        const u = 40;
+        const cases = [
+          { ed: 'base', accel: true, wave: 'base', cap: 'normal, balise ×1,5' },
+          { ed: 'brillante', accel: true, wave: 'base', cap: 'brillant, balise ×1,5' },
+          { ed: 'legendaire', accel: true, wave: 'legendaire', cap: 'légendaire, balise ×2' },
+          { ed: 'base', accel: false, wave: 'base', cap: 'hors zone' },
+        ];
+        let svg = `<svg viewBox="0 0 ${u * 2 * 2 + 3 * u} ${u * 2 * 2 + u * 2.4}" width="100%" style="max-width:300px;display:block;margin:auto">${defs()}`;
+        cases.forEach((c, i) => {
+          const gx = (i % 2) * 3.5 + 0.5;
+          const gy = Math.floor(i / 2) * 3.2 + 0.4;
+          svg += building(
+            { t: 'adder', x: gx, y: gy, w: 2, h: 2, sym: '+', ed: c.ed },
+            { mark, waveCol: WAVE[c.wave], accel: c.accel, u },
+          );
+          svg += `<text x="${(gx + 1) * u}" y="${(gy + 2.55) * u}" font-size="${u * 0.34}" text-anchor="middle" fill="${C.faint}">${c.cap}</text>`;
+        });
+        svg += '</svg>';
+        return `<div class="card${mark === 'A' ? ' reco' : ''}"><h3>${title}${mark === 'A' ? '<span class="tag">recommandé</span>' : ''}</h3>${svg}<p style="margin-top:8px">${text}</p></div>`;
+      }
+
+      // ---- Map scene ----
+      const W = 30;
+      const H = 15;
+      const BEACONS = [
+        { cx: 11, cy: 7, ed: 'base', num: 112, n: 1 },
+        { cx: 20, cy: 8, ed: 'legendaire', num: 287, n: 2 },
+      ];
+      const R = 5;
+      function dist(x, y, bc) {
+        const nx = Math.max(x, Math.min(bc.cx, x + 1));
+        const ny = Math.max(y, Math.min(bc.cy, y + 1));
+        return Math.hypot(nx - bc.cx, ny - bc.cy);
+      }
+      const BUILDINGS = [
+        { t: 'extractor', x: 1, y: 5, w: 3, h: 3, sym: '8', chalk: '#f29bb8' },
+        { t: 'extractor', x: 5, y: 1, w: 3, h: 3, sym: '7', chalk: '#f5b07a', ed: 'brillante' },
+        { t: 'multiplier', x: 6, y: 9, w: 3, h: 1, sym: '×' },
+        { t: 'adder', x: 13, y: 3, w: 2, h: 2, sym: '+', ed: 'brillante' },
+        { t: 'subtractor', x: 15, y: 9, w: 2, h: 2, sym: '−' },
+        { t: 'divider', x: 22, y: 4, w: 2, h: 2, sym: '÷', ed: 'legendaire' },
+        { t: 'adder', x: 7, y: 4, w: 2, h: 2, sym: '+' },
+        { t: 'multiplier', x: 22, y: 11, w: 3, h: 1, sym: '×' },
+        { t: 'divider', x: 27, y: 1, w: 2, h: 2, sym: '÷' },
+      ];
+      /** Best beacon reaching the building, with the closest distance to it (tiles). */
+      function bestBeacon(b) {
+        const boost = { base: 1.5, brillante: 1.75, legendaire: 2 };
+        let best = null;
+        for (const bc of BEACONS) {
+          let d = Infinity;
+          for (let x = b.x; x < b.x + b.w; x++)
+            for (let y = b.y; y < b.y + b.h; y++) d = Math.min(d, dist(x, y, bc));
+          if (d < R && (!best || boost[bc.ed] > boost[best.bc.ed])) best = { bc, d };
+        }
+        return best;
+      }
+
+      function belt(x, y, dir) {
+        const px = x * T;
+        const py = y * T;
+        const horiz = dir === 'W' || dir === 'E';
+        const rails = horiz
+          ? `<line x1="${px}" y1="${py + 3}" x2="${px + T}" y2="${py + 3}"/><line x1="${px}" y1="${py + T - 3}" x2="${px + T}" y2="${py + T - 3}"/>`
+          : `<line x1="${px + 3}" y1="${py}" x2="${px + 3}" y2="${py + T}"/><line x1="${px + T - 3}" y1="${py}" x2="${px + T - 3}" y2="${py + T}"/>`;
+        const rot = { N: 0, E: 90, S: 180, W: 270 }[dir];
+        return `<g stroke="${C.rail}" stroke-width="1.2">${rails}</g>
+          <path d="M -4 2 L 0 -2 L 4 2" transform="translate(${px + T / 2} ${py + T / 2}) rotate(${rot})" fill="none" stroke="${C.faint}" stroke-width="1.3"/>`;
+      }
+      function item(x, y, v, col) {
+        return `<circle cx="${x * T + T / 2}" cy="${y * T + T / 2}" r="${T * 0.36}" fill="#2a382f" stroke="${col}" stroke-width="1.6"/>
+          <text x="${x * T + T / 2}" y="${y * T + T / 2 + 3.5}" font-size="${v > 99 ? 8.5 : 11}" text-anchor="middle" fill="${col}">${v}</text>`;
+      }
+
+      const WAVE_START = 1; // tiles: the big wave leaves from the beacon edge
+      function scene(selected) {
+        let s = `<svg viewBox="0 0 ${W * T} ${H * T}" class="scene" role="img" aria-label="Deux balises sur la carte">${defs()}`;
+        s += `<rect width="${W * T}" height="${H * T}" fill="${C.bg}"/>`;
+        for (let x = 0; x <= W; x++)
+          s += `<line x1="${x * T}" y1="0" x2="${x * T}" y2="${H * T}" stroke="${C.grid}"/>`;
+        for (let y = 0; y <= H; y++)
+          s += `<line x1="0" y1="${y * T}" x2="${W * T}" y2="${y * T}" stroke="${C.grid}"/>`;
+        // Zones: selected beacon 1 shows the exact tiles; lit beacons send their wave.
+        if (selected) {
+          const bc = BEACONS[0];
+          const pid = id('zh');
+          s += `<defs>${hatch(pid, C.yellow, 0.3, 6)}</defs>`;
+          for (let x = 0; x < W; x++)
+            for (let y = 0; y < H; y++)
+              if (dist(x, y, bc) < R)
+                s += `<rect x="${x * T}" y="${y * T}" width="${T}" height="${T}" fill="url(#${pid})"/>`;
+          s += `<circle cx="${bc.cx * T}" cy="${bc.cy * T}" r="${R * T}" fill="none" stroke="${C.yellow}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".85" filter="url(#chalk)"/>`;
+        }
+        for (const bc of BEACONS) {
+          const col = WAVE[bc.ed];
+          if (motion) {
+            s += `<circle cx="${bc.cx * T}" cy="${bc.cy * T}" r="${WAVE_START * T}" fill="none" stroke="${col}" stroke-width="2" filter="url(#chalk)">
+              <animate attributeName="r" from="${WAVE_START * T}" to="${R * T}" dur="3s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0;.55;.4;0" keyTimes="0;.1;.8;1" dur="3s" repeatCount="indefinite"/></circle>`;
+          }
+        }
+        // Fuel lines.
+        for (let y = 8; y < H; y++) s += belt(10, y, 'N');
+        for (const y of [9, 11, 13]) s += item(10, y, 112, C.yellow);
+        for (let x = 21; x < W; x++) s += belt(x, 8, 'W');
+        for (const x of [22, 25, 28]) s += item(x, 8, 287, '#c9a6ea');
+        // A wrong number simply waits on its belt (no extra mark).
+        for (let y = 0; y < 6; y++) s += belt(11, y, 'S');
+        s += item(11, 5, 56, '#86d8cc');
+        s += item(11, 3, 56, '#86d8cc');
+        for (const b of BUILDINGS) {
+          const best = bestBeacon(b);
+          const flash = best ? (best.d - WAVE_START) / (R - WAVE_START) : null;
+          s += building(b, {
+            mark: 'A',
+            waveCol: best ? WAVE[best.bc.ed] : C.yellow,
+            accel: !!best,
+            flash: best ? Math.max(0.02, flash) : null,
+          });
+        }
+        for (const bc of BEACONS)
+          s += `<g transform="translate(${bc.cx * T} ${bc.cy * T})">${beacon(2 * T, true, bc.ed, bc.num, bc.n)}</g>`;
+        if (selected) {
+          const tx = 0.4 * T;
+          const ty = 11.4 * T;
+          const count = BUILDINGS.filter((b) => {
+            const best = bestBeacon(b);
+            return best && best.bc === BEACONS[0];
+          }).length;
+          s += `<rect x="${tx}" y="${ty}" width="${8.6 * T}" height="${3.2 * T}" rx="6" fill="#1f2a24" stroke="${C.faint}"/>
+            <text x="${tx + 10}" y="${ty + 26}" font-size="15" fill="${C.white}">Balise 1 · brûle des 112</text>
+            <text x="${tx + 10}" y="${ty + 48}" font-size="13" fill="${C.faint}">Allumée · ${count} bâtiments ×1,5</text>`;
+        }
+        return s + '</svg>';
+      }
+
+      function render() {
+        document.getElementById('states').innerHTML = states();
+        document.getElementById('marks').innerHTML =
+          markCard(
+            'A',
+            'A. L’écho',
+            'Un mini pulsar (un point, deux arcs) dans le coin <b>en bas à gauche</b>, de la craie de la balise qui accélère.',
+          ) +
+          markCard(
+            'B',
+            'B. Le symbole à la craie de la balise',
+            'Le symbole de l’opération passe de la craie blanche à la craie de la balise. Très léger, mais il repose sur la couleur seule.',
+          ) +
+          markCard(
+            'C',
+            'C. Le hachuré qui défile',
+            'Les hachures du bâtiment avancent : « il tourne plus vite ». Rien de fixe, donc invisible à l’arrêt et avec « mouvement réduit ».',
+          );
+        renderScene();
+      }
+      let sel = false;
+      function renderScene() {
+        document.getElementById('scene').innerHTML = scene(sel);
+        document
+          .querySelectorAll('#scene-toggle button')
+          .forEach((b, i) => b.setAttribute('aria-pressed', String(i === (sel ? 1 : 0))));
+      }
+      const st = document.getElementById('scene-toggle');
+      ['Deux balises allumées', 'Balise 1 sélectionnée'].forEach((label, i) => {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.onclick = () => {
+          sel = i === 1;
+          renderScene();
+        };
+        st.appendChild(b);
+      });
+      const mt = document.getElementById('motion');
+      const mb = document.createElement('button');
+      const label = () => (mb.textContent = motion ? 'Animations : oui' : 'Mouvement réduit');
+      mb.onclick = () => {
+        motion = !motion;
+        label();
+        render();
+      };
+      label();
+      mt.appendChild(mb);
+      render();
+    </script>
+  </body>
+</html>

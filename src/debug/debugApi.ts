@@ -5,11 +5,14 @@ import { applyPaste, planPaste, transformClip } from '../build/clipboard';
 import type { ToolController } from '../build/tools';
 import {
   applyBuildingPlan,
+  placeBeacon,
   placeTeleporterPair,
+  planBeacon,
   planExtractor,
   planOperator,
 } from '../build/placement';
 import { freePair } from '../sim/teleporter';
+import { feedBeacon, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
 import { FEATURES, PLACEABLE_TYPES, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { type Dir, normalizeRot, rotateDir } from '../core/grid';
@@ -27,7 +30,7 @@ import { SPECIAL_TYPES } from '../config/buildings';
 import type { SimLoop } from '../sim/loop';
 import { type CardDraw, drawOffer, nextValue, type OfferCard } from '../sim/offers';
 import { chooseCard, deliver, ensureOffer, levelPaliers, setLevel } from '../sim/progression';
-import { cardDef, grantCard, grantedCard, offerContext } from '../sim/rewards';
+import { cardDef, grantCard, grantedCard, grantedFuel, offerContext } from '../sim/rewards';
 import type { StoredOffer } from '../sim/state';
 import { runTicks } from '../sim/tick';
 import { setUpgradeLevel, syncUpgradeRequirements } from '../sim/upgrades';
@@ -110,6 +113,18 @@ export interface DebugApi {
    * undoable action (docs/objets/teleporter.md). False when no pair is free or a tile is taken.
    */
   placeTeleporter: (x1: number, y1: number, x2: number, y2: number) => boolean;
+  /**
+   * Place the next free balise centred on tile (x, y), as one undoable action
+   * (docs/objets/beacon.md). False when none is free or the footprint is taken.
+   */
+  placeBeacon: (x: number, y: number) => boolean;
+  /** The balises owned: index, number burnt, native edition (docs/objets/beacon.md). */
+  beacons: () => OwnedBeacon[];
+  /**
+   * Feed the balise covering tile (x, y) with `count` of its numbers, as if they came by belt
+   * (capped by its reserve). False when there is no balise there.
+   */
+  feedBeacon: (x: number, y: number, count?: number) => boolean;
   /** Simulate `seconds` immediately (synchronously). */
   step: (seconds: number) => void;
   setTimeScale: (x: number) => void;
@@ -265,6 +280,14 @@ export function installDebugApi(ctx: DebugContext): void {
         history.run(() => placeTeleporterPair(world, { x: x1, y: y1 }, { x: x2, y: y2 }, pair))
       );
     },
+    placeBeacon: (x, y) => history.run(() => placeBeacon(world, planBeacon(world, x, y)) !== null),
+    beacons: () => ownedBeacons(world.state).map((b) => ({ ...b })),
+    feedBeacon: (x, y, count = 1) => {
+      const b = world.buildingAt(x, y);
+      if (b?.type !== 'beacon') return false;
+      for (let i = 0; i < count; i++) feedBeacon(b);
+      return true;
+    },
     beltPath: (x1, y1, x2, y2, ctrl = false) =>
       history.run(() =>
         applyBeltPlan(world, planBeltPath(world, computeLPath(x1, y1, x2, y2, ctrl))),
@@ -354,6 +377,7 @@ export function installDebugApi(ctx: DebugContext): void {
         const card = grantedCard(id, edition);
         if (!card) return false;
         if (cardDef(id)?.effect.kind === 'value') card.value = nextValue(st.maxExtraction);
+        if (cardDef(id)?.effect.kind === 'beacon') card.value = grantedFuel(st);
         cards.push(card);
       }
       if (cards.length === 0) return false;

@@ -66,6 +66,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Trieur et ses filtres (`sorter`)      | 🚧 codé, partie de test à faire |
 | Hub satellite (`satellite`)           | 🚧 codé, partie de test à faire |
 | Téléporteur (`teleporter`)            | 🚧 codé, partie de test à faire |
+| Balise (`beacon`)                     | 🚧 codé, partie de test à faire |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
 ## Direction artistique « Tableau noir »

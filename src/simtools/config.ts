@@ -71,6 +71,14 @@ export const COST = {
    * target is the LEVEL_TABLE base target, then the mean infinite growth.
    */
   upgrades: { fromLevel: 3, lag: 1, reach: 1 },
+  /**
+   * Balises (docs/objets/beacon.md). The model has no factory, so a balise is assumed to
+   * cover `share` of the generic capacity, `maxShare` at most for all of them (they do not
+   * stack: the best ones first). It gains `G × share × (factor − 1)` and costs the capacity
+   * that makes `1 / burnSeconds` items per second of its number. A balise that would cost more
+   * than it gives is left unfed (the player would not feed it).
+   */
+  beacon: { share: 0.25, maxShare: 0.6 },
   /** The cost table of a tool set is computed up to `margin × target` (cache reuse only). */
   margin: 1.3,
   /** Cached cost tables are dropped beyond this many numbers in total (memory only). */
@@ -168,6 +176,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   satellite: 18,
   // Téléporteur (docs/objets/teleporter.md).
   teleporter: 24,
+  // Balise (docs/objets/beacon.md).
+  beacon: 20,
 };
 export const DEFAULT_BENCHMARK = 15;
 

@@ -111,6 +111,10 @@ export interface Building {
   filter?: SorterFilter;
   /** Téléporteur (docs/objets/teleporter.md): pair number (0-based) of a start or an arrival. */
   pair?: number;
+  /** Balise (docs/objets/beacon.md): its index (0-based) among the balises owned. */
+  beacon?: number;
+  /** Balise: seconds of light left (0 or absent = unlit). */
+  fuel?: number;
   /** Storage: stored value (null when empty) and count (PLAN §6.3). */
   storeValue?: number | null;
   storeCount?: number;

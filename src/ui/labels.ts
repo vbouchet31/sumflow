@@ -19,7 +19,9 @@ export function cardLabel(card: { card: string; edition?: Edition; value?: numbe
   if (!def) return card.card;
   const e = def.effect;
   const name = t(def.title, cardParams(def, card.value));
-  if (e.kind !== 'special' || !card.edition || card.edition === 'base') return name;
+  // Special buildings and balises carry a native edition (docs/objets/beacon.md).
+  if ((e.kind !== 'special' && e.kind !== 'beacon') || !card.edition || card.edition === 'base')
+    return name;
   return t('card.withEdition', { name, edition: t(`edition.${card.edition}`) });
 }
 

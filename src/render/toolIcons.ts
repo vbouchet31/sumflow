@@ -16,6 +16,7 @@ import { chalkLine, chalkSquare, shade } from './chalk';
 import { editionFrame } from './editions';
 import { teleporterColor } from '../config/teleporter';
 import { drawTeleporterPiece } from './layers/teleporter';
+import { drawPulsar } from './layers/beacon';
 import { centreSymbol, type DrawnOperator, drawOperator, portLetter } from './layers/operators';
 
 /** Tools drawn as a picture of what they build in the build bar (special buildings too). */
@@ -28,7 +29,8 @@ export type IconTool =
   | 'priority'
   | 'sorter'
   | 'satellite'
-  | 'teleporter';
+  | 'teleporter'
+  | 'beacon';
 
 /** Drawn like an operator (chalk tiles, port letters, symbol): the Trieur too. */
 const OPERATORS: readonly string[] = [...OPERATOR_TYPES, 'sorter'];
@@ -41,6 +43,7 @@ export function isIconTool(tool: string): tool is IconTool {
     tool === 'storage' ||
     tool === 'satellite' ||
     tool === 'teleporter' ||
+    tool === 'beacon' ||
     tool === 'bridge' ||
     tool === 'priority'
   );
@@ -82,6 +85,8 @@ export function drawToolIcon(
   else if (tool === 'priority') drawPriority(ctx, size);
   else if (tool === 'satellite') drawSatellite(ctx, size);
   else if (tool === 'teleporter') drawTeleporterIcon(ctx, size);
+  // Balise (docs/objets/beacon.md): its pulsar, lit, with fixed rings.
+  else if (tool === 'beacon') drawPulsar(ctx, 1, 1, size - 2, { lit: true, edition, text: false });
   else drawOperatorIcon(ctx, tool, rot, size, edition);
 }
 

@@ -23,6 +23,7 @@ export type BuildingType =
   | 'sorter'
   | 'satellite'
   | TeleporterType
+  | 'beacon'
   | SpecialType;
 
 /**
@@ -80,6 +81,8 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
   /** Téléporteur (docs/objets/teleporter.md): one round tile, every face takes in or gives out. */
   'tele-in': { w: 1, h: 1, tiles: block(1), anyRole: 'input', rotatable: false },
   'tele-out': { w: 1, h: 1, tiles: block(1), anyRole: 'output', rotatable: false },
+  /** Balise (docs/objets/beacon.md): 2×2, takes its number in on every outer face. */
+  beacon: { w: 2, h: 2, tiles: block(2), anyRole: 'input', rotatable: false },
   adder: {
     w: 2,
     h: 2,

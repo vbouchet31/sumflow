@@ -26,6 +26,10 @@
     "teleporter": {
       "weightScale": 1
     },
+    "beacon": {
+      "weightScale": 1,
+      "boost": 1.5
+    },
     "eventail": {
       "weightScale": 1
     },

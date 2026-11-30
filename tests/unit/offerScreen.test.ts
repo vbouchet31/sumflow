@@ -92,6 +92,13 @@ describe('the back of a card', () => {
       'Extracteur : débit × 1,5',
       'Stockage : capacité × 1,5',
     ]);
+    // Balise (docs/objets/beacon.md): its acceleration, its edition included.
+    expect(editionEffectLines({ card: 'beacon', edition: 'base', value: 112 })).toEqual([
+      'Accélération × 1,5',
+    ]);
+    expect(editionEffectLines({ card: 'beacon', edition: 'legendaire', value: 112 })).toEqual([
+      'Accélération × 2',
+    ]);
     expect(editionEffectLines({ card: 'concat', edition: 'brillante' })).toEqual([
       'Vitesse × 1,25',
     ]);

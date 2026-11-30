@@ -2,6 +2,8 @@ import type { Feature, PlaceableType, Track } from '../config/balance';
 import { FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
 import { type BuildingType, isSpecial, isTeleporter, SPECIAL_TYPES } from '../config/buildings';
 import { MAX_TELEPORTERS, TELEPORTER_CARD } from '../config/teleporter';
+import { MAX_BEACONS } from '../config/beacon';
+import { MAX_LIGHT, ownedBeacons } from '../sim/beacon';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
 import {
   CARDS,
@@ -12,7 +14,7 @@ import {
   SPECIAL_EDITIONS,
   type SpecialEdition,
 } from '../config/cards';
-import { editionCapable, snapNative, specialKey } from '../sim/inventory';
+import { editionCapable, hasNativeEdition, snapNative, specialKey } from '../sim/inventory';
 import { COORD_MAX, COORD_MIN, type Dir, type Rot } from '../core/grid';
 import type { Clip } from '../sim/clip';
 import { MAX_PALIERS, offerKey } from '../sim/state';
@@ -77,6 +79,9 @@ export interface SavedBuilding {
   filter?: SorterFilter;
   /** Téléporteur pieces only (docs/objets/teleporter.md): pair number, 0-based. */
   pair?: number;
+  /** Balise only (docs/objets/beacon.md): its index, 0-based, and its seconds of light. */
+  beacon?: number;
+  fuel?: number;
 }
 
 export interface SavedRequirement {
@@ -221,6 +226,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'satellite',
   'tele-in',
   'tele-out',
+  'beacon',
   ...SPECIAL_TYPES,
 ];
 
@@ -356,8 +362,8 @@ function building(v: unknown, path: string): SavedBuilding {
       // An edition card, on a building that takes one.
       if (!editionCapable(b.type)) fail(`${path}.edition`);
       b.editionApplied = true;
-    } else if (o['editionApplied'] !== undefined || !isSpecial(b.type)) {
-      // A native edition: only special buildings have one.
+    } else if (o['editionApplied'] !== undefined || !hasNativeEdition(b.type)) {
+      // A native edition: only special buildings and balises have one.
       fail(`${path}.edition`);
     }
   } else if (o['editionApplied'] !== undefined) {
@@ -369,6 +375,13 @@ function building(v: unknown, path: string): SavedBuilding {
   }
   if (isTeleporter(b.type)) b.pair = int(o['pair'], `${path}.pair`, 0, MAX_TELEPORTERS - 1);
   else if (o['pair'] !== undefined) fail(`${path}.pair`);
+  if (b.type === 'beacon') {
+    b.beacon = int(o['beacon'], `${path}.beacon`, 0, MAX_BEACONS - 1);
+    if (o['fuel'] !== undefined) {
+      b.fuel = num(o['fuel'], `${path}.fuel`);
+      if (!(b.fuel >= 0 && b.fuel <= MAX_LIGHT)) fail(`${path}.fuel`);
+    }
+  } else if (o['beacon'] !== undefined || o['fuel'] !== undefined) fail(`${path}.beacon`);
   return b;
 }
 
@@ -404,10 +417,9 @@ function clip(v: unknown, path: string): Clip {
       return {
         type: oneOf(
           b['type'],
-          BUILDING_TYPES.filter((t) => t !== 'hub' && !isTeleporter(t)) as Exclude<
-            BuildingType,
-            'hub'
-          >[],
+          BUILDING_TYPES.filter(
+            (t) => t !== 'hub' && !isTeleporter(t) && t !== 'beacon',
+          ) as Exclude<BuildingType, 'hub'>[],
           `${p}.type`,
         ),
         x: int(b['x'], `${p}.x`),
@@ -622,6 +634,18 @@ export function validateSave(raw: unknown): SaveData {
   }
   for (const [pair, e] of pieces) {
     if (e.in !== 1 || e.out !== 1 || pair >= owned) fail(`$.buildings.pair.${pair}`);
+  }
+  // Balises: each index once at most, owned, with the native edition of its pick.
+  const beacons = ownedBeacons(data);
+  const seen = new Set<number>();
+  for (const b of data.buildings) {
+    if (b.type !== 'beacon' || b.beacon === undefined) continue;
+    const own = beacons[b.beacon];
+    if (!own || seen.has(b.beacon)) fail(`$.buildings.beacon.${b.beacon}`);
+    seen.add(b.beacon);
+    const native = b.edition !== undefined && b.editionApplied !== true ? b.edition : 'base';
+    if (own && b.editionApplied !== true && native !== own.edition)
+      fail(`$.buildings.beacon.${b.beacon}.edition`);
   }
   return data;
 }

@@ -19,6 +19,7 @@ import { chalkLine, chalkStroke, sketchCircle, sketchRect } from './chalk';
 import { drawEditionSparkle, drawEditionStar, editionGradient } from './editions';
 import { itemColor } from './itemColor';
 import { drawToolIcon, type IconTool, isIconTool } from './toolIcons';
+import { drawPulsar } from './layers/beacon';
 
 /** What the front of a card shows. */
 export type CardArt =
@@ -28,6 +29,8 @@ export type CardArt =
   | { kind: 'upgrades' }
   | { kind: 'passive' }
   | { kind: 'eventail' }
+  /** A balise (docs/objets/beacon.md): its pulsar, in its edition, with the number it burns. */
+  | { kind: 'beacon'; edition: Edition; value?: number }
   /** A filter card of the Trieur (docs/objets/sorter.md): its filters written in a funnel. */
   | { kind: 'filter'; glyph: string }
   | { kind: 'unknown' };
@@ -61,6 +64,8 @@ export function cardArt(icon: string, edition: Edition, value?: number): CardArt
       if (tool) return { kind: 'building', tool, edition: 'base' };
       return name === 'upgrades' ? { kind: 'upgrades' } : { kind: 'unknown' };
     }
+    case 'beacon':
+      return value === undefined ? { kind: 'beacon', edition } : { kind: 'beacon', edition, value };
     case 'teleporter':
       // The pair, as on the build bar.
       return { kind: 'building', tool: 'teleporter', edition: 'base' };
@@ -114,6 +119,13 @@ export function drawCardArt(
       break;
     case 'filter':
       drawFilter(ctx, art.glyph, size);
+      break;
+    case 'beacon':
+      drawPulsar(ctx, size * 0.06, size * 0.06, size * 0.88, {
+        lit: true,
+        edition: art.edition === 'base' ? undefined : art.edition,
+        fuel: art.value,
+      });
       break;
     case 'unknown':
       ctx.fillStyle = COLORS.text;

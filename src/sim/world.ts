@@ -34,6 +34,7 @@ import {
 import { type BuildingSnap, type Change, sameSnap, type TileSnap } from './journal';
 import { DEFAULT_SORTER_FILTER } from './sorter';
 import { canRestorePiece, partnerOf } from './teleporter';
+import { canRestoreBeacon } from './beacon';
 import {
   appliedEdition,
   freeEditionCards,
@@ -100,6 +101,8 @@ export interface PlaceExtra {
   filter?: SorterFilter;
   /** Téléporteur pair number (docs/objets/teleporter.md). */
   pair?: number;
+  /** Balise index (docs/objets/beacon.md). */
+  beacon?: number;
 }
 
 export class World {
@@ -137,6 +140,11 @@ export class World {
   private replaying = false;
   /** A téléporteur is handing an item over: another one cannot chain (runtime only). */
   teleporting = false;
+  /**
+   * Balises covering each accelerable building, by building id (`sim/beacon.ts`); recomputed
+   * lazily after any layout change (runtime only).
+   */
+  beaconCover: Map<number, Building[]> | null = null;
 
   constructor(
     readonly state: GameState,
@@ -161,6 +169,7 @@ export class World {
 
   private invalidate(): void {
     this.network = null;
+    this.beaconCover = null;
     this.outputGroups.clear();
     this.events.emit('networkChanged', {});
   }
@@ -308,6 +317,7 @@ export class World {
       editionApplied: b.editionApplied === true,
       ...(b.filter ? { filter: { ...b.filter } } : {}),
       ...(b.pair !== undefined ? { pair: b.pair } : {}),
+      ...(b.beacon !== undefined ? { beacon: b.beacon } : {}),
     };
   }
 
@@ -389,6 +399,8 @@ export class World {
   private canRestore(s: BuildingSnap): boolean {
     if (isTeleporter(s.type))
       return s.pair !== undefined && canRestorePiece(this.state, s.type, s.pair);
+    if (s.type === 'beacon')
+      return s.beacon !== undefined && canRestoreBeacon(this.state, s.beacon);
     if (!isSpecial(s.type)) return true;
     return (
       freeSpecials(this.state, specialKey(s.type, snapNative(s.edition, s.editionApplied))) > 0
@@ -601,6 +613,7 @@ export class World {
       editionApplied: false,
       ...(extra.filter ? { filter: extra.filter } : {}),
       ...(extra.pair !== undefined ? { pair: extra.pair } : {}),
+      ...(extra.beacon !== undefined ? { beacon: extra.beacon } : {}),
     });
     return this.insertBuilding(b, null);
   }
@@ -629,6 +642,10 @@ export class World {
       b.storeCount = 0;
     }
     if (isTeleporter(s.type) && s.pair !== undefined) b.pair = s.pair;
+    if (s.type === 'beacon' && s.beacon !== undefined) {
+      b.beacon = s.beacon;
+      b.fuel = 0;
+    }
     if (s.type === 'sorter') {
       b.inA = [];
       b.outQ = [];

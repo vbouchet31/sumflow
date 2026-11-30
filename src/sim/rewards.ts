@@ -4,7 +4,12 @@
  * is in `offers.ts`.
  */
 import { CARDS, type CardDef, type Edition } from '../config/cards';
+import { hash2, mulberry32 } from '../core/rng';
+import { beaconFuels, drawFuel } from './beacon';
 import { nextValue, type OfferCard, type OfferContext } from './offers';
+
+/** Salt of the number drawn for a balise granted outside an offer (debug). */
+const GRANT_SALT = 0x4245434e; // "BECN"
 import type { CardPick, GameState } from './state';
 import { syncUpgradeRequirements } from './upgrades';
 
@@ -34,6 +39,7 @@ export function offerContext(state: GameState, level: number, palier = 0): Offer
     unlockedFeatures: state.unlockedFeatures,
     picks: pickCounts(state),
     pity: { ...state.pity },
+    beaconFuels: beaconFuels(state),
   };
 }
 
@@ -46,7 +52,7 @@ export function grantedCard(id: string, edition: Edition = 'base'): OfferCard | 
   if (!def) return undefined;
   const e = def.effect;
   if (e.kind === 'edition') return { card: id, edition: e.edition };
-  if (e.kind === 'special') return { card: id, edition };
+  if (e.kind === 'special' || e.kind === 'beacon') return { card: id, edition };
   return { card: id, edition: 'base' };
 }
 
@@ -90,6 +96,9 @@ export function applyCard(state: GameState, card: OfferCard): number | undefined
     case 'teleporter':
       // Read from the picks by `ownedPairs` (sim/teleporter.ts).
       break;
+    case 'beacon':
+      // Read from the picks by `ownedBeacons` (sim/beacon.ts): edition and number.
+      break;
   }
   syncUpgradeRequirements(state);
   return value;
@@ -107,11 +116,22 @@ export function obtainCard(
 ): OfferCard {
   const value = applyCard(state, card);
   const obtained: OfferCard = { card: card.card, edition: card.edition };
-  if (value !== undefined) obtained.value = value;
+  // A value card's value, or the number a balise burns (drawn with the offer).
+  const kept = value ?? card.value;
+  if (kept !== undefined) obtained.value = kept;
   const pick: CardPick = { level, ...obtained, tick: state.tick };
   if (palier !== undefined) pick.palier = palier;
   state.picks.push(pick);
   return obtained;
+}
+
+/**
+ * The number a balise given outside an offer burns (debug grants and forced offers): drawn
+ * like an offer would, at the current level.
+ */
+export function grantedFuel(state: GameState): number {
+  const rng = mulberry32(hash2(state.seed ^ GRANT_SALT, state.level, state.picks.length));
+  return drawFuel(state.seed, Math.max(1, state.level), beaconFuels(state), rng);
 }
 
 /** Give card `id` outside an offer (level reward, debug). Undefined if the id is unknown. */
@@ -122,5 +142,6 @@ export function grantCard(
   level = 0,
 ): OfferCard | undefined {
   const card = grantedCard(id, edition);
+  if (card && cardDef(id)?.effect.kind === 'beacon') card.value = grantedFuel(state);
   return card && obtainCard(state, card, level);
 }

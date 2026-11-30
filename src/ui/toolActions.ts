@@ -1,7 +1,8 @@
 import type { ToolController } from '../build/tools';
 import { isSpecial } from '../config/buildings';
 import { type Edition, EDITIONS, SPECIAL_EDITIONS, type SpecialEdition } from '../config/cards';
-import { type MessageKey, t } from '../i18n';
+import { formatFull } from '../core/format';
+import { getLocale, type MessageKey, t } from '../i18n';
 import { el } from './dom';
 import { type Rect, rectSize } from '../build/area';
 
@@ -265,6 +266,12 @@ export class ToolActions {
         return t('hint.marker');
       case 'edition':
         return t('hint.edition');
+      case 'beacon': {
+        const next = tools.nextBeacon;
+        return next
+          ? t('hint.beacon', { n: next.index + 1, fuel: formatFull(next.fuel, getLocale()) })
+          : t('hint.beaconNone');
+      }
       case 'teleporter':
         return tools.teleporterPair === null
           ? t('hint.teleporterNone')

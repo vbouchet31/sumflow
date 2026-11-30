@@ -7,6 +7,7 @@ import { offerContext } from '../sim/rewards';
 import { ownedFilterModes } from '../sim/sorter';
 import { isBuildingUnlocked, isFeatureUnlocked, type GameState } from '../sim/state';
 import { ownedPairs } from '../sim/teleporter';
+import { ownedBeacons } from '../sim/beacon';
 import type { DemoId } from '../tutorial/scenes';
 
 export interface HelpTip {
@@ -166,6 +167,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     icon: '◉',
     art: () => cardArt('teleporter:pair', 'base'),
     when: (s) => ownedPairs(s) > 0,
+  },
+  {
+    // Balise (docs/objets/beacon.md).
+    id: 'beacon',
+    title: 'tool.beacon',
+    text: 'help.beacon',
+    icon: '◎',
+    art: () => cardArt('beacon:beacon', 'base'),
+    when: (s) => ownedBeacons(s).length > 0,
   },
   {
     id: 'sorter.compare',

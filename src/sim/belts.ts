@@ -12,6 +12,7 @@ import { editionEffect } from './inventory';
 import { pushOut } from './outputs';
 import { deliver } from './progression';
 import { partnerOf } from './teleporter';
+import { acceptsFuel, feedBeacon } from './beacon';
 import { currentBeltSpeed } from './upgrades';
 import type { World } from './world';
 
@@ -26,6 +27,8 @@ export type Target =
   | { kind: 'port'; building: Building; port: PortKind; face: number }
   /** Start of a téléporteur: the item comes out of its arrival at once (docs/objets/teleporter.md). */
   | { kind: 'teleport'; start: Building; arrival: Building }
+  /** A balise: it burns its own number only (docs/objets/beacon.md). */
+  | { kind: 'beacon'; building: Building }
   | { kind: 'none' }
   | { kind: 'blocked' };
 
@@ -53,6 +56,7 @@ export function resolveTarget(world: World, x: number, y: number, d: Dir): Targe
   if (ref && isInputKind(ref.port.kind)) {
     // The hub and its satellites take everything (docs/objets/satellite.md).
     if (ref.building.type === 'hub' || ref.building.type === 'satellite') return { kind: 'hub' };
+    if (ref.building.type === 'beacon') return { kind: 'beacon', building: ref.building };
     if (ref.building.type === 'tele-in') {
       const arrival = partnerOf(world.state, ref.building);
       return arrival ? { kind: 'teleport', start: ref.building, arrival } : { kind: 'none' };
@@ -123,6 +127,11 @@ export function offer(
       return true;
     case 'storage':
       return storeItem(target.building, value);
+    case 'beacon':
+      // Another number, or a full reserve: refused, it waits on its belt.
+      if (!acceptsFuel(state, target.building, value)) return false;
+      feedBeacon(target.building);
+      return true;
     case 'teleport': {
       // No buffer: the item leaves the arrival now, or the start refuses it and it waits on
       // its belt. An arrival next to another start cannot chain (the guard refuses it).

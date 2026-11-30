@@ -15,6 +15,8 @@ import { drawHub, drawSatellite } from './hub';
 import { drawOperator } from './operators';
 import { drawStorage } from './storage';
 import { drawTeleporterTile } from './teleporter';
+import { drawBeaconBuilding } from './beacon';
+import { fuelOf } from '../../sim/beacon';
 
 /**
  * Chalk colours of an extractor: the colour of its items, a little darker for the hatching.
@@ -90,8 +92,10 @@ export function drawBuilding(
   b: Building,
   flash = 0,
   time?: number,
+  state?: GameState,
 ): void {
   if (b.type === 'extractor') drawExtractor(ctx, cam, b);
+  else if (b.type === 'beacon') drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
   else if (isTeleporter(b.type)) {
     // Moving chalk only when animations are on and the spiral is big enough to show it.
     const moving = time !== undefined && cam.zoom >= LOD.buildingText;
@@ -139,6 +143,17 @@ export function drawBuildings(
     }
     if (b.type === 'satellite') {
       drawSatellite(ctx, cam, b.x, b.y, state);
+      continue;
+    }
+    if (b.type === 'beacon') {
+      // Balise (docs/objets/beacon.md): its pulsar, with the number it burns.
+      drawBeaconBuilding(
+        ctx,
+        cam,
+        b,
+        fuelOf(state, b),
+        reducedMotion ? undefined : state.tick / TICK_RATE,
+      );
       continue;
     }
     const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;

@@ -71,7 +71,8 @@ export function demolishArea(
 ): number {
   let n = 0;
   for (const b of buildingsInArea(world, r)) {
-    if (opts.keepTeleporters && isTeleporter(b.type)) continue;
+    // A cut copies neither téléporteurs nor balises: it leaves them in place.
+    if (opts.keepTeleporters && (isTeleporter(b.type) || b.type === 'beacon')) continue;
     if (world.removeBuilding(b.id)) n++;
   }
   const { belts, bridges } = tilesInArea(world, r);
