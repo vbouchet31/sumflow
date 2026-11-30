@@ -4,6 +4,7 @@ import { COLORS } from '../config/colors';
 import { currentBeltSpeed } from '../sim/upgrades';
 import type { World } from '../sim/world';
 import type { Belt } from '../sim/entities';
+import { BoardMarks } from './boardMarks';
 import { RegionCache } from './cache';
 import type { Camera } from './camera';
 import { LOD } from './lod';
@@ -61,14 +62,18 @@ export class Renderer {
   private lastZoom = 0;
   /** Frames since the zoom last changed. */
   private stableFrames = 0;
+  /** Dust and old sponge marks of the slate, on their own canvas over the map. */
+  private readonly marks: BoardMarks | null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly camera: Camera,
+    marksCanvas?: HTMLCanvasElement,
   ) {
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) throw new Error('Canvas 2D context unavailable');
     this.ctx = ctx;
+    this.marks = marksCanvas ? new BoardMarks(marksCanvas) : null;
   }
 
   resize(cssWidth: number, cssHeight: number, devicePixelRatio: number): void {
@@ -80,6 +85,7 @@ export class Renderer {
     this.canvas.style.width = `${cssWidth}px`;
     this.canvas.style.height = `${cssHeight}px`;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.marks?.resize(cssWidth, cssHeight, dpr);
   }
 
   /** "Reduce motion" (PLAN §9.4): no wave, flash nor chalk effect. */
@@ -195,6 +201,7 @@ export class Renderer {
     drawMarkers(ctx, camera, state.markers.values());
     if (this.waveStart !== null && !this.reducedMotion)
       drawWave(ctx, camera, nowMs - this.waveStart);
+    this.marks?.draw(camera);
   }
 
   /** Keep the belt cache in sync with the world being drawn. */
