@@ -12,9 +12,11 @@ import {
   OPERATION_IDS,
   OPERATIONS,
   type OperationResult,
+  isUnary,
   type OutputPort,
 } from '../../src/config/operations';
 import { add, divmod, INT_MAX, INT_MIN, mul, pow, sub } from '../../src/core/intmath';
+import { compute, stepOperators } from '../../src/sim/operators';
 import { OPERATOR_TYPES } from '../../src/sim/entities';
 import { makeWorld } from './helpers/scenario';
 
@@ -23,7 +25,7 @@ const SAMPLES = [INT_MIN, -100_000, -17, -5, -2, -1, 0, 1, 2, 3, 5, 7, 17, 31, 1
 
 /** The ordinary operators as they were before the registry (phase 1): computation, symbol, track. */
 const LEGACY: Record<
-  BaseOperatorType,
+  Exclude<BaseOperatorType, 'reverse'>,
   { compute: (a: number, b: number) => OperationResult; symbol: string; track: Track }
 > = {
   adder: { compute: (a, b) => ({ O: add(a, b) }), symbol: '+', track: 'adder' },
@@ -42,11 +44,13 @@ const LEGACY: Record<
 
 describe('operations registry', () => {
   it('declares each operation under its own id, with valid ports', () => {
-    expect(OPERATION_IDS).toEqual(['add', 'mul', 'sub', 'div', 'pow', 'concat']);
+    expect(OPERATION_IDS).toEqual(['add', 'mul', 'sub', 'div', 'pow', 'concat', 'reverse']);
     for (const id of OPERATION_IDS) {
       const op = OPERATIONS[id];
       expect(op.id).toBe(id);
-      expect(op.inputs).toEqual(['A', 'B']);
+      // Every operation reads A and B, except the unary Inverseur (A only).
+      expect(op.inputs).toEqual(id === 'reverse' ? ['A'] : ['A', 'B']);
+      expect(isUnary(op)).toBe(id === 'reverse');
       expect(op.outputs.length).toBeGreaterThan(0);
       expect(new Set(op.outputs).size).toBe(op.outputs.length);
       expect(op.symbol.length).toBeGreaterThan(0);
@@ -113,7 +117,7 @@ describe('buildings perform an operation of the registry', () => {
   });
 
   it('changes nothing from phase 1: same results, symbols and tracks', () => {
-    for (const t of Object.keys(LEGACY) as BaseOperatorType[]) {
+    for (const t of Object.keys(LEGACY) as (keyof typeof LEGACY)[]) {
       const legacy = LEGACY[t];
       expect(operationOf(t).symbol, t).toBe(legacy.symbol);
       expect(trackOf(t), t).toBe(legacy.track);
@@ -132,6 +136,62 @@ describe('buildings perform an operation of the registry', () => {
     const cat = world.addBuilding('concat', 30, 20, 0);
     expect(cat.out).toEqual([]);
     expect(cat.outQ).toBeUndefined();
+    // A unary operation has no B port, hence no B buffer.
+    const rev = world.addBuilding('reverse', 40, 20, 0);
+    expect(rev.inA).toEqual([]);
+    expect(rev.inB).toBeUndefined();
+    expect(rev.out).toEqual([]);
+  });
+});
+
+describe('reversal (docs/objets/reverse.md)', () => {
+  const rev = (a: number): number | undefined => OPERATIONS.reverse.compute(a, 0).O;
+
+  it('flips the digits, drops the zeros that come first, keeps the sign', () => {
+    expect(rev(27)).toBe(72);
+    expect(rev(12)).toBe(21);
+    expect(rev(120)).toBe(21);
+    expect(rev(100)).toBe(1);
+    expect(rev(7)).toBe(7);
+    expect(rev(727)).toBe(727);
+    expect(rev(-34)).toBe(-43);
+    expect(rev(-120)).toBe(-21);
+    expect(rev(0)).toBe(0);
+    expect(Object.is(rev(0), -0)).toBe(false);
+  });
+
+  it('saturates like the other operations', () => {
+    expect(rev(1_000_000_002)).toBe(2_000_000_001);
+    expect(rev(1_999_999_999)).toBe(INT_MAX);
+    expect(rev(-1_999_999_999)).toBe(INT_MIN);
+    expect(rev(INT_MAX)).toBe(INT_MAX); // 7463847412
+    expect(rev(INT_MIN)).toBe(INT_MIN);
+  });
+
+  it('ignores B, on the adder track, with one input and one output', () => {
+    expect(OPERATIONS.reverse).toMatchObject({
+      symbol: '⇆',
+      inputs: ['A'],
+      outputs: ['O'],
+      track: 'adder',
+    });
+    expect(compute('reverse', 27, 5)).toEqual(compute('reverse', 27, -9));
+    expect(BUILDINGS.reverse).toMatchObject({ w: 1, h: 2, rotatable: true });
+    // An ordinary operator (unlocked for good by its card), not a special building.
+    expect(OPERATOR_BUILDINGS.reverse).toEqual({ op: 'reverse' });
+    expect(Object.keys(SPECIAL_BUILDINGS)).not.toContain('reverse');
+  });
+
+  it('runs on its single input, never waiting for a B', () => {
+    const world = makeWorld();
+    const b = world.addBuilding('reverse', 50, 0, 0);
+    for (let i = 0; i < 60 * 10; i++) {
+      while ((b.inA?.length ?? 4) < 4) b.inA?.push(120);
+      stepOperators(world);
+      if ((b.out?.length ?? 0) >= 2) break;
+    }
+    expect(b.inB).toBeUndefined();
+    expect(b.out).toEqual([21, 21]);
   });
 });
 

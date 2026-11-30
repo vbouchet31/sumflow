@@ -28,7 +28,7 @@
  * price (their tables are shared by any number of copies), so a faster line never costs
  * more. Without limited operations, the cost is the plain one.
  */
-import { OPERATIONS, type OperationDef, type OperationId } from '../config/operations';
+import { isUnary, OPERATIONS, type OperationDef, type OperationId } from '../config/operations';
 import { type Emit, type HintContext, OPERATION_HINTS } from './hints';
 
 /** An operation available to the search, with the time one use of it costs. */
@@ -107,7 +107,10 @@ function factors(n: number, emit: Emit): void {
 
 // --- Search ---------------------------------------------------------------------------
 
-/** How a number is made: an operation (index in `tools.ops`) on `a` and `b`, or raw (-1). */
+/**
+ * How a number is made: an operation (index in `tools.ops`) on `a` and `b`, or raw (-1). A
+ * unary operation has `b = 0` (no B).
+ */
 export interface Choice {
   op: number;
   a: number;
@@ -146,6 +149,7 @@ function pricedOps(tools: CostTools) {
     genPrice: o.limited === true ? 0 : o.price,
     linePrice: o.limited === true ? o.price : 0,
     def: OPERATIONS[o.op],
+    unary: isUnary(OPERATIONS[o.op]),
     hint: OPERATION_HINTS[o.op],
   }));
 }
@@ -171,6 +175,7 @@ export function computeCosts(tools: CostTools, upTo: number, withChoices = false
   let genPrice = 0;
   let linePrice = 0;
   let def: OperationDef = OPERATIONS.add;
+  let unary = false;
   let checkAll = false;
   let cost = Infinity;
   let bestA = 0;
@@ -178,14 +183,16 @@ export function computeCosts(tools: CostTools, upTo: number, withChoices = false
   let bestGen = 0;
   let bestLim = 0;
   const emit: Emit = (a, b) => {
-    if (a < 1 || b < 1 || a >= n || b >= n) return;
-    const c = price + (down[a] ?? Infinity) + (down[b] ?? Infinity);
+    if (a < 1 || a >= n) return;
+    if (unary) b = 0;
+    else if (b < 1 || b >= n) return;
+    const c = price + (down[a] ?? Infinity) + (unary ? 0 : (down[b] ?? Infinity));
     if (c < cost && (!checkAll || yields(def, a, b, n))) {
       cost = c;
       bestA = a;
       bestB = b;
-      bestGen = genPrice + (gen[a] ?? 0) + (gen[b] ?? 0);
-      bestLim = linePrice + (lim[a] ?? 0) + (lim[b] ?? 0);
+      bestGen = genPrice + (gen[a] ?? 0) + (unary ? 0 : (gen[b] ?? 0));
+      bestLim = linePrice + (lim[a] ?? 0) + (unary ? 0 : (lim[b] ?? 0));
     }
   };
   for (n = 1; n <= limit; n++) {
@@ -200,6 +207,7 @@ export function computeCosts(tools: CostTools, upTo: number, withChoices = false
       genPrice = o.genPrice;
       linePrice = o.linePrice;
       def = o.def;
+      unary = o.unary;
       cost = nCost;
       checkAll = false;
       o.hint.down?.(n, ctx, emit);
@@ -245,12 +253,14 @@ export function targetCost(
   const bound = ctx.upBound(target);
   for (const o of pricedOps(tools)) {
     o.hint.up?.(target, ctx, (a, b) => {
-      if (a < 1 || b < 1 || a > bound || b > bound) return;
-      const c = o.price + (down[a] ?? Infinity) + (down[b] ?? Infinity);
+      if (o.unary) b = 0;
+      if (a < 1 || a > bound || (!o.unary && (b < 1 || b > bound))) return;
+      const bCost = o.unary ? 0 : (down[b] ?? Infinity);
+      const c = o.price + (down[a] ?? Infinity) + bCost;
       if (c < cost && yields(o.def, a, b, target)) {
         cost = c;
-        limited = o.linePrice + (lim[a] ?? 0) + (lim[b] ?? 0);
-        generic = o.genPrice + (gen[a] ?? 0) + (gen[b] ?? 0);
+        limited = o.linePrice + (lim[a] ?? 0) + (o.unary ? 0 : (lim[b] ?? 0));
+        generic = o.genPrice + (gen[a] ?? 0) + (o.unary ? 0 : (gen[b] ?? 0));
         pick = { op: o.index, a, b };
       }
     });
@@ -362,7 +372,10 @@ export function explain(tools: CostTools, target: number): Recipe {
       return String(x);
     }
     recipe.ops[priced.op] = (recipe.ops[priced.op] ?? 0) + 1;
-    const text = `${walk(c.a, choices[c.a], false)}${OPERATIONS[priced.op].symbol}${walk(c.b, choices[c.b], false)}`;
+    const def = OPERATIONS[priced.op];
+    // A unary operation is written before its operand: ⇆(27).
+    if (isUnary(def)) return `${def.symbol}(${walk(c.a, choices[c.a], true)})`;
+    const text = `${walk(c.a, choices[c.a], false)}${def.symbol}${walk(c.b, choices[c.b], false)}`;
     return top ? text : `(${text})`;
   };
   recipe.expr = walk(target, root.op === -2 ? choices[target] : root, true);

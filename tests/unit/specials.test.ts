@@ -317,6 +317,20 @@ describe('special buildings in the save', () => {
     expect(state.clipboard[0]?.buildings[0]).toMatchObject({ edition: 'legendaire' });
   });
 
+  it('round trip keeps an Inverseur, without a B buffer (docs/objets/reverse.md)', () => {
+    const s = setup({});
+    s.world.state.unlockedBuildings.push('reverse');
+    const placed = s.world.addBuilding('reverse', 20, 20, 1);
+    placed.inA?.push(27);
+    const cam = { x: 0, y: 0, zoom: 1 };
+    const data = validateSave(JSON.parse(JSON.stringify(serialize(s.world, cam))));
+    const { state } = deserialize(data);
+    const back = new World(state, new DepositMap(state.seed));
+    expect(stateHash(back, cam)).toBe(stateHash(s.world, cam));
+    expect(back.buildingAt(20, 20)).toMatchObject({ type: 'reverse', rot: 1, inA: [27] });
+    expect(back.buildingAt(20, 20)?.inB).toBeUndefined();
+  });
+
   it('rejects a native edition on an ordinary building, more placed than obtained', () => {
     const good = serialize(world(), { x: 0, y: 0, zoom: 1 });
     expect(() => validateSave(structuredClone(good))).not.toThrow();

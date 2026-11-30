@@ -11,6 +11,9 @@
       "weightScale": 1,
       "speed": 1
     },
+    "reverse": {
+      "weightScale": 1
+    },
     "sorter": {
       "weightScale": 1
     },

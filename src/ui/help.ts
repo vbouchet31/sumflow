@@ -145,6 +145,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'exponent'),
   },
   {
+    // Inverseur (docs/objets/reverse.md).
+    id: 'reverse',
+    title: 'tool.reverse',
+    text: 'help.reverse',
+    icon: '⇆',
+    art: () => cardArt('building:reverse', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'reverse'),
+  },
+  {
     id: 'storage',
     title: 'tool.storage',
     text: 'help.storage',
@@ -212,6 +221,7 @@ export const HELP_TIPS: readonly HelpTip[] = [
     art: () => cardArt('special:concat', 'base'),
     when: (s) => ownedSpecials(s).some(([type]) => type === 'concat'),
   },
+
   // Reward cards (PLAN-recompenses §4.3): after the buildings they apply to.
   {
     id: 'special',

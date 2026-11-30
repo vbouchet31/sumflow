@@ -5,6 +5,7 @@ import {
   isTeleporter,
   operationOf,
 } from '../config/buildings';
+import { isUnary } from '../config/operations';
 import type { SorterFilter } from '../config/sorter';
 import {
   EDITION_RULES,
@@ -769,10 +770,12 @@ export class World {
       b.filter = s.filter ? { ...s.filter } : { ...DEFAULT_SORTER_FILTER };
     }
     if (isOperator(s.type)) {
+      const op = operationOf(s.type);
       b.inA = [];
-      b.inB = [];
+      // A unary operation (the Inverseur) has no B port, hence no B buffer.
+      if (!isUnary(op)) b.inB = [];
       b.cycle = -1;
-      for (const port of operationOf(s.type).outputs) b[OUTPUT_BUFFER[port]] = [];
+      for (const port of op.outputs) b[OUTPUT_BUFFER[port]] = [];
     }
     return b;
   }

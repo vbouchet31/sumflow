@@ -59,6 +59,8 @@ export const BUILDING_COLORS = {
   satellite: '#f2efe6',
   /** Concaténateur (docs/objets/concat.md): teal chalk. */
   concat: '#2f8a86',
+  /** Inverseur (docs/objets/reverse.md): plum chalk. */
+  reverse: '#94588a',
 } as const;
 
 /** Objects of the board (docs/obstacles): yellow paint, bare wood under it, ink marks. */

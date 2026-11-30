@@ -16,6 +16,7 @@
  *   recipes, hence a cost never higher).
  */
 import type { OperationId } from '../config/operations';
+import { reverseDigits } from '../core/intmath';
 
 export interface HintContext {
   /** Extractable values, ascending. */
@@ -26,6 +27,7 @@ export interface HintContext {
   factors: (n: number, emit: Emit) => void;
 }
 
+/** Proposes operands `(a, b)`; a unary operation emits `(a, 0)` (no B is made). */
 export type Emit = (a: number, b: number) => void;
 
 export interface OperationHint {
@@ -110,6 +112,18 @@ export const OPERATION_HINTS: Readonly<Record<OperationId, OperationHint>> = {
         const b = n % p;
         if (b >= low) emit(Math.floor(n / p), b);
       }
+    },
+  },
+  reverse: {
+    // Unary: n = ⇆ r with r the digits of n reversed (no 0 at the end of n, else none).
+    // Below n it is a `down` step; above, an `up` last step within the bound.
+    down: (n, _ctx, emit) => {
+      const r = reverseDigits(n);
+      if (n % 10 !== 0 && r < n) emit(r, 0);
+    },
+    up: (n, ctx, emit) => {
+      const r = reverseDigits(n);
+      if (n % 10 !== 0 && r > n && r <= ctx.upBound(n)) emit(r, 0);
     },
   },
 };

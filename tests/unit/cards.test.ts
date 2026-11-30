@@ -39,6 +39,7 @@ describe('card catalogue', () => {
       'edition-brillante': [],
       'edition-legendaire': [],
       concat: [{ building: 'multiplier' }],
+      reverse: [{ building: 'multiplier' }],
       sorter: [{ building: 'multiplier' }],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
@@ -71,6 +72,11 @@ describe('card catalogue', () => {
     expect(card('eventail-2')).toMatchObject({ minLevel: 12, maxPicks: 1, pity: 4 });
     expect(card('eventail-2').effect).toEqual(card('eventail').effect);
     expect(card('concat').placeholder).toBeUndefined();
+    // Inverseur (docs/objets/reverse.md): unlocked for good from level 9, weight 5.
+    expect(card('reverse')).toMatchObject({ drawable: true, minLevel: 9, maxPicks: 1 });
+    expect(card('reverse').effect).toEqual({ kind: 'unlock', building: 'reverse' });
+    expect(card('reverse').pity).toBeUndefined();
+    expect(at('reverse', 30)).toBe(5);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
     expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });

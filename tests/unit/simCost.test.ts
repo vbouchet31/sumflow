@@ -187,6 +187,25 @@ describe('cost search: monotone', () => {
   });
 });
 
+describe('cost search: a unary operation (docs/objets/reverse.md)', () => {
+  it('reverses a cheap number into the target, with no B operand', () => {
+    const t = tools(30, { add: 1, reverse: 0.5 });
+    // 72 = ⇆(27): one cheap reversal instead of two additions (30 + 30 + 12).
+    expect(explain(t, 72)).toMatchObject({ cost: 0.5, ops: { reverse: 1 }, expr: '⇆(27)' });
+    // A target ending in 0 is never the result of a reversal (⇆ never ends with a 0).
+    const rev = t.ops.findIndex((o) => o.op === 'reverse');
+    expect(computeCosts(t, 70, true).choices?.[70]?.op).not.toBe(rev);
+    expect(computeCosts(t, 72, true).choices?.[72]).toEqual({ op: rev, a: 27, b: 0 });
+  });
+
+  it('adding the reversal never costs more', () => {
+    const without = costs(tools(9, { add: 1, mul: 1 }, 0.05, 0.02), 2000);
+    const withRev = costs(tools(9, { add: 1, mul: 1, reverse: 1 }, 0.05, 0.02), 2000);
+    withRev.forEach((c, i) => expect(c, `target ${i + 1}`).toBeLessThanOrEqual(without[i] ?? 0));
+    expect(withRev.some((c, i) => c < (without[i] ?? 0))).toBe(true);
+  });
+});
+
 describe('cost search: mixing a limited line (docs/objets/concat.md)', () => {
   it('runs the limited line at full speed and fills the rest with the ordinary recipe', () => {
     // Level 8 example: × then + costs 2, 4 ‖ 7 is all on a line 14 times slower.

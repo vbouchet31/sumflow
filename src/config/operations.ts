@@ -7,10 +7,10 @@
  * building that performs it (`config/buildings.ts`: footprint with matching ports, `op`),
  * its art and its texts.
  */
-import { add, concat, divmod, mul, pow, sub } from '../core/intmath';
+import { add, concat, divmod, mul, pow, reverseDigits, sub } from '../core/intmath';
 import type { Track } from './balance';
 
-export type OperationId = 'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat';
+export type OperationId = 'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse';
 
 export type InputPort = 'A' | 'B';
 export type OutputPort = 'O' | 'Q' | 'R';
@@ -22,8 +22,11 @@ export interface OperationDef {
   id: OperationId;
   /** Glyph drawn on the building, its tool icon and the hub reward icon. */
   symbol: string;
-  /** Input ports: one item of each is consumed per cycle, `A` is the first operand. */
-  inputs: readonly ['A', 'B'];
+  /**
+   * Input ports: one item of each is consumed per cycle, `A` is the first operand. A unary
+   * operation (`['A']`, the Inverseur) never reads `B`: its building has no `B` port.
+   */
+  inputs: readonly ['A', 'B'] | readonly ['A'];
   /**
    * Output ports, each with its own buffer. A cycle starts only when every one of them has
    * room, even a port the result may leave empty.
@@ -31,7 +34,8 @@ export interface OperationDef {
   outputs: readonly OutputPort[];
   /**
    * Result of one cycle on `A = a`, `B = b`: pure, saturating 32-bit integers like
-   * `core/intmath.ts`. Every key is one of `outputs`; a missing one emits nothing.
+   * `core/intmath.ts`. Every key is one of `outputs`; a missing one emits nothing. A unary
+   * operation ignores `b`.
    */
   compute: (a: number, b: number) => OperationResult;
   /** `compute(a, b)` equals `compute(b, a)` for every `a`, `b`. */
@@ -101,6 +105,21 @@ export const OPERATIONS: Readonly<Record<OperationId, OperationDef>> = {
     commutative: false,
     track: 'multiplier',
   },
+  reverse: {
+    id: 'reverse',
+    symbol: '⇆',
+    inputs: ['A'],
+    outputs: ['O'],
+    // Digits of A in reverse order, sign kept (docs/objets/reverse.md).
+    compute: (a) => ({ O: reverseDigits(a) }),
+    commutative: false,
+    track: 'adder',
+  },
 };
+
+/** Does `op` read a single input (`A`)? */
+export function isUnary(op: OperationDef): boolean {
+  return op.inputs.length === 1;
+}
 
 export const OPERATION_IDS = Object.keys(OPERATIONS) as OperationId[];
