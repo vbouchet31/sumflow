@@ -1,4 +1,4 @@
-import { START_MAX_EXTRACTION } from '../config/balance';
+import { START_MAX_EXTRACTION, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
 import type { MessageKey } from '../i18n';
 import { type CardArt, cardArt } from '../render/cardArt';
@@ -72,6 +72,7 @@ export const HELP_TIPS: readonly HelpTip[] = [
     id: 'upgrades',
     title: 'reward.upgrades',
     text: 'help.upgrades',
+    demo: 'upgrades',
     icon: '⇧',
     when: (s) => isFeatureUnlocked(s, 'upgrades'),
   },
@@ -258,6 +259,22 @@ export function tipContent(
     ...(tip.art ? { art: tip.art(state) } : {}),
     ...(tip.params ? { params: tip.params(state) } : {}),
   };
+}
+
+/** `helpSeen` id: the upgrades panel was opened once. */
+export const UPGRADES_OPENED_ID = 'upgrades-opened';
+
+/**
+ * Keep an eye on the upgrades button (a pulsing circle and a label) once its tutorial card
+ * is closed, until the panel is opened for the first time. Not for a player who already
+ * bought an upgrade (a game saved before this hint existed).
+ */
+export function upgradesHint(state: GameState): boolean {
+  return (
+    state.helpSeen.includes('upgrades') &&
+    !state.helpSeen.includes(UPGRADES_OPENED_ID) &&
+    TRACKS.every((track) => state.upgrades[track] <= 1)
+  );
 }
 
 /** Mark a tip as seen (stored in the game, `helpSeen`). */

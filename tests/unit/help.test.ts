@@ -5,7 +5,15 @@ import { fr } from '../../src/i18n/fr';
 import { completeLevel, setLevel } from '../../src/sim/progression';
 import { grantCard } from '../../src/sim/rewards';
 import { createInitialState, type GameState } from '../../src/sim/state';
-import { HELP_TIPS, type HelpTip, knownTips, pendingTips, tipContent } from '../../src/ui/help';
+import {
+  HELP_TIPS,
+  type HelpTip,
+  knownTips,
+  pendingTips,
+  tipContent,
+  UPGRADES_OPENED_ID,
+  upgradesHint,
+} from '../../src/ui/help';
 import { OFFER_INTRO_ID } from '../../src/ui/offerInfo';
 
 /** Tips added with the reward choice (PLAN-recompenses §4.3). */
@@ -161,5 +169,27 @@ describe('reward tips (PLAN-recompenses §4.3)', () => {
         expect(en[t.text]).toContain(`{${name}}`);
       }
     }
+  });
+});
+
+describe('upgrades hint', () => {
+  it('shows once the tutorial card is closed, until the panel is opened', () => {
+    const s = fresh();
+    expect(upgradesHint(s)).toBe(false);
+    s.helpSeen.push('upgrades');
+    expect(upgradesHint(s)).toBe(true);
+    s.helpSeen.push(UPGRADES_OPENED_ID);
+    expect(upgradesHint(s)).toBe(false);
+  });
+
+  it('never for a player who already bought an upgrade', () => {
+    const s = fresh();
+    s.helpSeen.push('upgrades');
+    s.upgrades.belt = 2;
+    expect(upgradesHint(s)).toBe(false);
+  });
+
+  it('the upgrades tip has a demo', () => {
+    expect(tip('upgrades').demo).toBe('upgrades');
   });
 });

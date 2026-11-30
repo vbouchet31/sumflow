@@ -1,5 +1,5 @@
 import type { ToolId } from '../build/tools';
-import type { PlaceableType } from '../config/balance';
+import type { PlaceableType, Track } from '../config/balance';
 import type { MessageKey } from '../i18n';
 import type { Deposit } from '../world/deposits';
 
@@ -18,7 +18,28 @@ export type DemoAction =
   | { kind: 'tap'; at: Pt }
   /** Press at `from`, follow the L-shaped belt path to `to`, release. */
   | { kind: 'drag'; from: Pt; to: Pt }
-  | { kind: 'wait'; ms: number };
+  | { kind: 'wait'; ms: number }
+  /**
+   * Click a piece of the game's interface (scenes with `ui`): the pointer glides to it,
+   * presses, releases, and the interface reacts as in the game. `still` marks the moment
+   * the still picture (reduced motion) shows: the pointer resting on the target.
+   */
+  | { kind: 'click'; target: UiTarget; still?: boolean };
+
+/** Interface elements a demo can click. */
+export type UiTarget = 'upgrades' | 'buy' | 'close';
+
+/**
+ * Size of the picture of the interface drawn over a `ui` scene, and where its targets are
+ * in it, in the same unit (an 18 px tile of the scene, see `view`). The overlay is laid out
+ * with these exact numbers (src/ui/styles.css, `.tut-ui`), so the pointer lands on them.
+ */
+export const UI_STAGE = { w: 522, h: 252 } as const;
+export const UI_POINTS: Record<UiTarget, Pt> = {
+  upgrades: { x: 474, y: 20 },
+  buy: { x: 409, y: 134 },
+  close: { x: 491, y: 58 },
+};
 
 /** A group of actions shown under one caption. */
 export interface DemoStep {
@@ -40,10 +61,26 @@ export interface DemoScene {
   target: number;
   /** Tiles to keep in view (inclusive), hub included. */
   view: { x0: number; y0: number; x1: number; y1: number };
+  /**
+   * The scene draws the game's interface (top bar, upgrades panel) over the factory, and
+   * its pointer moves in `UI_STAGE` units. `view` is then 29 × 14 tiles including the
+   * margin, so that tiles and interface line up.
+   */
+  ui?: boolean;
+  /** Upgrade levels of the scene, instead of the quick ones of the other demos. */
+  upgrades?: Partial<Record<Track, number>>;
 }
 
 export type DemoId =
-  'start' | 'adder' | 'multiplier' | 'subtractor' | 'divider' | 'exponent' | 'storage' | 'bridge';
+  | 'start'
+  | 'adder'
+  | 'multiplier'
+  | 'subtractor'
+  | 'divider'
+  | 'exponent'
+  | 'storage'
+  | 'bridge'
+  | 'upgrades';
 
 const tool = (t: ToolId): DemoAction => ({ kind: 'tool', tool: t });
 const tap = (x: number, y: number): DemoAction => ({ kind: 'tap', at: { x, y } });
@@ -53,6 +90,7 @@ const drag = (x1: number, y1: number, x2: number, y2: number): DemoAction => ({
   to: { x: x2, y: y2 },
 });
 const wait = (ms: number): DemoAction => ({ kind: 'wait', ms });
+const click = (target: UiTarget, still = false): DemoAction => ({ kind: 'click', target, still });
 const extractor = (x: number, y: number): Prebuilt => ({ kind: 'extractor', at: { x, y } });
 
 /**
@@ -214,5 +252,22 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     ],
     target: 2,
     view: { x0: -3, y0: -7, x1: 10, y1: 2 },
+  },
+  // The factory on the left of the hub, slow belts: click ⇧, upgrade the belts, they run
+  // twice as fast (the real simulation: the belt level goes from 1 to 2).
+  upgrades: {
+    deposits: [{ x: -11, y: 0, value: 1 }],
+    unlock: [],
+    prebuilt: [extractor(-11, 0), { kind: 'belt', from: { x: -9, y: 0 }, to: { x: -4, y: 0 } }],
+    steps: [
+      { caption: 'tut.up.badge', actions: [wait(1500)] },
+      { caption: 'tut.up.open', actions: [click('upgrades')] },
+      { caption: 'tut.up.buy', actions: [click('buy', true)] },
+      { caption: 'tut.up.faster', actions: [click('close'), wait(2800)] },
+    ],
+    target: 1,
+    view: { x0: -13, y0: -7, x1: 14, y1: 5 },
+    ui: true,
+    upgrades: { belt: 1, extractor: 1 },
   },
 };

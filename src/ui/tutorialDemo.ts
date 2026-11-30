@@ -8,6 +8,7 @@ import { DEMOS, type DemoId } from '../tutorial/scenes';
 import { DemoScript } from '../tutorial/script';
 import { toolFace } from './buildBar';
 import { el } from './dom';
+import { UpgradesOverlay } from './tutorialUi';
 
 /** Pause on the finished factory before the demo starts again, in milliseconds. */
 const HOLD_MS = 1200;
@@ -37,6 +38,8 @@ export class TutorialDemo {
   private readonly toolChip = el('div', 'tut-tool');
   private readonly caption = el('p', 'tut-caption');
   private readonly camera = new Camera();
+  /** The game's interface drawn over the factory, for scenes that click it. */
+  private readonly overlay: UpgradesOverlay | null;
   private readonly renderer: Renderer;
   private readonly ctx: CanvasRenderingContext2D | null;
   private script: DemoScript;
@@ -56,10 +59,17 @@ export class TutorialDemo {
     this.canvas.setAttribute('aria-hidden', 'true');
     this.caption.setAttribute('aria-live', 'polite');
     this.toolChip.setAttribute('aria-hidden', 'true');
+    this.overlay = DEMOS[id].ui ? new UpgradesOverlay() : null;
     this.element = el(
       'div',
       'tut-demo',
-      el('div', 'tut-stage', this.canvas, this.toolChip),
+      el(
+        'div',
+        'tut-stage',
+        this.canvas,
+        this.toolChip,
+        ...(this.overlay ? [this.overlay.element] : []),
+      ),
       this.caption,
     );
     this.renderer = new Renderer(this.canvas, this.camera);
@@ -100,6 +110,8 @@ export class TutorialDemo {
       effectEvents(this.renderer.effects, () => performance.now()),
     );
     if (this.options.still) script.finish();
+    this.overlay?.reset(script, this.options);
+    this.fitOverlay();
     return script;
   }
 
@@ -132,7 +144,13 @@ export class TutorialDemo {
     const zoom = Math.min(w / (tilesW * TILE_PX), h / (tilesH * TILE_PX));
     this.camera.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
     this.camera.centerOn((view.x0 + view.x1 + 1) / 2, (view.y0 + view.y1 + 1) / 2);
+    this.fitOverlay();
     if (this.options.still) this.draw(performance.now());
+  }
+
+  private fitOverlay(): void {
+    const box = this.canvas.parentElement ?? this.canvas;
+    this.overlay?.fit(box.clientWidth, box.clientHeight);
   }
 
   private draw(now: number): void {
@@ -142,7 +160,7 @@ export class TutorialDemo {
     if (ctx) {
       ctx.save();
       ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      if (script.pointer.visible) this.drawPointer(ctx);
+      if (script.pointer.visible && !this.overlay) this.drawPointer(ctx);
       // Fade out at the end of a loop, fade in at the start of the next.
       const fade = this.options.still
         ? 0
@@ -155,6 +173,7 @@ export class TutorialDemo {
         ctx.fillRect(0, 0, this.camera.viewW, this.camera.viewH);
       }
       ctx.restore();
+      this.overlay?.update(script, fade);
     }
     this.updateLabels();
   }

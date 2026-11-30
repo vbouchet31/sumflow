@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEMOS, type DemoId } from '../../src/tutorial/scenes';
+import { beltSpeed } from '../../src/config/balance';
+import { DEMOS, type DemoId, UI_POINTS, UI_STAGE } from '../../src/tutorial/scenes';
 import { DemoScript } from '../../src/tutorial/script';
 import { HELP_TIPS } from '../../src/ui/help';
 
@@ -74,6 +75,58 @@ describe('tutorial demos', () => {
     script.advance(500);
     script.advance(100);
     expect(script.tools.ghost().buildings).toEqual([]);
+  });
+
+  describe('upgrades demo', () => {
+    it('buys the real belt upgrade: level 1 to 2, the panel opens then closes', () => {
+      const script = new DemoScript(DEMOS.upgrades);
+      const state = script.world.state;
+      expect(state.upgrades.belt).toBe(1);
+      expect(script.ui).toMatchObject({ badge: true, panel: false, bought: false });
+      let sawPanel = false;
+      let guard = 0;
+      while (!script.done && guard++ < 10_000) {
+        script.advance(1000 / 60);
+        if (script.ui.panel) sawPanel = true;
+      }
+      expect(sawPanel).toBe(true);
+      expect(state.upgrades.belt).toBe(2);
+      expect(beltSpeed(state.upgrades.belt)).toBe(2 * beltSpeed(1));
+      expect(script.ui).toMatchObject({ badge: false, panel: false, bought: true, result: true });
+      expect(script.pointer.visible).toBe(false);
+    });
+
+    it('starts with the belt upgrade ready and the extractor one not', () => {
+      const { upgradeReqs } = new DemoScript(DEMOS.upgrades).world.state;
+      expect(upgradeReqs.belt.length).toBeGreaterThan(0);
+      expect(upgradeReqs.belt.every((r) => r.delivered >= r.required)).toBe(true);
+      expect(upgradeReqs.extractor.some((r) => r.delivered < r.required)).toBe(true);
+    });
+
+    it('its still picture rests the pointer on the Upgrade button, panel open', () => {
+      const script = new DemoScript(DEMOS.upgrades);
+      script.finish();
+      expect(script.ui).toMatchObject({ panel: true, bought: false, badge: true });
+      expect(script.pointer.visible).toBe(true);
+      expect(script.pointer.x).toBeCloseTo(UI_POINTS.buy.x, 0);
+      expect(script.pointer.y).toBeCloseTo(UI_POINTS.buy.y, 0);
+      expect(script.world.state.upgrades.belt).toBe(1);
+    });
+
+    it('its click targets lie in the picture of the interface', () => {
+      for (const p of Object.values(UI_POINTS)) {
+        expect(p.x).toBeGreaterThan(0);
+        expect(p.x).toBeLessThan(UI_STAGE.w);
+        expect(p.y).toBeGreaterThan(0);
+        expect(p.y).toBeLessThan(UI_STAGE.h);
+      }
+    });
+
+    it('its view has the shape of the picture (18 units per tile), so both line up', () => {
+      const { view } = DEMOS.upgrades;
+      expect((view.x1 - view.x0 + 2) * 18).toBe(UI_STAGE.w);
+      expect((view.y1 - view.y0 + 2) * 18).toBe(UI_STAGE.h);
+    });
   });
 
   it('every building tip has a demo, and every demo a tip', () => {

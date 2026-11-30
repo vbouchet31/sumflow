@@ -126,6 +126,15 @@ export class TopBar {
     this.reward.setAttribute('aria-label', label);
   }
 
+  /** A pulsing chalk circle and a label: "this is the new button" (upgrades hint). */
+  setHint(id: TopAction, on: boolean): void {
+    const btn = this.buttons.get(id);
+    if (!btn || btn.classList.contains('has-hint') === on) return;
+    btn.classList.toggle('has-hint', on);
+    btn.querySelector('.top-hint')?.remove();
+    if (on) btn.append(el('span', 'top-hint', btn.title));
+  }
+
   /** Green badge (an upgrade is ready, PLAN §7.3). */
   setBadge(id: TopAction, on: boolean): void {
     this.buttons.get(id)?.classList.toggle('has-badge', on);

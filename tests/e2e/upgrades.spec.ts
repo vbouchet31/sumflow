@@ -42,3 +42,34 @@ test('upgrades panel: badge, purchase and effect; delivered panel with units', a
   await expect(page.locator('.delivered-panel .chip')).toHaveCount(12);
   expect(errors).toEqual([]);
 });
+
+test('upgrades tutorial card: the demo clicks the button, opens the panel, buys, closes', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(gameUrl());
+  await page.evaluate(() => {
+    window.__sumflow?.deliver(1, 10);
+    window.__sumflow?.deliver(2, 20);
+  });
+  await page.locator('.top-btn[data-action="menu"]').click();
+  await page.locator('.menu-btn', { hasText: /Help|Aide/ }).click();
+  await page.locator('.help-tip[data-tip="upgrades"]').click();
+
+  const demo = page.locator('.tut-ui');
+  await expect(demo).toBeVisible();
+  await expect(demo).toHaveClass(/has-badge/);
+  await expect(page.locator('.tut-ui-panel')).toBeHidden();
+  // The pointer clicks the top bar button: the panel opens.
+  await expect(demo).toHaveClass(/is-open/, { timeout: 8000 });
+  await expect(page.locator('.tut-ui-panel')).toBeVisible();
+  // Then the Upgrade button (level 2, dot gone), then the close button: the result shows.
+  await expect(demo).not.toHaveClass(/has-badge/, { timeout: 8000 });
+  await expect(demo).toHaveClass(/is-result/, { timeout: 8000 });
+  await expect(page.locator('.tut-ui-panel')).toBeHidden();
+  // The demo is a picture: the player's own game is untouched.
+  const state = await page.evaluate(() => window.__sumflow?.getState());
+  expect(state?.upgrades.belt).toBe(1);
+  expect(errors).toEqual([]);
+});
