@@ -8,6 +8,7 @@ import { type Building, OUTPUT_BUFFER } from '../sim/entities';
 import { extractorRate } from '../sim/extractor';
 import { editionEffect } from '../sim/inventory';
 import { partnerOf } from '../sim/teleporter';
+import { beaconCoverage, beaconFactor, bestBeacon, coveredBy, fuelOf, isLit } from '../sim/beacon';
 import { connectedOutputs } from '../sim/outputs';
 import { isOperator } from '../sim/entities';
 import { cycleDuration, passiveSpeed } from '../sim/operators';
@@ -51,10 +52,26 @@ export function editionLines(world: World, b: Building): string[] {
   if (fx.rate !== undefined) lines.push(t('tip.editionRate', { ...params, x: factor(fx.rate) }));
   if (fx.capacity !== undefined)
     lines.push(t('tip.editionCapacity', { ...params, x: factor(fx.capacity) }));
+  if (fx.boost !== undefined) lines.push(t('tip.editionBoost', { ...params, x: factor(fx.boost) }));
   if (lines.length === 0) lines.push(t('tip.editionPlain', params));
   if (b.editionApplied !== true) lines.push(t('tip.editionNative'));
   else if (world.editionRules.returnOnDemolish) lines.push(t('tip.editionApplied'));
   else lines.push(t('tip.editionPermanent'));
+  return lines;
+}
+
+/**
+ * What balises do to building `b` (docs/objets/beacon.md): the best lit one and its factor,
+ * and a word when another one reaches it too (they do not stack). Empty if none is lit.
+ */
+export function beaconLines(world: World, b: Building): string[] {
+  const best = bestBeacon(world, b.id);
+  if (!best) return [];
+  const lines = [
+    t('tip.beaconBoost', { x: factor(beaconFactor(best)), n: (best.beacon ?? 0) + 1 }),
+  ];
+  const others = (beaconCoverage(world).get(b.id) ?? []).filter((o) => o !== best && isLit(o));
+  if (others.length > 0) lines.push(t('tip.beaconOther'));
   return lines;
 }
 
@@ -100,6 +117,17 @@ function describeObject(world: World, x: number, y: number): string[] {
     }
     return lines;
   }
+  if (b?.type === 'beacon') {
+    // Balise (docs/objets/beacon.md): its number, lit or not, what it speeds up.
+    const fuel = num(fuelOf(world.state, b));
+    const lines = [t('tip.beacon', { n: (b.beacon ?? 0) + 1, fuel })];
+    if (isLit(b)) {
+      const count = coveredBy(world, b).filter((o) => bestBeacon(world, o.id) === b).length;
+      lines.push(t('tip.beaconLit', { count, x: factor(beaconFactor(b)) }));
+    } else lines.push(t('tip.beaconOff', { fuel }));
+    lines.push(...editionLines(world, b));
+    return lines;
+  }
   if (b?.type === 'extractor') {
     const outs = connectedOutputs(world, b);
     return [
@@ -109,6 +137,7 @@ function describeObject(world: World, x: number, y: number): string[] {
         rate: extractorRate(world, b).toLocaleString(getLocale(), { maximumFractionDigits: 3 }),
       }),
       outs > 0 ? t('tip.outputs', { n: outs }) : t('tip.noOutput'),
+      ...beaconLines(world, b),
       ...editionLines(world, b),
     ];
   }
@@ -143,7 +172,7 @@ function describeObject(world: World, x: number, y: number): string[] {
   if (b && isOperator(b.type)) {
     const list = (buf: number[] | undefined): string =>
       buf && buf.length > 0 ? buf.map(num).join(', ') : t('tip.none');
-    const dur = cycleDuration(world, { type: b.type, edition: b.edition });
+    const dur = cycleDuration(world, { type: b.type, edition: b.edition, id: b.id });
     const lines = [t(`tool.${b.type}` as MessageKey)];
     lines.push(t('tip.bufA', { items: list(b.inA) }), t('tip.bufB', { items: list(b.inB) }));
     for (const port of operationOf(b.type).outputs) {
@@ -158,6 +187,7 @@ function describeObject(world: World, x: number, y: number): string[] {
     const passive = passiveSpeed(world.state);
     if (passive !== 1) lines.push(t('tip.passive', { x: factor(passive) }));
     if (isSpecial(b.type)) lines.push(t('tip.special'));
+    lines.push(...beaconLines(world, b));
     lines.push(...editionLines(world, b));
     return lines;
   }

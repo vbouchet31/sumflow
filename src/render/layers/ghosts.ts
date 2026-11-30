@@ -8,9 +8,17 @@ import { drawOperator } from './operators';
 import { isTeleporter } from '../../config/buildings';
 import { drawTeleporterLink, drawTeleporterTile } from './teleporter';
 import type { Camera } from '../camera';
+import type { GameState } from '../../sim/state';
+import { beaconCentre } from '../../sim/beacon';
+import { beaconChalk, drawBeaconZone, drawPulsar } from './beacon';
 
 /** Construction ghosts (PLAN §10.2 layer 7): green new, orange replace, red impossible. */
-export function drawGhosts(ctx: CanvasRenderingContext2D, cam: Camera, ghost: Ghost): void {
+export function drawGhosts(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  ghost: Ghost,
+  state?: GameState,
+): void {
   const s = cam.scale;
   // What is being moved away is wiped from the board, faintly.
   if (ghost.fade && ghost.fade.length > 0) {
@@ -69,6 +77,21 @@ export function drawGhosts(ctx: CanvasRenderingContext2D, cam: Camera, ghost: Gh
   if (ghost.link)
     drawTeleporterLink(ctx, cam, ghost.link.from, ghost.link.to, ghost.link.pair, { alpha: 0.7 });
   for (const g of ghost.buildings) {
+    if (g.type === 'beacon') {
+      // Balise (docs/objets/beacon.md): its exact zone, then the pulsar, number and badge.
+      const c = beaconCentre(g);
+      if (g.ok) drawBeaconZone(ctx, cam, c.x, c.y, beaconChalk(g.edition, true));
+      const p = cam.worldToScreen(g.x, g.y);
+      drawPulsar(ctx, p.x, p.y, 2 * s, {
+        lit: true,
+        edition: g.edition,
+        fuel: g.fuel,
+        index: g.beacon,
+        alpha: g.ok ? 0.85 : 0.5,
+        ...(g.ok ? {} : { tint: GHOST_COLORS.blocked }),
+      });
+      continue;
+    }
     if (isTeleporter(g.type)) {
       drawTeleporterTile(ctx, cam, g.type, g.x, g.y, g.pair ?? 0, {
         alpha: g.ok ? 0.85 : 0.5,
@@ -109,7 +132,7 @@ export function drawGhosts(ctx: CanvasRenderingContext2D, cam: Camera, ghost: Gh
     ctx.globalAlpha = 1;
   }
   // Edition tool: the hovered building drawn again over itself, in its new edition.
-  if (ghost.preview) drawBuilding(ctx, cam, ghost.preview);
+  if (ghost.preview) drawBuilding(ctx, cam, ghost.preview, 0, undefined, state);
   if (ghost.area) {
     const { rect, kind } = ghost.area;
     const p = cam.worldToScreen(rect.x0, rect.y0);

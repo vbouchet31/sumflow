@@ -3,6 +3,7 @@
  * here; the draw itself is in `sim/offers.ts`. No card-specific rule is written elsewhere.
  */
 import type { MessageKey } from '../i18n';
+import { BEACON_EDITION_STEP } from './beacon';
 import type { Feature, PlaceableType } from './balance';
 import type { BuildingType, SpecialType } from './buildings';
 import type { FilterMode } from './sorter';
@@ -46,7 +47,12 @@ export type CardEffect =
   /** Filters added to every Trieur (docs/objets/sorter.md). */
   | { kind: 'filter'; modes: readonly FilterMode[] }
   /** One pair of téléporteurs (docs/objets/teleporter.md); read from the picks. */
-  | { kind: 'teleporter' };
+  | { kind: 'teleporter' }
+  /**
+   * One numbered balise (docs/objets/beacon.md), read from the picks: its native edition and
+   * the number it burns (`value`) are drawn with the offer.
+   */
+  | { kind: 'beacon' };
 
 export interface CardDef {
   id: string;
@@ -117,6 +123,8 @@ export interface EditionEffect {
   rate?: number;
   /** Storage capacity. */
   capacity?: number;
+  /** Balise (docs/objets/beacon.md): acceleration added on top of its tuned `boost`. */
+  boost?: number;
 }
 
 const operatorEdition = { brillante: { speed: 1.25 }, legendaire: { speed: 1.5 } } as const;
@@ -134,6 +142,10 @@ export const EDITION_EFFECTS: Partial<
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
   concat: operatorEdition,
+  beacon: {
+    brillante: { boost: BEACON_EDITION_STEP.brillante },
+    legendaire: { boost: BEACON_EDITION_STEP.legendaire },
+  },
 };
 
 /**
@@ -391,6 +403,26 @@ export const CARDS: readonly CardDef[] = [
     icon: 'teleporter:pair',
     title: 'card.teleporter.title',
     text: 'card.teleporter.text',
+  },
+  {
+    // Balise (docs/objets/beacon.md): one numbered balise per pick, three at most.
+    id: 'beacon',
+    drawable: true,
+    effect: { kind: 'beacon' },
+    requires: [{ building: 'subtractor' }],
+    minLevel: 14,
+    maxPicks: 3,
+    weight: [
+      { level: 14, w: 3 },
+      { level: 18, w: 5 },
+      { level: 30, w: 5 },
+      { level: 40, w: 4 },
+    ],
+    pity: 6,
+    tip: 'beacon',
+    icon: 'beacon:beacon',
+    title: 'card.beacon.title',
+    text: 'card.beacon.text',
   },
   {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.

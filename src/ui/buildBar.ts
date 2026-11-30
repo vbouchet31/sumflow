@@ -64,6 +64,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'sorter', label: 'tool.sorter', key: 'T', icon: '⑂' },
   { tool: 'satellite', label: 'tool.satellite', key: 'J', icon: '◎' },
   { tool: 'teleporter', label: 'tool.teleporter', key: 'K', icon: '◉' },
+  { tool: 'beacon', label: 'tool.beacon', key: 'O', icon: '◎' },
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },
@@ -143,6 +144,8 @@ interface Picture {
   special?: { type: SpecialType; badge: HTMLElement; key: string };
   /** Téléporteur: its counter of free pairs. */
   teleporter?: { badge: HTMLElement; key: string };
+  /** Balise (docs/objets/beacon.md): its counter of free balises. */
+  beacon?: { badge: HTMLElement; key: string };
 }
 
 /** Badge glyph of each native edition (as on the edition cards). */
@@ -215,6 +218,11 @@ export class BuildBar {
           badge.className = 'build-badge';
           btn.append(badge);
           picture.teleporter = { badge, key: '' };
+        } else if (def.tool === 'beacon') {
+          const badge = document.createElement('span');
+          badge.className = 'build-badge';
+          btn.append(badge);
+          picture.beacon = { badge, key: '' };
         }
         this.pictures.push(picture);
       } else if (def.tool === 'edition') {
@@ -330,6 +338,7 @@ export class BuildBar {
     this.updateEdition();
     this.updateSpecials();
     this.updateTeleporter();
+    this.updateBeacon();
     this.updateTray();
   }
 
@@ -373,6 +382,21 @@ export class BuildBar {
       tp.key = key;
       tp.badge.textContent = `×${free}`;
       p.btn.title = `${t('tool.teleporter')} (K) · ${t('tool.teleporterFree', { n: free, total: owned })}`;
+      p.btn.classList.toggle('build-btn-empty', free === 0);
+    }
+  }
+
+  /** Balise tool: the free balises in its badge, the picture greyed when none is free. */
+  private updateBeacon(): void {
+    for (const p of this.pictures) {
+      const bp = p.beacon;
+      if (!bp || p.btn.hidden) continue;
+      const { owned, free } = this.tools.beaconStock;
+      const key = `${owned}|${free}`;
+      if (key === bp.key) continue;
+      bp.key = key;
+      bp.badge.textContent = `×${free}`;
+      p.btn.title = `${t('tool.beacon')} (O) · ${t('tool.beaconFree', { n: free, total: owned })}`;
       p.btn.classList.toggle('build-btn-empty', free === 0);
     }
   }

@@ -15,8 +15,8 @@ import tunedFile from './tuning.json';
 /** Path of the values file, from the repository root (for the tuner). */
 export const TUNING_FILE = 'src/config/tuning.json';
 
-export type KnobId = 'weightScale' | 'speed';
-export const KNOB_IDS: readonly KnobId[] = ['weightScale', 'speed'];
+export type KnobId = 'weightScale' | 'speed' | 'boost';
+export const KNOB_IDS: readonly KnobId[] = ['weightScale', 'speed', 'boost'];
 
 export interface KnobSpec {
   /** Neutral value: the game as designed before any tuning. */
@@ -30,11 +30,14 @@ export interface KnobSpec {
  * - `weightScale`: factor on the card's weight curve (§3.2 of PLAN-recompenses), every drawn
  *   card; the natural ("fil rouge") floor is not scaled;
  * - `speed`: factor on the operations per second of a special building, on top of its track
- *   (upgrades), the passives and its edition; cards granting a special building.
+ *   (upgrades), the passives and its edition; cards granting a special building;
+ * - `boost`: acceleration of a base balise (docs/objets/beacon.md), its editions adding their
+ *   step on top; the balise card. Neutral value 1.5, as designed.
  */
 export const KNOB_KINDS: Readonly<Record<KnobId, KnobSpec>> = {
   weightScale: { default: 1, min: 0.2, max: 3 },
   speed: { default: 1, min: 0.3, max: 1.5 },
+  boost: { default: 1.5, min: 1.25, max: 2 },
 };
 
 /** Bounds of one object narrowed or widened from the standard ones, argued in its fiche. */
@@ -48,6 +51,7 @@ function cardKnobs(card: CardDef): ObjectKnobs {
   const kinds: KnobId[] = [];
   if (card.drawable) kinds.push('weightScale');
   if (card.effect.kind === 'special') kinds.push('speed');
+  if (card.effect.kind === 'beacon') kinds.push('boost');
   const over = KNOB_OVERRIDES[card.id] ?? {};
   return Object.fromEntries(kinds.map((k) => [k, { ...KNOB_KINDS[k], ...over[k] }]));
 }
@@ -103,6 +107,12 @@ const SPECIAL_CARD: Partial<Record<string, string>> = Object.fromEntries(
 export function specialSpeedFactor(type: SpecialType, values: TuningValues = TUNED): number {
   const card = SPECIAL_CARD[type];
   return card === undefined ? 1 : knobValue(card, 'speed', values);
+}
+
+/** Acceleration of a base balise (docs/objets/beacon.md), tuned on its card. */
+export function beaconBoost(values: TuningValues = TUNED): number {
+  const card = CARDS.find((c) => c.effect.kind === 'beacon');
+  return card === undefined ? KNOB_KINDS.boost.default : knobValue(card.id, 'boost', values);
 }
 
 /** Tuned speed factor of any computing building: 1 for the ordinary operators. */

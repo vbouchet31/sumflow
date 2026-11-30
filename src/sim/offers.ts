@@ -27,6 +27,7 @@ import {
 } from '../config/cards';
 import { TUNED, type TuningValues, weightScale } from '../config/tuning';
 import { hash2, mulberry32, type Rng } from '../core/rng';
+import { drawFuel } from './beacon';
 
 /** Everything a draw reads from the game. */
 export interface OfferContext extends GuardView {
@@ -39,6 +40,8 @@ export interface OfferContext extends GuardView {
   picks: Readonly<Record<string, number>>;
   /** Safety net counters by card id (PLAN-paliers §3.5): offers since it was last offered. */
   pity: Readonly<Record<string, number>>;
+  /** Numbers burnt by the balises owned (docs/objets/beacon.md): a new one burns another. */
+  beaconFuels?: readonly number[];
 }
 
 /** Cards, guards and tuned values a draw uses (tests and the simulator can pass their own). */
@@ -57,7 +60,7 @@ export interface NaturalStep {
   value?: number;
 }
 
-/** A card of an offer. `value` is the value a value card gives. */
+/** A card of an offer. `value` is the value a value card gives, or the number a balise burns. */
 export interface OfferCard {
   card: string;
   edition: Edition;
@@ -332,6 +335,15 @@ function toOfferCard(card: CardDef, ctx: OfferContext, rng: Rng): OfferCard {
   if (e.kind === 'edition') return { card: card.id, edition: e.edition };
   if (e.kind === 'value')
     return { card: card.id, edition: 'base', value: nextValue(ctx.maxExtraction) };
+  if (e.kind === 'beacon') {
+    // Balise (docs/objets/beacon.md): a native edition, then the number it will burn.
+    const edition = drawSpecialEdition(rng);
+    return {
+      card: card.id,
+      edition,
+      value: drawFuel(ctx.seed, ctx.level, ctx.beaconFuels ?? [], rng),
+    };
+  }
   return { card: card.id, edition: 'base' };
 }
 

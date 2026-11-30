@@ -16,6 +16,8 @@ import { drawDeposits } from './layers/deposits';
 import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
 import { drawTeleporterLink } from './layers/teleporter';
+import { drawBeaconMarks, drawBeaconWaves, drawBeaconZone } from './layers/beacon';
+import { BEACON } from '../config/beacon';
 import { drawGrid } from './layers/grid';
 import { clearItemSprites, drawItems } from './layers/items';
 import { drawMarkers } from './layers/markers';
@@ -46,6 +48,8 @@ export class Renderer {
     to: { x: number; y: number };
     pair: number;
   } | null = null;
+  /** The selected balise, to draw its exact zone (docs/objets/beacon.md). */
+  beaconZone: { x: number; y: number; chalk: string } | null = null;
   private dpr = 1;
   private reduced = false;
   private readonly depositCache = new RegionCache();
@@ -150,7 +154,20 @@ export class Renderer {
     const bridges = [...world.bridgesInRect(v.x0, v.y0, v.x1, v.y1)];
     drawBridges(ctx, camera, bridges, phase, this.itemValuesAlways);
     const buildings = [...world.buildingsInRect(v.x0, v.y0, v.x1, v.y1)];
+    // Balises (docs/objets/beacon.md): their zone under the buildings, the echoes over them.
+    // Sim time: the waves stop with the game, as the belt chevrons do.
+    const simTime = this.reducedMotion ? undefined : state.tick * TICK_DT;
+    const reach = BEACON.radius + 2;
+    const beacons = [
+      ...world.buildingsInRect(v.x0 - reach, v.y0 - reach, v.x1 + reach, v.y1 + reach),
+    ].filter((b) => b.type === 'beacon');
+    if (this.beaconZone) {
+      const z = this.beaconZone;
+      drawBeaconZone(ctx, camera, z.x, z.y, z.chalk);
+    }
+    if (beacons.length > 0) drawBeaconWaves(ctx, camera, beacons, simTime);
     drawBuildings(ctx, camera, buildings, state, this.reducedMotion);
+    if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime);
     drawItems(ctx, camera, belts, this.itemValuesAlways);
     if (camera.zoom >= LOD.depositText) {
       const lanes: Belt[] = [];
@@ -160,7 +177,7 @@ export class Renderer {
       }
       drawPriorities(ctx, camera, priorityTiles(world, belts.concat(lanes), buildings));
     }
-    drawGhosts(ctx, camera, ghost);
+    drawGhosts(ctx, camera, ghost, state);
     if (this.selection) {
       const sel = this.selection;
       const p = camera.worldToScreen(sel.x, sel.y);

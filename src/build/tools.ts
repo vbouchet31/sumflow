@@ -31,6 +31,7 @@ import {
 import { togglePriorityAt } from '../sim/priority';
 import { ownedFilterModes } from '../sim/sorter';
 import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
+import { freeBeacon, freeBeacons, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
 import { singleOutput, type World } from '../sim/world';
 import { clearArea, demolishArea, type Rect, rectSize, selectionRect } from './area';
@@ -64,7 +65,9 @@ import {
   demolishTarget,
   planExtractor,
   planOperatorRow,
+  placeBeacon,
   placeTeleporterPair,
+  planBeacon,
   planTeleporterPiece,
 } from './placement';
 
@@ -92,6 +95,7 @@ export type ToolId =
   | 'marker'
   | 'edition'
   | 'teleporter'
+  | 'beacon'
   | AreaTool
   | FreeBuildingType;
 
@@ -285,6 +289,8 @@ export class ToolController {
     if (isSpecial(tool)) return ownsSpecial(state, tool);
     // Shown once a pair is owned (all placed: greyed in the bar, the ghost is red).
     if (tool === 'teleporter') return ownedPairs(state) > 0;
+    // Balise (docs/objets/beacon.md): shown once one is owned (all placed: greyed).
+    if (tool === 'beacon') return ownedBeacons(state).length > 0;
     if (isFreeBuilding(tool) || tool === 'bridge') return isBuildingUnlocked(state, tool);
     if (tool === 'priority') return isFeatureUnlocked(state, 'priorities');
     if (tool === 'paste') return state.clipboard.length > 0;
@@ -584,7 +590,7 @@ export class ToolController {
   get canCopySelection(): boolean {
     const b = this.selectedBuilding;
     // A téléporteur piece is one of a limited pair: it is moved or demolished, never copied.
-    return b !== null && b.type !== 'hub' && !isTeleporter(b.type);
+    return b !== null && b.type !== 'hub' && !isTeleporter(b.type) && b.type !== 'beacon';
   }
 
   /**
@@ -860,6 +866,11 @@ export class ToolController {
       this.placeTeleporter(x, y);
       return;
     }
+    if (tool === 'beacon') {
+      if (run(() => placeBeacon(this.world, planBeacon(this.world, x, y)))) this.built();
+      else this.events.onError?.();
+      return;
+    }
     if (tool === 'bridge') {
       const plan = planManualBridge(this.world, x, y, this.beltDir);
       if (plan) {
@@ -914,6 +925,19 @@ export class ToolController {
       if (placed > 0) this.built();
       else this.events.onError?.();
     }
+  }
+
+  // ---- balise --------------------------------------------------------------
+
+  /** Balises owned and still free to place (the bar counter, docs/objets/beacon.md). */
+  get beaconStock(): { owned: number; free: number } {
+    const { state } = this.world;
+    return { owned: ownedBeacons(state).length, free: freeBeacons(state) };
+  }
+
+  /** The balise the tool places next, or null when every one is placed. */
+  get nextBeacon(): OwnedBeacon | null {
+    return freeBeacon(this.world.state);
   }
 
   // ---- téléporteur -------------------------------------------------------
@@ -1219,6 +1243,9 @@ export class ToolController {
     if (!this.hover) return empty;
     if (tool === 'belt') return { ...empty, belts: this.beltPlan(drag) };
     if (tool === 'edition') return this.editionGhost(this.hover.x, this.hover.y);
+    if (tool === 'beacon') {
+      return { ...empty, buildings: [planBeacon(this.world, this.hover.x, this.hover.y)] };
+    }
     if (tool === 'extractor') {
       return { ...empty, buildings: [planExtractor(this.world, this.hover.x, this.hover.y)] };
     }

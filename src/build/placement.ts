@@ -6,6 +6,7 @@ import { buildingSize, footprintTiles, type FreeBuildingType } from '../sim/enti
 import type { Building } from '../sim/entities';
 import { canPlaceType, freeSpecials, specialKey } from '../sim/inventory';
 import { ownedPairs, placedPairs } from '../sim/teleporter';
+import { canRestoreBeacon, freeBeacon, ownedBeacon } from '../sim/beacon';
 import { HUB_ID } from '../sim/state';
 import type { World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
@@ -29,6 +30,9 @@ export interface BuildingPlan {
   filter?: SorterFilter;
   /** Téléporteur piece only: its pair number (docs/objets/teleporter.md). */
   pair?: number;
+  /** Balise only (docs/objets/beacon.md): its index and the number it burns. */
+  beacon?: number;
+  fuel?: number;
 }
 
 /**
@@ -96,6 +100,39 @@ export function planTeleporterPiece(
     isInBounds(x, y) &&
     world.isFootprintFree(type, x, y, 0);
   return { type, x, y, rot: 0, ok, pair };
+}
+
+/**
+ * Ghost of the next free balise centred on the cursor (docs/objets/beacon.md): valid if one is
+ * free and its footprint is in bounds and free of buildings. It is drawn with its native
+ * edition and its number.
+ */
+export function planBeacon(world: World, tx: number, ty: number): BuildingPlan {
+  const { x, y } = centredOrigin('beacon', tx, ty, 0);
+  const next = freeBeacon(world.state);
+  const ok =
+    next !== null &&
+    footprintTiles('beacon', x, y, 0).every((t) => isInBounds(t.x, t.y)) &&
+    world.isFootprintFree('beacon', x, y, 0);
+  const plan: BuildingPlan = { type: 'beacon', x, y, rot: 0, ok };
+  if (next) {
+    plan.beacon = next.index;
+    plan.fuel = next.fuel;
+    if (next.edition !== 'base') plan.edition = next.edition;
+  }
+  return plan;
+}
+
+/** Place the balise of `plan`, with its index and native edition. */
+export function placeBeacon(world: World, plan: BuildingPlan): Building | null {
+  if (!plan.ok || plan.beacon === undefined) return null;
+  const own = ownedBeacon(world.state, plan.beacon);
+  if (!own || !canRestoreBeacon(world.state, plan.beacon)) return null;
+  if (!world.isFootprintFree('beacon', plan.x, plan.y, 0)) return null;
+  return world.addBuilding('beacon', plan.x, plan.y, 0, {
+    beacon: own.index,
+    ...(own.edition !== 'base' ? { native: own.edition } : {}),
+  });
 }
 
 /**

@@ -4,6 +4,8 @@ import { ToolController } from './build/tools';
 import { CATCH_UP, HUB } from './config/balance';
 import { isSpecial } from './config/buildings';
 import { ownedPairs } from './sim/teleporter';
+import { beaconCentre, ownedBeacons } from './sim/beacon';
+import { beaconChalk } from './render/layers/beacon';
 import { FONT_NUM } from './config/colors';
 import { CAMERA } from './config/keymap';
 import { toSeed } from './core/rng';
@@ -646,6 +648,13 @@ async function bootstrap(): Promise<void> {
         }
       : null;
 
+    // A selected balise shows its exact zone (docs/objets/beacon.md).
+    const picked = tools.isMoving ? null : tools.selectedBuilding;
+    if (picked?.type === 'beacon') {
+      const c = beaconCentre(picked);
+      renderer.beaconZone = { x: c.x, y: c.y, chalk: beaconChalk(picked.edition, true) };
+    } else renderer.beaconZone = null;
+
     const simStart = performance.now();
     const ticks = loop.advance(dt, () => performance.now() - simStart > CATCH_UP.frameBudgetMs);
     const drawStart = performance.now();
@@ -669,7 +678,7 @@ async function bootstrap(): Promise<void> {
       'upgrades',
       TRACKS.some((tr) => isUpgradeReady(state, tr)),
     );
-    const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}|${ownedPairs(state)}`;
+    const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}|${ownedPairs(state)}|${ownedBeacons(state).length}`;
     if (barKey !== unlockedKey) {
       unlockedKey = barKey;
       buildBar.refresh();

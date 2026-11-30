@@ -27,6 +27,8 @@ export interface BuildingSnap {
   filter?: SorterFilter;
   /** Téléporteur pair number (docs/objets/teleporter.md). Absent otherwise. */
   pair?: number;
+  /** Balise index (docs/objets/beacon.md). Absent otherwise. */
+  beacon?: number;
 }
 
 export interface SlotChange<T> {

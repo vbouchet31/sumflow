@@ -71,6 +71,8 @@ function saveBuilding(b: Building): SavedBuilding {
   if (b.editionApplied === true) s.editionApplied = true;
   if (b.filter) s.filter = { ...b.filter };
   if (b.pair !== undefined) s.pair = b.pair;
+  if (b.beacon !== undefined) s.beacon = b.beacon;
+  if (b.fuel) s.fuel = b.fuel;
   return s;
 }
 
@@ -98,6 +100,10 @@ function loadBuilding(s: SavedBuilding): Building {
   if (s.editionApplied === true) b.editionApplied = true;
   if (s.filter) b.filter = { ...s.filter };
   if (s.pair !== undefined) b.pair = s.pair;
+  if (s.beacon !== undefined) {
+    b.beacon = s.beacon;
+    b.fuel = s.fuel ?? 0;
+  }
   return b;
 }
 
