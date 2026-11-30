@@ -415,6 +415,8 @@ export const en: Record<MessageKey, string> = {
     'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
   'help.reverse':
     'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The input on top, the result below.',
+  'help.reducer':
+    'Reducer: a single input, it adds up the digits (27 gives 9, 1,234 gives 10, 99 gives 18). Handy to recycle a number you no longer need into a small useful one. The input on top, the result below.',
   'help.title.special': 'Special building',
   'help.special':
     'Special buildings are counted: their tool (key 0) shows how many you have left. Demolishing one gives it back, edition included.',
@@ -474,6 +476,9 @@ export const en: Record<MessageKey, string> = {
   'card.reverse.title': 'Reverser',
   'card.reverse.text':
     'An operator placed without limit, with a single input: it flips the order of the digits (27 ⇆ 72).',
+  'card.reducer.title': 'Reducer',
+  'card.reducer.text':
+    'An operator placed without limit, with a single input: it adds up the digits (1,234 → 10).',
   'card.sorter.title': 'Sorter',
   'card.sorter.text':
     'A building placed without limit: ✓ for the numbers passing its filter (= n), ✗ for the rest.',
@@ -544,6 +549,7 @@ export const en: Record<MessageKey, string> = {
   'tip.editionNative': 'Native',
   'tool.concat': 'Concatenator',
   'tool.reverse': 'Reverser',
+  'tool.reducer': 'Reducer',
   'filter.title': 'Sorter filter',
   'filter.mode.eq': 'Equal to',
   'filter.mode.gt': 'Greater than',

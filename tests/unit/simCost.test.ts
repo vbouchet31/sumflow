@@ -204,6 +204,18 @@ describe('cost search: a unary operation (docs/objets/reverse.md)', () => {
     withRev.forEach((c, i) => expect(c, `target ${i + 1}`).toBeLessThanOrEqual(without[i] ?? 0));
     expect(withRev.some((c, i) => c < (without[i] ?? 0))).toBe(true);
   });
+
+  it('a digit sum is only an upward last step (docs/objets/reducer.md)', () => {
+    // Never a mid-recipe step: Σ m = n needs m ≥ n. Within the bound n + largest value, it
+    // is almost never an option either: the Réducteur is listed in UNMODELED.
+    const t = tools(30, { add: 5, digitsum: 0.5 });
+    const sum = t.ops.findIndex((o) => o.op === 'digitsum');
+    const choices = computeCosts(t, 200, true).choices ?? [];
+    expect(choices.every((c) => c?.op !== sum)).toBe(true);
+    const without = costs(tools(9, { add: 1, mul: 1 }, 0.05, 0.02), 2000);
+    const withSum = costs(tools(9, { add: 1, mul: 1, digitsum: 1 }, 0.05, 0.02), 2000);
+    withSum.forEach((c, i) => expect(c, `target ${i + 1}`).toBeLessThanOrEqual(without[i] ?? 0));
+  });
 });
 
 describe('cost search: mixing a limited line (docs/objets/concat.md)', () => {

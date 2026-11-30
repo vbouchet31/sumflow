@@ -95,3 +95,18 @@ export function reverseDigits(a: number): number {
   }
   return clamp(a < 0 ? -r : r);
 }
+
+/**
+ * Sum of the digits of `|a|`, sign kept (Réducteur, docs/objets/reducer.md): 27 → 9,
+ * 1 234 → 10, 99 → 18, −34 → −7, 0 → 0. One pass only (99 gives 18, not 9). Never
+ * saturates: |INT_MIN| counts as INT_MAX, whose digits add up to 46.
+ */
+export function digitSum(a: number): number {
+  let m = a === INT_MIN ? INT_MAX : Math.abs(a);
+  let s = 0;
+  while (m > 0) {
+    s += m % 10;
+    m = Math.floor(m / 10);
+  }
+  return a < 0 ? -s : s;
+}

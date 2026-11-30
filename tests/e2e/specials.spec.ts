@@ -251,3 +251,26 @@ test('Reverser: key I, a 1 × 2 building with a single input (docs/objets/revers
   expect(await typeAt(page, 8, -6)).toBe('reverse');
   expect(errors).toEqual([]);
 });
+
+test('Reducer: key M, a 1 × 2 building that adds up the digits (docs/objets/reducer.md)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(gameUrl());
+  const tool = page.locator('.build-btn[data-tool="reducer"]');
+  await expect(tool).toBeHidden();
+  await page.evaluate(() => window.__sumflow?.grant('reducer'));
+  await expect(tool).toBeVisible();
+
+  await page.keyboard.press('m');
+  expect((await state(page)).tool).toBe('reducer');
+  await page.mouse.click(...tileCentre(page, 6, -6));
+  expect(await typeAt(page, 6, -6)).toBe('reducer');
+  expect(await typeAt(page, 6, -5)).toBe('reducer');
+  expect(await typeAt(page, 7, -6)).toBeNull();
+  // Placed without limit, like the other operators.
+  await page.mouse.click(...tileCentre(page, 8, -6));
+  expect(await typeAt(page, 8, -6)).toBe('reducer');
+  expect(errors).toEqual([]);
+});

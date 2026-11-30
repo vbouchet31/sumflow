@@ -456,7 +456,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Même livraison que le Hub** : `resolveTarget` renvoie la cible `hub` pour le Hub et pour un satellite. Tout passe donc par `deliver` : objectif du niveau, paliers, pistes d'amélioration, compteurs et statistiques. Absorption instantanée, aucune piste, aucune édition.
 - **Carte de déblocage tirable** : `{ kind: 'unlock', building: 'satellite' }`, niveau 12, × débloquée, `flat(5)`, `maxPicks: 1`, `pity: 4`, niveau repère 18. Non modélisée par le simulateur (ni tapis ni distances).
 - **Dessin** : le cadre réglé du Hub en petit (fonctions `drawFrame` et `drawProgressBar` partagées dans `render/layers/hub.ts`), avec la cible, « livré / demandé » et la barre ; « ✓ » en jeu libre. Un clic sans outil sur un satellite rouvre l'offre en attente, comme sur le Hub. Touche J (H sert déjà au retour au Hub).
-- **Une seule liste des bâtiments posables** : `PLACEABLE_TYPES` et `FEATURES` (`config/balance.ts`) définissent les types `PlaceableType` et `Feature` ; le schéma de sauvegarde et `unlockAll` (API debug) les lisent. `unlockAll` débloque donc tout bâtiment ajouté plus tard, sans y toucher ; un test vérifie que la liste couvre tous les bâtiments ordinaires. Les tests e2e qui comptent les fiches tutoriel (14 depuis l'Inverseur) et les entrées d'aide (15) après `unlockAll` gagnent 1 par nouveau bâtiment.
+- **Une seule liste des bâtiments posables** : `PLACEABLE_TYPES` et `FEATURES` (`config/balance.ts`) définissent les types `PlaceableType` et `Feature` ; le schéma de sauvegarde et `unlockAll` (API debug) les lisent. `unlockAll` débloque donc tout bâtiment ajouté plus tard, sans y toucher ; un test vérifie que la liste couvre tous les bâtiments ordinaires. Les tests e2e qui comptent les fiches tutoriel (15 depuis le Réducteur) et les entrées d'aide (16) après `unlockAll` gagnent 1 par nouveau bâtiment.
 
 ## Téléporteur (docs/objets/teleporter.md)
 
@@ -486,6 +486,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Un opérateur ordinaire débloqué par une carte tirable**, pas un bâtiment spécial (choix délégué par l'auteur) : `reverse` rejoint `BaseOperatorType`, `PLACEABLE_TYPES` et `OPERATOR_BUILDINGS`. En quantité limitée, il ne servait qu'en dernière étape, sur 6 % des cibles (critère 2 ✗) ; posé sans limite, il aide sur 41 % des cibles, peu à chaque fois (critère 2 ✓, critère 1 loin).
 - **Carte** : `{ kind: 'unlock', building: 'reverse' }`, × débloquée, niveau 9, `flat(5)`, `maxPicks: 1`, sans filet, repère 15. Les 12 objets respectent les critères ; le régleur garde `weightScale` = 1.
 - **Bâtiment** : 1×2 pivotable (A en haut, O en bas), piste de l'additionneur, éditions communes, craie prune, symbole ⇆, touche I.
+
+## Réducteur (docs/objets/reducer.md)
+
+- **Second opérateur unaire** (`digitsum`, symbole Σ) : somme des chiffres de A, signe gardé, un seul passage (99 → 18). Même colonne 1×2 que l'Inverseur, piste de l'additionneur, éditions communes, craie rose, touche M.
+- **Déblocage permanent** par une carte tirable (choix délégué par l'auteur) : × débloquée, niveau 16, `flat(4)`, `maxPicks: 1`, sans filet, repère 22. Les 13 objets respectent les critères ; le régleur garde `weightScale` = 1.
+- **Non modélisé** (`UNMODELED`) : Σ m = n demande un m bien plus grand que n, hors de la borne du modèle, et son usage (recycler des sorties perdues) n'existe pas sans usine simulée. Son indice `up` reste exact mais ne sert presque jamais.
 
 ## Obstacles du tableau (docs/obstacles/obstacles-visuels.html)
 
