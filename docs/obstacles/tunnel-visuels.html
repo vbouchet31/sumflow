@@ -294,8 +294,8 @@
   <p>
     Le pont fait passer un tapis <b>au-dessus</b> d'un autre tapis. Le tunnel fait passer un tapis
     <b>sous</b> un objet posé sur le tableau (craie, règle, brosse, équerre, rapporteur). Il ne
-    passe pas sous les bâtiments. Trois questions à trancher : la tête des bouches, ce qu'on voit
-    sous l'objet, et le niveau qui le débloque.
+    passe pas sous les bâtiments. Trois questions tranchées (voir §5) : la tête des bouches, ce
+    qu'on voit sous l'objet, et le niveau qui le débloque.
   </p>
 
   <div class="rules">
@@ -329,8 +329,8 @@
       couleurs des nombres. <span class="anim-note"></span>
     </p>
     <div class="trio">
-      <div class="opt pick">
-        <h3><span class="letter">A.</span> Arche <span class="tag">proposé</span></h3>
+      <div class="opt">
+        <h3><span class="letter">A.</span> Arche</h3>
         <svg class="scene" id="m-arch" viewBox="0 0 405 135" role="img" aria-label="Tapis qui passe sous une craie par deux arches"></svg>
         <p>Une voûte en demi-cercle, quelques pierres tracées sur l'arc. Les nombres rapetissent en entrant dans le noir.</p>
         <ul>
@@ -339,8 +339,8 @@
           <li class="minus">Entrée et sortie ont la même tête : le sens vient des nombres.</li>
         </ul>
       </div>
-      <div class="opt">
-        <h3><span class="letter">B.</span> Rampe</h3>
+      <div class="opt pick">
+        <h3><span class="letter">B.</span> Rampe <span class="tag">retenu</span></h3>
         <svg class="scene" id="m-ramp" viewBox="0 0 405 135" role="img" aria-label="Tapis qui descend en pente sous une craie"></svg>
         <p>Les rails se resserrent et des marches hachurées s'assombrissent : le tapis descend.</p>
         <ul>
@@ -396,7 +396,7 @@
       </div>
     </div>
 
-    <h3 style="margin-top: 18px">Proposé : rien au repos, rayons X à la demande</h3>
+    <h3 style="margin-top: 18px">Retenu : rien au repos, rayons X à la demande</h3>
     <p>
       Les rayons X s'allument au survol de l'objet ou d'une bouche, quand le tunnel est
       sélectionné, et tant que l'outil tunnel est en main. Essayez toutes les combinaisons
@@ -405,8 +405,8 @@
     <div class="controls">
       <fieldset class="seg" id="c-mouth">
         <legend>Bouche</legend>
-        <label><input type="radio" name="mouth" id="r-arch" value="arch" checked /><span>A. Arche</span></label>
-        <label><input type="radio" name="mouth" id="r-ramp" value="ramp" /><span>B. Rampe</span></label>
+        <label><input type="radio" name="mouth" id="r-arch" value="arch" /><span>A. Arche</span></label>
+        <label><input type="radio" name="mouth" id="r-ramp" value="ramp" checked /><span>B. Rampe</span></label>
         <label><input type="radio" name="mouth" id="r-hole" value="hole" /><span>C. Trou</span></label>
       </fieldset>
       <fieldset class="seg" id="c-under">
@@ -453,7 +453,7 @@
   <section class="card">
     <h2>4. Quand le débloquer</h2>
     <p>
-      <b>Proposé : un nouveau niveau entre le 8 et le 9</b>, vers 15 minutes de jeu. Le joueur a
+      <b>Retenu : un nouveau niveau entre le 8 et le 9</b>, vers 15 minutes de jeu. Le joueur a
       déjà contourné un objet ou deux et comprend tout de suite à quoi sert le tunnel. Même logique
       que le pont, donné au niveau 4 quand les premiers tapis se croisent.
     </p>
@@ -499,7 +499,7 @@
 
     <div class="trio">
       <div class="opt pick">
-        <h3><span class="letter">A.</span> Un niveau à lui <span class="tag">proposé</span></h3>
+        <h3><span class="letter">A.</span> Un niveau à lui <span class="tag">retenu</span></h3>
         <p>Inséré entre le 8 (cible 36) et le 9 (cible 47) : cible ≈ 41, quantité ≈ 375.</p>
         <ul>
           <li class="plus">Son propre moment, sa fiche, comme le pont.</li>
@@ -521,19 +521,19 @@
 
   <!-- 5. À trancher -->
   <section class="card">
-    <h2>5. À trancher</h2>
+    <h2>5. Décidé</h2>
     <div class="decide">
       <div class="opt pick">
         <span class="q">Bouches</span>
-        <p>A. Arche (ou B, C)</p>
+        <p>B. Rampe</p>
       </div>
       <div class="opt pick">
         <span class="q">Sous l'objet</span>
-        <p>Rien au repos, rayons X au survol et outil en main</p>
+        <p>Rien au repos, rayons X au survol (et tunnel sélectionné, outil en main)</p>
       </div>
       <div class="opt pick">
         <span class="q">Déblocage</span>
-        <p>Nouveau niveau 9, cible ≈ 41 (ou B : avec la Valeur 6)</p>
+        <p>Un niveau à lui, entre l'actuel 8 (cible 36) et l'actuel 9 (cible 47) : cible ≈ 41. Les niveaux suivants glissent de 1.</p>
       </div>
     </div>
   </section>
@@ -1188,13 +1188,13 @@
         ['u-shade', 'shade'],
         ['u-xray', 'xray'],
       ])
-        makeScene(id, { px: 36, W: 9, H: 5, mouth: 'arch', under, objects: eraserObj, lines: [eraserLine] });
+        makeScene(id, { px: 36, W: 9, H: 5, mouth: 'ramp', under, objects: eraserObj, lines: [eraserLine] });
 
       const big = makeScene('big', {
         px: 40,
         W: 20,
         H: 10,
-        mouth: 'arch',
+        mouth: 'ramp',
         under: 'hover',
         objects: [
           { key: 'eraser', cx: 7, cy: 2.5, angle: 84 },
@@ -1279,7 +1279,7 @@
         if (ok) {
           const a = l.tiles[t.in];
           const b = l.tiles[t.out];
-          mouths += mouth('arch', a[0], a[1], l.dx, l.dy, 1, px) + mouth('arch', b[0], b[1], -l.dx, -l.dy, -1, px);
+          mouths += mouth('ramp', a[0], a[1], l.dx, l.dy, 1, px) + mouth('ramp', b[0], b[1], -l.dx, -l.dy, -1, px);
         }
         svg.innerHTML =
           `<rect width="${W * px}" height="${H * px}" fill="${BOARD}"/>` +
