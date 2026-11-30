@@ -356,10 +356,17 @@ export const fr = {
   'tut.step.store': 'Il garde les nombres et les ressort',
   'tut.step.cross': 'Trace un tapis qui croise l’autre',
   'tut.step.bridge': 'Un pont se pose tout seul',
+  'tut.up.badge': 'Un point vert signale une amélioration prête',
+  'tut.up.open': 'Ouvre le panneau Améliorations',
+  'tut.up.buy': 'Barre pleine : clique sur Améliorer',
+  'tut.up.faster': 'Les tapis vont deux fois plus vite !',
+  'tut.up.speed': 'Vitesse des tapis',
+  'tut.up.levelUp': 'Niveau {n} !',
   'help.start':
     'Le Hub demande des nombres. Pose un extracteur sur un gisement de 1, puis relie-le au Hub avec des tapis.',
   'help.adder': 'Amène deux flux dans les entrées A et B. La somme sort en bas.',
-  'help.upgrades': 'Livre les nombres indiqués pour accélérer ton usine.',
+  'help.upgrades':
+    'Livre les nombres demandés pour remplir une barre, puis clique sur « Améliorer » : ton usine va plus vite. Un point vert sur ⇧ te prévient.',
   'help.bridge': 'Croise un tapis perpendiculaire pour poser un pont automatiquement.',
   'help.priorities':
     'Priorités : avec l’outil Priorité, choisis la sortie d’une jonction ou d’un bâtiment pour qu’elle soit servie en premier.',

@@ -65,7 +65,14 @@ import {
 import { SaveError } from './save/schema';
 import { type CameraState, deserialize, serialize } from './save/serialize';
 import { defaultSettings, loadSettings, storeSettings } from './save/settings';
-import { knownTips, markSeen, pendingTips, tipContent } from './ui/help';
+import {
+  knownTips,
+  markSeen,
+  pendingTips,
+  tipContent,
+  UPGRADES_OPENED_ID,
+  upgradesHint,
+} from './ui/help';
 import { TutorialCard } from './ui/tutorial';
 import { OfferScreen } from './ui/offerScreen';
 import { canOpenOffer, OFFER_INTRO_ID, OfferSeries, offerView } from './ui/offerInfo';
@@ -190,7 +197,9 @@ async function bootstrap(): Promise<void> {
   for (const p of panels) p.onOpen = () => panels.forEach((o) => o !== p && o.close());
   const upgradesAvailable = (): boolean => TRACKS.some((tr) => isTrackUnlocked(state, tr));
   const toggleUpgrades = (): void => {
-    if (upgradesAvailable()) upgradesPanel.toggle();
+    if (!upgradesAvailable()) return;
+    upgradesPanel.toggle();
+    if (upgradesPanel.isOpen) markSeen(state, UPGRADES_OPENED_ID);
   };
   const undo = (): void => {
     if (!tools.undo()) sfx.error();
@@ -678,6 +687,7 @@ async function bootstrap(): Promise<void> {
       'upgrades',
       TRACKS.some((tr) => isUpgradeReady(state, tr)),
     );
+    topBar.setHint('upgrades', upgradesAvailable() && upgradesHint(state));
     const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}|${ownedPairs(state)}|${ownedBeacons(state).length}`;
     if (barKey !== unlockedKey) {
       unlockedKey = barKey;

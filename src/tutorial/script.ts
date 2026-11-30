@@ -3,12 +3,21 @@ import { applyBuildingPlan, planExtractor } from '../build/placement';
 import { ToolController, type ToolEvents, type ToolId } from '../build/tools';
 import { TICK_RATE } from '../config/balance';
 import type { MessageKey } from '../i18n';
+import { purchase } from '../sim/progression';
 import { createInitialState } from '../sim/state';
 import { runTicks } from '../sim/tick';
+import { syncUpgradeRequirements } from '../sim/upgrades';
 import { World } from '../sim/world';
 import { DepositMap } from '../world/chunks';
 import { type Deposit, depositContains } from '../world/deposits';
-import type { DemoAction, DemoScene, Pt } from './scenes';
+import {
+  type DemoAction,
+  type DemoScene,
+  type Pt,
+  UI_POINTS,
+  UI_STAGE,
+  type UiTarget,
+} from './scenes';
 
 /** Pointer speed of the virtual player, in tiles per second. */
 const MOVE_SPEED = 7;
@@ -18,6 +27,8 @@ const MIN_MOVE_MS = 250;
 const PRESS_MS = 220;
 const PAUSE_MS = 350;
 const AIM_MS = 250;
+/** Pointer speed over the interface of a `ui` scene, in its own units per second. */
+const UI_SPEED = 300;
 /** Upgrade levels of the demo factory: quick results, belts slow enough to follow. */
 const DEMO_UPGRADES = { belt: 3, extractor: 2, adder: 8, multiplier: 8, subdiv: 8, exponent: 8 };
 /** Simulated time used for the still picture shown when animations are reduced. */
@@ -47,7 +58,13 @@ export function sceneWorld(scene: DemoScene): World {
   const state = createInitialState(1);
   state.maxExtraction = Math.max(...scene.deposits.map((d) => d.value));
   state.unlockedBuildings.push(...scene.unlock);
-  Object.assign(state.upgrades, DEMO_UPGRADES);
+  Object.assign(state.upgrades, DEMO_UPGRADES, scene.upgrades);
+  if (scene.ui) {
+    // The real upgrades of the game: the belt one is ready, the extractor one is not.
+    state.unlockedFeatures.push('upgrades');
+    syncUpgradeRequirements(state);
+    for (const r of state.upgradeReqs.belt) r.delivered = r.required;
+  }
   // The hub asks for the scene's result, with a quantity that is never reached.
   state.levelRequirement = { value: scene.target, required: 50, delivered: 0 };
   const world = new World(state, new SceneDeposits(scene.deposits));
@@ -72,6 +89,20 @@ interface Segment {
 
 const ease = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
+/** What the interface drawn over a `ui` scene shows; the view reads it after each `advance`. */
+export interface DemoUi {
+  /** The green dot of the upgrades button: an upgrade is ready. */
+  badge: boolean;
+  /** The upgrades panel is open. */
+  panel: boolean;
+  /** The element the pointer is pressing, if any. */
+  pressed: UiTarget | null;
+  /** The belt upgrade was bought. */
+  bought: boolean;
+  /** The panel was closed after the purchase: the result is on show. */
+  result: boolean;
+}
+
 /**
  * Plays a scene (PLAN §7.5): a virtual pointer selects tools, taps and drags through a
  * real `ToolController`, while the simulation runs. No DOM: the view reads `pointer`,
@@ -80,7 +111,9 @@ const ease = (t: number): number => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2
 export class DemoScript {
   readonly world: World;
   readonly tools: ToolController;
-  /** Pointer position in tiles (centre of a tile = `x + 0.5`). */
+  /** Interface state of a `ui` scene. */
+  readonly ui: DemoUi = { badge: true, panel: false, pressed: null, bought: false, result: false };
+  /** Pointer position in tiles (centre of a tile = `x + 0.5`), or in `UI_STAGE` units. */
   readonly pointer = { x: 0, y: 0, pressed: false, visible: false };
   caption: { key: MessageKey; params?: Record<string, string | number> } | null = null;
   /** Hub deliveries by value since the start. */
@@ -89,6 +122,8 @@ export class DemoScript {
   private index = 0;
   private elapsed = 0;
   private started = false;
+  /** Index of the first segment after the still picture's moment (`click` with `still`). */
+  private stillIndex = -1;
   private tickCarry = 0;
   /** Where the next move starts from, while the script is being compiled. */
   private cursor: Pt;
@@ -108,8 +143,8 @@ export class DemoScript {
     const { view } = scene;
     // The pointer comes in from the bottom right corner of the view.
     this.cursor = { x: view.x1, y: view.y1 };
-    this.pointer.x = view.x1 + 0.5;
-    this.pointer.y = view.y1 + 0.5;
+    this.pointer.x = scene.ui ? UI_STAGE.w - 17 : view.x1 + 0.5;
+    this.pointer.y = scene.ui ? UI_STAGE.h - 14 : view.y1 + 0.5;
     for (const step of scene.steps) {
       this.segments.push({
         ms: 0,
@@ -165,6 +200,11 @@ export class DemoScript {
 
   /** Play everything at once, then let the factory run: the still picture. */
   finish(): void {
+    if (this.stillIndex >= 0) {
+      // The pointer resting on its target, the factory already running.
+      while (this.index < this.stillIndex) this.advance(50);
+      return;
+    }
     while (!this.done) this.advance(1000);
     this.advance(STILL_SECONDS * 1000);
     this.pointer.visible = false;
@@ -190,6 +230,9 @@ export class DemoScript {
         break;
       case 'wait':
         this.segments.push({ ms: action.ms });
+        break;
+      case 'click':
+        this.compileClick(action.target, action.still ?? false);
         break;
       case 'tap':
         this.moveTo(action.at);
@@ -254,6 +297,58 @@ export class DemoScript {
         this.cursor = to;
         break;
       }
+    }
+  }
+
+  /** Move over `target` of the interface, press and release it: the interface reacts. */
+  private compileClick(target: UiTarget, still: boolean): void {
+    const to = UI_POINTS[target];
+    let x0 = 0;
+    let y0 = 0;
+    this.segments.push({
+      ms: Math.max(
+        MIN_MOVE_MS,
+        (Math.hypot(to.x - this.pointer.x, to.y - this.pointer.y) / UI_SPEED) * 1000,
+      ),
+      start: () => {
+        this.pointer.visible = true;
+        x0 = this.pointer.x;
+        y0 = this.pointer.y;
+      },
+      update: (t) => {
+        const e = ease(t);
+        this.pointer.x = x0 + (to.x - x0) * e;
+        this.pointer.y = y0 + (to.y - y0) * e;
+      },
+    });
+    this.segments.push({ ms: AIM_MS });
+    if (still) this.stillIndex = this.segments.length;
+    this.segments.push({
+      ms: PRESS_MS,
+      start: () => {
+        this.pointer.pressed = true;
+        this.ui.pressed = target;
+      },
+      end: () => {
+        this.pointer.pressed = false;
+        this.ui.pressed = null;
+        this.pressed(target);
+      },
+    });
+    this.segments.push({ ms: PAUSE_MS });
+  }
+
+  /** What the game does when `target` is clicked. */
+  private pressed(target: UiTarget): void {
+    const { ui } = this;
+    if (target === 'upgrades') ui.panel = true;
+    else if (target === 'buy') {
+      ui.bought = purchase(this.world.state, 'belt');
+      ui.badge = false;
+    } else {
+      ui.panel = false;
+      ui.result = ui.bought;
+      this.pointer.visible = false;
     }
   }
 

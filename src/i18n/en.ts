@@ -357,10 +357,17 @@ export const en: Record<MessageKey, string> = {
   'tut.step.store': 'It keeps the numbers and sends them out',
   'tut.step.cross': 'Draw a belt across the other one',
   'tut.step.bridge': 'A bridge is placed by itself',
+  'tut.up.badge': 'A green dot means an upgrade is ready',
+  'tut.up.open': 'Open the Upgrades panel',
+  'tut.up.buy': 'Bar full: click Upgrade',
+  'tut.up.faster': 'The belts run twice as fast!',
+  'tut.up.speed': 'Belt speed',
+  'tut.up.levelUp': 'Level {n}!',
   'help.start':
     'The hub asks for numbers. Place an extractor on a deposit of 1, then link it to the hub with belts.',
   'help.adder': 'Bring two flows into inputs A and B. The sum comes out at the bottom.',
-  'help.upgrades': 'Deliver the numbers shown to speed up your factory.',
+  'help.upgrades':
+    'Deliver the numbers asked to fill a bar, then click “Upgrade”: your factory runs faster. A green dot on ⇧ tells you.',
   'help.bridge': 'Cross a perpendicular belt to place a bridge automatically.',
   'help.priorities':
     'Priorities: with the Priority tool, choose an output of a junction or building so it is served first.',

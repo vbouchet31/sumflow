@@ -435,7 +435,7 @@ Départ : Tapis, Extracteur, outils d'édition (copier, coller, démolir, marque
 Une fiche modale, une à la fois, à la première ouverture d'une partie neuve puis à chaque déblocage. Chaque fiche montre une **démo animée** (le jeu lui-même, rendu dans un petit canvas : un pointeur virtuel choisit l'outil, pose, trace les tapis, puis l'usine tourne), un titre et une ou deux phrases. Doigt ou flèche de souris selon le dernier pointeur utilisé. Fermeture par le bouton, `Échap`, `Entrée` ou une touche à côté de la fiche. Les fiches vues sont sauvegardées (`helpSeen`) ; le menu Aide liste celles déjà rencontrées et les rejoue.
 1. Partie neuve : « Le Hub demande des nombres. Pose un extracteur sur un gisement de 1, puis relie-le au Hub avec des tapis. » (démo)
 2. Additionneur débloqué : « Amène deux flux dans les entrées A et B. La somme sort en bas. » (démo 1 + 2 = 3)
-3. Améliorations débloquées : « Livre les nombres indiqués pour accélérer ton usine. » (icône)
+3. Améliorations débloquées : « Livre les nombres demandés pour remplir une barre, puis clique sur « Améliorer » : ton usine va plus vite. Un point vert sur ⇧ te prévient. » (démo : le pointeur clique sur ⇧, le panneau s'ouvre, il achète l'amélioration de tapis réelle, 1 puis 2 tuiles/s, et les tapis accélèrent ; le bouton ⇧ garde ensuite un cercle de craie qui pulse jusqu'à la première ouverture du panneau)
 4. Pont : « Croise un tapis perpendiculaire pour poser un pont automatiquement. » (démo)
 5. Multiplicateur, Priorités (icône), Soustracteur (« l'ordre A − B compte »), Diviseur (« le reste sort à part, jamais 0 »), Exposant, Stockage : une fiche chacun.
 
