@@ -1,5 +1,6 @@
 import { TICK_RATE } from '../config/balance';
-import { type Dir, key } from '../core/grid';
+import { type Dir, key, unkey } from '../core/grid';
+import { DepositMap } from '../world/chunks';
 import { type Belt, type Building, footprintTiles, type Item } from '../sim/entities';
 import { createInitialState, type GameState } from '../sim/state';
 import { singleOutput, type World } from '../sim/world';
@@ -165,6 +166,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
     specials: Object.fromEntries(Object.entries(s.specials).sort(([a], [b]) => (a < b ? -1 : 1))),
     passives: [...s.passives],
     pity: Object.fromEntries(Object.entries(s.pity).sort(([a], [b]) => (a < b ? -1 : 1))),
+    hiddenObstacles: [...s.hiddenObstacles].sort((a, b) => a - b),
     camera: { x: camera.x, y: camera.y, zoom: camera.zoom },
   };
 }
@@ -246,7 +248,26 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
     });
   }
   for (const m of data.markers) state.markers.set(key(m.x, m.y), { ...m });
+  state.hiddenObstacles = data.hiddenObstacles
+    ? [...data.hiddenObstacles]
+    : coveredObstacles(state.seed, occupied);
   return { state, camera: { ...data.camera } };
+}
+
+/**
+ * Objects of the board that would fall on something already built (a save made before
+ * they existed): they never appear in that game, nobody loses a factory (docs/obstacles,
+ * rule 6).
+ */
+function coveredObstacles(seed: number, occupied: ReadonlySet<number>): number[] {
+  const map = new DepositMap(seed).obstacles;
+  const ids = new Set<number>();
+  for (const k of occupied) {
+    const { x, y } = unkey(k);
+    const o = map.at(x, y);
+    if (o) ids.add(o.id);
+  }
+  return [...ids].sort((a, b) => a - b);
 }
 
 /** Canonical text of everything saved except the date: equal states give equal hashes. */

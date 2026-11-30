@@ -111,6 +111,11 @@ export interface GameState {
   passives: PassiveId[];
   /** Safety net counters by card id (PLAN-paliers §3.5): palier offers since last offered. */
   pity: Record<string, number>;
+  /**
+   * Objects of the board (docs/obstacles) that never appear in this game: those that would
+   * have fallen on a factory built before they existed. Ids from `world/obstacles.ts`.
+   */
+  hiddenObstacles: number[];
 }
 
 export const HUB_ID = 0;
@@ -170,6 +175,7 @@ export function createInitialState(seed: number): GameState {
     specials: {},
     passives: [],
     pity: {},
+    hiddenObstacles: [],
   };
   state.levelRequirement = requirementFor(state, 1);
   return state;

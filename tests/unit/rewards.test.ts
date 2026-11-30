@@ -141,14 +141,14 @@ describe('paliers and the queue of offers (PLAN-paliers §3.2)', () => {
     expect(events.at(-1)).toMatchObject({ type: 'levelCompleted', payload: { level: 6 } });
   });
 
-  it('three paliers from level 16, at a quarter, half and three quarters', () => {
+  it('three paliers from level 17, at a quarter, half and three quarters', () => {
     const s = createInitialState(42);
-    setLevel(s, 16);
+    setLevel(s, 17);
     const required = s.levelRequirement?.required ?? 0;
     expect(required).toBe(3_000);
     expect(levelPaliers(s)).toEqual([750, 1_500, 2_250]);
     feed(s, required);
-    expect(s.pendingOffers).toEqual([1, 2, 3].map((palier) => ({ level: 16, palier })));
+    expect(s.pendingOffers).toEqual([1, 2, 3].map((palier) => ({ level: 17, palier })));
   });
 
   it('an item that reaches a palier and ends the level queues the offer first', () => {
@@ -164,17 +164,17 @@ describe('paliers and the queue of offers (PLAN-paliers §3.2)', () => {
 
   it('ensureOffer draws once, stores the offer and keeps it', () => {
     const s = createInitialState(42);
-    setLevel(s, 12);
+    setLevel(s, 13);
     feed(s, s.levelRequirement?.required ?? 0);
     expect(s.pendingOffers).toHaveLength(2);
     const { events, emit } = recorder();
     const offer = ensureOffer(s, emit);
-    expect(offer).toMatchObject({ level: 12, palier: 1 });
-    expect(offer?.cards).toEqual(drawOffer(offerContext(s, 12, 1)).cards);
+    expect(offer).toMatchObject({ level: 13, palier: 1 });
+    expect(offer?.cards).toEqual(drawOffer(offerContext(s, 13, 1)).cards);
     expect(s.currentOffer).toBe(offer);
     expect(ensureOffer(s, emit)).toBe(offer);
     expect(events.filter((e) => e.type === 'offerReady')).toHaveLength(1);
-    expect(events[0]?.payload).toEqual({ level: 12, palier: 1, cards: offer?.cards, pending: 2 });
+    expect(events[0]?.payload).toEqual({ level: 13, palier: 1, cards: offer?.cards, pending: 2 });
     expect(ensureOffer(createInitialState(1))).toBeNull();
   });
 
@@ -192,13 +192,13 @@ describe('paliers and the queue of offers (PLAN-paliers §3.2)', () => {
 
   it('a reload keeps the pending offers and the stored offer', () => {
     const s = createInitialState(42);
-    setLevel(s, 12);
+    setLevel(s, 13);
     feed(s, s.levelRequirement?.required ?? 0);
     force(s, 'edition-legendaire', 'bridge'); // not what the draw would give
     const back = reload(s);
     expect(back.pendingOffers).toEqual([
-      { level: 12, palier: 1 },
-      { level: 12, palier: 2 },
+      { level: 13, palier: 1 },
+      { level: 13, palier: 2 },
     ]);
     expect(back.currentOffer).toEqual(s.currentOffer);
     expect(ensureOffer(back)?.cards).toEqual(s.currentOffer?.cards);
@@ -206,17 +206,17 @@ describe('paliers and the queue of offers (PLAN-paliers §3.2)', () => {
 
   it('several pending offers are resolved in order, each drawn after the previous choice', () => {
     const s = createInitialState(7);
-    setLevel(s, 12);
+    setLevel(s, 13);
     feed(s, s.levelRequirement?.required ?? 0);
     // The first offer exists, the second is not drawn yet.
     force(s, 'eventail', 'edition-brillante');
     const { events, emit } = recorder();
     expect(chooseCard(s, 0, emit)).toBe(true);
-    expect(s.pendingOffers).toEqual([{ level: 12, palier: 2 }]);
+    expect(s.pendingOffers).toEqual([{ level: 13, palier: 2 }]);
     expect(s.currentOffer).toBeNull();
     const second = ensureOffer(s, emit);
-    expect(second).toMatchObject({ level: 12, palier: 2 });
-    expect(second?.cards).toEqual(drawOffer(offerContext(s, 12, 2)).cards);
+    expect(second).toMatchObject({ level: 13, palier: 2 });
+    expect(second?.cards).toEqual(drawOffer(offerContext(s, 13, 2)).cards);
     // Éventail, taken just before, can no longer be offered, and widens this offer.
     expect(second?.cards.map((c) => c.card)).not.toContain('eventail');
     expect(second?.cards).toHaveLength(3);
@@ -229,13 +229,13 @@ describe('paliers and the queue of offers (PLAN-paliers §3.2)', () => {
         'palier' in e.payload && e.payload.palier,
       ]),
     ).toEqual([
-      ['cardChosen', 12, 1],
-      ['offerReady', 12, 2],
-      ['cardChosen', 12, 2],
+      ['cardChosen', 13, 1],
+      ['offerReady', 13, 2],
+      ['cardChosen', 13, 2],
     ]);
     expect(s.picks.slice(-2).map((p) => [p.level, p.palier])).toEqual([
-      [12, 1],
-      [12, 2],
+      [13, 1],
+      [13, 2],
     ]);
   });
 
@@ -362,30 +362,46 @@ const NATURAL_TABLE: [number, number, string, string][] = [
   [6, 4, 'extractor adder bridge', 'upgrades'],
   [7, 4, 'extractor adder bridge multiplier', 'upgrades'],
   [8, 5, 'extractor adder bridge multiplier', 'upgrades'],
-  [9, 6, 'extractor adder bridge multiplier', 'upgrades'],
-  [10, 6, 'extractor adder bridge multiplier', 'upgrades priorities'],
-  [11, 7, 'extractor adder bridge multiplier', 'upgrades priorities'],
-  [12, 8, 'extractor adder bridge multiplier', 'upgrades priorities'],
-  [13, 8, 'extractor adder bridge multiplier subtractor', 'upgrades priorities'],
-  [14, 9, 'extractor adder bridge multiplier subtractor', 'upgrades priorities'],
-  [15, 11, 'extractor adder bridge multiplier subtractor', 'upgrades priorities'],
-  [16, 11, 'extractor adder bridge multiplier subtractor divider', 'upgrades priorities'],
-  [17, 12, 'extractor adder bridge multiplier subtractor divider', 'upgrades priorities'],
-  [18, 13, 'extractor adder bridge multiplier subtractor divider', 'upgrades priorities'],
-  [19, 13, 'extractor adder bridge multiplier subtractor divider exponent', 'upgrades priorities'],
-  [20, 14, 'extractor adder bridge multiplier subtractor divider exponent', 'upgrades priorities'],
-  [21, 15, 'extractor adder bridge multiplier subtractor divider exponent', 'upgrades priorities'],
+  [9, 5, 'extractor adder bridge multiplier tunnel', 'upgrades'],
+  [10, 6, 'extractor adder bridge multiplier tunnel', 'upgrades'],
+  [11, 6, 'extractor adder bridge multiplier tunnel', 'upgrades priorities'],
+  [12, 7, 'extractor adder bridge multiplier tunnel', 'upgrades priorities'],
+  [13, 8, 'extractor adder bridge multiplier tunnel', 'upgrades priorities'],
+  [14, 8, 'extractor adder bridge multiplier tunnel subtractor', 'upgrades priorities'],
+  [15, 9, 'extractor adder bridge multiplier tunnel subtractor', 'upgrades priorities'],
+  [16, 11, 'extractor adder bridge multiplier tunnel subtractor', 'upgrades priorities'],
+  [17, 11, 'extractor adder bridge multiplier tunnel subtractor divider', 'upgrades priorities'],
+  [18, 12, 'extractor adder bridge multiplier tunnel subtractor divider', 'upgrades priorities'],
+  [19, 13, 'extractor adder bridge multiplier tunnel subtractor divider', 'upgrades priorities'],
+  [
+    20,
+    13,
+    'extractor adder bridge multiplier tunnel subtractor divider exponent',
+    'upgrades priorities',
+  ],
+  [
+    21,
+    14,
+    'extractor adder bridge multiplier tunnel subtractor divider exponent',
+    'upgrades priorities',
+  ],
   [
     22,
     15,
-    'extractor adder bridge multiplier subtractor divider exponent storage',
+    'extractor adder bridge multiplier tunnel subtractor divider exponent',
+    'upgrades priorities',
+  ],
+  [
+    23,
+    15,
+    'extractor adder bridge multiplier tunnel subtractor divider exponent storage',
     'upgrades priorities',
   ],
 ];
-const ALL = 'extractor adder bridge multiplier subtractor divider exponent storage';
-for (let n = 23; n <= 30; n++) NATURAL_TABLE.push([n, n - 7, ALL, 'upgrades priorities']);
+const ALL = 'extractor adder bridge multiplier tunnel subtractor divider exponent storage';
+for (let n = 24; n <= 31; n++) NATURAL_TABLE.push([n, n - 8, ALL, 'upgrades priorities']);
 
-describe('the fil rouge, followed from level 1 to 30', () => {
+describe('the fil rouge, followed from level 1 to 31', () => {
   it('reproduces the former fixed rewards exactly, without any choice', () => {
     for (const seed of [42, 7, 2024]) {
       const s = createInitialState(seed);
@@ -399,7 +415,7 @@ describe('the fil rouge, followed from level 1 to 30', () => {
           s.unlockedFeatures.join(' '),
         ]).toEqual([level, max, buildings, features]);
       }
-      expect(s.picks).toHaveLength(30);
+      expect(s.picks).toHaveLength(31);
       expect(s.pendingOffers).toEqual([]);
     }
   });
@@ -426,13 +442,13 @@ describe('the fil rouge, followed from level 1 to 30', () => {
 describe('infinite and final levels', () => {
   it('infinite levels give the next value at once', () => {
     const s = createInitialState(42);
-    setLevel(s, 31);
+    setLevel(s, 32);
     expect(s.maxExtraction).toBe(23);
-    expect(naturalAt(offerContext(s, 31))).toEqual({ card: 'value', value: 24 });
+    expect(naturalAt(offerContext(s, 32))).toEqual({ card: 'value', value: 24 });
     completeLevel(s);
     expect(s.maxExtraction).toBe(24);
     expect(s.pendingOffers).toEqual([]);
-    setLevel(s, 41);
+    setLevel(s, 42);
     expect(s.maxExtraction).toBe(33);
   });
 

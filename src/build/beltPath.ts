@@ -1,3 +1,4 @@
+import { TUNNEL } from '../config/obstacles';
 import { DIRS, type Dir, DX, DY, E, isInBounds, key, N, opposite, S, W } from '../core/grid';
 import { axisOf, type Belt, hasOutput } from '../sim/entities';
 import { isBuildingUnlocked } from '../sim/state';
@@ -110,11 +111,16 @@ export function trailToPath(trail: readonly Cell[]): PathTile[] {
   });
 }
 
-/** Ghost colours: new = green, replace = orange, bridge = blue, blocked = red. */
-export type PlanStatus = 'new' | 'replace' | 'addOutput' | 'bridge' | 'blocked';
+/**
+ * Ghost colours: new = green, replace = orange, bridge = blue, tunnel = lilac (a belt under an
+ * object, docs/obstacles/tunnel-visuels.html), blocked = red.
+ */
+export type PlanStatus = 'new' | 'replace' | 'addOutput' | 'bridge' | 'tunnel' | 'blocked';
 
 export interface PlannedBelt extends PathTile {
   status: PlanStatus;
+  /** The belt is the way in or out of a tunnel (lilac ghost). */
+  mouth?: boolean;
   /** Moving a building: the belt line it belongs to (each line has its own tint). */
   line?: number;
   /** Resulting output mask (meaningless when blocked). */
@@ -150,6 +156,40 @@ export function isDeadEnd(world: World, b: Belt): boolean {
 }
 
 /**
+ * Tunnels of a path (docs/obstacles/tunnel-visuels.html): each run of path tiles under an
+ * object, and whether the line can pass under it. It can once tunnels are unlocked, if the
+ * run is at most `TUNNEL.maxLength` tiles, goes straight on from the tile before it (the way
+ * in) and has a tile after it on the path (the way out), and crosses no other tunnel.
+ */
+function pathTunnels(
+  world: World,
+  path: readonly PathTile[],
+): { from: number; to: number; ok: boolean }[] {
+  const unlocked = isBuildingUnlocked(world.state, 'tunnel');
+  const runs: { from: number; to: number; ok: boolean }[] = [];
+  for (let i = 0; i < path.length; i++) {
+    const t = path[i];
+    if (!t || !world.isObstacle(t.x, t.y)) continue;
+    let j = i;
+    while (j + 1 < path.length && world.isObstacle(path[j + 1]?.x ?? 0, path[j + 1]?.y ?? 0)) j++;
+    const before = path[i - 1];
+    const after = path[j + 1];
+    let ok = unlocked && before !== undefined && after !== undefined;
+    ok &&= j - i + 1 <= TUNNEL.maxLength;
+    for (let k = i; ok && k <= j; k++) {
+      const u = path[k];
+      if (!u || u.dir !== before?.dir) ok = false;
+      // Another tunnel under the same object, across this one.
+      const there = u ? world.beltAt(u.x, u.y) : null;
+      if (u && there && there.outputs !== dirMask(u.dir)) ok = false;
+    }
+    runs.push({ from: i, to: j, ok });
+    i = j;
+  }
+  return runs;
+}
+
+/**
  * Decide what each tile of a path does (PLAN §6.5). The first tile adds an output to an
  * existing belt (split) instead of replacing it, unless that belt is a dead end: then the
  * line just goes on (a turn, not a T). Buildings and the hub are skipped. Once
@@ -158,7 +198,22 @@ export function isDeadEnd(world: World, b: Belt): boolean {
  */
 export function planBeltPath(world: World, path: readonly PathTile[]): PlannedBelt[] {
   const bridges = isBuildingUnlocked(world.state, 'bridge');
-  return path.map((t, i) => {
+  const under = new Map<number, boolean>();
+  const mouths = new Set<number>();
+  for (const run of pathTunnels(world, path)) {
+    for (let i = run.from; i <= run.to; i++) under.set(i, run.ok);
+    if (run.ok) {
+      mouths.add(run.from - 1);
+      mouths.add(run.to + 1);
+    }
+  }
+  const plan = path.map((t, i): PlannedBelt => {
+    const tunnel = under.get(i);
+    if (tunnel !== undefined) {
+      return tunnel
+        ? { ...t, status: 'tunnel', outputs: dirMask(t.dir) }
+        : { ...t, status: 'blocked', outputs: 0 };
+    }
     if (!isInBounds(t.x, t.y) || world.occupancy.has(key(t.x, t.y))) {
       return { ...t, status: 'blocked', outputs: 0 };
     }
@@ -182,11 +237,16 @@ export function planBeltPath(world: World, path: readonly PathTile[]): PlannedBe
     }
     return { ...t, status: 'replace', outputs: dirMask(t.dir) };
   });
+  for (const i of mouths) {
+    const p = plan[i];
+    if (p && p.status !== 'blocked') p.mouth = true;
+  }
+  return plan;
 }
 
 /** Plan for a simple click: one belt facing `dir`, replacing any belt there. */
 export function planSingleBelt(world: World, x: number, y: number, dir: Dir): PlannedBelt[] {
-  if (!isInBounds(x, y) || world.occupancy.has(key(x, y))) {
+  if (!isInBounds(x, y) || world.occupancy.has(key(x, y)) || world.isObstacle(x, y)) {
     return [{ x, y, dir, status: 'blocked', outputs: 0 }];
   }
   const existing = world.beltAt(x, y);
@@ -223,7 +283,13 @@ export function planManualBridge(
   y: number,
   dir: Dir,
 ): { h: Dir; v: Dir } | null {
-  if (!isInBounds(x, y) || world.occupancy.has(key(x, y)) || world.bridgeAt(x, y)) return null;
+  if (
+    !isInBounds(x, y) ||
+    world.occupancy.has(key(x, y)) ||
+    world.isObstacle(x, y) ||
+    world.bridgeAt(x, y)
+  )
+    return null;
   const fed = (axis: 0 | 1): Dir | null => {
     for (const side of DIRS) {
       const push = opposite(side);

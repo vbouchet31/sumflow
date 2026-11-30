@@ -1,6 +1,7 @@
 import { CHUNK_SIZE, chunkOf } from '../core/grid';
 import { type Deposit, depositContains, depositDistance } from './deposits';
 import { generateChunk, generateGuaranteed } from './mapgen';
+import { ObstacleMap } from './obstacles';
 
 const chunkKey = (cx: number, cy: number): string => `${cx},${cy}`;
 
@@ -12,8 +13,14 @@ export class DepositMap {
   readonly guaranteed: readonly Deposit[];
   private readonly guaranteedByChunk = new Map<string, Deposit[]>();
   private readonly chunks = new Map<string, Deposit[]>();
+  /**
+   * Objects left on the board (docs/obstacles), generated from the same seed and kept clear
+   * of the deposits. A hand-made map (tutorial scenes) replaces it.
+   */
+  obstacles: ObstacleMap;
 
   constructor(readonly seed: number) {
+    this.obstacles = new ObstacleMap(seed, (cx, cy) => this.getChunk(cx, cy));
     this.guaranteed = generateGuaranteed(seed);
     for (const d of this.guaranteed) {
       const { cx, cy } = chunkOf(d.x, d.y);

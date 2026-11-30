@@ -15,6 +15,7 @@ export const PLACEABLE_TYPES = [
   'exponent',
   'storage',
   'bridge',
+  'tunnel',
   'sorter',
   'satellite',
 ] as const;
@@ -42,7 +43,7 @@ const b = (building: PlaceableType): Reward => ({ kind: 'building', building });
 const f = (feature: Feature): Reward => ({ kind: 'feature', feature });
 const x = (max: number): Reward => ({ kind: 'extraction', max });
 
-/** Levels 1 to 30 (PLAN §7.2). Index 0 is level 1. */
+/** Levels 1 to 31 (PLAN §7.2). Index 0 is level 1. */
 export const LEVEL_TABLE: readonly LevelDef[] = [
   { target: 1, quantity: 10, reward: b('adder') },
   { target: 2, quantity: 20, reward: f('upgrades') },
@@ -52,6 +53,8 @@ export const LEVEL_TABLE: readonly LevelDef[] = [
   { target: 19, quantity: 100, reward: x(4) },
   { target: 27, quantity: 150, reward: b('multiplier') },
   { target: 36, quantity: 300, reward: x(5) },
+  // Tunnels (docs/obstacles/tunnel-visuels.html): when lines reach the first objects.
+  { target: 41, quantity: 380, reward: b('tunnel') },
   { target: 47, quantity: 450, reward: x(6) },
   { target: 50, quantity: 500, reward: f('priorities') },
   { target: 82, quantity: 600, reward: x(7) },
@@ -103,8 +106,8 @@ export const LEVELS = {
  */
 export const PALIERS: readonly { from: number; at: readonly number[] }[] = [
   { from: 6, at: [1 / 2] },
-  { from: 12, at: [1 / 3, 2 / 3] },
-  { from: 16, at: [1 / 4, 1 / 2, 3 / 4] },
+  { from: 13, at: [1 / 3, 2 / 3] },
+  { from: 17, at: [1 / 4, 1 / 2, 3 / 4] },
 ];
 
 /**
@@ -112,7 +115,7 @@ export const PALIERS: readonly { from: number; at: readonly number[] }[] = [
  * applies, to the table and to the infinite levels alike. No entry reached = × 1.
  */
 export const QUANTITY_FACTOR: readonly { from: number; factor: number }[] = [
-  { from: 16, factor: 0.75 },
+  { from: 17, factor: 0.75 },
 ];
 
 /** Scaled quantities are rounded to this step (never below 1). */

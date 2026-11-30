@@ -12,11 +12,24 @@ import {
   SPECIAL_EDITIONS,
   type SpecialEdition,
 } from '../config/cards';
-import { CHUNK_SIZE, chunkOf, type Dir, key, type Rot, unkey } from '../core/grid';
+import { TUNNEL } from '../config/obstacles';
+import {
+  CHUNK_SIZE,
+  chunkOf,
+  type Dir,
+  DX,
+  DY,
+  key,
+  opposite,
+  type Rot,
+  unkey,
+} from '../core/grid';
 import { EventBus } from '../core/events';
 import type { DepositMap } from '../world/chunks';
+import type { Obstacle } from '../world/obstacles';
 import {
   type Axis,
+  axisOf,
   type Belt,
   type Bridge,
   type Building,
@@ -177,6 +190,103 @@ export class World {
   buildingAt(x: number, y: number): Building | null {
     const id = this.occupancy.get(key(x, y));
     return id === undefined ? null : (this.state.buildings.get(id) ?? null);
+  }
+
+  // ---- objects of the board (docs/obstacles) -------------------------------
+
+  /** The object blocking tile `(x, y)`, if any (hidden ones never appear). */
+  obstacleAt(x: number, y: number): Obstacle | null {
+    const o = this.deposits.obstacles.at(x, y);
+    return o && !this.state.hiddenObstacles.includes(o.id) ? o : null;
+  }
+
+  /** Nothing can be built on this tile: an object lies on it (a tunnel may pass under). */
+  isObstacle(x: number, y: number): boolean {
+    return this.obstacleAt(x, y) !== null;
+  }
+
+  /** Objects whose chunk overlaps the tile rectangle (inclusive). */
+  obstaclesInRect(x0: number, y0: number, x1: number, y1: number): Obstacle[] {
+    const hidden = this.state.hiddenObstacles;
+    return this.deposits.obstacles
+      .inRect(x0, y0, x1, y1)
+      .filter((o) => hidden.length === 0 || !hidden.includes(o.id));
+  }
+
+  /** A belt under an object: a stretch of tunnel (docs/obstacles/tunnel-visuels.html). */
+  isUnderground(belt: Belt): boolean {
+    return this.isObstacle(belt.x, belt.y);
+  }
+
+  /**
+   * Remove the tunnels the open change has cut (docs/obstacles/tunnel-visuels.html): a run
+   * of belts under an object needs a way in and a way out, otherwise its items would be
+   * stuck where nobody sees them. Called at the end of each player action.
+   */
+  pruneTunnels(): void {
+    const j = this.journal;
+    if (!j) return;
+    const around = new Set<number>();
+    const near = (x: number, y: number): void => {
+      around.add(key(x, y));
+      for (let d = 0; d < 4; d++) around.add(key(x + DX[d as Dir], y + DY[d as Dir]));
+    };
+    for (const k of j.tiles.keys()) {
+      const { x, y } = unkey(k);
+      near(x, y);
+    }
+    for (const [id, before] of j.buildings) {
+      const shapes = [before, this.buildingSnap(id)];
+      for (const s of shapes) {
+        if (!s) continue;
+        for (const t of footprintTiles(s.type, s.x, s.y, s.rot, s.mirror)) near(t.x, t.y);
+      }
+    }
+    const seen = new Set<number>();
+    for (const k of around) {
+      if (seen.has(k)) continue;
+      const belt = this.state.belts.get(k);
+      if (!belt || !this.isUnderground(belt)) continue;
+      const run = this.tunnelRun(belt);
+      for (const b of run.belts) seen.add(key(b.x, b.y));
+      if (!run.ok) for (const b of run.belts) this.removeBelt(b.x, b.y);
+    }
+  }
+
+  /**
+   * The straight run of belts under an object that `belt` belongs to, and whether it works:
+   * items come in at one end and can leave at the other, within `TUNNEL.maxLength` tiles.
+   */
+  tunnelRun(belt: Belt): { belts: Belt[]; ok: boolean; dir: Dir | null } {
+    const d = singleOutput(belt);
+    if (d === null) return { belts: [belt], ok: false, dir: null };
+    const under = (x: number, y: number): Belt | null => {
+      const b = this.state.belts.get(key(x, y));
+      return b && b.outputs === dirMask(d) && this.isObstacle(x, y) ? b : null;
+    };
+    let first = belt;
+    for (let b = under(first.x - DX[d], first.y - DY[d]); b; b = under(b.x - DX[d], b.y - DY[d]))
+      first = b;
+    const belts: Belt[] = [];
+    for (let b: Belt | null = first; b; b = under(b.x + DX[d], b.y + DY[d])) belts.push(b);
+    const last = belts[belts.length - 1] ?? belt;
+    const ix = first.x - DX[d];
+    const iy = first.y - DY[d];
+    const ox = last.x + DX[d];
+    const oy = last.y + DY[d];
+    const feeder = this.laneAt(ix, iy, axisOf(d));
+    const fed =
+      (feeder !== null && (feeder.belt.outputs & dirMask(d)) !== 0) ||
+      this.portAt(ix, iy, d) !== null;
+    const out =
+      this.laneAt(ox, oy, axisOf(d)) !== null || this.portAt(ox, oy, opposite(d)) !== null;
+    const ok =
+      fed &&
+      out &&
+      belts.length <= TUNNEL.maxLength &&
+      !this.isObstacle(ix, iy) &&
+      !this.isObstacle(ox, oy);
+    return { belts, ok, dir: d };
   }
 
   /** Plain belt at a tile (not a bridge lane). */
@@ -583,9 +693,14 @@ export class World {
 
   // ---- buildings ---------------------------------------------------------
 
-  /** True if every tile of the footprint is free of buildings. Belts do not block. */
+  /**
+   * True if every tile of the footprint is free of buildings and of objects of the board.
+   * Belts do not block.
+   */
   isFootprintFree(type: BuildingType, x: number, y: number, rot: number, mirror = false): boolean {
-    return footprintTiles(type, x, y, rot, mirror).every((t) => !this.occupancy.has(key(t.x, t.y)));
+    return footprintTiles(type, x, y, rot, mirror).every(
+      (t) => !this.occupancy.has(key(t.x, t.y)) && !this.isObstacle(t.x, t.y),
+    );
   }
 
   /**

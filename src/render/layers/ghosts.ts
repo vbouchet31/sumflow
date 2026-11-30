@@ -44,12 +44,23 @@ export function drawGhosts(
         ? lineTint(t.line, 0.55)
         : t.status === 'blocked'
           ? GHOST_COLORS.blocked
-          : t.status === 'new'
-            ? GHOST_COLORS.new
-            : t.status === 'bridge'
-              ? GHOST_COLORS.bridge
-              : GHOST_COLORS.replace;
-    ctx.fillRect(p.x + 1, p.y + 1, s - 2, s - 2);
+          : t.status === 'tunnel' || t.mouth
+            ? GHOST_COLORS.tunnel
+            : t.status === 'new'
+              ? GHOST_COLORS.new
+              : t.status === 'bridge'
+                ? GHOST_COLORS.bridge
+                : GHOST_COLORS.replace;
+    if (t.status === 'tunnel') {
+      // Under an object (docs/obstacles/tunnel-visuels.html): a dashed outline, the object
+      // shows through.
+      ctx.save();
+      ctx.strokeStyle = GHOST_COLORS.tunnelLine;
+      ctx.lineWidth = Math.max(1.5, 0.07 * s);
+      ctx.setLineDash([0.14 * s, 0.1 * s]);
+      ctx.strokeRect(p.x + 0.12 * s, p.y + 0.12 * s, s * 0.76, s * 0.76);
+      ctx.restore();
+    } else ctx.fillRect(p.x + 1, p.y + 1, s - 2, s - 2);
     if (t.status === 'blocked') continue;
     // Arrow toward the output.
     const cx = p.x + s / 2;

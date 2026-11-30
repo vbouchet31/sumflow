@@ -1,0 +1,49 @@
+import { expect, test } from '@playwright/test';
+
+/** Objects of the board and tunnels (docs/obstacles): blocked, then passed under. */
+test('a belt is blocked by an object until tunnels are unlocked, then goes under it', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const line = await page.evaluate(() => {
+    const api = window.__sumflow;
+    if (!api) throw new Error('debug API missing');
+    const ruler = api.obstacles(4).find((o) => o.kind === 'ruler');
+    if (!ruler) throw new Error('no ruler near the hub');
+    // Straight across the ruler, through its middle.
+    const x = Math.floor(ruler.x);
+    const ys = ruler.cells.filter((c) => c.x === x).map((c) => c.y);
+    return { x, y0: Math.min(...ys) - 3, y1: Math.max(...ys) + 3, under: ys.length };
+  });
+  expect(line.under).toBeGreaterThan(0);
+  expect(line.under).toBeLessThanOrEqual(4);
+  const tiles = line.y1 - line.y0 + 1;
+
+  // Locked: the tiles on the ruler stay empty.
+  const before = await page.evaluate(
+    ({ x, y0, y1 }) => window.__sumflow?.beltPath(x, y0, x, y1) ?? 0,
+    line,
+  );
+  expect(before).toBe(tiles - line.under);
+  await page.evaluate(() => window.__sumflow?.undo());
+
+  // Unlocked: the whole line is laid, under the ruler too.
+  await page.evaluate(() => window.__sumflow?.unlockAll());
+  const after = await page.evaluate(
+    ({ x, y0, y1 }) => window.__sumflow?.beltPath(x, y0, x, y1) ?? 0,
+    line,
+  );
+  expect(after).toBe(tiles);
+
+  // Hovering the tunnel shows what it is.
+  await page.evaluate(({ x, y0 }) => window.__sumflow?.lookAt(x + 0.5, y0 + 3.5, 2), line);
+  const box = await page.locator('canvas').first().boundingBox();
+  if (!box) throw new Error('no canvas');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('.tooltip')).toContainText(
+    /Tunnel under the ruler|Tunnel sous la règle/,
+  );
+  expect(errors).toEqual([]);
+});

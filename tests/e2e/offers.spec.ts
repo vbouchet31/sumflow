@@ -240,24 +240,24 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
 
 test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async ({ page }) => {
   await page.goto(URL);
-  await page.evaluate(() => window.__sumflow?.setLevel(12));
+  await page.evaluate(() => window.__sumflow?.setLevel(13));
   await reachPaliers(page, 2);
   // The first offer offers Éventail: taking it gives the next offer a third card.
   await page.evaluate(() => window.__sumflow?.forceOffer(['value', 'eventail']));
   const screen = page.locator('.offer-overlay');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 12 · palier 1 / 2');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 13 · palier 1 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(2);
   await expect(screen.locator('.offer-card').nth(1)).toHaveAttribute('data-card', 'eventail');
   await screen.locator('.offer-card').nth(1).click();
   await expect(screen.locator('.offer-tag-unique')).toHaveText('Unique');
   let state = await page.evaluate(() => window.__sumflow?.offer());
   expect(state?.pendingOffers).toEqual([
-    { level: 12, palier: 1 },
-    { level: 12, palier: 2 },
+    { level: 13, palier: 1 },
+    { level: 13, palier: 2 },
   ]);
-  expect(state?.current).toMatchObject({ level: 12, palier: 1 });
+  expect(state?.current).toMatchObject({ level: 13, palier: 1 });
 
   await expect(screen.locator('.offer-choose').nth(1)).toBeEnabled();
   // The next offer comes at once, its buttons off again (a double click must not take it).
@@ -270,10 +270,10 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   expect(offAgain).toEqual([true, true, true]);
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('2 / 2');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 12 · palier 2 / 2');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 13 · palier 2 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(3);
   state = await page.evaluate(() => window.__sumflow?.offer());
-  expect(state?.pendingOffers).toEqual([{ level: 12, palier: 2 }]);
+  expect(state?.pendingOffers).toEqual([{ level: 13, palier: 2 }]);
   expect(state?.current?.cards).toHaveLength(3);
   await expect(screen.locator('.offer-choose').first()).toBeEnabled();
   await screen.locator('.offer-choose').first().click();

@@ -218,7 +218,7 @@ describe('criteria', () => {
   it('thresholds are configuration, benchmarks come from the natural sequence', () => {
     expect(thresholdsOf('mult')).toEqual(CRITERIA);
     expect(benchmarkOf('mult')).toBe(7);
-    expect(benchmarkOf('storage')).toBe(22);
+    expect(benchmarkOf('storage')).toBe(23);
     expect(benchmarkOf('edition-legendaire')).toBe(15);
     expect(unmodeledReason('eventail')).not.toBeNull();
     expect(unmodeledReason('bridge')).not.toBeNull();
@@ -292,10 +292,10 @@ describe('a small run', () => {
     // No palier before level 6: every strategy plays levels 1 to 5 alike.
     for (const run of r.runs.values())
       for (const ix of run.index) expect(ix.slice(0, 5)).toEqual([1, 1, 1, 1, 1]);
-    // Each level with paliers is cut in parts: 2 from level 6, 3 from 12, 4 from 16.
+    // Each level with paliers is cut in parts: 2 from level 6, 3 from 13, 4 from 17.
     const g = r.runs.get('none')?.games[0];
     expect(g?.segments.map((parts) => parts.length)).toEqual([
-      1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+      1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4,
     ]);
     g?.segments.forEach((parts, i) =>
       expect(parts.reduce((a, b) => a + b, 0)).toBeCloseTo(g.times[i] ?? 0),

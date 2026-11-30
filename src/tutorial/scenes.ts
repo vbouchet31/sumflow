@@ -1,6 +1,7 @@
 import type { ToolId } from '../build/tools';
 import type { PlaceableType, Track } from '../config/balance';
 import type { MessageKey } from '../i18n';
+import type { ObstacleKind } from '../config/obstacles';
 import type { Deposit } from '../world/deposits';
 
 /** A tile position. */
@@ -51,8 +52,18 @@ export interface DemoStep {
 /** Something built before the script starts (the player already knows how). */
 export type Prebuilt = { kind: 'extractor'; at: Pt } | { kind: 'belt'; from: Pt; to: Pt };
 
+/** An object of the board placed by hand in a scene (docs/obstacles): centre and turn. */
+export interface SceneObstacle {
+  kind: ObstacleKind;
+  x: number;
+  y: number;
+  angle: number;
+}
+
 export interface DemoScene {
   deposits: Deposit[];
+  /** Objects lying on the board (none by default: a scene has no generated map). */
+  obstacles?: SceneObstacle[];
   /** Buildings the scene needs unlocked, besides the extractor. */
   unlock: PlaceableType[];
   prebuilt: Prebuilt[];
@@ -80,6 +91,7 @@ export type DemoId =
   | 'exponent'
   | 'storage'
   | 'bridge'
+  | 'tunnel'
   | 'upgrades';
 
 const tool = (t: ToolId): DemoAction => ({ kind: 'tool', tool: t });
@@ -252,6 +264,19 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     ],
     target: 2,
     view: { x0: -3, y0: -7, x1: 10, y1: 2 },
+  },
+  // A belt drawn across a ruler goes under it (docs/obstacles/tunnel-visuels.html).
+  tunnel: {
+    deposits: [{ x: 12, y: 0, value: 1 }],
+    obstacles: [{ kind: 'ruler', x: 6.5, y: -0.6, angle: 86 }],
+    unlock: ['tunnel'],
+    prebuilt: [extractor(12, 0)],
+    steps: [
+      { caption: 'tut.step.under', actions: [tool('belt'), drag(10, 0, 3, 0)] },
+      { caption: 'tut.step.tunnel', actions: [tool('none'), wait(4000)] },
+    ],
+    target: 1,
+    view: { x0: -3, y0: -5, x1: 13, y1: 4 },
   },
   // The factory on the left of the hub, slow belts: click ⇧, upgrade the belts, they run
   // twice as fast (the real simulation: the belt level goes from 1 to 2).

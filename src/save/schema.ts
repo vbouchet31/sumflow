@@ -143,6 +143,11 @@ export interface SaveData {
   passives: PassiveId[];
   /** Safety net counters by card id (PLAN-paliers §3.5). */
   pity: Record<string, number>;
+  /**
+   * Objects of the board hidden in this game (docs/obstacles). Absent in saves made before
+   * the objects existed: they are worked out at load from what is built.
+   */
+  hiddenObstacles?: number[];
   camera: { x: number; y: number; zoom: number };
 }
 
@@ -582,6 +587,13 @@ export function validateSave(raw: unknown): SaveData {
       oneOf(x, PASSIVES, `$.passives[${i}]`),
     ),
     pity: counts(o['pity'], CARD_IDS, '$.pity', false),
+    ...(o['hiddenObstacles'] === undefined
+      ? {}
+      : {
+          hiddenObstacles: arr(o['hiddenObstacles'], '$.hiddenObstacles').map((x, i) =>
+            int(x, `$.hiddenObstacles[${i}]`, 0),
+          ),
+        }),
     camera: {
       x: num(cam['x'], '$.camera.x'),
       y: num(cam['y'], '$.camera.y'),

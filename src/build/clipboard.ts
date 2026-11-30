@@ -195,7 +195,7 @@ export function planPaste(
 ): PastePlan {
   const { state } = world;
   const freeTile = (x: number, y: number): boolean =>
-    isInBounds(x, y) && !world.occupancy.has(key(x, y));
+    isInBounds(x, y) && !world.occupancy.has(key(x, y)) && !world.isObstacle(x, y);
   const tileStatus = (x: number, y: number): PasteStatus => {
     if (!freeTile(x, y)) return 'blocked';
     return world.beltAt(x, y) || world.bridgeAt(x, y) ? 'replace' : 'new';
@@ -283,12 +283,14 @@ export function applyPaste(world: World, plan: PastePlan): number {
   }
   for (const b of plan.belts) {
     if (b.status === 'blocked' || world.occupancy.has(key(b.x, b.y))) continue;
+    if (world.isObstacle(b.x, b.y)) continue;
     const belt = world.setBelt(b.x, b.y, b.outputs);
     world.setBeltPriority(belt, b.priority);
     n++;
   }
   for (const b of plan.bridges) {
     if (b.status === 'blocked' || world.occupancy.has(key(b.x, b.y))) continue;
+    if (world.isObstacle(b.x, b.y)) continue;
     world.setBridge(b.x, b.y, b.h, b.v);
     n++;
   }

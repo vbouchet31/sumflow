@@ -44,11 +44,12 @@ describe('Levels panel: the reward of each level (PLAN-paliers §4.3)', () => {
     expect(levelRewardLabel(s, 3)).toBe('Valeur 2');
     expect(levelRewardLabel(s, 6)).toBe('Valeur 4 · 1 choix');
     expect(levelRewardLabel(s, 7)).toBe('Multiplicateur · 1 choix');
-    expect(levelRewardLabel(s, 13)).toBe('Soustracteur · 2 choix');
-    expect(levelRewardLabel(s, 16)).toBe('Diviseur · 3 choix');
+    expect(levelRewardLabel(s, 9)).toBe('Tunnel · 1 choix');
+    expect(levelRewardLabel(s, 14)).toBe('Soustracteur · 2 choix');
+    expect(levelRewardLabel(s, 17)).toBe('Diviseur · 3 choix');
     setLocale('en');
     expect(levelRewardLabel(s, 6)).toBe('Value 4 · 1 choice');
-    expect(levelRewardLabel(s, 16)).toBe('Divider · 3 choices');
+    expect(levelRewardLabel(s, 17)).toBe('Divider · 3 choices');
   });
 });
 

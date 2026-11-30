@@ -10,10 +10,12 @@ import { syncUpgradeRequirements } from '../sim/upgrades';
 import { World } from '../sim/world';
 import { DepositMap } from '../world/chunks';
 import { type Deposit, depositContains } from '../world/deposits';
+import { makeObstacle, ObstacleMap } from '../world/obstacles';
 import {
   type DemoAction,
   type DemoScene,
   type Pt,
+  type SceneObstacle,
   UI_POINTS,
   UI_STAGE,
   type UiTarget,
@@ -34,10 +36,18 @@ const DEMO_UPGRADES = { belt: 3, extractor: 2, adder: 8, multiplier: 8, subdiv: 
 /** Simulated time used for the still picture shown when animations are reduced. */
 const STILL_SECONDS = 6;
 
-/** Deposits of a scene only: no generated map around them. */
+/** Deposits and objects of a scene only: no generated map around them. */
 class SceneDeposits extends DepositMap {
-  constructor(private readonly list: readonly Deposit[]) {
+  constructor(
+    private readonly list: readonly Deposit[],
+    obstacles: readonly SceneObstacle[] = [],
+  ) {
     super(0);
+    this.obstacles = new ObstacleMap(
+      0,
+      () => [],
+      obstacles.map((o, i) => makeObstacle(i + 1, o.kind, o.x, o.y, o.angle)),
+    );
   }
 
   override getChunk(): readonly Deposit[] {
@@ -67,7 +77,7 @@ export function sceneWorld(scene: DemoScene): World {
   }
   // The hub asks for the scene's result, with a quantity that is never reached.
   state.levelRequirement = { value: scene.target, required: 50, delivered: 0 };
-  const world = new World(state, new SceneDeposits(scene.deposits));
+  const world = new World(state, new SceneDeposits(scene.deposits, scene.obstacles));
   for (const p of scene.prebuilt) {
     if (p.kind === 'extractor') applyBuildingPlan(world, planExtractor(world, p.at.x, p.at.y));
     else

@@ -25,6 +25,8 @@ export class History {
     try {
       return fn();
     } finally {
+      // A tunnel cut by the action goes with it, in the same undoable change.
+      if (this.depth === 1) this.world.pruneTunnels();
       this.depth--;
       const change = this.world.endChange();
       if (change) {

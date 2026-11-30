@@ -57,14 +57,14 @@ describe('level generation', () => {
 
   it('infinite levels grow by 1 to 3 % with the quantity formula', () => {
     const levels = generate(7, 120);
-    for (let n = 31; n <= 120; n++) {
+    for (let n = 32; n <= 120; n++) {
       const prev = levels[n - 2]?.target ?? 0;
       const cur = levels[n - 1]?.target ?? 0;
       expect(cur).toBeGreaterThanOrEqual(Math.max(prev + 1, Math.round(prev * 1.01) - 1));
       expect(cur).toBeLessThanOrEqual(Math.round(prev * 1.03) + 1);
     }
-    expect(quantityFor(31)).toBe(10_650); // 14 200 × 0,75
-    expect(quantityFor(60)).toBe(15_000); // 20 000 × 0,75
+    expect(quantityFor(32)).toBe(10_650); // 14 200 × 0,75
+    expect(quantityFor(61)).toBe(15_000); // 20 000 × 0,75
   });
 
   it('ends with a final level capped at 2 000 000 000', () => {
@@ -78,23 +78,23 @@ describe('level generation', () => {
 });
 
 describe('quantities (PLAN-paliers §3.3)', () => {
-  it('keeps levels 1 to 15 at their table quantity', () => {
-    for (let n = 1; n <= 15; n++) expect(quantityFor(n)).toBe(LEVEL_TABLE[n - 1]?.quantity);
+  it('keeps levels 1 to 16 at their table quantity', () => {
+    for (let n = 1; n <= 16; n++) expect(quantityFor(n)).toBe(LEVEL_TABLE[n - 1]?.quantity);
   });
 
-  it('applies × 0,75 from level 16 on, infinite levels included', () => {
-    expect(quantityFactor(15)).toBe(1);
-    expect(quantityFactor(16)).toBe(0.75);
+  it('applies × 0,75 from level 17 on, infinite levels included', () => {
+    expect(quantityFactor(16)).toBe(1);
+    expect(quantityFactor(17)).toBe(0.75);
     expect(quantityFactor(500)).toBe(0.75);
-    expect(quantityFor(16)).toBe(3_000);
-    expect(quantityFor(30)).toBe(10_500);
+    expect(quantityFor(17)).toBe(3_000);
+    expect(quantityFor(31)).toBe(10_500);
   });
 
   it('has no jump between the table and the infinite levels', () => {
     for (let n = 2; n <= 80; n++) {
       expect(quantityFor(n)).toBeGreaterThanOrEqual(quantityFor(n - 1));
     }
-    expect(quantityFor(31) - quantityFor(30)).toBeLessThanOrEqual(200);
+    expect(quantityFor(32) - quantityFor(31)).toBeLessThanOrEqual(200);
   });
 
   it('reads custom ranges, the last one reached winning, rounded to ten, never 0', () => {
@@ -104,7 +104,7 @@ describe('quantities (PLAN-paliers §3.3)', () => {
     ];
     expect(quantityFor(2, ranges)).toBe(20);
     expect(quantityFor(3, ranges)).toBe(20); // 35 × 0,5 = 17,5 → 20
-    expect(quantityFor(12, ranges)).toBe(100); // 800 × 0,123 = 98,4 → 100
+    expect(quantityFor(13, ranges)).toBe(100); // 800 × 0,123 = 98,4 → 100
     expect(quantityFor(1, [{ from: 1, factor: 0.001 }])).toBe(1);
     expect(quantityFor(16, [])).toBe(LEVEL_TABLE[15]?.quantity);
   });
@@ -117,13 +117,13 @@ describe('quantities (PLAN-paliers §3.3)', () => {
 });
 
 describe('paliers (PLAN-paliers §3.2)', () => {
-  it('none before level 6, then 1/2, 1/3 2/3 from 12, 1/4 1/2 3/4 from 16', () => {
+  it('none before level 6, then 1/2, 1/3 2/3 from 13, 1/4 1/2 3/4 from 17', () => {
     for (let n = 1; n <= 5; n++) expect(paliersFor(n)).toEqual([]);
     expect(paliersFor(6)).toEqual([1 / 2]);
-    expect(paliersFor(11)).toEqual([1 / 2]);
-    expect(paliersFor(12)).toEqual([1 / 3, 2 / 3]);
-    expect(paliersFor(15)).toEqual([1 / 3, 2 / 3]);
-    expect(paliersFor(16)).toEqual([1 / 4, 1 / 2, 3 / 4]);
+    expect(paliersFor(12)).toEqual([1 / 2]);
+    expect(paliersFor(13)).toEqual([1 / 3, 2 / 3]);
+    expect(paliersFor(16)).toEqual([1 / 3, 2 / 3]);
+    expect(paliersFor(17)).toEqual([1 / 4, 1 / 2, 3 / 4]);
     expect(paliersFor(400)).toEqual([1 / 4, 1 / 2, 3 / 4]);
   });
 
@@ -190,12 +190,13 @@ describe('progression', () => {
 
   it('setLevel grants every earlier reward', () => {
     const s = createInitialState(3);
-    setLevel(s, 23);
-    expect(s.level).toBe(23);
+    setLevel(s, 24);
+    expect(s.level).toBe(24);
     expect(s.unlockedBuildings).toEqual(
       expect.arrayContaining([
         'adder',
         'bridge',
+        'tunnel',
         'multiplier',
         'subtractor',
         'divider',

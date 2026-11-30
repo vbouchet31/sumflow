@@ -218,7 +218,7 @@ export function planMove(
   const foot = footprintTiles(b.type, x, y, r, mirror);
   const newFoot = new Set(foot.map((t) => key(t.x, t.y)));
   const ok = foot.every((t) => {
-    if (!isInBounds(t.x, t.y)) return false;
+    if (!isInBounds(t.x, t.y) || world.isObstacle(t.x, t.y)) return false;
     const other = world.occupancy.get(key(t.x, t.y));
     return other === undefined || other === id;
   });
@@ -407,7 +407,7 @@ function tileStatus(
   if (!t) return null;
   const { world } = ctx;
   const k = key(t.x, t.y);
-  if (!isInBounds(t.x, t.y) || ctx.newFoot.has(k)) return null;
+  if (!isInBounds(t.x, t.y) || ctx.newFoot.has(k) || world.isObstacle(t.x, t.y)) return null;
   const occ = world.occupancy.get(k);
   if (occ !== undefined && occ !== ctx.id) return null;
   if (catchesOutput(ctx, t.x, t.y, t.dir, self)) return null;

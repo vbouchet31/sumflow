@@ -270,6 +270,16 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.bridge.text',
   },
   {
+    id: 'tunnel',
+    drawable: false,
+    effect: { kind: 'unlock', building: 'tunnel' },
+    weight: [],
+    tip: 'tunnel',
+    icon: 'building:tunnel',
+    title: 'card.tunnel.title',
+    text: 'card.tunnel.text',
+  },
+  {
     id: 'priorities',
     drawable: false,
     effect: { kind: 'feature', feature: 'priorities' },
