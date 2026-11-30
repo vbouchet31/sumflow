@@ -546,6 +546,7 @@ Sans outil, un clic (ou un appui) sur un objet le **sélectionne** : un cadre l'
 - Ordre : nombre du niveau (surligné jaune) en tête, puis nombres d'amélioration (étiquetés avec la piste), puis les autres (grisés).
 - Bouton qui alterne l'unité : /s, /min, /h.
 - Sous la liste : cibles des 12 prochains niveaux.
+- **D'où vient un nombre** : chaque objet retient le bâtiment qui l'a posé sur le tapis (en mémoire seulement, jamais sauvegardé). Le téléporteur est transparent, le Stockage et le Trieur deviennent la source de ce qu'ils relâchent. Une valeur arrivée au hub (ou à un satellite) est cliquable, `◎n` indique le nombre de sources. Un clic centre la vue sur la source au plus gros débit, cadrée en jaune, et ouvre une pastille `12 · Extracteur · 0,9/s 1/3 ‹ › ✕` au-dessus de la barre d'outils. ‹ › (ou ← → sur la pastille) passent d'une source à l'autre, un nouveau clic sur la même valeur aussi. Échap ou ✕ ferment. Sur téléphone, le panneau se ferme pour laisser la carte visible.
 
 ### 9.3 Panneau « Améliorations »
 Voir 7.3.

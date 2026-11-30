@@ -112,6 +112,7 @@ function isReady(src: Belt, tick: number, step: number): boolean {
 /**
  * Try to hand an item over to `target`. Merge fairness: a belt with several incoming
  * neighbours accepts them in round-robin among those that have an item ready (PLAN §6.4).
+ * `src`: id of the building the item comes from (-1 if unknown), carried along to the hub.
  */
 export function offer(
   world: World,
@@ -119,11 +120,12 @@ export function offer(
   value: number,
   carry: number,
   sourceKey: number | null,
+  src: number,
 ): boolean {
   const { state } = world;
   switch (target.kind) {
     case 'hub':
-      deliver(state, value, world.emit);
+      deliver(state, value, world.emit, src);
       return true;
     case 'storage':
       return storeItem(target.building, value);
@@ -138,7 +140,8 @@ export function offer(
       if (world.teleporting) return false;
       world.teleporting = true;
       try {
-        const moved = pushOut(world, target.arrival, 'out', value);
+        // The téléporteur is transparent: the item keeps its origin.
+        const moved = pushOut(world, target.arrival, 'out', value, src);
         // Both pieces pulse for a moment (drawing only, never saved).
         if (moved) target.start.flashTick = target.arrival.flashTick = state.tick;
         return moved;
@@ -176,7 +179,7 @@ export function offer(
         stamp = state.tick - 1;
         if (t.vacatedTick === state.tick - 1) progress = Math.max(progress, t.vacatedCarry);
       }
-      t.item = { value, progress: Math.min(progress, 1), from: target.from, stamp };
+      t.item = { value, progress: Math.min(progress, 1), from: target.from, stamp, src };
       return true;
     }
     default:
@@ -226,7 +229,7 @@ export function stepBelts(world: World): void {
       }
       const target = (targets[n * 4 + d] ??= resolveTarget(world, belt.x, belt.y, d));
       if (target.kind === 'none' || target.kind === 'blocked') continue;
-      if (!offer(world, target, item.value, carry, order[n] as number)) continue;
+      if (!offer(world, target, item.value, carry, order[n] as number, item.src)) continue;
       belt.item = null;
       belt.vacatedTick = tick;
       belt.vacatedCarry = carry;

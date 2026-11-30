@@ -14,7 +14,8 @@ import { type GameState, MAX_PALIERS, requirementFor, type StoredOffer } from '.
 import { buyUpgrade, isUpgradeReady } from './upgrades';
 
 export type ProgressionEvents = {
-  delivered: { value: number };
+  /** `src`: id of the building the item comes from, -1 if unknown. */
+  delivered: { value: number; src: number };
   /** `reward`: the fil rouge card the level gave (PLAN-paliers §3.1), null if none was left. */
   levelCompleted: { level: number; reward: OfferCard | null; final: boolean };
   /** Palier `palier` of `of` of `level` was reached; its offer joined the queue. */
@@ -58,9 +59,9 @@ export function levelPaliers(state: GameState): number[] {
  * can therefore count several times; items beyond a requirement are lost. Reaching a palier
  * queues its offer, before the level ends if the same item ends it (PLAN-paliers §3.2).
  */
-export function deliver(state: GameState, value: number, emit?: Emit): void {
+export function deliver(state: GameState, value: number, emit?: Emit, src = -1): void {
   state.totalDelivered += 1;
-  emit?.('delivered', { value });
+  emit?.('delivered', { value, src });
   for (const track of TRACKS) {
     const reqs = state.upgradeReqs[track];
     let hit = false;

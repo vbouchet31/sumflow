@@ -101,7 +101,7 @@ describe('operator simulation', () => {
       [69, 1],
     ] as const) {
       const b = world.beltAt(x, y);
-      if (b) b.item = { value: x, progress: 0, from: null, stamp: 0 };
+      if (b) b.item = { value: x, progress: 0, from: null, stamp: 0, src: -1 };
     }
     runTicks(world, 90);
     // Both inputs arrived: the cycle runs; A and B are only consumed at its end (PLAN §6.2).

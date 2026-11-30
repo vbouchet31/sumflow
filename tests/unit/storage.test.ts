@@ -26,7 +26,7 @@ describe('storage', () => {
     world.setBelt(19, 0, dirMask(E)); // points into the storage: an input face
     const belt = world.beltAt(19, 0);
     if (!belt) throw new Error();
-    belt.item = { value: 9, progress: 0, from: null, stamp: 0 };
+    belt.item = { value: 9, progress: 0, from: null, stamp: 0, src: -1 };
     runTicks(world, 120);
     expect(belt.item?.value).toBe(9);
     expect(belt.item?.progress).toBe(1);

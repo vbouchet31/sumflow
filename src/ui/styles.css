@@ -1136,6 +1136,110 @@ body::before {
   color: var(--chalk-dim);
 }
 
+/* A value that reached the hub: pressing it shows where it comes from. */
+.deliv-locate {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  width: 100%;
+  padding: 2px 4px;
+  border: 1px dashed transparent;
+  border-radius: var(--hand-drawn);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.deliv-locate:hover:not(:disabled),
+.deliv-locate:focus-visible {
+  border-color: var(--chalk-yellow);
+  outline: none;
+}
+
+.deliv-locate:disabled {
+  cursor: default;
+}
+
+.deliv-pin {
+  color: var(--chalk-yellow);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* Sources of a delivered number: a pill above the action bar. */
+.source-nav {
+  position: absolute;
+  z-index: 15;
+  left: 50%;
+  bottom: calc(var(--above-bar) + 48px);
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100vw - var(--edge-l) - var(--edge-r));
+  padding: 4px 6px;
+  border-radius: var(--hand-drawn);
+  background: color-mix(in srgb, var(--board) 92%, transparent);
+  border: 2px solid var(--chalk-yellow);
+  color: var(--fg);
+  font: 14px/1.3 var(--font-ui);
+  white-space: nowrap;
+}
+
+.source-nav[hidden] {
+  display: none;
+}
+
+.source-nav-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.source-nav-value {
+  color: var(--chalk-yellow);
+  font: 700 16px var(--font-num);
+}
+
+.source-nav-count {
+  color: var(--muted);
+  font-family: var(--font-num);
+}
+
+.source-nav-btn {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 2px solid var(--chalk-stroke);
+  border-radius: var(--hand-drawn);
+  background: transparent;
+  color: var(--fg);
+  font: 600 18px var(--font-ui);
+  cursor: pointer;
+}
+
+.source-nav-btn[hidden] {
+  display: none;
+}
+
+.source-nav-close {
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.source-nav-btn:hover,
+.source-nav-btn:focus-visible {
+  border-color: var(--chalk-yellow);
+  outline: none;
+}
+
 .next-targets {
   display: flex;
   flex-wrap: wrap;
@@ -2606,6 +2710,7 @@ body::before {
   }
 
   .hint-btn,
+  .source-nav-btn,
   .panel-close {
     min-width: 44px;
     width: auto;
@@ -2616,6 +2721,7 @@ body::before {
   .secondary-btn,
   .menu-btn,
   .unit-btn,
+  .deliv-locate,
   .menu-header .secondary-btn {
     min-height: 44px;
     min-width: 44px;

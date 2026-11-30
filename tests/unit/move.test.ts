@@ -74,7 +74,7 @@ describe('moving a building with its belts', () => {
     applyMove(world, plan);
     const start = world.beltAt(10, 20);
     if (!start) throw new Error('no belt');
-    start.item = { value: 3, progress: 0, from: null, stamp: -1 };
+    start.item = { value: 3, progress: 0, from: null, stamp: -1, src: -1 };
     runTicks(world, 60 * TICK_RATE);
     expect(adder.inA).toEqual([3]);
   });

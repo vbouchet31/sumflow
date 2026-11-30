@@ -183,8 +183,8 @@ describe('mirror and rotation', () => {
     const a = world.beltAt(41, 19);
     const b = world.beltAt(40, 20);
     if (!a || !b) throw new Error();
-    a.item = { value: 10, progress: 0.5, from: null, stamp: 0 };
-    b.item = { value: 3, progress: 0.5, from: null, stamp: 0 };
+    a.item = { value: 10, progress: 0.5, from: null, stamp: 0, src: -1 };
+    b.item = { value: 3, progress: 0.5, from: null, stamp: 0, src: -1 };
     runTicks(world, 60 * 6);
     expect(sub.out).toEqual([7]);
   });
@@ -263,7 +263,7 @@ describe('zone tools', () => {
     st.storeValue = 9;
     st.storeCount = 42;
     const belt = world.beltAt(20, 22);
-    if (belt) belt.item = { value: 1, progress: 0.2, from: null, stamp: 0 };
+    if (belt) belt.item = { value: 1, progress: 0.2, from: null, stamp: 0, src: -1 };
     const before = layoutString(world);
     const n = clearArea(world, selectionRect({ x: 19, y: 19 }, { x: 30, y: 30 }));
     expect(n).toBe(2 + 1 + 42 + 1);

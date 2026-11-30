@@ -23,6 +23,7 @@ import { drawGrid } from './layers/grid';
 import { clearItemSprites, drawItems } from './layers/items';
 import { drawMarkers } from './layers/markers';
 import { drawWave } from './layers/wave';
+import { drawSourceMark, type SourceMark } from './layers/sourceMark';
 import { drawObstacles, drawObstacleTraces } from './layers/obstacles';
 import { drawTunnelGround, drawTunnelShade, drawTunnelXray, tunnelEnds } from './layers/tunnels';
 
@@ -58,6 +59,8 @@ export class Renderer {
   xray: ReadonlySet<number> = new Set();
   /** The selected balise, to draw its exact zone (docs/objets/beacon.md). */
   beaconZone: { x: number; y: number; chalk: string } | null = null;
+  /** Building pointed out by the delivered panel: where a number comes from. */
+  sourceMark: SourceMark | null = null;
   private dpr = 1;
   private reduced = false;
   private readonly depositCache = new RegionCache();
@@ -234,6 +237,7 @@ export class Renderer {
         ...(this.reducedMotion ? {} : { nowMs }),
       });
     }
+    if (this.sourceMark) drawSourceMark(ctx, camera, this.sourceMark, nowMs, this.reducedMotion);
     this.effects.drawOver(ctx, camera, nowMs);
     drawMarkers(ctx, camera, state.markers.values());
     if (this.waveStart !== null && !this.reducedMotion)

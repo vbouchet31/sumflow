@@ -38,6 +38,7 @@ import { Toasts } from './ui/toasts';
 import { TopBar } from './ui/topBar';
 import { UpgradesPanel } from './ui/panels/upgrades';
 import { DeliveredPanel } from './ui/panels/delivered';
+import { SourceNavigator } from './ui/sourceNavigator';
 import { TRACKS } from './config/balance';
 import { isTrackUnlocked, isUpgradeReady } from './sim/upgrades';
 import { StatusBar } from './ui/statusBar';
@@ -198,13 +199,30 @@ async function bootstrap(): Promise<void> {
   topLeft.className = 'top-left';
   uiRoot.append(topLeft);
   const hud = new Hud(topLeft);
-  watchLayout(document.documentElement, (layout) => hud.setCompact(layout.compact));
+  let compactLayout = false;
+  watchLayout(document.documentElement, (layout) => {
+    compactLayout = layout.compact;
+    hud.setCompact(layout.compact);
+  });
   const goHome = (): void => camera.centerOn(0, 0);
   const levelsPanel = new LevelsPanel(uiRoot, world);
   const upgradesPanel = new UpgradesPanel(uiRoot, world);
   const deliveredPanel = new DeliveredPanel(uiRoot, world);
   const panels = [levelsPanel, upgradesPanel, deliveredPanel];
   for (const p of panels) p.onOpen = () => panels.forEach((o) => o !== p && o.close());
+  // Where a delivered number comes from: the view goes to its sources one by one.
+  const sourceNav = new SourceNavigator(uiRoot, world, camera);
+  deliveredPanel.onLocate = (value, byKeyboard) => {
+    if (!sourceNav.open(value)) {
+      sfx.error();
+      return;
+    }
+    // A sheet on a phone hides the map: it gives way to the pill.
+    if (compactLayout) {
+      deliveredPanel.close();
+      if (byKeyboard) sourceNav.focus();
+    }
+  };
   const upgradesAvailable = (): boolean => TRACKS.some((tr) => isTrackUnlocked(state, tr));
   const toggleUpgrades = (): void => {
     if (!upgradesAvailable()) return;
@@ -558,6 +576,7 @@ async function bootstrap(): Promise<void> {
         if (tutorial.isOpen) tutorial.close();
         else if (endScreen.isOpen) endScreen.hide();
         else if (open) open.close();
+        else if (sourceNav.isOpen) sourceNav.close();
         else if (tools.tool !== 'none') tools.cancel();
         else if (tools.selection) tools.clearSelection();
         else menu.open();
@@ -678,6 +697,7 @@ async function bootstrap(): Promise<void> {
     const looked = pointer.inside ? hover : tools.selectionTile;
     const seen = looked ? objectSeenFrom(world, looked.x, looked.y) : null;
     renderer.xray = seen === null ? NO_XRAY : new Set([seen]);
+    renderer.sourceMark = sourceNav.mark();
 
     const simStart = performance.now();
     const ticks = loop.advance(dt, () => performance.now() - simStart > CATCH_UP.frameBudgetMs);
