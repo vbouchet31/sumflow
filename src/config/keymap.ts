@@ -50,6 +50,8 @@ export const TOOL_CODES = {
    * Only one special type exists (the Concaténateur); a second one would need a key of its own.
    */
   Digit0: 'concat',
+  /** Inverseur (docs/objets/reverse.md): I like Inverseur, every digit is taken. */
+  KeyI: 'reverse',
   /** Trieur (docs/objets/sorter.md): a letter, every digit is taken. */
   KeyT: 'sorter',
   /** Hub satellite (docs/objets/satellite.md): H is taken by « home ». */

@@ -456,7 +456,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Même livraison que le Hub** : `resolveTarget` renvoie la cible `hub` pour le Hub et pour un satellite. Tout passe donc par `deliver` : objectif du niveau, paliers, pistes d'amélioration, compteurs et statistiques. Absorption instantanée, aucune piste, aucune édition.
 - **Carte de déblocage tirable** : `{ kind: 'unlock', building: 'satellite' }`, niveau 12, × débloquée, `flat(5)`, `maxPicks: 1`, `pity: 4`, niveau repère 18. Non modélisée par le simulateur (ni tapis ni distances).
 - **Dessin** : le cadre réglé du Hub en petit (fonctions `drawFrame` et `drawProgressBar` partagées dans `render/layers/hub.ts`), avec la cible, « livré / demandé » et la barre ; « ✓ » en jeu libre. Un clic sans outil sur un satellite rouvre l'offre en attente, comme sur le Hub. Touche J (H sert déjà au retour au Hub).
-- **Une seule liste des bâtiments posables** : `PLACEABLE_TYPES` et `FEATURES` (`config/balance.ts`) définissent les types `PlaceableType` et `Feature` ; le schéma de sauvegarde et `unlockAll` (API debug) les lisent. `unlockAll` débloque donc tout bâtiment ajouté plus tard, sans y toucher ; un test vérifie que la liste couvre tous les bâtiments ordinaires. Les tests e2e qui comptent les fiches tutoriel (12) et les entrées d'aide (13) après `unlockAll` gagnent 1 par nouveau bâtiment.
+- **Une seule liste des bâtiments posables** : `PLACEABLE_TYPES` et `FEATURES` (`config/balance.ts`) définissent les types `PlaceableType` et `Feature` ; le schéma de sauvegarde et `unlockAll` (API debug) les lisent. `unlockAll` débloque donc tout bâtiment ajouté plus tard, sans y toucher ; un test vérifie que la liste couvre tous les bâtiments ordinaires. Les tests e2e qui comptent les fiches tutoriel (14 depuis l'Inverseur) et les entrées d'aide (15) après `unlockAll` gagnent 1 par nouveau bâtiment.
 
 ## Téléporteur (docs/objets/teleporter.md)
 
@@ -479,6 +479,13 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Nouveau bouton du régleur `boost`** (`KNOB_KINDS`, 1,25 à 2, défaut 1,5) pour la carte `beacon`.
 - **Modélisée par le simulateur** (`COST.beacon`, `beaconCapacity`) : chaque balise, la meilleure d'abord, couvre 25 % de la capacité générique (60 % en tout) et coûte la capacité qui fabrique 0,5 de son nombre par seconde ; une balise qui coûterait plus qu'elle ne rapporte reste éteinte. Les 11 objets respectent les critères ; le régleur garde les valeurs de départ.
 - **Interface** (maquettes v2 validées, `docs/objets/beacon-visuels.html`) : pulsar à la craie avec le nombre au centre, ondes de la craie de l'édition ; pas de jauge de réserve. Grande onde de zone toutes les 3 s (temps de la simulation), qui éclaire les bâtiments accélérés à son passage ; « écho » (mini pulsar) en bas à gauche de chaque bâtiment accéléré, de la craie de la balise qui l'accélère, pour ne pas gêner le cadre et la marque d'édition. Cases hachurées et cercle au compas en pose et à la sélection. Touche O (L est pris).
+
+## Inverseur (docs/objets/reverse.md)
+
+- **Première opération unaire** : `OperationDef.inputs` vaut `['A', 'B']` ou `['A']` (`isUnary`). Un opérateur unaire n'a ni port ni tampon B (`addBuilding`), démarre son cycle dès qu'il a un A (`canStart`) et `compute` ignore `b`. L'infobulle n'affiche pas la ligne B. Dans le modèle de coût, un indice unaire émet `(a, 0)` et la recherche ne compte qu'un opérande ; une recette l'écrit `⇆(27)`.
+- **Un opérateur ordinaire débloqué par une carte tirable**, pas un bâtiment spécial (choix délégué par l'auteur) : `reverse` rejoint `BaseOperatorType`, `PLACEABLE_TYPES` et `OPERATOR_BUILDINGS`. En quantité limitée, il ne servait qu'en dernière étape, sur 6 % des cibles (critère 2 ✗) ; posé sans limite, il aide sur 41 % des cibles, peu à chaque fois (critère 2 ✓, critère 1 loin).
+- **Carte** : `{ kind: 'unlock', building: 'reverse' }`, × débloquée, niveau 9, `flat(5)`, `maxPicks: 1`, sans filet, repère 15. Les 12 objets respectent les critères ; le régleur garde `weightScale` = 1.
+- **Bâtiment** : 1×2 pivotable (A en haut, O en bas), piste de l'additionneur, éditions communes, craie prune, symbole ⇆, touche I.
 
 ## Obstacles du tableau (docs/obstacles/obstacles-visuels.html)
 

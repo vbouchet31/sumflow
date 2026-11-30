@@ -80,3 +80,18 @@ export function concat(a: number, b: number): number {
   const shift = 10 ** String(digitsOf).length;
   return clamp(a * shift + Math.sign(a) * digitsOf);
 }
+
+/**
+ * Digits of `|a|` in reverse order, sign kept (Inverseur, docs/objets/reverse.md):
+ * 27 → 72, 120 → 21 (the zeros that come first are dropped), −34 → −43, 0 → 0. |INT_MIN|
+ * counts as INT_MAX; the result saturates like the other operations (1 999 999 999 → INT_MAX).
+ */
+export function reverseDigits(a: number): number {
+  let m = a === INT_MIN ? INT_MAX : Math.abs(a);
+  let r = 0;
+  while (m > 0) {
+    r = r * 10 + (m % 10);
+    m = Math.floor(m / 10);
+  }
+  return clamp(a < 0 ? -r : r);
+}

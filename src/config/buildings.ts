@@ -2,8 +2,9 @@ import type { Dir } from '../core/grid';
 import type { Track } from './balance';
 import { type OperationDef, type OperationId, OPERATIONS } from './operations';
 
-/** Operators placed without limit once unlocked. */
-export type BaseOperatorType = 'adder' | 'multiplier' | 'subtractor' | 'divider' | 'exponent';
+/** Operators placed without limit once unlocked (the Inverseur by a palier card). */
+export type BaseOperatorType =
+  'adder' | 'multiplier' | 'subtractor' | 'divider' | 'exponent' | 'reverse';
 
 /**
  * Special buildings (PLAN-recompenses §2, §3.5): owned in limited copies, each with a native
@@ -136,6 +137,19 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
     ],
   },
   /**
+   * Inverseur (docs/objets/reverse.md): a single input on top, the result below (1 × 2),
+   * read top to bottom like the subtractor's A then O column.
+   */
+  reverse: {
+    w: 1,
+    h: 2,
+    rotatable: true,
+    tiles: [
+      { x: 0, y: 0, role: 'A', faces: [N, W, E] },
+      { x: 0, y: 1, role: 'O', faces: [W, S, E] },
+    ],
+  },
+  /**
    * Trieur (docs/objets/sorter.md), shaped like the divider: one input on the top row (both
    * tiles feed the `A` buffer), ✓ (`Q`) bottom left, ✗ (`R`) bottom right.
    */
@@ -169,6 +183,7 @@ export const OPERATOR_BUILDINGS: Readonly<Record<BaseOperatorType, OperatorDef>>
   subtractor: { op: 'sub' },
   divider: { op: 'div' },
   exponent: { op: 'pow' },
+  reverse: { op: 'reverse' },
 };
 
 export interface SpecialDef extends OperatorDef {

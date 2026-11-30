@@ -18,6 +18,7 @@ export const PLACEABLE_TYPES = [
   'tunnel',
   'sorter',
   'satellite',
+  'reverse',
 ] as const;
 
 export type PlaceableType = (typeof PLACEABLE_TYPES)[number];

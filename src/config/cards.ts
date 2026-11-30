@@ -138,6 +138,7 @@ export const EDITION_EFFECTS: Partial<
   subtractor: operatorEdition,
   divider: operatorEdition,
   exponent: operatorEdition,
+  reverse: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
@@ -339,6 +340,20 @@ export const CARDS: readonly CardDef[] = [
     icon: 'special:concat',
     title: 'card.concat.title',
     text: 'card.concat.text',
+  },
+  {
+    // Inverseur (docs/objets/reverse.md): unlocked for good, placed without limit.
+    id: 'reverse',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'reverse' },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 9,
+    maxPicks: 1,
+    weight: flat(5),
+    tip: 'reverse',
+    icon: 'building:reverse',
+    title: 'card.reverse.title',
+    text: 'card.reverse.text',
   },
   {
     // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter.

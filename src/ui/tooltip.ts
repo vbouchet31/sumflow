@@ -13,7 +13,7 @@ import { connectedOutputs } from '../sim/outputs';
 import { isOperator } from '../sim/entities';
 import { cycleDuration, passiveSpeed } from '../sim/operators';
 import { isSpecial, isTeleporter, operationOf } from '../config/buildings';
-import type { OutputPort } from '../config/operations';
+import { isUnary, type OutputPort } from '../config/operations';
 import { type MessageKey } from '../i18n';
 import type { World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
@@ -176,7 +176,8 @@ function describeObject(world: World, x: number, y: number): string[] {
       buf && buf.length > 0 ? buf.map(num).join(', ') : t('tip.none');
     const dur = cycleDuration(world, { type: b.type, edition: b.edition, id: b.id });
     const lines = [t(`tool.${b.type}` as MessageKey)];
-    lines.push(t('tip.bufA', { items: list(b.inA) }), t('tip.bufB', { items: list(b.inB) }));
+    lines.push(t('tip.bufA', { items: list(b.inA) }));
+    if (!isUnary(operationOf(b.type))) lines.push(t('tip.bufB', { items: list(b.inB) }));
     for (const port of operationOf(b.type).outputs) {
       lines.push(t(OUTPUT_TIP[port], { items: list(b[OUTPUT_BUFFER[port]]) }));
     }

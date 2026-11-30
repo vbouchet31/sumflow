@@ -414,6 +414,8 @@ export const fr = {
     'Un bâtiment légendaire fait encore mieux qu’un brillant. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.concat':
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
+  'help.reverse':
+    'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
     'Un bâtiment spécial se compte à l’unité : son outil (touche 0) montre combien il t’en reste. Le démolir te le rend, avec son édition.',
@@ -469,6 +471,9 @@ export const fr = {
   'card.editionLegendaire.text': 'À appliquer sur un bâtiment posé. Démolir le bâtiment la rend.',
   'card.concat.title': 'Concaténateur',
   'card.concat.text': 'Écrit les chiffres de B après ceux de A : 4 ‖ 7 = 47. Démolir le rend.',
+  'card.reverse.title': 'Inverseur',
+  'card.reverse.text':
+    'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
@@ -537,6 +542,7 @@ export const fr = {
   'tip.editionPermanent': 'Appliquée (définitive)',
   'tip.editionNative': 'D’origine',
   'tool.concat': 'Concaténateur',
+  'tool.reverse': 'Inverseur',
   'filter.title': 'Filtre du Trieur',
   'filter.mode.eq': 'Égal à',
   'filter.mode.gt': 'Plus grand que',

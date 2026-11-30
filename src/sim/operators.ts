@@ -1,7 +1,7 @@
 import { OUTPUT_BUFFER_SIZE, operatorSpeed, TICK_DT } from '../config/balance';
 import { PASSIVE_EFFECTS, type SpecialEdition } from '../config/cards';
 import { operationOf, trackOf } from '../config/buildings';
-import type { OperationResult } from '../config/operations';
+import { isUnary, type OperationResult } from '../config/operations';
 import { operatorSpeedFactor } from '../config/tuning';
 import { EPS } from './belts';
 import {
@@ -57,20 +57,23 @@ function hasRoom(buf: number[] | undefined): boolean {
   return buf !== undefined && buf.length < OUTPUT_BUFFER_SIZE;
 }
 
-/** Both inputs hold an item and every output port of the operation has room. */
+/** Every input holds an item and every output port of the operation has room. */
 function canStart(b: Building, type: OperatorType): boolean {
-  if (!b.inA?.length || !b.inB?.length) return false;
-  for (const port of operationOf(type).outputs) {
+  const op = operationOf(type);
+  if (!b.inA?.length) return false;
+  if (!isUnary(op) && !b.inB?.length) return false;
+  for (const port of op.outputs) {
     if (!hasRoom(b[OUTPUT_BUFFER[port]])) return false;
   }
   return true;
 }
 
 function finishCycle(world: World, b: Building, type: OperatorType): void {
-  const a = b.inA?.shift();
-  const c = b.inB?.shift();
-  if (a === undefined || c === undefined) return;
   const op = operationOf(type);
+  const a = b.inA?.shift();
+  // A unary operation (the Inverseur) reads A only.
+  const c = isUnary(op) ? 0 : b.inB?.shift();
+  if (a === undefined || c === undefined) return;
   const res = op.compute(a, c);
   for (const port of op.outputs) {
     const v = res[port];
@@ -101,9 +104,9 @@ function drain(world: World, b: Building, buf: number[] | undefined, kind: 'O' |
 }
 
 /**
- * Step 4: operators advance their cycle (PLAN §6.2). A cycle starts when both inputs hold
- * an item and the output(s) have room; at its end one A and one B are consumed and the
- * result pushed. Leftover time carries into the next cycle so the cadence stays exact.
+ * Step 4: operators advance their cycle (PLAN §6.2). A cycle starts when every input holds
+ * an item and the output(s) have room; at its end one A and one B (none for a unary
+ * operation) are consumed and the result pushed. Leftover time carries into the next cycle so the cadence stays exact.
  */
 export function stepOperators(world: World): void {
   for (const b of world.state.buildings.values()) {

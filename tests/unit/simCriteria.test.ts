@@ -236,6 +236,7 @@ describe('criteria', () => {
       'edition-brillante',
       'edition-legendaire',
       'concat',
+      'reverse',
       'sorter',
       'sorter-compare',
       'sorter-multiple',
