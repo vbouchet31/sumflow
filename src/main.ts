@@ -18,6 +18,8 @@ import { Keyboard } from './input/keyboard';
 import { PointerInput } from './input/pointer';
 import { Camera } from './render/camera';
 import { Renderer } from './render/renderer';
+import { objectSeenFrom } from './render/layers/tunnels';
+
 import { effectEvents } from './render/layers/effects';
 import { SimLoop } from './sim/loop';
 import { hasEditionCards } from './sim/inventory';
@@ -77,6 +79,9 @@ import { TutorialCard } from './ui/tutorial';
 import { OfferScreen } from './ui/offerScreen';
 import { canOpenOffer, OFFER_INTRO_ID, OfferSeries, offerView } from './ui/offerInfo';
 import { GameMenu } from './ui/menu';
+
+/** Nothing seen through (docs/obstacles/tunnel-visuels.html). */
+const NO_XRAY: ReadonlySet<number> = new Set();
 
 /** Longest frame delta honoured, in seconds (avoids a jump after a hitch). */
 const MAX_FRAME_DT = 0.25;
@@ -668,6 +673,11 @@ async function bootstrap(): Promise<void> {
       const c = beaconCentre(picked);
       renderer.beaconZone = { x: c.x, y: c.y, chalk: beaconChalk(picked.edition, true) };
     } else renderer.beaconZone = null;
+
+    // Looking through an object of the board: the one under the pointer or the selected tile.
+    const looked = pointer.inside ? hover : tools.selectionTile;
+    const seen = looked ? objectSeenFrom(world, looked.x, looked.y) : null;
+    renderer.xray = seen === null ? NO_XRAY : new Set([seen]);
 
     const simStart = performance.now();
     const ticks = loop.advance(dt, () => performance.now() - simStart > CATCH_UP.frameBudgetMs);

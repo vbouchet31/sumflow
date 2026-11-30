@@ -5,10 +5,22 @@ import { createInitialState } from '../../../src/sim/state';
 import { runTicks } from '../../../src/sim/tick';
 import { World } from '../../../src/sim/world';
 import { DepositMap } from '../../../src/world/chunks';
+import { ObstacleMap } from '../../../src/world/obstacles';
 
+/**
+ * A world for the seed, without the objects of the board (docs/obstacles): tests place
+ * things at fixed tiles, an object there would get in the way. `tests/unit/obstacles.test.ts`
+ * covers them.
+ */
 export function makeWorld(seed = 1): World {
   const state = createInitialState(seed);
-  return new World(state, new DepositMap(state.seed));
+  return new World(state, clearBoard(new DepositMap(state.seed)));
+}
+
+/** The same map, without any object on the board. */
+export function clearBoard(map: DepositMap): DepositMap {
+  map.obstacles = new ObstacleMap(map.seed, () => [], []);
+  return map;
 }
 
 /** Straight belt line of `length` tiles from `(x, y)` going `dir`. */

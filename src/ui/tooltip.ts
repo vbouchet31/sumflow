@@ -17,6 +17,8 @@ import type { OutputPort } from '../config/operations';
 import { type MessageKey } from '../i18n';
 import type { World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
+import { TUNNEL } from '../config/obstacles';
+import { isBuildingUnlocked } from '../sim/state';
 
 /** Tooltip line of each output buffer of an operator. */
 const OUTPUT_TIP: Readonly<Record<OutputPort, MessageKey>> = {
@@ -199,6 +201,25 @@ function describeObject(world: World, x: number, y: number): string[] {
       t('tip.laneH', { item: lane(bridge.h) }),
       t('tip.laneV', { item: lane(bridge.v) }),
     ];
+  }
+  const obstacle = world.obstacleAt(x, y);
+  if (obstacle) {
+    // An object of the board (docs/obstacles), maybe with a tunnel under it.
+    const about = [t(`tip.obstacle.${obstacle.kind}` as MessageKey), t('tip.obstacleNoBuild')];
+    const under = world.beltAt(x, y);
+    if (under) {
+      const items = world
+        .tunnelRun(under)
+        .belts.flatMap((b) => (b.item ? [num(b.item.value)] : []));
+      return [
+        t('tip.tunnel', { object: t(`obstacle.${obstacle.kind}` as MessageKey) }),
+        t('tip.tunnelItems', { items: items.length > 0 ? items.join(', ') : t('tip.none') }),
+        about[0] ?? '',
+      ];
+    }
+    if (isBuildingUnlocked(world.state, 'tunnel'))
+      about.push(t('tip.obstacleTunnel', { n: TUNNEL.maxLength }));
+    return about;
   }
   const belt = world.beltAt(x, y);
   if (belt) {

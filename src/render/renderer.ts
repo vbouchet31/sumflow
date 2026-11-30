@@ -23,6 +23,8 @@ import { drawGrid } from './layers/grid';
 import { clearItemSprites, drawItems } from './layers/items';
 import { drawMarkers } from './layers/markers';
 import { drawWave } from './layers/wave';
+import { drawObstacles, drawObstacleTraces } from './layers/obstacles';
+import { drawTunnelGround, drawTunnelShade, drawTunnelXray, tunnelEnds } from './layers/tunnels';
 
 /** Maximum device pixel ratio honoured by the canvas (PLAN §10.4). */
 const MAX_DPR = 2;
@@ -49,6 +51,11 @@ export class Renderer {
     to: { x: number; y: number };
     pair: number;
   } | null = null;
+  /**
+   * Objects of the board seen through (docs/obstacles/tunnel-visuels.html): the hovered one.
+   * Objects a tunnel being drawn goes under are added at each frame.
+   */
+  xray: ReadonlySet<number> = new Set();
   /** The selected balise, to draw its exact zone (docs/objets/beacon.md). */
   beaconZone: { x: number; y: number; chalk: string } | null = null;
   private dpr = 1;
@@ -133,11 +140,25 @@ export class Renderer {
     this.effects.drawUnder(ctx, camera, nowMs);
 
     const v = camera.visibleTiles(1);
+    // Objects of the board (docs/obstacles): an eraser's wipe reaches beyond its chunk.
+    const reachTrace = 16;
+    drawObstacleTraces(
+      ctx,
+      camera,
+      world
+        .obstaclesInRect(v.x0 - reachTrace, v.y0 - reachTrace, v.x1 + reachTrace, v.y1 + reachTrace)
+        .filter((o) => o.trace),
+    );
+    const obstacles = world.obstaclesInRect(v.x0, v.y0, v.x1, v.y1);
+    const isUnder = (b: Belt): boolean => world.isUnderground(b);
     // From zoom 0.6 chevrons move: only the tile bases are cached, chevrons are drawn live.
     const liveChevrons = camera.zoom >= LOD.full;
     // Below zoom 0.12 items and priorities are hidden: cached belts need no belt list at all.
     const needBelts = !cached || camera.zoom >= LOD.depositText;
-    const belts = needBelts ? [...world.beltsInRect(v.x0, v.y0, v.x1, v.y1)] : [];
+    // Belts under an object (tunnels) are hidden by it: drawn apart, through an X-ray.
+    const all = needBelts ? [...world.beltsInRect(v.x0, v.y0, v.x1, v.y1)] : [];
+    const under = obstacles.length > 0 ? all.filter(isUnder) : [];
+    const belts = under.length > 0 ? all.filter((b) => !isUnder(b)) : all;
     // Chevrons follow simulation time, so they stop when the game is paused.
     const phase = (state.tick * TICK_DT * currentBeltSpeed(state)) % 1;
     if (cached) {
@@ -146,7 +167,7 @@ export class Renderer {
           c,
           cam,
           // A margin: belt chains (chalk rails) run on across region edges.
-          [...world.beltsInRect(r.x0 - 3, r.y0 - 3, r.x1 + 3, r.y1 + 3)],
+          [...world.beltsInRect(r.x0 - 3, r.y0 - 3, r.x1 + 3, r.y1 + 3)].filter((b) => !isUnder(b)),
           0,
           liveChevrons ? 'base' : 'all',
           this.inputsOf,
@@ -157,6 +178,8 @@ export class Renderer {
     } else {
       drawBelts(ctx, camera, belts, phase, 'all', this.inputsOf, this.links);
     }
+    const ends = under.length > 0 ? tunnelEnds(world, under) : [];
+    drawTunnelGround(ctx, camera, under, ends);
     const bridges = [...world.bridgesInRect(v.x0, v.y0, v.x1, v.y1)];
     drawBridges(ctx, camera, bridges, phase, this.itemValuesAlways);
     const buildings = [...world.buildingsInRect(v.x0, v.y0, v.x1, v.y1)];
@@ -175,6 +198,20 @@ export class Renderer {
     drawBuildings(ctx, camera, buildings, state, this.reducedMotion);
     if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime);
     drawItems(ctx, camera, belts, this.itemValuesAlways);
+    drawTunnelShade(ctx, camera, ends);
+    drawObstacles(ctx, camera, obstacles);
+    const seen = this.seenThrough(world, ghost);
+    if (seen.size > 0 && under.length > 0) {
+      drawTunnelXray(
+        ctx,
+        camera,
+        under.filter((b) => seen.has(world.obstacleAt(b.x, b.y)?.id ?? -1)),
+        phase,
+        this.inputsOf,
+        this.links,
+        this.itemValuesAlways,
+      );
+    }
     if (camera.zoom >= LOD.depositText) {
       const lanes: Belt[] = [];
       for (const b of bridges) {
@@ -202,6 +239,18 @@ export class Renderer {
     if (this.waveStart !== null && !this.reducedMotion)
       drawWave(ctx, camera, nowMs - this.waveStart);
     this.marks?.draw(camera);
+  }
+
+  /** Objects to see through: the hovered one, and those a tunnel being drawn goes under. */
+  private seenThrough(world: World, ghost: Ghost): ReadonlySet<number> {
+    const tunnelling = ghost.belts.filter((b) => b.status === 'tunnel');
+    if (tunnelling.length === 0) return this.xray;
+    const ids = new Set(this.xray);
+    for (const b of tunnelling) {
+      const o = world.obstacleAt(b.x, b.y);
+      if (o) ids.add(o.id);
+    }
+    return ids;
   }
 
   /** Keep the belt cache in sync with the world being drawn. */

@@ -15,7 +15,7 @@ import { freePair } from '../sim/teleporter';
 import { feedBeacon, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
 import { FEATURES, PLACEABLE_TYPES, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
-import { type Dir, normalizeRot, rotateDir } from '../core/grid';
+import { CHUNK_SIZE, type Dir, normalizeRot, rotateDir } from '../core/grid';
 import type { Camera } from '../render/camera';
 import type { Effects } from '../render/layers/effects';
 import { dirMask, type FreeBuildingType } from '../sim/entities';
@@ -94,6 +94,18 @@ export interface DebugApi {
   getState: () => DebugSnapshot;
   findDeposit: (value: number) => Deposit | null;
   depositAt: (x: number, y: number) => Deposit | null;
+  /**
+   * Objects of the board (docs/obstacles) whose chunk is within `radius` chunks of the hub,
+   * nearest first: kind, centre, turn and blocked tiles.
+   */
+  obstacles: (radius?: number) => {
+    id: number;
+    kind: string;
+    x: number;
+    y: number;
+    angle: number;
+    cells: { x: number; y: number }[];
+  }[];
   /**
    * Place a building. `belt`: one belt at (x, y) facing `rot` (0 = East, clockwise, like the
    * belt tool). `extractor`: snaps to the deposit covering (x, y). Operators: (x, y) is the
@@ -260,6 +272,20 @@ export function installDebugApi(ctx: DebugContext): void {
     },
     findDeposit: (value) => world.deposits.findNearest(value),
     depositAt: (x, y) => world.deposits.depositAt(x, y),
+    obstacles: (radius = 3) => {
+      const r = radius * CHUNK_SIZE;
+      return world
+        .obstaclesInRect(-r, -r, r - 1, r - 1)
+        .map((o) => ({
+          id: o.id,
+          kind: o.kind,
+          x: o.x,
+          y: o.y,
+          angle: o.angle,
+          cells: o.cells.map((c) => ({ x: c.x, y: c.y })),
+        }))
+        .sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+    },
     place: (type, x, y, rot = 0, edition) =>
       history.run(() => {
         if (type === 'belt') {

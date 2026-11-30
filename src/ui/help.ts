@@ -1,4 +1,5 @@
 import { START_MAX_EXTRACTION, TRACKS } from '../config/balance';
+import { TUNNEL } from '../config/obstacles';
 import type { Edition, SpecialEdition } from '../config/cards';
 import type { MessageKey } from '../i18n';
 import { type CardArt, cardArt } from '../render/cardArt';
@@ -94,6 +95,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     demo: 'bridge',
     icon: '≡',
     when: (s) => isBuildingUnlocked(s, 'bridge'),
+  },
+  {
+    id: 'tunnel',
+    title: 'tool.tunnel',
+    text: 'help.tunnel',
+    demo: 'tunnel',
+    icon: '⌒',
+    params: () => ({ n: TUNNEL.maxLength }),
+    when: (s) => isBuildingUnlocked(s, 'tunnel'),
   },
   {
     id: 'multiplier',

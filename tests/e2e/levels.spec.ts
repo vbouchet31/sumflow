@@ -35,8 +35,8 @@ test('the paliers of a level: marks on the HUD bar, the next one, the Levels pan
   page,
 }) => {
   await page.goto(gameUrl('', 'none'));
-  await page.evaluate(() => window.__sumflow?.setLevel(16));
-  // Level 16: 3 000 items, paliers at 750, 1 500 and 2 250.
+  await page.evaluate(() => window.__sumflow?.setLevel(17));
+  // Level 17: 3 000 items, paliers at 750, 1 500 and 2 250.
   const ticks = page.locator('.hud-bar .hud-tick');
   await expect(ticks).toHaveCount(3);
   await expect(page.locator('.hud-palier')).toHaveText(/750 \(1 \/ 3\)/);

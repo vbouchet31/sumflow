@@ -1,0 +1,1501 @@
+<title>Tunnels sous les objets</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet" />
+<style>
+  /* Layout: the board of the game, one card per question to settle, scenes drawn in chalk. */
+  :root {
+    --bg: #26332b;
+    --card: #2c3b32;
+    --line: rgba(242, 239, 230, 0.16);
+    --text: #f2efe6;
+    --muted: #c9cfc2;
+    --red: #f29b8f;
+    --yellow: #f3e08a;
+    --green: #9fd39a;
+    --font: 'Patrick Hand', 'Comic Sans MS', 'Chalkboard SE', cursive;
+    color-scheme: dark;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 18px;
+    line-height: 1.35;
+    padding-block: 24px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 34px;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 26px;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: 21px;
+    font-weight: 400;
+    margin: 0;
+  }
+  p,
+  li {
+    color: var(--muted);
+  }
+  p {
+    margin: 0 0 10px;
+    max-width: 780px;
+  }
+  ul {
+    margin: 6px 0 10px;
+    padding-left: 22px;
+  }
+  li {
+    margin: 3px 0;
+  }
+  b {
+    color: var(--text);
+    font-weight: 400;
+    text-decoration: underline;
+    text-decoration-color: rgba(243, 224, 138, 0.6);
+    text-underline-offset: 3px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .rule {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.12);
+  }
+  .rule h3 {
+    font-size: 19px;
+    margin-bottom: 2px;
+    color: var(--yellow);
+  }
+  .rule p {
+    font-size: 16px;
+    margin: 0;
+  }
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin-top: 10px;
+  }
+  .opt {
+    background: rgba(0, 0, 0, 0.12);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .opt.pick {
+    border-color: rgba(243, 224, 138, 0.55);
+  }
+  .opt h3 .letter {
+    color: var(--yellow);
+    margin-right: 4px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 14px;
+    border: 1px solid rgba(243, 224, 138, 0.55);
+    color: var(--yellow);
+    border-radius: 999px;
+    padding: 0 8px;
+    margin-left: 6px;
+    vertical-align: 2px;
+  }
+  .opt p,
+  .opt li {
+    font-size: 16px;
+    margin: 0;
+  }
+  .opt ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .plus::marker {
+    content: '+  ';
+    color: var(--green);
+  }
+  .minus::marker {
+    content: '−  ';
+    color: var(--red);
+  }
+  svg.scene {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    touch-action: manipulation;
+  }
+  .wide {
+    overflow-x: auto;
+  }
+  .wide svg.scene {
+    min-width: 560px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 8px 0 12px;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  legend {
+    float: left;
+    margin-right: 6px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .seg input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .seg span {
+    display: inline-block;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: 16px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .seg input:checked + span {
+    border-color: var(--yellow);
+    color: var(--text);
+    background: rgba(243, 224, 138, 0.12);
+  }
+  .seg input:focus-visible + span,
+  .check input:focus-visible {
+    outline: 2px solid var(--yellow);
+    outline-offset: 2px;
+  }
+  .check {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .check input {
+    accent-color: #f3e08a;
+    width: 18px;
+    height: 18px;
+  }
+  .hint {
+    font-size: 15px;
+    color: var(--muted);
+    margin: 6px 0 0;
+  }
+  figure {
+    margin: 0;
+  }
+  figcaption {
+    font-size: 16px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  figcaption .ok {
+    color: var(--green);
+  }
+  figcaption .ko {
+    color: var(--red);
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  tr.new td {
+    color: var(--yellow);
+  }
+  .meter {
+    display: inline-block;
+    height: 10px;
+    border-radius: 5px;
+    background: var(--green);
+    opacity: 0.8;
+    vertical-align: 1px;
+    margin-right: 8px;
+  }
+  .decide {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .decide .opt p {
+    font-size: 17px;
+  }
+  .decide .q {
+    color: var(--yellow);
+    font-size: 15px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .anim-note::after {
+      content: ' (animation coupée : mouvement réduit)';
+    }
+  }
+</style>
+<main>
+  <h1>Tunnels sous les objets</h1>
+  <p>
+    Le pont fait passer un tapis <b>au-dessus</b> d'un autre tapis. Le tunnel fait passer un tapis
+    <b>sous</b> un objet posé sur le tableau (craie, règle, brosse, équerre, rapporteur). Il ne
+    passe pas sous les bâtiments. Trois questions tranchées (voir §5) : la tête des bouches, ce
+    qu'on voit sous l'objet, et le niveau qui le débloque.
+  </p>
+
+  <div class="rules">
+    <div class="rule">
+      <h3>Entrée et sortie</h3>
+      <p>Une case chacune, alignées. Un seul sens, une seule voie, comme un tapis.</p>
+    </div>
+    <div class="rule">
+      <h3>4 cases au plus</h3>
+      <p>
+        Sous l'objet, entre les deux bouches. Assez pour la craie, la règle, la brosse, et l'équerre
+        ou le rapporteur par leur côté étroit.
+      </p>
+    </div>
+    <div class="rule">
+      <h3>Vitesse des tapis</h3>
+      <p>Sous terre, les nombres avancent comme sur un tapis, améliorations comprises.</p>
+    </div>
+    <div class="rule">
+      <h3>Pour de bon</h3>
+      <p>Débloqué par un objectif du Hub (fil rouge), jamais par une carte. Comme le pont.</p>
+    </div>
+  </div>
+
+  <!-- 1. Les bouches -->
+  <section class="card">
+    <h2>1. Les bouches : trois styles</h2>
+    <p>
+      Même scène pour les trois : un tapis de 3 passe sous une craie. La bouche est dessinée à la
+      craie blanche avec un fond sombre, pour trancher sur le bois jaune des objets et sur les
+      couleurs des nombres. <span class="anim-note"></span>
+    </p>
+    <div class="trio">
+      <div class="opt">
+        <h3><span class="letter">A.</span> Arche</h3>
+        <svg
+          class="scene"
+          id="m-arch"
+          viewBox="0 0 405 135"
+          role="img"
+          aria-label="Tapis qui passe sous une craie par deux arches"
+        ></svg>
+        <p>
+          Une voûte en demi-cercle, quelques pierres tracées sur l'arc. Les nombres rapetissent en
+          entrant dans le noir.
+        </p>
+        <ul>
+          <li class="plus">Se lit tout de suite comme « tunnel », même dézoomé.</li>
+          <li class="plus">Le sens se voit : la voûte s'ouvre vers l'objet.</li>
+          <li class="minus">Entrée et sortie ont la même tête : le sens vient des nombres.</li>
+        </ul>
+      </div>
+      <div class="opt pick">
+        <h3><span class="letter">B.</span> Rampe <span class="tag">retenu</span></h3>
+        <svg
+          class="scene"
+          id="m-ramp"
+          viewBox="0 0 405 135"
+          role="img"
+          aria-label="Tapis qui descend en pente sous une craie"
+        ></svg>
+        <p>Les rails se resserrent et des marches hachurées s'assombrissent : le tapis descend.</p>
+        <ul>
+          <li class="plus">Prolonge le tapis, très discret.</li>
+          <li class="plus">Proche du style du pont (planches et poutres).</li>
+          <li class="minus">Moins lisible dézoomé : ressemble à un bout de tapis abîmé.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3><span class="letter">C.</span> Trou</h3>
+        <svg
+          class="scene"
+          id="m-hole"
+          viewBox="0 0 405 135"
+          role="img"
+          aria-label="Tapis qui plonge dans un trou rond avant une craie"
+        ></svg>
+        <p>
+          Un trou rond, bord à la craie, une flèche qui entre ou qui sort. Les nombres tombent
+          dedans et ressortent de l'autre trou.
+        </p>
+        <ul>
+          <li class="plus">Entrée et sortie se distinguent par la flèche.</li>
+          <li class="plus">Rond : se marie avec le téléporteur.</li>
+          <li class="minus">Risque de confusion avec le téléporteur, justement.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sous l'objet -->
+  <section class="card">
+    <h2>2. Sous l'objet : qu'est-ce qu'on voit ?</h2>
+    <p>
+      Un tapis de 2 passe sous la brosse. Trois façons de le montrer (ou pas). Le pont, lui, cache
+      déjà le tapis du dessous sous son tablier.
+    </p>
+    <div class="trio">
+      <div class="opt">
+        <h3><span class="letter">1.</span> Rien</h3>
+        <svg
+          class="scene"
+          id="u-none"
+          viewBox="0 0 324 180"
+          role="img"
+          aria-label="Tunnel invisible sous la brosse"
+        ></svg>
+        <ul>
+          <li class="plus">L'objet reste posé, intact : le style décidé pour les obstacles.</li>
+          <li class="minus">On ne sait pas si le tunnel est plein ou bouché.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3><span class="letter">2.</span> Ombre</h3>
+        <svg
+          class="scene"
+          id="u-shade"
+          viewBox="0 0 324 180"
+          role="img"
+          aria-label="Ombre du tunnel et silhouettes des nombres sur la brosse"
+        ></svg>
+        <ul>
+          <li class="plus">On devine le passage et des silhouettes qui avancent.</li>
+          <li class="minus">Salit un peu l'objet ; pas de nombres lisibles.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3><span class="letter">3.</span> Rayons X</h3>
+        <svg
+          class="scene"
+          id="u-xray"
+          viewBox="0 0 324 180"
+          role="img"
+          aria-label="Bande transparente sur la brosse qui montre les nombres dessous"
+        ></svg>
+        <ul>
+          <li class="plus">Tout se voit : nombres, sens, bouchon.</li>
+          <li class="minus">Casse l'illusion de l'objet posé, chargé si on en a beaucoup.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 18px">Retenu : rien au repos, rayons X à la demande</h3>
+    <p>
+      Les rayons X s'allument au survol de l'objet ou d'une bouche, quand le tunnel est sélectionné,
+      et tant que l'outil tunnel est en main. Essayez toutes les combinaisons ci-dessous (survolez
+      ou touchez la scène en mode « Au survol »).
+    </p>
+    <div class="controls">
+      <fieldset class="seg" id="c-mouth">
+        <legend>Bouche</legend>
+        <label
+          ><input type="radio" name="mouth" id="r-arch" value="arch" /><span>A. Arche</span></label
+        >
+        <label
+          ><input type="radio" name="mouth" id="r-ramp" value="ramp" checked /><span
+            >B. Rampe</span
+          ></label
+        >
+        <label
+          ><input type="radio" name="mouth" id="r-hole" value="hole" /><span>C. Trou</span></label
+        >
+      </fieldset>
+      <fieldset class="seg" id="c-under">
+        <legend>Sous l'objet</legend>
+        <label><input type="radio" name="under" id="r-none" value="none" /><span>Rien</span></label>
+        <label
+          ><input type="radio" name="under" id="r-shade" value="shade" /><span>Ombre</span></label
+        >
+        <label
+          ><input type="radio" name="under" id="r-xray" value="xray" /><span>Rayons X</span></label
+        >
+        <label
+          ><input type="radio" name="under" id="r-hover" value="hover" checked /><span
+            >Au survol</span
+          ></label
+        >
+      </fieldset>
+      <label class="check"><input type="checkbox" id="c-foot" />Cases bloquées</label>
+    </div>
+    <div class="wide">
+      <svg
+        class="scene"
+        id="big"
+        viewBox="0 0 800 400"
+        role="img"
+        aria-label="Petite usine : un tapis passe sous la brosse, un autre sous la règle"
+      ></svg>
+    </div>
+    <p class="hint" id="big-hint"></p>
+  </section>
+
+  <!-- 3. Pose -->
+  <section class="card">
+    <h2>3. La pose : comme le pont</h2>
+    <p>
+      On tire un tapis à travers l'objet. Si la traversée fait 4 cases ou moins, l'entrée et la
+      sortie se posent toutes seules sur la dernière case libre avant l'objet et la première après.
+      Fantôme en lilas pour le tunnel (le pont est en bleu), en rouge si c'est impossible. L'outil
+      reste aussi dans la barre, à côté du pont.
+    </p>
+    <div class="trio">
+      <figure>
+        <svg
+          class="scene"
+          id="p-ok"
+          viewBox="0 0 360 216"
+          role="img"
+          aria-label="Fantôme d'un tapis qui traverse la règle avec un tunnel"
+        ></svg>
+        <figcaption id="p-ok-cap"></figcaption>
+      </figure>
+      <figure>
+        <svg
+          class="scene"
+          id="p-long"
+          viewBox="0 0 360 216"
+          role="img"
+          aria-label="Fantôme rouge : traversée trop longue sous l'équerre"
+        ></svg>
+        <figcaption id="p-long-cap"></figcaption>
+      </figure>
+      <figure>
+        <svg
+          class="scene"
+          id="p-bld"
+          viewBox="0 0 360 216"
+          role="img"
+          aria-label="Fantôme rouge : un bâtiment sur le chemin"
+        ></svg>
+        <figcaption>
+          <span class="ko">Pas sous un bâtiment.</span> Le tunnel ne passe que sous les objets du
+          tableau.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 4. Déblocage -->
+  <section class="card">
+    <h2>4. Quand le débloquer</h2>
+    <p>
+      <b>Retenu : un nouveau niveau entre le 8 et le 9</b>, vers 15 minutes de jeu. Le joueur a déjà
+      contourné un objet ou deux et comprend tout de suite à quoi sert le tunnel. Même logique que
+      le pont, donné au niveau 4 quand les premiers tapis se croisent.
+    </p>
+    <ul>
+      <li>
+        <b>Avant le niveau 5</b>, les lignes restent à moins de 25 cases du Hub et aucun objet n'est
+        posé à moins de 12 cases : on n'en croise presque jamais.
+      </li>
+      <li>
+        <b>Du niveau 5 au 9</b>, les gisements de 4 à 9 sont entre 38 et 100 cases, le
+        multiplicateur arrive au 7 : les lignes s'allongent et le premier objet gênant arrive.
+      </li>
+      <li>
+        <b>Pas le même niveau qu'une autre nouveauté</b> : le 7 donne le multiplicateur, le 10 les
+        priorités.
+      </li>
+    </ul>
+    <div class="wide">
+      <table>
+        <thead>
+          <tr>
+            <th>Niveau</th>
+            <th>Cible</th>
+            <th>Récompense</th>
+            <th>Objets croisés (ordre de grandeur)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>4</td>
+            <td>5</td>
+            <td>Pont</td>
+            <td><span class="meter" style="width: 16px"></span>0,2</td>
+          </tr>
+          <tr>
+            <td>7</td>
+            <td>27</td>
+            <td>Multiplicateur</td>
+            <td><span class="meter" style="width: 40px"></span>0,5</td>
+          </tr>
+          <tr>
+            <td>8</td>
+            <td>36</td>
+            <td>Valeur 5</td>
+            <td><span class="meter" style="width: 56px"></span>0,7</td>
+          </tr>
+          <tr class="new">
+            <td>9 (nouveau)</td>
+            <td>≈ 41</td>
+            <td>Tunnel</td>
+            <td><span class="meter" style="width: 80px"></span>1</td>
+          </tr>
+          <tr>
+            <td>10 (l'actuel 9)</td>
+            <td>47</td>
+            <td>Valeur 6</td>
+            <td><span class="meter" style="width: 88px"></span>1,1</td>
+          </tr>
+          <tr>
+            <td>14 (l'actuel 13)</td>
+            <td>248</td>
+            <td>Soustracteur</td>
+            <td><span class="meter" style="width: 160px"></span>2 et plus</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">
+      Estimation à la main, à vérifier en partie : un objet pour deux blocs de 32 × 32 cases, une
+      largeur traversée de 3 cases en moyenne, soit environ 0,0015 objet croisé par case de tapis
+      posée au-delà de 12 cases du Hub. Les obstacles ne sont pas encore dans le simulateur.
+    </p>
+
+    <div class="trio">
+      <div class="opt pick">
+        <h3><span class="letter">A.</span> Un niveau à lui <span class="tag">retenu</span></h3>
+        <p>Inséré entre le 8 (cible 36) et le 9 (cible 47) : cible ≈ 41, quantité ≈ 375.</p>
+        <ul>
+          <li class="plus">Son propre moment, sa fiche, comme le pont.</li>
+          <li class="minus">Un niveau de plus (≈ 2 min) ; les niveaux suivants glissent de 1.</li>
+          <li class="minus">
+            Recaler les paliers (dès 12 et 16) et le facteur × 0,75 (dès 16), relancer
+            <code>npm run sim</code>.
+          </li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3><span class="letter">B.</span> Avec la Valeur 6 au niveau 9</h3>
+        <p>Le niveau 9 donne deux récompenses d'un coup.</p>
+        <ul>
+          <li class="plus">Aucun niveau ne bouge, rien à rééquilibrer.</li>
+          <li class="minus">
+            Une récompense devient une liste (code, sauvegarde, écran de fin de niveau).
+          </li>
+          <li class="minus">Le tunnel passe un peu inaperçu à côté de la valeur.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. À trancher -->
+  <section class="card">
+    <h2>5. Décidé</h2>
+    <div class="decide">
+      <div class="opt pick">
+        <span class="q">Bouches</span>
+        <p>B. Rampe</p>
+      </div>
+      <div class="opt pick">
+        <span class="q">Sous l'objet</span>
+        <p>Rien au repos, rayons X au survol (et tunnel sélectionné, outil en main)</p>
+      </div>
+      <div class="opt pick">
+        <span class="q">Déblocage</span>
+        <p>
+          Un niveau à lui, entre l'actuel 8 (cible 36) et l'actuel 9 (cible 47) : cible ≈ 41. Les
+          niveaux suivants glissent de 1.
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+  /* Unit: 100 per tile. Each object is a <symbol> with viewBox 0 0 (w*100) (h*100). */
+  const NS = 'http://www.w3.org/2000/svg';
+  const U = 100;
+
+  /** Stable pseudo-random generator (no Math.random: same drawing on every load). */
+  function rng(seed) {
+    let t = seed >>> 0;
+    return () => {
+      t = (t + 0x6d2b79f5) >>> 0;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const INK = '#3d2c06';
+  const WOOD_EDGE = '#7f5228';
+  function ticksLine(x0, y0, dir, count, step, inward) {
+    // Graduations along a straight edge: dir = unit vector of the edge, inward = normal.
+    let s = '';
+    for (let i = 0; i <= count; i++) {
+      const l = i % 10 === 0 ? 22 : i % 5 === 0 ? 15 : 9;
+      const x = x0 + dir[0] * i * step;
+      const y = y0 + dir[1] * i * step;
+      s += `M${x.toFixed(1)},${y.toFixed(1)}l${(inward[0] * l).toFixed(1)},${(inward[1] * l).toFixed(1)}`;
+    }
+    return `<path d="${s}" stroke="${INK}" stroke-width="2.2" opacity=".75" fill="none"/>`;
+  }
+
+  function dust(seed, cx, cy, rx, ry, n, color = '#f2efe6') {
+    const r = rng(seed);
+    let s = '';
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(r());
+      s += `<circle cx="${(cx + Math.cos(a) * rx * d).toFixed(1)}" cy="${(cy + Math.sin(a) * ry * d).toFixed(1)}" r="${(1.5 + r() * 3).toFixed(1)}" fill="${color}" opacity="${(0.15 + r() * 0.35).toFixed(2)}"/>`;
+    }
+    return s;
+  }
+
+  /** An irregular flake of paint gone, centred on (x, y), in symbol units. */
+  function flake(r, x, y, size) {
+    const n = 6 + Math.floor(r() * 3);
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + r() * 0.5;
+      const k = size * (0.45 + r() * 0.6);
+      d += `${i ? 'L' : 'M'}${(x + Math.cos(a) * k).toFixed(1)},${(y + Math.sin(a) * k * 0.8).toFixed(1)}`;
+    }
+    return (
+      `<path d="${d}Z" fill="#c69a64" stroke="#f6dc84" stroke-width="1.6" stroke-opacity=".8"/>` +
+      `<path d="${d}Z" fill="#9c6b3b" opacity=".45" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.55) translate(${(-x).toFixed(1)} ${(-y).toFixed(1)})"/>`
+    );
+  }
+
+  /**
+   * Wood painted yellow: the paint, the grain showing through, brush streaks, chipped
+   * flakes (mostly on edges and corners, drawn from the object's own seed) and the worn
+   * wooden edge.
+   */
+  function paintedWood(id, o, d, seed, flakes) {
+    const r = rng(seed);
+    const W = o.w * U;
+    const H = o.h * U;
+    let inner = '';
+    // Grain along the long side, faint under the paint.
+    const along = W >= H;
+    for (let i = 0; i < (along ? H : W) / 14; i++) {
+      const k = i * 14 + r() * 8;
+      const w1 = r() * 10 - 5;
+      const w2 = r() * 10 - 5;
+      inner += along
+        ? `<path d="M0,${k.toFixed(1)} C${W * 0.3},${(k + w1).toFixed(1)} ${W * 0.7},${(k + w2).toFixed(1)} ${W},${(k + r() * 4).toFixed(1)}" stroke="#8a6020" stroke-width="1.6" opacity=".14" fill="none"/>`
+        : `<path d="M${k.toFixed(1)},0 C${(k + w1).toFixed(1)},${H * 0.3} ${(k + w2).toFixed(1)},${H * 0.7} ${(k + r() * 4).toFixed(1)},${H}" stroke="#8a6020" stroke-width="1.6" opacity=".14" fill="none"/>`;
+    }
+    // Brush streaks.
+    for (let i = 0; i < 6; i++) {
+      const k = r() * (along ? H : W);
+      inner += along
+        ? `<path d="M${(r() * W * 0.3).toFixed(1)},${k.toFixed(1)} H${(W * (0.6 + r() * 0.4)).toFixed(1)}" stroke="#fff6cf" stroke-width="${(2 + r() * 3).toFixed(1)}" opacity=".16" stroke-linecap="round"/>`
+        : `<path d="M${k.toFixed(1)},${(r() * H * 0.3).toFixed(1)} V${(H * (0.6 + r() * 0.4)).toFixed(1)}" stroke="#fff6cf" stroke-width="${(2 + r() * 3).toFixed(1)}" opacity=".16" stroke-linecap="round"/>`;
+    }
+    // Flakes: points inside the shape and close to its edge (or in a corner).
+    let placed = 0;
+    for (let tries = 0; placed < flakes && tries < 4000; tries++) {
+      const x = r() * o.w;
+      const y = r() * o.h;
+      if (!o.inside(x, y)) continue;
+      const e = 0.09;
+      const edge =
+        !o.inside(x + e, y) || !o.inside(x - e, y) || !o.inside(x, y + e) || !o.inside(x, y - e);
+      if (!edge && r() > 0.12) continue;
+      inner += flake(r, x * U, y * U, edge ? 8 + r() * 12 : 4 + r() * 5);
+      placed++;
+    }
+    return (
+      `<clipPath id="clip-${id}"><path d="${d}" clip-rule="evenodd"/></clipPath>` +
+      `<path d="${d}" fill="url(#paint)" fill-rule="evenodd"/>` +
+      `<g clip-path="url(#clip-${id})">${inner}</g>` +
+      `<path d="${d}" fill="none" stroke="${WOOD_EDGE}" stroke-width="4" stroke-linejoin="round"/>`
+    );
+  }
+
+  const OBJECTS = {
+    ruler: {
+      name: 'Règle',
+      w: 8,
+      h: 1,
+      angle: -5,
+      note: 'Fine et longue : le détour le plus fréquent. Un tunnel de 1 case la franchit.',
+      inside: (x, y) => x > 0.03 && x < 7.97 && y > 0.1 && y < 0.9,
+      draw() {
+        const d = 'M11,10 H789 Q797,10 797,18 V82 Q797,90 789,90 H11 Q3,90 3,82 V18 Q3,10 11,10 Z';
+        let s = paintedWood('ruler', this, d, 101, 12);
+        s += ticksLine(20, 88, [1, 0], 76, 10, [0, -1]);
+        s += ticksLine(20, 12, [1, 0], 76, 10, [0, 1]);
+        for (let i = 0; i <= 7; i++)
+          s += `<text x="${20 + i * 100}" y="58" font-size="20" fill="${INK}" text-anchor="middle" opacity=".8">${i}</text>`;
+        return s;
+      },
+    },
+    square: {
+      name: 'Équerre',
+      w: 6,
+      h: 5,
+      angle: 97,
+      note: 'Trou en triangle. Ici un quart de tour et 7° de plus.',
+      inside: (x, y) => x / 6 + y / 5 < 1 && x > 0.04 && y > 0.04,
+      draw() {
+        const d = 'M4,4 H596 L4,496 Z M74,74 L74,347 L402,74 Z';
+        let s = paintedWood('square', this, d, 202, 16);
+        s += ticksLine(24, 6, [1, 0], 50, 10, [0, 1]);
+        s += ticksLine(6, 24, [0, 1], 40, 10, [1, 0]);
+        for (let i = 1; i <= 4; i++)
+          s += `<text x="${24 + i * 100}" y="52" font-size="20" fill="${INK}" text-anchor="middle" opacity=".8">${i}</text>`;
+        for (let i = 1; i <= 3; i++)
+          s += `<text x="46" y="${24 + i * 100 + 6}" font-size="20" fill="${INK}" text-anchor="middle" opacity=".8">${i}</text>`;
+        return s;
+      },
+    },
+    protractor: {
+      name: 'Rapporteur',
+      w: 5,
+      h: 3,
+      angle: -10,
+      note: 'Demi-disque posé à plat, légèrement de biais.',
+      inside: (x, y) => Math.hypot(x - 2.5, y - 2.96) < 2.46 && y < 2.96,
+      draw() {
+        const d = 'M4,296 A246,246 0 0 1 496,296 Z M125,240 A125,125 0 0 1 375,240 Z';
+        let s = paintedWood('protractor', this, d, 303, 14);
+        let t = '';
+        for (let a = 0; a <= 180; a += 5) {
+          const rad = Math.PI - (a * Math.PI) / 180;
+          const l = a % 30 === 0 ? 26 : a % 10 === 0 ? 17 : 10;
+          const c = Math.cos(rad);
+          const sn = Math.sin(rad);
+          t += `M${(250 + c * 242).toFixed(1)},${(296 - sn * 242).toFixed(1)}L${(250 + c * (242 - l)).toFixed(1)},${(296 - sn * (242 - l)).toFixed(1)}`;
+        }
+        s += `<path d="${t}" stroke="${INK}" stroke-width="2.2" opacity=".75"/>`;
+        for (let a = 30; a <= 150; a += 30) {
+          const rad = Math.PI - (a * Math.PI) / 180;
+          const x = 250 + Math.cos(rad) * 202;
+          const y = 296 - Math.sin(rad) * 202 + 6;
+          s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="19" fill="${INK}" text-anchor="middle" opacity=".8" transform="rotate(${90 - a} ${x.toFixed(1)} ${(y - 6).toFixed(1)})">${a}</text>`;
+        }
+        s += `<rect x="215" y="252" width="70" height="24" rx="6" fill="none" stroke="${INK}" stroke-width="2" opacity=".55"/>`;
+        s += `<path d="M250,282 V294" stroke="${INK}" stroke-width="2.5"/>`;
+        return s;
+      },
+    },
+    eraser: {
+      name: 'Brosse',
+      w: 4,
+      h: 2,
+      angle: 78,
+      note: 'Bois dessus, feutre blanchi de craie dessous. Toujours suivie de sa trace (ci-contre).',
+      inside: (x, y) => x > 0.08 && x < 3.92 && y > 0.05 && y < 1.92,
+      draw() {
+        let s = `<rect x="10" y="26" width="380" height="166" rx="16" fill="#d8d4c8"/>`;
+        s += `<rect x="10" y="150" width="380" height="42" rx="12" fill="#bdb8aa"/>`;
+        s += dust(7, 200, 176, 180, 14, 40, '#ffffff');
+        s += `<rect x="20" y="6" width="360" height="160" rx="30" fill="url(#wood)" stroke="#6e4422" stroke-width="3"/>`;
+        const r = rng(11);
+        for (let i = 0; i < 7; i++) {
+          const y = 26 + i * 20 + r() * 6;
+          s += `<path d="M40,${y.toFixed(1)} C140,${(y - 6 + r() * 12).toFixed(1)} 260,${(y - 6 + r() * 12).toFixed(1)} 360,${(y + r() * 4).toFixed(1)}" stroke="#4a2a10" stroke-width="2" fill="none" opacity=".22"/>`;
+        }
+        s += `<rect x="70" y="66" width="260" height="34" rx="17" fill="#3a2210" opacity=".35"/>`;
+        s += `<rect x="78" y="70" width="244" height="8" rx="4" fill="#fff" opacity=".18"/>`;
+        return s;
+      },
+    },
+    chalk: {
+      name: 'Craie',
+      w: 2,
+      h: 1,
+      angle: -18,
+      note: 'La plus fréquente. Blanche ou de couleur, parfois cassée en bout de 1 case.',
+      inside: (x, y) => x > 0.08 && x < 1.92 && y > 0.25 && y < 0.75,
+      draw: () => chalkStick('#f4f1e8', 3),
+    },
+    stub: {
+      name: 'Bout de craie',
+      w: 1,
+      h: 1,
+      angle: 35,
+      note: 'Le plus petit obstacle : une seule case, même de travers.',
+      inside: (x, y) => x > 0.15 && x < 0.85 && y > 0.32 && y < 0.68,
+      draw() {
+        let s = dust(5, 50, 50, 46, 40, 16);
+        s += `<path d="M22,36 H68 L74,44 L66,50 L76,58 L68,66 H22 A15,15 0 0 1 22,36 Z" fill="url(#chalk-yellow)" stroke="#bba94f" stroke-width="2"/>`;
+        s += `<path d="M24,41 H62" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/>`;
+        return s;
+      },
+    },
+  };
+
+  function chalkStick(color, seed) {
+    const grad =
+      color === '#f4f1e8' ? 'chalk-white' : color === '#f29bb8' ? 'chalk-pink' : 'chalk-yellow';
+    let s = dust(seed, 30, 50, 30, 38, 22);
+    s += `<path d="M30,26 H174 A24,24 0 0 1 174,74 H30 Q12,66 12,50 Q12,34 30,26 Z" fill="url(#${grad})" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`;
+    s += `<path d="M32,34 H168" stroke="#fff" stroke-width="5" opacity=".45" stroke-linecap="round"/>`;
+    s += `<ellipse cx="176" cy="50" rx="9" ry="23" fill="rgba(0,0,0,.08)"/>`;
+    return s;
+  }
+
+  /**
+   * Blocked cells of an object centred on (cx, cy) (tiles) and turned by `angle` degrees
+   * (clockwise, like SVG): every cell covered by more than 2 % of its area (12 × 12
+   * samples per cell).
+   */
+  function footprint(o, cx, cy, angle) {
+    const a = (angle * Math.PI) / 180;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const hw = o.w / 2;
+    const hh = o.h / 2;
+    const ex = Math.abs(hw * cos) + Math.abs(hh * sin);
+    const ey = Math.abs(hw * sin) + Math.abs(hh * cos);
+    const cells = [];
+    for (let ty = Math.floor(cy - ey); ty < Math.ceil(cy + ey); ty++)
+      for (let tx = Math.floor(cx - ex); tx < Math.ceil(cx + ex); tx++) {
+        let hit = 0;
+        for (let i = 0; i < 12; i++)
+          for (let j = 0; j < 12; j++) {
+            const dx = tx + (i + 0.5) / 12 - cx;
+            const dy = ty + (j + 0.5) / 12 - cy;
+            const u = dx * cos + dy * sin + hw;
+            const v = -dx * sin + dy * cos + hh;
+            if (u > 0 && u < o.w && v > 0 && v < o.h && o.inside(u, v)) hit++;
+          }
+        if (hit / 144 > 0.02) cells.push([tx, ty]);
+      }
+    return cells;
+  }
+
+  const DEFS = `
+        <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#eccb57"/><stop offset=".55" stop-color="#dfb73f"/><stop offset="1" stop-color="#c9a12e"/>
+        </linearGradient>
+        <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c48d55"/><stop offset="1" stop-color="#9a6436"/>
+        </linearGradient>
+        <linearGradient id="chalk-white" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fbfaf5"/><stop offset="1" stop-color="#d7d3c6"/>
+        </linearGradient>
+        <linearGradient id="chalk-pink" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f8c3d4"/><stop offset="1" stop-color="#d9849f"/>
+        </linearGradient>
+        <linearGradient id="chalk-yellow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f8edb6"/><stop offset="1" stop-color="#d9c56c"/>
+        </linearGradient>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%">
+          <feDropShadow dx="2.5" dy="5" stdDeviation="3.5" flood-color="#000" flood-opacity=".5"/>
+        </filter>
+        <filter id="soft" x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur stdDeviation="1.1"/>
+        </filter>
+        <filter id="softer" x="-10%" y="-30%" width="120%" height="160%">
+          <feGaussianBlur stdDeviation="6"/>
+        </filter>
+        <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="8" height="8" fill="rgba(242,155,143,.12)"/>
+          <path d="M0,0 V8" stroke="#f29b8f" stroke-width="2.4" opacity=".75"/>
+        </pattern>
+        <pattern id="hatch-big" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="14" height="14" fill="rgba(242,155,143,.12)"/>
+          <path d="M0,0 V14" stroke="#f29b8f" stroke-width="3.5" opacity=".75"/>
+        </pattern>`;
+
+  // Every SVG of the page uses these shared defs and symbols.
+  let symbols = '';
+  for (const [id, o] of Object.entries(OBJECTS))
+    symbols += `<symbol id="sym-${id}" viewBox="0 0 ${o.w * U} ${o.h * U}" overflow="visible">${o.draw()}</symbol>`;
+  symbols += `<symbol id="sym-chalk-pink" viewBox="0 0 200 100" overflow="visible">${chalkStick('#f29bb8', 8)}</symbol>`;
+  const defsHolder = document.createElementNS(NS, 'svg');
+  defsHolder.setAttribute('width', '0');
+  defsHolder.setAttribute('height', '0');
+  defsHolder.style.position = 'absolute';
+  defsHolder.innerHTML = `<defs>${DEFS}${symbols}</defs>`;
+  document.body.prepend(defsHolder);
+
+  /**
+   * One object centred on (x, y) px, turned by `angle` degrees, a tile being `px` pixels.
+   * The shadow is cast after the rotation, so it always falls down and to the right.
+   */
+  function place(o, sym, x, y, px, angle) {
+    const w = o.w * px;
+    const h = o.h * px;
+    return `<g filter="url(#shadow)"><g transform="translate(${x} ${y}) rotate(${angle}) translate(${-w / 2} ${-h / 2})"><use href="#${sym}" width="${w}" height="${h}"/></g></g>`;
+  }
+
+  /** Hatched blocked cells, `toPx` turning a tile coordinate into pixels. */
+  function footSvg(cells, toPx, px, hatch = 'hatch') {
+    let s = '';
+    for (const [c, r] of cells) {
+      const p = toPx(c, r);
+      s += `<rect x="${p.x + 1}" y="${p.y + 1}" width="${px - 2}" height="${px - 2}" rx="3" fill="url(#${hatch})" stroke="#f29b8f" stroke-opacity=".7" stroke-width="1.5"/>`;
+    }
+    return s;
+  }
+
+  /**
+
+      /* ================= Tunnels ================= */
+  const BOARD = '#26332b';
+  const RAIL = 'rgba(242,239,230,.38)';
+  const CHALKW = '#f2efe6';
+  const ITEM = ['#8ec5ec', '#f29b8f', '#9fd39a'];
+  const GHOST = {
+    belt: 'rgba(159,211,154,.3)',
+    tunnel: 'rgba(201,166,234,.4)',
+    tunnelLine: '#c9a6ea',
+    blocked: 'rgba(242,155,143,.45)',
+  };
+  const SPEED = 1.4; // tiles per second
+  const SPACING = 1; // tiles between two items
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Extra defs for the tunnels.
+  defsHolder.querySelector('defs').insertAdjacentHTML(
+    'beforeend',
+    `<linearGradient id="tun-dark" x1="0" y1="0" x2="1" y2="0">
+           <stop offset="0" stop-color="#1c2620"/><stop offset="1" stop-color="#070b09"/>
+         </linearGradient>
+         <linearGradient id="tun-ramp" x1="0" y1="0" x2="1" y2="0">
+           <stop offset="0" stop-color="#0b100d" stop-opacity="0"/><stop offset=".55" stop-color="#0b100d" stop-opacity=".55"/><stop offset="1" stop-color="#050806" stop-opacity=".95"/>
+         </linearGradient>
+         <radialGradient id="tun-hole">
+           <stop offset="0" stop-color="#030504"/><stop offset=".7" stop-color="#0d1410"/><stop offset="1" stop-color="#1d2a22"/>
+         </radialGradient>
+         <filter id="blur-band" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="3"/></filter>
+         <filter id="blur-dot" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.6"/></filter>
+         <pattern id="bhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+           <path d="M0,0 V9" stroke="#9fd39a" stroke-width="2" opacity=".35"/>
+         </pattern>`,
+  );
+
+  /** Fade zone of the items at a mouth, as offsets inside the mouth tile (0 = near edge). */
+  const FADE = { arch: [0.2, 0.85], ramp: [0.05, 0.95], hole: [0.12, 0.5] };
+
+  const f1 = (v) => v.toFixed(1);
+
+  function gridPath(W, H, px) {
+    let g = '';
+    for (let x = 0; x <= W; x++) g += `M${x * px},0V${H * px}`;
+    for (let y = 0; y <= H; y++) g += `M0,${y * px}H${W * px}`;
+    return `<path d="${g}" stroke="rgba(242,239,230,.07)" stroke-width="1"/>`;
+  }
+
+  /** Blocked tiles of every object of a scene, as a Set of "c,r". */
+  function blockedSet(objects) {
+    const set = new Set();
+    for (const ob of objects)
+      for (const [c, r] of footprint(OBJECTS[ob.key], ob.cx, ob.cy, ob.angle)) set.add(`${c},${r}`);
+    return set;
+  }
+
+  /** Tiles of a straight line, and its tunnels (one per run of blocked tiles). */
+  function lineTiles(line, blocked) {
+    const tiles = [];
+    for (let i = 0; i < line.n; i++) tiles.push([line.c + line.dx * i, line.r + line.dy * i]);
+    const tunnels = [];
+    let i = 0;
+    while (i < tiles.length) {
+      if (blocked.has(tiles[i].join(','))) {
+        let j = i;
+        while (j + 1 < tiles.length && blocked.has(tiles[j + 1].join(','))) j++;
+        tunnels.push({ in: i - 1, out: j + 1, len: j - i + 1 });
+        i = j + 1;
+      } else i++;
+    }
+    return { tiles, tunnels };
+  }
+
+  /** Pixel position of distance s (tiles) along a line, s = 0 at the start edge. */
+  function at(line, s, px) {
+    return {
+      x: (line.c + 0.5 + line.dx * (s - 0.5)) * px,
+      y: (line.r + 0.5 + line.dy * (s - 0.5)) * px,
+    };
+  }
+
+  /** Belt rails on [s0, s1], straight. */
+  function rails(line, s0, s1, px, stroke = RAIL) {
+    const nx = -line.dy * 0.3 * px;
+    const ny = line.dx * 0.3 * px;
+    const a = at(line, s0, px);
+    const b = at(line, s1, px);
+    return `<path d="M${f1(a.x + nx)},${f1(a.y + ny)}L${f1(b.x + nx)},${f1(b.y + ny)}M${f1(a.x - nx)},${f1(a.y - ny)}L${f1(b.x - nx)},${f1(b.y - ny)}" stroke="${stroke}" stroke-width="${Math.max(1.5, px * 0.055)}" stroke-linecap="round" fill="none"/>`;
+  }
+
+  /**
+   * A tunnel mouth in the tile (c, r), its local +x pointing toward the object, `travel`
+   * = +1 if the items go toward the object (entrance), -1 if they come out of it (exit).
+   */
+  function mouth(style, c, r, dx, dy, travel, px) {
+    const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+    const sw = (w) => (w / 1).toFixed(3);
+    let s = '';
+    if (style === 'arch') {
+      s += `<path d="M-0.5,-0.3H0M-0.5,0.3H0" stroke="${RAIL}" stroke-width="0.055" stroke-linecap="round"/>`;
+      s += `<path d="M0.5,-0.36H0.1A0.36,0.36 0 0 0 0.1,0.36H0.5Z" fill="url(#tun-dark)"/>`;
+      // Stones on the arch.
+      let ticks = '';
+      for (let k = 0; k <= 6; k++) {
+        const a = Math.PI / 2 + (k / 6) * Math.PI;
+        const c1 = Math.cos(a);
+        const s1 = Math.sin(a);
+        ticks += `M${(0.1 + c1 * 0.36).toFixed(3)},${(s1 * 0.36).toFixed(3)}L${(0.1 + c1 * 0.47).toFixed(3)},${(s1 * 0.47).toFixed(3)}`;
+      }
+      s += `<path d="${ticks}" stroke="${CHALKW}" stroke-width="${sw(0.035)}" opacity=".55"/>`;
+      s += `<path d="M0.1,-0.47A0.47,0.47 0 0 0 0.1,0.47" stroke="${CHALKW}" stroke-width="${sw(0.03)}" fill="none" opacity=".5"/>`;
+      s += `<path d="M0.5,-0.36H0.1A0.36,0.36 0 0 0 0.1,0.36H0.5" stroke="${CHALKW}" stroke-width="${sw(0.06)}" fill="none" opacity=".9" stroke-linejoin="round"/>`;
+    } else if (style === 'ramp') {
+      s += `<path d="M-0.5,-0.3L0.5,-0.19L0.5,0.19L-0.5,0.3Z" fill="url(#tun-ramp)"/>`;
+      s += `<path d="M-0.5,-0.3L0.5,-0.19M-0.5,0.3L0.5,0.19" stroke="${RAIL}" stroke-width="0.055" stroke-linecap="round"/>`;
+      [-0.18, 0.04, 0.22, 0.36, 0.46].forEach((x, k) => {
+        const h = 0.3 - ((x + 0.5) / 1) * 0.11;
+        s += `<path d="M${x},${-h}V${h}" stroke="${CHALKW}" stroke-width="0.04" opacity="${(0.55 - k * 0.1).toFixed(2)}"/>`;
+      });
+      // Embankment ticks on both sides.
+      let t = '';
+      for (let k = 0; k < 4; k++) {
+        const x = -0.05 + k * 0.15;
+        t += `M${x},-0.34l0.07,-0.1M${x},0.34l0.07,0.1`;
+      }
+      s += `<path d="${t}" stroke="${CHALKW}" stroke-width="0.03" opacity=".45"/>`;
+    } else {
+      s += `<path d="M-0.5,-0.3H-0.3M-0.5,0.3H-0.3" stroke="${RAIL}" stroke-width="0.055" stroke-linecap="round"/>`;
+      s += `<circle r="0.36" fill="url(#tun-hole)"/>`;
+      s += `<circle r="0.44" fill="none" stroke="${CHALKW}" stroke-width="0.025" stroke-dasharray="0.07 0.06" opacity=".45"/>`;
+      s += `<circle r="0.36" fill="none" stroke="${CHALKW}" stroke-width="0.06" opacity=".9"/>`;
+      // Chevron: pointing in at the entrance, out at the exit (travel along local -x then).
+      const chev = travel > 0 ? 'M-0.27,-0.1L-0.17,0L-0.27,0.1' : 'M-0.17,-0.1L-0.27,0L-0.17,0.1';
+      s += `<path d="${chev}" stroke="${CHALKW}" stroke-width="0.045" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`;
+    }
+    return `<g transform="translate(${(c + 0.5) * px} ${(r + 0.5) * px}) rotate(${ang}) scale(${px})">${s}</g>`;
+  }
+
+  function itemSvg(x, y, v, px, k = 1, op = 1, look = 'item') {
+    const R = 0.3 * px;
+    if (look === 'shadow')
+      return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * 0.95)}" fill="#000" opacity="${(0.38 * op).toFixed(2)}" filter="url(#blur-dot)"/>`;
+    const col = ITEM[v - 1];
+    return (
+      `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k.toFixed(2)})" opacity="${op.toFixed(2)}">` +
+      `<circle r="${f1(R)}" fill="#2a382f" stroke="${col}" stroke-width="${f1(Math.max(1.4, px * 0.05))}"/>` +
+      `<text y="${f1(px * 0.012)}" font-size="${f1(px * 0.38)}" fill="${col}" text-anchor="middle" dominant-baseline="central" font-family="Patrick Hand, sans-serif">${v}</text></g>`
+    );
+  }
+
+  function building(b, px) {
+    const x = b.x * px;
+    const y = b.y * px;
+    const w = b.w * px;
+    const h = b.h * px;
+    return (
+      `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="4" fill="#4f7f4a" opacity=".55"/>` +
+      `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="4" fill="url(#bhatch)"/>` +
+      `<rect x="${x + 3}" y="${y + 3}" width="${w - 6}" height="${h - 6}" rx="4" fill="none" stroke="#9fd39a" stroke-width="2.5"/>` +
+      `<text x="${x + w / 2}" y="${y + h / 2 + px * 0.04}" font-size="${px * 0.95}" fill="#e6f3e2" text-anchor="middle" dominant-baseline="central" font-family="Patrick Hand, sans-serif">+</text>`
+    );
+  }
+
+  const scenes = [];
+
+  /**
+   * An animated scene: straight belts, objects, tunnels found from the objects' blocked
+   * tiles. `under`: none | shade | xray | hover.
+   */
+  function makeScene(id, cfg) {
+    const svg = document.getElementById(id);
+    const { px, W, H } = cfg;
+    const blocked = blockedSet(cfg.objects);
+    const lines = cfg.lines.map((l) => ({ ...l, ...lineTiles(l, blocked) }));
+    const sc = {
+      svg,
+      cfg,
+      px,
+      lines,
+      blocked,
+      mouth: cfg.mouth,
+      under: cfg.under,
+      hovering: false,
+    };
+
+    svg.innerHTML =
+      `<rect width="${W * px}" height="${H * px}" fill="${BOARD}"/>` +
+      gridPath(W, H, px) +
+      `<g class="foot" style="display:none">${footSvg(
+        [...blocked].map((k) => k.split(',').map(Number)),
+        (c, r) => ({ x: c * px, y: r * px }),
+        px,
+      )}</g>` +
+      `<g class="ground"></g><g class="items"></g>` +
+      `<g class="blds">${(cfg.buildings || []).map((b) => building(b, px)).join('')}</g>` +
+      `<g class="objs">${cfg.objects.map((o) => place(OBJECTS[o.key], 'sym-' + o.key, o.cx * px, o.cy * px, px, o.angle)).join('')}</g>` +
+      `<g class="shade"><g class="band"></g><g class="dots"></g></g>` +
+      `<g class="xray"><g class="band"></g><g class="dots"></g></g>`;
+    sc.g = {
+      ground: svg.querySelector('.ground'),
+      items: svg.querySelector('.items'),
+      shadeBand: svg.querySelector('.shade .band'),
+      shadeDots: svg.querySelector('.shade .dots'),
+      xrayBand: svg.querySelector('.xray .band'),
+      xrayDots: svg.querySelector('.xray .dots'),
+      shade: svg.querySelector('.shade'),
+      xray: svg.querySelector('.xray'),
+      foot: svg.querySelector('.foot'),
+    };
+    if (cfg.under === 'hover') bindHover(sc);
+    drawGround(sc);
+    scenes.push(sc);
+    return sc;
+  }
+
+  function bindHover(sc) {
+    const on = () => (sc.hovering = true);
+    const off = () => (sc.hovering = false);
+    sc.svg.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && on());
+    sc.svg.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && off());
+    sc.svg.addEventListener('pointerup', (e) => {
+      if (e.pointerType !== 'mouse') sc.hovering = !sc.hovering;
+    });
+  }
+
+  /** Underground span [a, b] (tiles along the line) of a tunnel, for a mouth style. */
+  function span(t, style) {
+    const [, fb] = FADE[style];
+    return [t.in + fb, t.out + 1 - fb];
+  }
+
+  function drawGround(sc) {
+    const { px } = sc;
+    let g = '';
+    let shade = '';
+    let xray = '';
+    for (const l of sc.lines) {
+      // Rails on every tile but the mouths and the tiles under the objects.
+      const skip = new Set();
+      for (const t of l.tunnels) for (let i = t.in; i <= t.out; i++) skip.add(i);
+      let start = null;
+      for (let i = 0; i <= l.n; i++) {
+        const free = i < l.n && !skip.has(i);
+        if (free && start === null) start = i;
+        if (!free && start !== null) {
+          g += rails(l, start, i, px);
+          start = null;
+        }
+      }
+      for (const t of l.tunnels) {
+        const [a, b] = span(t, sc.mouth);
+        const ti = l.tiles[t.in];
+        const to = l.tiles[t.out];
+        g += mouth(sc.mouth, ti[0], ti[1], l.dx, l.dy, 1, px);
+        g += mouth(sc.mouth, to[0], to[1], -l.dx, -l.dy, -1, px);
+        const p = at(l, a, px);
+        const q = at(l, b, px);
+        const hw = 0.42 * px;
+        const x0 = Math.min(p.x, q.x) - (l.dy ? hw : 0);
+        const y0 = Math.min(p.y, q.y) - (l.dx ? hw : 0);
+        const w = Math.abs(q.x - p.x) + (l.dy ? 2 * hw : 0);
+        const h = Math.abs(q.y - p.y) + (l.dx ? 2 * hw : 0);
+        shade += `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(w)}" height="${f1(h)}" rx="${px * 0.3}" fill="#000" opacity=".26" filter="url(#blur-band)"/>`;
+        xray += `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(w)}" height="${f1(h)}" fill="${BOARD}" opacity=".78"/>`;
+        xray += rails(l, a, b, px, 'rgba(242,239,230,.3)');
+        // Dashed tunnel walls.
+        const nx = -l.dy * hw;
+        const ny = l.dx * hw;
+        xray += `<path d="M${f1(p.x + nx)},${f1(p.y + ny)}L${f1(q.x + nx)},${f1(q.y + ny)}M${f1(p.x - nx)},${f1(p.y - ny)}L${f1(q.x - nx)},${f1(q.y - ny)}" stroke="${CHALKW}" stroke-width="2" stroke-dasharray="6 5" opacity=".75"/>`;
+      }
+    }
+    sc.g.ground.innerHTML = g;
+    sc.g.shadeBand.innerHTML = shade;
+    sc.g.xrayBand.innerHTML = xray;
+  }
+
+  function frame(sc, time) {
+    const { px } = sc;
+    const mode = sc.under === 'hover' ? (sc.hovering ? 'xray' : 'none') : sc.under;
+    sc.g.shade.style.display = mode === 'shade' ? '' : 'none';
+    sc.g.xray.style.display = mode === 'xray' ? '' : 'none';
+    const [fa, fb] = FADE[sc.mouth];
+    let board = '';
+    let shade = '';
+    let xray = '';
+    for (const l of sc.lines) {
+      const count = Math.ceil(l.n / SPACING);
+      for (let j = 0; j < count; j++) {
+        const s = (time * SPEED + j * SPACING) % (count * SPACING);
+        if (s > l.n) continue;
+        let k = 1;
+        let under = false;
+        for (const t of l.tunnels) {
+          const e0 = t.in + fa;
+          const e1 = t.in + fb;
+          const x0 = t.out + 1 - fb;
+          const x1 = t.out + 1 - fa;
+          if (s >= e0 && s <= e1) k = 1 - (s - e0) / (e1 - e0);
+          else if (s > e1 && s < x0) under = true;
+          else if (s >= x0 && s <= x1) k = (s - x0) / (x1 - x0);
+        }
+        const p = at(l, s, px);
+        // Fade in at the very start of a line that begins inside the scene.
+        const start = Math.min(1, s / 0.35);
+        if (under) {
+          shade += itemSvg(p.x, p.y, l.value, px, 1, 1, 'shadow');
+          xray += itemSvg(p.x, p.y, l.value, px, 0.9, 0.85);
+        } else if (k > 0.02) {
+          const sz = sc.mouth === 'hole' ? 0.15 + 0.85 * k : 0.55 + 0.45 * k;
+          board += itemSvg(p.x, p.y, l.value, px, sz, k * start);
+        }
+      }
+    }
+    sc.g.items.innerHTML = board;
+    if (mode === 'shade') sc.g.shadeDots.innerHTML = shade;
+    if (mode === 'xray') sc.g.xrayDots.innerHTML = xray;
+  }
+
+  /* ---------- Scenes ---------- */
+  const chalkLine = { c: 0, r: 1, dx: 1, dy: 0, n: 9, value: 3 };
+  const chalkObj = [{ key: 'chalk', cx: 4.5, cy: 1.5, angle: -18 }];
+  for (const [id, style] of [
+    ['m-arch', 'arch'],
+    ['m-ramp', 'ramp'],
+    ['m-hole', 'hole'],
+  ])
+    makeScene(id, {
+      px: 45,
+      W: 9,
+      H: 3,
+      mouth: style,
+      under: 'none',
+      objects: chalkObj,
+      lines: [chalkLine],
+    });
+
+  const eraserLine = { c: 0, r: 2, dx: 1, dy: 0, n: 9, value: 2 };
+  const eraserObj = [{ key: 'eraser', cx: 4.5, cy: 2.5, angle: 84 }];
+  for (const [id, under] of [
+    ['u-none', 'none'],
+    ['u-shade', 'shade'],
+    ['u-xray', 'xray'],
+  ])
+    makeScene(id, {
+      px: 36,
+      W: 9,
+      H: 5,
+      mouth: 'ramp',
+      under,
+      objects: eraserObj,
+      lines: [eraserLine],
+    });
+
+  const big = makeScene('big', {
+    px: 40,
+    W: 20,
+    H: 10,
+    mouth: 'ramp',
+    under: 'hover',
+    objects: [
+      { key: 'eraser', cx: 7, cy: 2.5, angle: 84 },
+      { key: 'ruler', cx: 15.5, cy: 6.2, angle: -5 },
+      { key: 'chalk', cx: 3.5, cy: 7.5, angle: -18 },
+      { key: 'stub', cx: 10.5, cy: 8.5, angle: 35 },
+    ],
+    buildings: [{ x: 12, y: 2, w: 2, h: 2 }],
+    lines: [
+      { c: 0, r: 2, dx: 1, dy: 0, n: 12, value: 3 },
+      { c: 16, r: 0, dx: 0, dy: 1, n: 10, value: 1 },
+    ],
+  });
+  {
+    const t1 = big.lines[0].tunnels[0];
+    const t2 = big.lines[1].tunnels[0];
+    const cases = (n) => `${n} case${n > 1 ? 's' : ''}`;
+    document.getElementById('big-hint').textContent =
+      `Le tapis des 3 passe sous la brosse (${cases(t1.len)}) et entre dans un additionneur. ` +
+      `Le tapis des 1 passe sous la règle (${cases(t2.len)}).`;
+  }
+
+  document.querySelectorAll('input[name="mouth"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      big.mouth = el.value;
+      drawGround(big);
+      if (reduce) frame(big, 2.3);
+    }),
+  );
+  document.querySelectorAll('input[name="under"]').forEach((el) =>
+    el.addEventListener('change', () => {
+      big.under = el.value;
+      if (el.value === 'hover' && !big.hoverBound) {
+        bindHover(big);
+        big.hoverBound = true;
+      }
+      if (reduce) frame(big, 2.3);
+    }),
+  );
+  big.hoverBound = true;
+  const foot = document.getElementById('c-foot');
+  foot.addEventListener('change', () => {
+    big.g.foot.style.display = foot.checked ? '' : 'none';
+  });
+  // Keep the form state across reloads (the browser may restore the radios).
+  {
+    const m = document.querySelector('input[name="mouth"]:checked');
+    const u = document.querySelector('input[name="under"]:checked');
+    if (m) big.mouth = m.value;
+    if (u) big.under = u.value;
+    big.g.foot.style.display = foot.checked ? '' : 'none';
+    drawGround(big);
+  }
+
+  /* ---------- Placement ghosts (static) ---------- */
+  function ghostScene(id, cfg) {
+    const svg = document.getElementById(id);
+    const { px, W, H } = cfg;
+    const blocked = blockedSet(cfg.objects);
+    const bld = new Set();
+    for (const b of cfg.buildings || [])
+      for (let x = b.x; x < b.x + b.w; x++)
+        for (let y = b.y; y < b.y + b.h; y++) bld.add(`${x},${y}`);
+    const l = { ...cfg.line, ...lineTiles(cfg.line, blocked) };
+    let under = '';
+    let ghost = '';
+    let top = '';
+    const fill = (c, r, color) =>
+      `<rect x="${c * px + 2}" y="${r * px + 2}" width="${px - 4}" height="${px - 4}" rx="4" fill="${color}"/>`;
+    const t = l.tunnels[0];
+    const ok = t && t.len <= cfg.max;
+    l.tiles.forEach(([c, r], i) => {
+      const key = `${c},${r}`;
+      if (bld.has(key)) top += fill(c, r, GHOST.blocked);
+      else if (t && i > t.in && i < t.out) {
+        if (ok)
+          top += `<rect x="${c * px + 4}" y="${r * px + 4}" width="${px - 8}" height="${px - 8}" rx="4" fill="none" stroke="${GHOST.tunnelLine}" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>`;
+        else top += fill(c, r, GHOST.blocked);
+      } else if (ok && t && (i === t.in || i === t.out)) ghost += fill(c, r, GHOST.tunnel);
+      else ghost += fill(c, r, GHOST.belt);
+    });
+    let mouths = '';
+    if (ok) {
+      const a = l.tiles[t.in];
+      const b = l.tiles[t.out];
+      mouths +=
+        mouth('ramp', a[0], a[1], l.dx, l.dy, 1, px) +
+        mouth('ramp', b[0], b[1], -l.dx, -l.dy, -1, px);
+    }
+    svg.innerHTML =
+      `<rect width="${W * px}" height="${H * px}" fill="${BOARD}"/>` +
+      gridPath(W, H, px) +
+      `<g opacity=".8">${ghost}${mouths}</g>` +
+      (cfg.buildings || []).map((b) => building(b, px)).join('') +
+      cfg.objects
+        .map((o) => place(OBJECTS[o.key], 'sym-' + o.key, o.cx * px, o.cy * px, px, o.angle))
+        .join('') +
+      top;
+    return t;
+  }
+
+  {
+    const t = ghostScene('p-ok', {
+      px: 36,
+      W: 10,
+      H: 6,
+      max: 4,
+      objects: [{ key: 'ruler', cx: 5, cy: 3, angle: 4 }],
+      line: { c: 4, r: 0, dx: 0, dy: 1, n: 6 },
+    });
+    document.getElementById('p-ok-cap').innerHTML =
+      `<span class="ok">${t.len} case${t.len > 1 ? 's' : ''} sous la règle :</span> entrée et sortie posées toutes seules.`;
+  }
+  {
+    // Pick the row where the protractor is widest (more than 4 tiles).
+    const obj = [{ key: 'protractor', cx: 5, cy: 3, angle: -6 }];
+    const blocked = blockedSet(obj);
+    let best = { r: 3, len: 0 };
+    for (let r = 0; r < 6; r++) {
+      const lt = lineTiles({ c: 0, r, dx: 1, dy: 0, n: 10 }, blocked);
+      const len = lt.tunnels[0]?.len ?? 0;
+      if (len > best.len) best = { r, len };
+    }
+    ghostScene('p-long', {
+      px: 36,
+      W: 10,
+      H: 6,
+      max: 4,
+      objects: obj,
+      line: { c: 0, r: best.r, dx: 1, dy: 0, n: 10 },
+    });
+    document.getElementById('p-long-cap').innerHTML =
+      `<span class="ko">${best.len} cases sous le rapporteur :</span> trop long, 4 au plus. On contourne, ou on passe par son côté étroit.`;
+  }
+  ghostScene('p-bld', {
+    px: 36,
+    W: 10,
+    H: 6,
+    max: 4,
+    objects: [],
+    buildings: [{ x: 4, y: 2, w: 2, h: 2 }],
+    line: { c: 0, r: 2, dx: 1, dy: 0, n: 10 },
+  });
+
+  /* ---------- Animation ---------- */
+  if (reduce) {
+    for (const sc of scenes) frame(sc, 2.3);
+    // Without motion, hovering still switches the big scene to X-ray.
+    setInterval(() => frame(big, 2.3), 250);
+  } else {
+    const t0 = performance.now();
+    const loop = (now) => {
+      const t = (now - t0) / 1000;
+      for (const sc of scenes) frame(sc, t);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+</script>

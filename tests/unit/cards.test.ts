@@ -29,6 +29,7 @@ describe('card catalogue', () => {
       adder: [],
       upgrades: [],
       bridge: [],
+      tunnel: [],
       mult: [{ building: 'adder' }],
       priorities: [{ building: 'bridge' }],
       sub: [{ building: 'multiplier' }],

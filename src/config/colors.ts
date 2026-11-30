@@ -51,6 +51,8 @@ export const BUILDING_COLORS = {
   exponent: '#9a832a',
   storage: '#8a8f86',
   bridge: '#4f6f8f',
+  /** Tunnel (docs/obstacles/tunnel-visuels.html): lilac chalk, as its ghost. */
+  tunnel: '#7d6c9e',
   /** Trieur (docs/objets/sorter.md): slate blue chalk. */
   sorter: '#4a6588',
   /** Hub satellite (docs/objets/satellite.md): drawn ruled like the hub, this is its frame. */
@@ -58,6 +60,11 @@ export const BUILDING_COLORS = {
   /** Concaténateur (docs/objets/concat.md): teal chalk. */
   concat: '#2f8a86',
 } as const;
+
+/** Objects of the board (docs/obstacles): yellow paint, bare wood under it, ink marks. */
+export const OBSTACLE_PAINT = '#dfb73f';
+export const OBSTACLE_EDGE = '#7f5228';
+export const OBSTACLE_INK = '#3d2c06';
 
 /** Ornament of the special buildings: a second, inner frame and studs in its corners. */
 export const SPECIAL_ORNAMENT = 'rgba(242, 226, 190, 0.75)';
@@ -170,6 +177,8 @@ export const GHOST_COLORS = {
   new: 'rgba(159, 211, 154, 0.3)',
   replace: 'rgba(240, 180, 110, 0.35)',
   bridge: 'rgba(140, 190, 230, 0.35)',
+  tunnel: 'rgba(201, 166, 234, 0.42)',
+  tunnelLine: 'rgba(201, 166, 234, 0.95)',
   blocked: 'rgba(242, 155, 143, 0.4)',
   demolish: 'rgba(242, 155, 143, 0.35)',
 } as const;

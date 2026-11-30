@@ -274,12 +274,12 @@ describe('level settings of npm run sim (PLAN-paliers §5.4)', () => {
   it('the game settings by default', () => {
     expect(levels()).toEqual(GAME_LEVELS);
     expect(levelsText(levels())).toBe(
-      'Paliers : dès 6 : 50 % ; dès 12 : 33 %, 67 % ; dès 16 : 25 %, 50 %, 75 %. Quantités : × 0.75 dès 16.',
+      'Paliers : dès 6 : 50 % ; dès 13 : 33 %, 67 % ; dès 17 : 25 %, 50 %, 75 %. Quantités : × 0.75 dès 17.',
     );
   });
 
   it('--quantity-factor: one factor on the game ranges, or ranges', () => {
-    expect(levels('--quantity-factor', '0.6').quantityFactor).toEqual([{ from: 16, factor: 0.6 }]);
+    expect(levels('--quantity-factor', '0.6').quantityFactor).toEqual([{ from: 17, factor: 0.6 }]);
     expect(levels('--quantity-factor=16:0.75,25:0.7').quantityFactor).toEqual([
       { from: 16, factor: 0.75 },
       { from: 25, factor: 0.7 },

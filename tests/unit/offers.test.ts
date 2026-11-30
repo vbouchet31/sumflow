@@ -32,7 +32,7 @@ type Ctx = {
 
 /** The fixed reward of level `n` before reward cards: the table, then Extraction n − 7. */
 function legacyReward(n: number): Reward {
-  return LEVEL_TABLE[n - 1]?.reward ?? { kind: 'extraction', max: n - 7 };
+  return LEVEL_TABLE[n - 1]?.reward ?? { kind: 'extraction', max: n - 8 };
 }
 
 function card(id: string): CardDef {
@@ -101,7 +101,7 @@ describe('curves and values', () => {
 describe('natural sequence', () => {
   it('follows LEVEL_TABLE, values 2..9 then 11..23', () => {
     const seq = naturalSequence();
-    expect(seq).toHaveLength(30);
+    expect(seq).toHaveLength(31);
     seq.forEach((step, i) => {
       const reward = legacyReward(i + 1);
       if (reward?.kind === 'extraction') expect(step).toEqual({ card: 'value', value: reward.max });
@@ -144,7 +144,7 @@ describe('natural sequence', () => {
       expect(isAvailable(card(step.card), ctx)).toBe(false);
       apply(ctx, step.card);
     }
-    expect(ctx.maxExtraction).toBe(80 - 7);
+    expect(ctx.maxExtraction).toBe(80 - 8);
   });
 
   it('an item not obtained stays the next one', () => {

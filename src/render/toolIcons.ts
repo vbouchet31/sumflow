@@ -7,6 +7,9 @@ import {
   COLORS,
   FONT_NUM,
   HUB_COLORS,
+  OBSTACLE_EDGE,
+  OBSTACLE_INK,
+  OBSTACLE_PAINT,
   SPECIAL_ORNAMENT,
 } from '../config/colors';
 import { type Rot, transformLocal } from '../core/grid';
@@ -26,6 +29,7 @@ export type IconTool =
   | OperatorType
   | 'storage'
   | 'bridge'
+  | 'tunnel'
   | 'priority'
   | 'sorter'
   | 'satellite'
@@ -45,18 +49,19 @@ export function isIconTool(tool: string): tool is IconTool {
     tool === 'teleporter' ||
     tool === 'beacon' ||
     tool === 'bridge' ||
+    tool === 'tunnel' ||
     tool === 'priority'
   );
 }
 
 /** The picture turns with the build rotation. */
 export function iconRotates(tool: IconTool): boolean {
-  return OPERATORS.includes(tool) || tool === 'belt' || tool === 'bridge';
+  return OPERATORS.includes(tool) || tool === 'belt' || tool === 'bridge' || tool === 'tunnel';
 }
 
 /** The picture moves (belt chevrons): redraw it every frame. */
 export function iconAnimated(tool: IconTool): boolean {
-  return tool === 'belt' || tool === 'bridge';
+  return tool === 'belt' || tool === 'bridge' || tool === 'tunnel';
 }
 
 /** Seconds for a chevron to move one step along a belt icon. */
@@ -80,6 +85,7 @@ export function drawToolIcon(
   const phase = (time / CHEVRON_PERIOD_S) % 1;
   if (tool === 'belt') drawBelt(ctx, rot, size, phase);
   else if (tool === 'bridge') drawBridge(ctx, rot, size, phase);
+  else if (tool === 'tunnel') drawTunnel(ctx, rot, size, phase);
   else if (tool === 'extractor') drawExtractor(ctx, size, edition);
   else if (tool === 'storage') drawStorage(ctx, size, edition);
   else if (tool === 'priority') drawPriority(ctx, size);
@@ -358,6 +364,67 @@ function drawBelt(ctx: CanvasRenderingContext2D, rot: Rot, size: number, phase: 
   chalkLine(ctx, -half, -band, half, -band, 3, RAIL, lw);
   chalkLine(ctx, -half, band, half, band, 4, RAIL, lw);
   chevrons(ctx, -half, half, band * 0.62, size * 0.36, phase, Math.max(1.6, size * 0.05), 11);
+  ctx.restore();
+}
+
+/**
+ * Tunnel (docs/obstacles/tunnel-visuels.html): a belt goes down a ramp under a ruler lying
+ * across it, and comes up on the other side.
+ */
+function drawTunnel(ctx: CanvasRenderingContext2D, rot: Rot, size: number, phase: number): void {
+  ctx.save();
+  ctx.translate(size / 2, size / 2);
+  ctx.rotate((rot * Math.PI) / 2);
+  const half = size / 2;
+  const band = size * 0.18;
+  const bar = size * 0.17;
+  const lw = Math.max(1.4, size * 0.04);
+  for (const side of [-1, 1] as const) {
+    ctx.save();
+    ctx.scale(side, 1);
+    // Belt up to the ramp, then rails closing in and the dark of the slope.
+    const ramp = bar + size * 0.16;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillRect(-half, -band, half - ramp, 2 * band);
+    chalkLine(ctx, -half, -band, -ramp, -band, 3 + side, RAIL, lw);
+    chalkLine(ctx, -half, band, -ramp, band, 5 + side, RAIL, lw);
+    chalkLine(ctx, -ramp, -band, -bar, -band * 0.65, 7 + side, RAIL, lw);
+    chalkLine(ctx, -ramp, band, -bar, band * 0.65, 9 + side, RAIL, lw);
+    const g = ctx.createLinearGradient(-ramp, 0, -bar, 0);
+    g.addColorStop(0, 'rgba(5, 8, 6, 0)');
+    g.addColorStop(1, 'rgba(5, 8, 6, 0.9)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(-ramp, -band);
+    ctx.lineTo(-bar, -band * 0.65);
+    ctx.lineTo(-bar, band * 0.65);
+    ctx.lineTo(-ramp, band);
+    ctx.fill();
+    ctx.restore();
+  }
+  chevrons(ctx, -half, -bar - size * 0.18, band * 0.62, size * 0.3, phase, lw, 11);
+  chevrons(ctx, bar + size * 0.16, half, band * 0.62, size * 0.3, phase, lw, 13);
+  // The ruler: painted yellow wood with its graduations, slightly askew.
+  ctx.rotate(0.08);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.fillRect(-bar + size * 0.03, -half * 0.95 + size * 0.04, 2 * bar, size * 0.95);
+  ctx.fillStyle = OBSTACLE_PAINT;
+  ctx.strokeStyle = OBSTACLE_EDGE;
+  ctx.lineWidth = Math.max(1, size * 0.025);
+  ctx.beginPath();
+  ctx.roundRect(-bar, -half * 0.95, 2 * bar, size * 0.95, size * 0.03);
+  ctx.fill();
+  ctx.stroke();
+  ctx.strokeStyle = OBSTACLE_INK;
+  ctx.lineWidth = Math.max(0.8, size * 0.015);
+  ctx.beginPath();
+  for (let i = 0; i <= 8; i++) {
+    const y = -half * 0.85 + i * size * 0.1;
+    const l = i % 2 === 0 ? bar * 0.7 : bar * 0.4;
+    ctx.moveTo(-bar, y);
+    ctx.lineTo(-bar + l, y);
+  }
+  ctx.stroke();
   ctx.restore();
 }
 

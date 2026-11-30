@@ -69,6 +69,13 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Balise (`beacon`)                     | 🚧 codé, partie de test à faire |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
+## Obstacles et tunnels (docs/obstacles)
+
+| Étape                                                        | État                            |
+| ------------------------------------------------------------ | ------------------------------- |
+| Objets du tableau (génération, blocage, rendu, fiche, sauv.) | 🚧 codé, partie de test à faire |
+| Tunnel (pose automatique, rampe, rayons X, niveau 9, démo)   | 🚧 codé, partie de test à faire |
+
 ## Direction artistique « Tableau noir »
 
 - [x] Palette ardoise et craie (canvas et variables CSS), cadres en bois, polices manuscrites embarquées.
