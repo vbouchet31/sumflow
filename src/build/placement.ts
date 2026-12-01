@@ -7,6 +7,7 @@ import type { Building } from '../sim/entities';
 import { canPlaceType, freeSpecials, specialKey } from '../sim/inventory';
 import { ownedPairs, placedPairs } from '../sim/teleporter';
 import { canRestoreBeacon, freeBeacon, ownedBeacon } from '../sim/beacon';
+import { heldVein, startVein } from '../sim/vein';
 import { HUB_ID } from '../sim/state';
 import type { World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
@@ -19,7 +20,7 @@ export interface BuildingPlan {
   /** Mirrored before rotation (paste preview only). */
   mirror?: boolean;
   ok: boolean;
-  /** Extractor only: value of the deposit it covers. */
+  /** Extractor: value of the deposit it covers. Filon éphémère: the number it gives. */
   value?: number;
   /**
    * Edition it is drawn with (a building being moved keeps its own). For a special building
@@ -33,6 +34,8 @@ export interface BuildingPlan {
   /** Balise only (docs/objets/beacon.md): its index and the number it burns. */
   beacon?: number;
   fuel?: number;
+  /** Filon éphémère only (docs/objets/ephemeral-vein.md): its index among the veins. */
+  vein?: number;
 }
 
 /**
@@ -121,6 +124,45 @@ export function planBeacon(world: World, tx: number, ty: number): BuildingPlan {
     if (next.edition !== 'base') plan.edition = next.edition;
   }
   return plan;
+}
+
+/**
+ * Ghost of the vein held in `slot` centred on the cursor (docs/objets/ephemeral-vein.md):
+ * valid on a bare 3×3 ground, in bounds, without building, object of the board, belt, bridge
+ * or deposit (a vein is placed outside the undo journal: nothing is replaced under it).
+ */
+export function planVein(world: World, slot: number, tx: number, ty: number): BuildingPlan {
+  const { x, y } = centredOrigin('vein', tx, ty, 0);
+  const vein = heldVein(world.state, slot);
+  const ok =
+    vein !== null &&
+    footprintTiles('vein', x, y, 0).every(
+      (t) =>
+        isInBounds(t.x, t.y) &&
+        world.beltAt(t.x, t.y) === null &&
+        world.bridgeAt(t.x, t.y) === null &&
+        world.deposits.depositAt(t.x, t.y) === null,
+    ) &&
+    world.isFootprintFree('vein', x, y, 0);
+  const plan: BuildingPlan = { type: 'vein', x, y, rot: 0, ok };
+  if (vein) {
+    plan.vein = vein.index;
+    plan.value = vein.value;
+  }
+  return plan;
+}
+
+/**
+ * Place the vein of `plan` and start its timer. Never inside an undoable action: placing a
+ * vein spends it for good (an undo would pause its timer).
+ */
+export function placeVein(world: World, plan: BuildingPlan): Building | null {
+  if (!plan.ok || plan.vein === undefined) return null;
+  if (world.state.veinsPlaced.includes(plan.vein)) return null;
+  if (!world.isFootprintFree('vein', plan.x, plan.y, 0)) return null;
+  const b = world.addBuilding('vein', plan.x, plan.y, 0, { vein: plan.vein });
+  startVein(world.state, b, plan.vein);
+  return b;
 }
 
 /** Place the balise of `plan`, with its index and native edition. */

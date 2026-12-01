@@ -29,7 +29,7 @@ import { buildingsInArea, type Rect, tilesInArea } from './area';
 export function copyArea(world: World, r: Rect): Clip | null {
   // A téléporteur piece or a balise is one of a few: it is never copied.
   const buildings = buildingsInArea(world, r).filter(
-    (b) => !isTeleporter(b.type) && b.type !== 'beacon',
+    (b) => !isTeleporter(b.type) && b.type !== 'beacon' && b.type !== 'vein',
   );
   const { belts, bridges } = tilesInArea(world, r);
   if (buildings.length + belts.length + bridges.length === 0) return null;

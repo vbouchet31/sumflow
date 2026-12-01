@@ -1,7 +1,7 @@
 # Filon éphémère (`ephemeral-vein`)
 
-> **État** : proposé
-> Proposition de l'auteur (2026-12-01), en réponse à la PR 35 (filons riches ×2, jugés peu utiles : on est rarement limité par la vitesse des filons). À la place : une carte d'offre qui donne **un filon d'une valeur précise**, choisie au moment de l'offre selon les objectifs ; **durée limitée**, le minuteur part **à la pose** ; on n'est pas obligé de le poser tout de suite ; la carte peut revenir plusieurs fois avec d'autres valeurs. Maquettes et captures : `docs/objets/ephemeral-vein/`.
+> **État** : réglé (codé et simulé le 2026-12-01 ; partie de test à faire)
+> Proposition de l'auteur (2026-12-01), en réponse à la PR 35 (filons riches ×2, jugés peu utiles : on est rarement limité par la vitesse des filons). À la place : une carte d'offre qui donne **un filon d'une valeur précise**, choisie au moment de l'offre selon les objectifs ; **durée limitée**, le minuteur part **à la pose** ; on n'est pas obligé de le poser tout de suite ; la carte peut revenir plusieurs fois avec d'autres valeurs. Maquettes (`01` à `08`) et captures du jeu (`jeu-1` à `jeu-6`) : `docs/objets/ephemeral-vein/`.
 
 ## 1. Idée et effet
 
@@ -18,16 +18,16 @@
 
 ## 2. Carte
 
-| Champ                     | Valeur                                                                                                                                 |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Genre                     | nouveau genre `vein` (`effect.kind`), à part comme `beacon` : une carte = un filon, avec sa valeur et son objectif, tirés avec l'offre |
-| Filet de sécurité         | aucun (`pity` absent) : un bonus ponctuel, pas un objet qu'il faut voir                                                                |
-| Exemplaires par carte     | 1 filon                                                                                                                                |
-| Carte unique (`maxPicks`) | non (illimitée) ; **2 filons en main au plus** (`maxHeld`) : la carte n'est plus proposée tant qu'on en tient 2 non posés              |
-| Prérequis                 | aucun (hors niveau minimum)                                                                                                            |
-| Niveau minimum            | 12 (avant, 15 % d'un niveau, c'est 50 à 90 nombres : sans intérêt)                                                                     |
-| Courbe de poids de départ | `[(12, 3), (17, 4), (30, 4)]`                                                                                                          |
-| **Niveau repère**         | 18                                                                                                                                     |
+| Champ                     | Valeur                                                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Genre                     | nouveau genre `vein` (`effect.kind`), à part comme `beacon` : une carte = un filon, avec sa valeur et son objectif, tirés avec l'offre                                             |
+| Filet de sécurité         | aucun (`pity` absent) : un bonus ponctuel, pas un objet qu'il faut voir                                                                                                            |
+| Exemplaires par carte     | 1 filon                                                                                                                                                                            |
+| Carte unique (`maxPicks`) | non (illimitée) ; **2 filons en main au plus** (`maxHeld`) : la carte n'est plus proposée tant qu'on en tient 2 non posés. Les filons posés ne comptent pas (démolir ne rend rien) |
+| Prérequis                 | aucun (hors niveau minimum)                                                                                                                                                        |
+| Niveau minimum            | 12 (avant, 15 % d'un niveau, c'est 50 à 90 nombres : sans intérêt)                                                                                                                 |
+| Courbe de poids de départ | `[(12, 3), (17, 4), (30, 4)]`                                                                                                                                                      |
+| **Niveau repère**         | 18                                                                                                                                                                                 |
 
 ### La valeur (tirée avec l'offre, affichée sur la carte)
 
@@ -40,48 +40,42 @@
 | Cible du niveau d'après      | 1     | 937 (niveau 20)                |
 | Terme d'amélioration demandé | 2     | 216 (Extracteur), en tout      |
 
-- **Exclus** : une valeur déjà extractible (≤ valeur max, elle ne servirait à rien) ; la valeur d'un filon déjà en main ou posé (pas deux filons pour la même cible). Le poids « amélioration » se partage entre les termes des fenêtres ouvertes des pistes débloquées et non terminées.
+- **Exclus** : une valeur déjà extractible (≤ valeur max, elle ne servirait à rien) ; la valeur d'un filon en main ou posé et encore actif (pas deux filons pour la même cible). Le poids « amélioration » se partage entre les termes des fenêtres ouvertes des pistes débloquées et non terminées.
 - **Quantité** : 15 % (`share`) de la quantité **du niveau visé** (du niveau en cours pour une amélioration), arrondie à la dizaine. Débit = quantité / durée.
-- **Si l'objectif disparaît avant la pose** (niveau passé, amélioration achetée) : le filon reste en main, garde sa valeur et sa quantité ; la carte et l'info-bulle disent « n'est plus demandé ». C'est le prix de l'attente. Il peut encore servir de brique.
+- **Si l'objectif disparaît avant la pose** (niveau passé, amélioration achetée) : le filon reste en main, garde sa valeur et sa quantité ; l'indication de l'outil dit « n'est plus demandé ». C'est le prix de l'attente. Il peut encore servir de brique.
 
 ## 3. Bâtiment
 
-| Champ                | Valeur                                                                                                                                                                                                                                                                                           |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Règle                | Pas d'opération. Un bâtiment 3×3 qui **extrait lui-même** (pas d'extracteur à poser) : il sort sa valeur à son débit propre sur ses sorties, comme un extracteur (toutes les faces). Le minuteur part à la pose et suit le temps de jeu (pause et rattrapage compris).                           |
-| Fin                  | À 0 : le filon s'efface (effet éponge de la démolition), les nombres déjà sur les tapis continuent. Toast : « Filon de 622 épuisé : 541 nombres livrés ». Les 10 dernières secondes, la craie passe au rouge.                                                                                    |
-| Pose                 | Sur toute zone libre 3×3, **y compris près du Hub** (le bonus est borné par la quantité, pas par la distance). Pas sur un gisement ni un obstacle.                                                                                                                                               |
-| Manipulation         | Se déplace (le minuteur continue). **Démolir = perdu** (avec confirmation). La pose ne s'annule pas (sinon : poser puis annuler mettrait le sablier en pause). Pas de copier.                                                                                                                    |
-| Empreinte et ports   | 3×3, non pivotable, sorties sur toutes les faces (comme l'extracteur).                                                                                                                                                                                                                           |
-| Piste d'amélioration | aucune (débit propre, indépendant des améliorations de l'extracteur)                                                                                                                                                                                                                             |
-| Vitesse              | quantité / 120 s. Repères : niveau 18, 4,7/s (1 tapis) ; niveau 22, 8,4/s (2 tapis à partir d'ici) ; niveau 30, 12,7/s ; niveau 40, 14,8/s.                                                                                                                                                      |
-| Dessin               | Le gisement habituel, en **craie dorée** (`#f2c65a`) avec un lavis doré et 3 étincelles, nombre en crème. Minuteur : voir §3.1. En main : un bouton par filon dans la barre de construction (« Filon 622 », pastille « niv. 18 »). Info-bulle : valeur, objectif, temps restant, nombres livrés. |
+| Champ                | Valeur                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Règle                | Pas d'opération. Un bâtiment 3×3 qui **extrait lui-même** (pas d'extracteur à poser) : il sort sa valeur à son débit propre sur ses sorties, comme un extracteur (toutes les faces). Le minuteur part à la pose et suit le temps de jeu (pause et rattrapage compris).                                                                                          |
+| Fin                  | À 0 : le filon s'efface (effet éponge de la démolition), les nombres déjà sur les tapis continuent. Toast : « Filon de 622 épuisé ». Les 10 dernières secondes, l'anneau passe au rouge.                                                                                                                                                                        |
+| Pose                 | Sur toute zone libre 3×3, **y compris près du Hub** (le bonus est borné par la quantité, pas par la distance). Pas sur un gisement ni un obstacle.                                                                                                                                                                                                              |
+| Manipulation         | **Ne se déplace pas** (comme un extracteur, il reste où il a été posé). **Démolir = perdu**, sans boîte de confirmation (le jeu n'en a pas) : l'info-bulle le dit. La pose ne s'annule pas (sinon : poser puis annuler mettrait le sablier en pause), et une annulation ne fait jamais revenir un filon démoli. Pas de copier, et un couper le laisse en place. |
+| Empreinte et ports   | 3×3, non pivotable, sorties sur toutes les faces (comme l'extracteur).                                                                                                                                                                                                                                                                                          |
+| Piste d'amélioration | aucune (débit propre, indépendant des améliorations de l'extracteur)                                                                                                                                                                                                                                                                                            |
+| Vitesse              | quantité / 120 s. Repères : niveau 18, 4,7/s (1 tapis) ; niveau 22, 8,4/s (2 tapis à partir d'ici) ; niveau 30, 12,7/s ; niveau 40, 14,8/s.                                                                                                                                                                                                                     |
+| Dessin               | Le gisement habituel, en **craie dorée** (`#f2c65a`) avec un lavis doré et 3 étincelles, nombre en crème. Minuteur : voir §3.1. En main : un bouton par filon dans la barre de construction (« Filon 622 »). Détails (survol ou clic, comme les autres bâtiments) : valeur, objectif, **temps restant**, nombres sortis.                                        |
 
 ### 3.1 Minuteur sur le tableau (3 variantes, capture `06-minuteurs`)
 
-| Variante                     | Idée                                                                                              | Pour                                      | Contre                                         |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- |
-| **A. Anneau qui s'efface** ✔ | Un trait de craie autour du filon, effacé dans le sens des aiguilles d'une montre, plus le chrono | lisible de loin, même dézoomé ; « craie » | un trait de plus autour du bâtiment            |
-| B. Sablier + chrono          | Petit sablier qui se vide à côté du chrono                                                        | métaphore évidente                        | illisible dézoomé ; nombre poussé vers le haut |
-| C. Craie qui pâlit           | Le filon entier s'estompe avec le temps                                                           | très discret                              | on ne sait pas combien il reste                |
+| Variante                     | Idée                                                                              | Pour                                      | Contre                                         |
+| ---------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- |
+| **A. Anneau qui s'efface** ✔ | Un trait de craie autour du filon, effacé dans le sens des aiguilles d'une montre | lisible de loin, même dézoomé ; « craie » | un trait de plus autour du bâtiment            |
+| B. Sablier + chrono          | Petit sablier qui se vide à côté du chrono                                        | métaphore évidente                        | illisible dézoomé ; nombre poussé vers le haut |
+| C. Craie qui pâlit           | Le filon entier s'estompe avec le temps                                           | très discret                              | on ne sait pas combien il reste                |
 
-Recommandation : **A**, et le chrono seul dans le HUD (« Filon 622 : 1:26 · 168 livrés »).
+Choix de l'auteur : **A, sans chrono sur le tableau** (seul l'anneau qui s'efface). Le chrono est dans les détails du filon. Rien dans le HUD.
 
 ### 3.2 Repères ailleurs
 
-- **Panneau Niveaux** : « ✦ filon en main » à côté de la cible d'un niveau à venir ; « ✦ filon posé, 1:26 » sur le niveau en cours.
-- **Carte d'offre** : le gisement doré, un sablier, « 2 min · ≈ 560 nombres » et un ruban avec l'objectif (« Cible du niveau 18 », « Amélioration Extracteur »). Au dos : quantité, débit, « Aucun extracteur à poser », règle de pose.
-- **Sous-titre de l'écran de choix** : « Tu gardes ce choix pour toute la partie » devient faux pour cette carte. Ajouter « (le filon, lui, s'efface 2 min après sa pose) » au dos, ou adapter le sous-titre quand l'offre contient un filon.
+- **Panneau Niveaux** : rien (choix de l'auteur : ça l'alourdirait pour rien).
+- **Carte d'offre, recto** : le gisement doré avec sa valeur et un ruban avec l'objectif (« Cible du niveau 18 », « Amélioration Extracteur »). Ni sablier, ni durée, ni quantité.
+- **Carte d'offre, verso** : titre « Filon éphémère » ; en jaune « Donne des 622, la cible du niveau 18 » (ou « Donne des 216, amélioration Extracteur ») ; en vert « 2 minutes » ; texte « À poser quand tu veux. Le sablier démarre à la pose, puis le filon s'efface. »
 
 ## 4. Éditions
 
-| Édition    | Effet propre                               |
-| ---------- | ------------------------------------------ |
-| Base       | quantité × 1                               |
-| Brillante  | quantité × 1,25 (même durée, débit × 1,25) |
-| Légendaire | quantité × 1,5 (même durée, débit × 1,5)   |
-
-Édition d'origine tirée comme un bâtiment spécial (85 / 10 / 5), mêmes multiplicateurs que l'extracteur. Les cartes Édition **ne s'appliquent pas** sur un filon (il disparaît : la carte serait perdue ou rendue sans raison).
+Aucune (choix de l'auteur, pour simplifier) : pas d'édition d'origine, et les cartes Édition ne s'appliquent pas sur un filon.
 
 ## 5. Boutons du régleur et bornes
 
@@ -116,8 +110,10 @@ export const EPHEMERAL_VEIN = {
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                                 | Verdict (1 / 2 / 3 / 4)             | Valeurs                                  | Remarque                                                                                                     |
+| ---------- | ---------------------------------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 2026-12-01 | `npm run sim -- --object ephemeral-vein` | ✓ 100 % / ✓ 41 % / ✓ 100 % / ✓ 16 % | `weightScale` 1, `share` 0,15            | 1re offre au niveau 14 (médiane) ; indice médian 1,00 (p10 0,85) en prenant chaque filon : un bonus ponctuel |
+| 2026-12-01 | `npm run tune -- ephemeral-vein`         | réglage et contrôle ✓               | `weightScale` 1 → 1, `share` 0,15 → 0,15 | rien à changer ; aucune régression sur les 14 objets                                                         |
 
 ## 8. Décisions
 
@@ -126,7 +122,20 @@ export const EPHEMERAL_VEIN = {
   - **Cibles des 2 niveaux suivants dans le tirage** : c'est ce qui donne du sens à « pas obligé de le poser tout de suite ». Les cibles sont déjà visibles dans le panneau Niveaux.
   - **2 en main au plus, valeurs toutes différentes** : on ne stocke pas cinq filons pour écraser un niveau.
   - **Durée 2 min** : plus courte que l'écart entre deux récompenses (3 à 4 min), donc rarement deux filons actifs en même temps ; assez longue pour brancher un tapis après la pose.
+- 2026-12-01, retours de l'auteur sur le plan (« ok » avec ces changements) :
+  - minuteur **A sans chrono** sur le tableau ; le chrono va dans les détails du filon (survol ou clic, comme les autres bâtiments) ; rien dans le HUD ;
+  - **rien dans le panneau Prochains niveaux** ;
+  - **pas d'édition** (ni d'origine, ni appliquée) ;
+  - **carte allégée** : recto sans sablier, sans durée ni quantité ; verso réduit au titre, à l'objectif (jaune), à la durée (vert) et à une phrase de règle ;
+  - le maximum de 2 ne compte que les filons **en main** : on peut se voir proposer un filon alors que 2 sont posés (démolir ne rend rien).
+
+- 2026-12-01, implémentation :
+  - **pas de déplacement** (il reste où il est posé) : plus simple, et sa vie est courte ;
+  - **sol nu** pour la pose (ni tapis, ni pont, ni gisement) : la pose est hors du journal d'annulation, rien n'est remplacé dessous ; une annulation ne remet jamais rien sous un filon ;
+  - **pas de boîte de confirmation** à la démolition (le jeu n'en a pas) : l'info-bulle dit « Démoli, il ne revient pas » ;
+  - **critère 2 sur la partie `object`** (`USEFUL_ON_OBJECT_RUN`), comme proposé au §6 ;
+  - **un bouton par filon en main** (`vein-0`, `vein-1`), sans touche ; après une pose, l'outil passe au filon suivant s'il y en a un.
 
 ## 9. Retours de parties de test
 
--
+- Partie de test proposée : `?debug=1`, puis `__sumflow.setLevel(18)` et `__sumflow.forceOffer(['ephemeral-vein'])` (ou `__sumflow.grant('ephemeral-vein')`), poser le filon près du Hub et le relier ; `__sumflow.veins()` liste les filons.

@@ -29,6 +29,8 @@ export interface BuildingSnap {
   pair?: number;
   /** Balise index (docs/objets/beacon.md). Absent otherwise. */
   beacon?: number;
+  /** Filon éphémère index (docs/objets/ephemeral-vein.md). Absent otherwise. */
+  vein?: number;
 }
 
 export interface SlotChange<T> {

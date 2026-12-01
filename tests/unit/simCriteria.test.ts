@@ -244,6 +244,7 @@ describe('criteria', () => {
       'satellite',
       'teleporter',
       'beacon',
+      'ephemeral-vein',
       'eventail',
       'eventail-2',
     ]);

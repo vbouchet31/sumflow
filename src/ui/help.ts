@@ -9,6 +9,7 @@ import { ownedFilterModes } from '../sim/sorter';
 import { isBuildingUnlocked, isFeatureUnlocked, type GameState } from '../sim/state';
 import { ownedPairs } from '../sim/teleporter';
 import { ownedBeacons } from '../sim/beacon';
+import { ownedVeins } from '../sim/vein';
 import type { DemoId } from '../tutorial/scenes';
 
 export interface HelpTip {
@@ -205,6 +206,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     icon: '◎',
     art: () => cardArt('beacon:beacon', 'base'),
     when: (s) => ownedBeacons(s).length > 0,
+  },
+  {
+    // Filon éphémère (docs/objets/ephemeral-vein.md).
+    id: 'vein',
+    title: 'card.vein.title',
+    text: 'help.vein',
+    icon: '✦',
+    art: () => cardArt('vein:vein', 'base', 622),
+    when: (s) => ownedVeins(s).length > 0,
   },
   {
     id: 'sorter.compare',

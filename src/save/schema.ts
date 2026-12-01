@@ -3,6 +3,7 @@ import { FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
 import { type BuildingType, isSpecial, isTeleporter, SPECIAL_TYPES } from '../config/buildings';
 import { MAX_TELEPORTERS, TELEPORTER_CARD } from '../config/teleporter';
 import { MAX_BEACONS } from '../config/beacon';
+import { VEIN_CARD } from '../config/vein';
 import { MAX_LIGHT, ownedBeacons } from '../sim/beacon';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
 import {
@@ -82,6 +83,13 @@ export interface SavedBuilding {
   /** Balise only (docs/objets/beacon.md): its index, 0-based, and its seconds of light. */
   beacon?: number;
   fuel?: number;
+  /**
+   * Filon éphémère only (docs/objets/ephemeral-vein.md): its index among the veins, the tick
+   * it fades at and the numbers it gave.
+   */
+  vein?: number;
+  veinEnd?: number;
+  veinMade?: number;
 }
 
 export interface SavedRequirement {
@@ -148,6 +156,11 @@ export interface SaveData {
    * the objects existed: they are worked out at load from what is built.
    */
   hiddenObstacles?: number[];
+  /**
+   * Filons éphémères placed, by index among the vein picks (docs/objets/ephemeral-vein.md).
+   * Absent in saves made before the veins existed: none.
+   */
+  veinsPlaced?: number[];
   camera: { x: number; y: number; zoom: number };
 }
 
@@ -234,6 +247,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'tele-in',
   'tele-out',
   'beacon',
+  'vein',
   ...SPECIAL_TYPES,
 ];
 
@@ -389,6 +403,12 @@ function building(v: unknown, path: string): SavedBuilding {
       if (!(b.fuel >= 0 && b.fuel <= MAX_LIGHT)) fail(`${path}.fuel`);
     }
   } else if (o['beacon'] !== undefined || o['fuel'] !== undefined) fail(`${path}.beacon`);
+  if (b.type === 'vein') {
+    b.vein = int(o['vein'], `${path}.vein`, 0);
+    b.veinEnd = int(o['veinEnd'], `${path}.veinEnd`, 0);
+    b.veinMade = int(o['veinMade'], `${path}.veinMade`, 0);
+  } else if (o['vein'] !== undefined || o['veinEnd'] !== undefined || o['veinMade'] !== undefined)
+    fail(`${path}.vein`);
   return b;
 }
 
@@ -425,7 +445,7 @@ function clip(v: unknown, path: string): Clip {
         type: oneOf(
           b['type'],
           BUILDING_TYPES.filter(
-            (t) => t !== 'hub' && !isTeleporter(t) && t !== 'beacon',
+            (t) => t !== 'hub' && !isTeleporter(t) && t !== 'beacon' && t !== 'vein',
           ) as Exclude<BuildingType, 'hub'>[],
           `${p}.type`,
         ),
@@ -596,6 +616,13 @@ export function validateSave(raw: unknown): SaveData {
             int(x, `$.hiddenObstacles[${i}]`, 0),
           ),
         }),
+    ...(o['veinsPlaced'] === undefined
+      ? {}
+      : {
+          veinsPlaced: arr(o['veinsPlaced'], '$.veinsPlaced').map((x, i) =>
+            int(x, `$.veinsPlaced[${i}]`, 0),
+          ),
+        }),
     camera: {
       x: num(cam['x'], '$.camera.x'),
       y: num(cam['y'], '$.camera.y'),
@@ -648,6 +675,19 @@ export function validateSave(raw: unknown): SaveData {
   }
   for (const [pair, e] of pieces) {
     if (e.in !== 1 || e.out !== 1 || pair >= owned) fail(`$.buildings.pair.${pair}`);
+  }
+  // Filons éphémères: placed ones are owned and listed once; each one on the map is placed.
+  const veins = data.picks.filter((p) => p.card === VEIN_CARD).length;
+  const spent = new Set<number>();
+  for (const i of data.veinsPlaced ?? []) {
+    if (i >= veins || spent.has(i)) fail(`$.veinsPlaced.${i}`);
+    spent.add(i);
+  }
+  const onMap = new Set<number>();
+  for (const b of data.buildings) {
+    if (b.type !== 'vein' || b.vein === undefined) continue;
+    if (!spent.has(b.vein) || onMap.has(b.vein)) fail(`$.buildings.vein.${b.vein}`);
+    onMap.add(b.vein);
   }
   // Balises: each index once at most, owned, with the native edition of its pick.
   const beacons = ownedBeacons(data);

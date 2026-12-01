@@ -196,6 +196,31 @@ export const en: Record<MessageKey, string> = {
   'offer.effect.beacon': 'Speed-up × {x}',
   'help.beacon':
     'Beacon: it takes a single number, written on it, that nothing else asks for. While it burns some, the operators and extractors touching its circle run faster (× 1.5, more with an edition). Two beacons do not stack: the best one counts.',
+  'tool.vein': 'Fleeting vein',
+  'tool.veinValue': 'Vein {value}',
+  'tool.veinTitle': 'Fleeting vein of {value} · {goal}',
+  'vein.goalLevel': 'the target of level {n}',
+  'vein.goalUpgrade': '{track} upgrade',
+  'vein.goalNone': 'no longer asked for',
+  'vein.ribbonLevel': 'Target of level {n}',
+  'vein.ribbonUpgrade': '{track} upgrade',
+  'hint.vein': 'Place the vein of {value} ({goal}). The hourglass starts when it is placed.',
+  'hint.veinStale':
+    'Place the vein of {value}: it is no longer asked for. The hourglass starts when it is placed.',
+  'tip.vein': 'Fleeting vein of {value}',
+  'tip.veinStale': 'This number is no longer asked for',
+  'tip.veinLeft': 'Time left: {time}',
+  'tip.veinMade': 'Numbers given: {n} of {total}',
+  'tip.veinGone': 'Demolished, it does not come back',
+  'toast.veinSpent': 'The vein of {value} faded away',
+  'card.vein.title': 'Fleeting vein',
+  'card.vein.text':
+    'Place it whenever you like. The hourglass starts when it is placed, then the vein fades.',
+  'offer.gives.vein': 'Gives {value}, {goal}',
+  'offer.genre.vein': 'Vein',
+  'offer.effect.vein': '{n} minutes',
+  'help.vein':
+    'Fleeting vein: a golden vein that gives a number something asks for by itself, without an extractor. Keep it in hand and place it whenever you like, on free ground. Its outline wears away as time passes; at the end, it disappears. Demolished, it does not come back.',
   'help.teleporter':
     'Teleporter: place the start, then the arrival, anywhere on the map. What enters the start leaves the arrival at once. Click one of the circles to see the dotted line to the other. Demolishing one removes the pair and gives it back.',
   'tool.storage': 'Storage',

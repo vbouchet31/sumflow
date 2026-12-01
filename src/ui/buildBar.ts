@@ -8,9 +8,13 @@ import {
 } from '../config/buildings';
 import { type Edition, SPECIAL_EDITIONS } from '../config/cards';
 import { TOOL_CODES } from '../config/keymap';
+import { isVeinTool, VEIN_TOOLS, type VeinTool } from '../config/vein';
+import { drawVeinShape } from '../render/layers/vein';
+import { formatFull } from '../core/format';
 import type { Rot } from '../core/grid';
 import { drawCardArt } from '../render/cardArt';
-import { type MessageKey, t } from '../i18n';
+import { getLocale, type MessageKey, t } from '../i18n';
+import { veinGoalLabel } from './labels';
 import {
   drawToolIcon,
   iconAnimated,
@@ -67,6 +71,8 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'satellite', label: 'tool.satellite', key: 'J', icon: '◎' },
   { tool: 'teleporter', label: 'tool.teleporter', key: 'K', icon: '◉' },
   { tool: 'beacon', label: 'tool.beacon', key: 'O', icon: '◎' },
+  // Filons éphémères held (docs/objets/ephemeral-vein.md): one button each.
+  ...VEIN_TOOLS.map((tool): ToolButton => ({ tool, label: 'tool.vein', icon: '✦' })),
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },
@@ -175,6 +181,14 @@ export class BuildBar {
   /** Edition tool: its chalk stick picture and its counter of free cards. */
   private edition: { canvas: HTMLCanvasElement; badge: HTMLElement; drawn: string } | null = null;
   private editionKey = '';
+  /** Filons éphémères held (docs/objets/ephemeral-vein.md): picture and label of each slot. */
+  private readonly veins: {
+    tool: VeinTool;
+    btn: HTMLButtonElement;
+    canvas: HTMLCanvasElement;
+    label: HTMLElement | null;
+    drawn: string;
+  }[] = [];
   /** No turning or moving pictures (reduced motion setting). */
   reducedMotion = false;
 
@@ -227,6 +241,14 @@ export class BuildBar {
           picture.beacon = { badge, key: '' };
         }
         this.pictures.push(picture);
+      } else if (isVeinTool(def.tool)) {
+        btn.classList.add('build-btn-piece');
+        const canvas = document.createElement('canvas');
+        canvas.className = 'build-piece';
+        canvas.setAttribute('aria-hidden', 'true');
+        btn.prepend(canvas);
+        const label = btn.querySelector<HTMLElement>('.build-label');
+        this.veins.push({ tool: def.tool, btn, canvas, label, drawn: '' });
       } else if (def.tool === 'edition') {
         btn.classList.add('build-btn-piece');
         const canvas = document.createElement('canvas');
@@ -312,6 +334,7 @@ export class BuildBar {
   /** Hide buildings that are still locked (PLAN §9.1). Call after a reward. */
   refresh(): void {
     for (const [tool, btn] of this.buttons) btn.hidden = !this.tools.isAvailable(tool);
+    for (const v of this.veins) v.drawn = '';
     this.updateOverflow();
     this.drawPictures(true);
   }
@@ -341,7 +364,39 @@ export class BuildBar {
     this.updateSpecials();
     this.updateTeleporter();
     this.updateBeacon();
+    this.updateVeins();
     this.updateTray();
+  }
+
+  /**
+   * Filons éphémères held: each slot shows its vein, its number on the picture and in the
+   * label ("Filon 622"), and what it serves in the title.
+   */
+  private updateVeins(): void {
+    for (const v of this.veins) {
+      if (v.btn.hidden) continue;
+      const held = this.tools.veinOfTool(v.tool);
+      if (!held) continue;
+      const size = v.canvas.clientWidth;
+      const drawn = `${held.vein.index}|${held.open}|${size}|${devicePixelRatio}|${getLocale()}`;
+      if (drawn === v.drawn) continue;
+      v.drawn = drawn;
+      const value = formatFull(held.vein.value, getLocale());
+      if (v.label) v.label.textContent = t('tool.veinValue', { value });
+      const goal = veinGoalLabel(held.vein.goal, held.open);
+      v.btn.title = t('tool.veinTitle', { value, goal });
+      v.btn.setAttribute('aria-label', t('tool.veinTitle', { value, goal }));
+      if (size === 0) continue;
+      const dpr = window.devicePixelRatio || 1;
+      const px = Math.round(size * dpr);
+      v.canvas.width = px;
+      v.canvas.height = px;
+      const ctx = v.canvas.getContext('2d');
+      if (!ctx) continue;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      drawVeinShape(ctx, 0, 0, size, { value: held.vein.value });
+    }
   }
 
   /**

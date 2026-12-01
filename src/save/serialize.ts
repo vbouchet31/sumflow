@@ -74,6 +74,11 @@ function saveBuilding(b: Building): SavedBuilding {
   if (b.pair !== undefined) s.pair = b.pair;
   if (b.beacon !== undefined) s.beacon = b.beacon;
   if (b.fuel) s.fuel = b.fuel;
+  if (b.vein !== undefined) {
+    s.vein = b.vein;
+    s.veinEnd = b.veinEnd ?? 0;
+    s.veinMade = b.veinMade ?? 0;
+  }
   return s;
 }
 
@@ -104,6 +109,11 @@ function loadBuilding(s: SavedBuilding): Building {
   if (s.beacon !== undefined) {
     b.beacon = s.beacon;
     b.fuel = s.fuel ?? 0;
+  }
+  if (s.vein !== undefined) {
+    b.vein = s.vein;
+    b.veinEnd = s.veinEnd ?? 0;
+    b.veinMade = s.veinMade ?? 0;
   }
   return b;
 }
@@ -167,6 +177,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
     passives: [...s.passives],
     pity: Object.fromEntries(Object.entries(s.pity).sort(([a], [b]) => (a < b ? -1 : 1))),
     hiddenObstacles: [...s.hiddenObstacles].sort((a, b) => a - b),
+    veinsPlaced: [...s.veinsPlaced].sort((a, b) => a - b),
     camera: { x: camera.x, y: camera.y, zoom: camera.zoom },
   };
 }
@@ -207,6 +218,7 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
   state.specials = { ...data.specials };
   state.passives = [...data.passives];
   state.pity = { ...data.pity };
+  state.veinsPlaced = [...(data.veinsPlaced ?? [])];
 
   const occupied = new Set<number>();
   const claim = (x: number, y: number, path: string): void => {
