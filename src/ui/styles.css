@@ -369,10 +369,13 @@ body::before {
 }
 
 .build-bar {
+  /* Centred with left/right rather than a transform: the bar may use the whole width. */
   position: absolute;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: var(--edge-b);
-  transform: translateX(-50%);
+  width: fit-content;
+  margin: 0 auto;
   display: flex;
   gap: 6px;
   padding: 6px;
@@ -2510,30 +2513,33 @@ body::before {
   display: none;
 }
 
-/* ---- Icons only: the build bar without its labels (tablets, small windows) ------------- */
+/*
+ * ---- Icons only: the build bar without its labels -------------------------------------
+ * Chosen by the bar itself when the labels do not fit (buildBar.ts, `data-labels`).
+ */
 
 .ui-icons {
   --bar-h: 58px;
 }
 
-.ui-icons .build-label {
+[data-labels='off'] .build-label {
   display: none;
 }
 
-.ui-icons .build-btn,
-.ui-icons .build-group-edit .build-btn {
+[data-labels='off'] .build-btn,
+[data-labels='off'] .build-group-edit .build-btn {
   min-width: 44px;
   height: 44px;
   padding: 0;
   align-content: center;
 }
 
-.ui-icons .build-btn-piece {
+[data-labels='off'] .build-btn-piece {
   width: 52px;
   height: 52px;
 }
 
-.ui-icons .build-piece {
+[data-labels='off'] .build-piece {
   --piece: 42px;
 }
 
@@ -2547,26 +2553,25 @@ body::before {
 }
 
 /*
- * The bar reaches under the status chips well before it fills the screen: lift them. The
- * selection tray (copy, cut, paste) sits on the right end of the bar: while it shows, they
- * go above it too, or it would cover them.
+ * The bar reaches under the status chips well before it fills the screen: lift them
+ * (`bar-wide` is set by buildBar.ts from the real width of the bar). The selection tray
+ * (copy, cut, paste) sits on the right end of the bar: while it shows, they go above it
+ * too, or it would cover them. `:where` keeps the tablet placement (under the top bar).
  */
-@media (max-width: 1500px) {
-  #ui-root:has(> .sel-tray:not([hidden])) {
-    --tray-up: 58px;
-  }
+#ui-root.bar-wide:has(> .sel-tray:not([hidden])) {
+  --tray-up: 58px;
+}
 
-  .status-bar {
-    bottom: calc(var(--above-bar) + var(--tray-up, 0px));
-  }
+:where(.bar-wide) .status-bar {
+  bottom: calc(var(--above-bar) + var(--tray-up, 0px));
+}
 
-  .debug-panel {
-    bottom: calc(var(--above-bar) + var(--tray-up, 0px) + 72px);
-  }
+:where(.bar-wide) .debug-panel {
+  bottom: calc(var(--above-bar) + var(--tray-up, 0px) + 72px);
+}
 
-  .perf-overlay {
-    bottom: calc(var(--above-bar) + var(--tray-up, 0px) + 186px);
-  }
+:where(.bar-wide) .perf-overlay {
+  bottom: calc(var(--above-bar) + var(--tray-up, 0px) + 186px);
 }
 
 /* ---- Compact: phones -------------------------------------------------------------------- */

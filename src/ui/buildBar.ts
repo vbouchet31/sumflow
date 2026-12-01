@@ -98,6 +98,9 @@ const ICON_FPS = 30;
 
 const SVG = 'http://www.w3.org/2000/svg';
 
+/** Room kept for the status chips at the bottom right (px); a wider bar lifts them. */
+const STATUS_ROOM = 420;
+
 /** Dashed rectangle of the selection tool. */
 function selectIcon(): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
@@ -171,6 +174,7 @@ export class BuildBar {
   private readonly trayButtons = new Map<TrayAction, HTMLButtonElement>();
   private rot: Rot;
   private frame = -1;
+  private fitFrame = 0;
   private trayKey = '';
   /** Edition tool: its chalk stick picture and its counter of free cards. */
   private edition: { canvas: HTMLCanvasElement; badge: HTMLElement; drawn: string } | null = null;
@@ -279,10 +283,45 @@ export class BuildBar {
     tools.onChange(sync);
     sync();
     bar.addEventListener('scroll', () => this.updateOverflow(), { passive: true });
+    // A mouse wheel turns vertically: it scrolls the bar sideways when tools are hidden.
+    bar.addEventListener(
+      'wheel',
+      (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        if (bar.scrollWidth <= bar.clientWidth + 1) return;
+        bar.scrollLeft += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+        e.preventDefault();
+      },
+      { passive: false },
+    );
     if (typeof ResizeObserver !== 'undefined') {
       new ResizeObserver(() => this.onResize()).observe(bar);
     }
+    // The fit depends on the screen and on the labels' font.
+    window.addEventListener('resize', () => this.scheduleFit());
+    void document.fonts?.ready.then(() => this.fit());
     this.refresh();
+  }
+
+  /** Refit once the layout classes of the new screen size are in place. */
+  private scheduleFit(): void {
+    if (this.fitFrame) return;
+    this.fitFrame = requestAnimationFrame(() => {
+      this.fitFrame = 0;
+      this.fit();
+    });
+  }
+
+  /**
+   * Choose how the bar is drawn from the room it really has: with the names of the tools
+   * when they all fit (never on a phone, where height is short), icons only otherwise.
+   */
+  private fit(): void {
+    const compact = document.documentElement.classList.contains('ui-compact');
+    const bar = this.bar;
+    bar.dataset['labels'] = 'on';
+    if (compact || bar.scrollWidth > bar.clientWidth + 1) bar.dataset['labels'] = 'off';
+    this.updateOverflow();
   }
 
   private runTray(action: TrayAction): void {
@@ -297,6 +336,9 @@ export class BuildBar {
     if (h > 0) {
       this.root.style.setProperty('--bar-h', `${h}px`);
       this.root.style.setProperty('--bar-w', `${w}px`);
+      // Near the bottom right corner, the status chips go above the bar.
+      const right = this.bar.getBoundingClientRect().right;
+      this.root.classList.toggle('bar-wide', right > window.innerWidth - STATUS_ROOM);
     }
     this.drawPictures(true);
   }
@@ -312,7 +354,7 @@ export class BuildBar {
   /** Hide buildings that are still locked (PLAN §9.1). Call after a reward. */
   refresh(): void {
     for (const [tool, btn] of this.buttons) btn.hidden = !this.tools.isAvailable(tool);
-    this.updateOverflow();
+    this.fit();
     this.drawPictures(true);
   }
 
