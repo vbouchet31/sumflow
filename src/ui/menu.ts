@@ -10,6 +10,8 @@ export interface MenuActions {
   save: () => void;
   exportGame: () => void;
   importGame: (file: File) => void;
+  /** Shared plans (docs/plans.md): the menu closes and the plans window opens. */
+  openPlans: () => void;
   /** Current settings; `changeSettings` receives the full updated object. */
   settings: () => Settings;
   changeSettings: (next: Settings) => void;
@@ -173,6 +175,10 @@ export class GameMenu {
           a.exportGame();
         }),
         this.button('menu.import', () => this.fileInput.click()),
+        this.button('plans.menu', () => {
+          this.close();
+          a.openPlans();
+        }),
         this.button('menu.options', () => this.show('options')),
         this.button('menu.help', () => this.show('help')),
         this.button('menu.about', () => this.show('about')),

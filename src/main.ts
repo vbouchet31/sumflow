@@ -46,6 +46,8 @@ import { MarkerEditor } from './ui/markerEditor';
 import { FilterEditor } from './ui/filterEditor';
 import { DEFAULT_SORTER_FILTER, ownedFilterModes } from './sim/sorter';
 import { ToolActions } from './ui/toolActions';
+import { PlansWindow } from './ui/plansWindow';
+import { decodePlan, encodePlan } from './build/plans';
 import { SelectionBubble } from './ui/selectionBubble';
 import { describeTile, Tooltip } from './ui/tooltip';
 import { t } from './i18n';
@@ -258,6 +260,28 @@ async function bootstrap(): Promise<void> {
   const endScreen = new EndScreen(uiRoot);
   const toolActions = new ToolActions(uiRoot, tools, (x, y) => describeTile(world, x, y)[0] ?? '');
   const selectionBubble = new SelectionBubble(uiRoot, tools, camera);
+  // Shared plans (docs/plans.md): every copy is a plan, named, shared as a text code.
+  const plansWindow = new PlansWindow(uiRoot, {
+    plans: () => state.clipboard,
+    encode: encodePlan,
+    importCode: async (code) => {
+      try {
+        tools.addPlan(await decodePlan(code));
+      } catch {
+        sfx.error();
+        return false;
+      }
+      void saves.save();
+      return true;
+    },
+    paste: (index) => tools.usePlan(index),
+    remove: (index) => {
+      tools.removePlan(index);
+      void saves.save();
+    },
+    changed: () => void saves.save(),
+  });
+  buildBar.onPlans = (fresh) => plansWindow.open(fresh);
   tools.onChange(() => {
     // Paste mode without a hovering pointer (touch): show the preview at once, in the
     // middle of the screen, ready to be moved and confirmed.
@@ -309,6 +333,7 @@ async function bootstrap(): Promise<void> {
   /** Open the next pending card when nothing else is on screen. Cheap: call every frame. */
   const showPendingTip = (): void => {
     if (!autoTutorials || tutorial.isOpen || menu.isOpen || endScreen.isOpen) return;
+    if (plansWindow.isOpen) return;
     if (offerScreen.isOpen) return;
     if (markerEditor?.isOpen || filterEditor.isOpen) return;
     const pending = pendingTips(state);
@@ -369,6 +394,7 @@ async function bootstrap(): Promise<void> {
       minimized: minimizedLevel,
       modal:
         menu.isOpen ||
+        plansWindow.isOpen ||
         tutorial.isOpen ||
         endScreen.isOpen ||
         (markerEditor?.isOpen ?? false) ||
@@ -454,6 +480,7 @@ async function bootstrap(): Promise<void> {
           toasts.show(t(outdated ? 'toast.importOutdated' : 'toast.importError'));
         });
     },
+    openPlans: () => plansWindow.open(),
     settings: () => settings,
     changeSettings: (next) => {
       const localeChanged = next.locale !== settings.locale;
@@ -586,6 +613,7 @@ async function bootstrap(): Promise<void> {
     },
     () =>
       menu.isOpen ||
+      plansWindow.isOpen ||
       endScreen.isOpen ||
       tutorial.isOpen ||
       offerScreen.isOpen ||

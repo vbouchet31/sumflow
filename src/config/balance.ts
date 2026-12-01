@@ -318,4 +318,6 @@ export const EDIT = {
   markerMaxLength: 40,
   /** Most copies placed by one paste drag. */
   maxPasteRow: 32,
+  /** Longest plan name, in characters (docs/plans.md). */
+  planNameMaxLength: 40,
 } as const;

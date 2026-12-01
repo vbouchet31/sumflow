@@ -560,7 +560,7 @@ test.describe('tutorial cards after a choice (PLAN-recompenses §4.3)', () => {
     await expect(page.locator('.offer-overlay')).toBeHidden();
 
     await page.keyboard.press('Escape');
-    await page.locator('.menu-card .menu-btn').nth(6).click(); // Help
+    await page.locator('.menu-card .menu-btn').nth(7).click(); // Help
     const tips = page.locator('.menu-card .help-tip');
     await expect(tips.first()).toBeVisible();
     const ids = await tips.evaluateAll((list) =>

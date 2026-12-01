@@ -4,6 +4,7 @@ import { type Edition, EDITIONS, SPECIAL_EDITIONS, type SpecialEdition } from '.
 import { formatFull } from '../core/format';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { el } from './dom';
+import { planLabel } from './planNames';
 import { type Rect, rectSize } from '../build/area';
 
 function zoneSize(zone: Rect | null): { w: number; h: number } | null {
@@ -249,8 +250,14 @@ export class ToolActions {
         const at = tools.selectionTile;
         return at ? this.describe(at.x, at.y) : '';
       }
-      case 'paste':
-        return t('hint.paste', { i: tools.clipIndex + 1, n: tools.clipboardSize });
+      case 'paste': {
+        const clip = tools.selectedClip;
+        return t('hint.paste', {
+          i: tools.clipIndex + 1,
+          n: tools.clipboardSize,
+          name: clip ? planLabel(clip) : '',
+        });
+      }
       case 'demolish':
       case 'clear':
       case 'copy':

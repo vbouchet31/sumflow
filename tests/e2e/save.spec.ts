@@ -57,7 +57,7 @@ test('options: switching to English reloads in English and keeps the game', asyn
   await page.goto('./?debug=1&seed=7&tutorial=0');
   await page.evaluate(() => window.__sumflow?.place('belt', 12, 12, 0));
   await page.locator('.top-btn[data-action="menu"]').click();
-  await page.locator('.menu-card .menu-btn').nth(5).click(); // Options
+  await page.locator('.menu-card .menu-btn').nth(6).click(); // Options
   await page.locator('#opt-lang').selectOption('en');
   await page.waitForLoadState('load');
   await expect(page.locator('.build-btn[data-tool="belt"] .build-label')).toHaveText('Belt');
@@ -67,7 +67,7 @@ test('options: switching to English reloads in English and keeps the game', asyn
 
   // Grid option is stored too.
   await page.keyboard.press('Escape');
-  await page.locator('.menu-card .menu-btn').nth(5).click();
+  await page.locator('.menu-card .menu-btn').nth(6).click();
   await page.locator('#opt-grid').uncheck();
   const stored = await page.evaluate(() => localStorage.getItem('sumflow.settings'));
   expect(JSON.parse(stored ?? '{}')).toMatchObject({ locale: 'en', showGrid: false });
@@ -130,7 +130,7 @@ test('the Help menu replays any card already met', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.evaluate(() => window.__sumflow?.unlockAll());
   await page.keyboard.press('Escape');
-  await page.locator('.menu-card .menu-btn').nth(6).click(); // Help
+  await page.locator('.menu-card .menu-btn').nth(7).click(); // Help
   const tips = page.locator('.menu-card .help-tip');
   await expect(tips).toHaveCount(17); // the start, the buildings, the features and the first value
   await tips.filter({ hasText: 'Divider' }).click();

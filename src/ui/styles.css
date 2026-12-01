@@ -3334,3 +3334,479 @@ body::before {
 .ui-narrow .offer-name {
   text-align: left;
 }
+
+/* ---- Shared plans (docs/plans.md) --------------------------------------------------------- */
+
+/* Tray buttons with their name: "Create a plan" and "Plans". */
+.sel-tray .build-btn.tray-labelled {
+  grid-template-columns: auto auto;
+  grid-template-rows: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+}
+
+.sel-tray .tray-labelled .build-label {
+  display: inline;
+  font: 600 15px var(--font-ui);
+  white-space: nowrap;
+}
+
+.plans-card {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+  padding: 20px;
+  border-radius: 6px;
+  background: var(--board);
+  border: var(--frame) solid var(--wood);
+  box-shadow:
+    inset 0 0 0 1px var(--wood-dark),
+    inset 0 0 24px rgb(0 0 0 / 35%),
+    0 8px 24px rgb(0 0 0 / 45%);
+}
+
+.plans-card > * {
+  flex: none;
+}
+
+.plans-card .menu-header {
+  margin-bottom: 6px;
+}
+
+.plans-list {
+  flex: 0 1 auto;
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  margin: 12px 0 16px;
+  padding: 2px 4px 2px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.plans-empty {
+  padding: 18px;
+  border: 2px dashed var(--chalk-line);
+  border-radius: var(--hand-drawn);
+  color: var(--muted);
+  text-align: center;
+  font: 15px var(--font-ui);
+}
+
+.plan-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 2px solid var(--chalk-line);
+  border-radius: var(--hand-drawn);
+  background: color-mix(in srgb, var(--board-deep) 55%, transparent);
+}
+
+/* A plan just made: framed in yellow chalk, its name ready to be typed. */
+.plan-item.is-fresh {
+  border-color: var(--chalk-yellow);
+  box-shadow: 0 0 10px rgb(243 224 138 / 25%);
+}
+
+.plan-thumb {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--chalk-stroke);
+  border-radius: 10px;
+  background: var(--board);
+  cursor: zoom-in;
+}
+
+.plan-thumb canvas {
+  display: block;
+}
+
+.plan-thumb:focus-visible {
+  outline: 2px solid var(--chalk-yellow);
+  outline-offset: 2px;
+}
+
+.plan-body {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plan-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.plan-name-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The name reads as a title and is typed in place: a chalk line under it on hover. */
+.plan-name {
+  width: 100%;
+  padding: 2px 22px 2px 2px;
+  border: none;
+  border-bottom: 2px dashed transparent;
+  background: transparent;
+  color: var(--fg);
+  font: 600 19px var(--font-ui);
+  text-overflow: ellipsis;
+}
+
+.plan-name:focus-visible {
+  outline: none;
+  border-bottom-color: var(--chalk-yellow);
+}
+
+.plan-name-pen {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.plan-meta {
+  flex: none;
+  color: var(--muted);
+  font: 14px var(--font-num);
+}
+
+.plan-remove {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: var(--hand-drawn);
+  background: transparent;
+  color: var(--chalk-red);
+  font: 18px var(--font-ui);
+  cursor: pointer;
+}
+
+.plan-remove:focus-visible,
+.plan-copy:focus-visible,
+.plan-viewer-btn:focus-visible,
+.plan-viewer-canvas:focus-visible {
+  outline: 2px solid var(--chalk-yellow);
+  outline-offset: 1px;
+}
+
+/* The code, with "Copy" over its right end: shown on hover and focus, always on touch. */
+.plan-code-box {
+  position: relative;
+}
+
+.plan-code {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--chalk-line-strong);
+  border-radius: 8px;
+  background: var(--board-sunk);
+  color: var(--chalk-soft);
+  font:
+    13px ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+  text-overflow: ellipsis;
+}
+
+.plan-code-box:hover .plan-code,
+.plan-code:focus-visible {
+  border-color: var(--chalk-stroke);
+  outline: none;
+}
+
+.plan-copy {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  transform: translateY(-50%);
+  padding: 3px 12px;
+  border: 2px solid var(--chalk-yellow);
+  border-radius: var(--hand-drawn);
+  background: var(--board-raised);
+  color: var(--chalk-yellow);
+  font: 600 14px var(--font-ui);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.plan-copy.done {
+  border-color: var(--chalk-green);
+  color: var(--chalk-green);
+}
+
+.plan-code-box:hover .plan-copy,
+.plan-code-box:focus-within .plan-copy,
+.plan-copy.done {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .plan-copy {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .plan-code {
+    padding-right: 84px;
+  }
+}
+
+.plan-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.plan-btn {
+  padding: 5px 16px;
+  font-size: 15px;
+}
+
+.plans-import {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--chalk-line-faint);
+}
+
+.plans-import-input {
+  resize: vertical;
+  font:
+    13px ui-monospace,
+    'SFMono-Regular',
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+.plans-import-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.plans-import-actions .secondary-btn {
+  padding: 8px 16px;
+}
+
+.plans-status {
+  margin: 0 auto 0 0;
+  color: var(--chalk-green);
+  font: 14px var(--font-ui);
+}
+
+.plans-status.is-error {
+  color: var(--chalk-red);
+}
+
+/* Preview: a second, larger slate over the list. */
+.plan-viewer-overlay {
+  z-index: 32;
+  background: color-mix(in srgb, var(--overlay) 60%, transparent);
+}
+
+.plan-viewer {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 12px;
+  width: min(1100px, calc(100vw - 32px));
+  height: min(780px, calc(100vh - 32px));
+  height: min(780px, calc(100dvh - 32px));
+  padding: 16px 18px 18px;
+  border-radius: 6px;
+  background: var(--board);
+  border: var(--frame) solid var(--wood);
+  box-shadow:
+    inset 0 0 0 1px var(--wood-dark),
+    inset 0 0 24px rgb(0 0 0 / 35%),
+    0 12px 32px rgb(0 0 0 / 55%);
+}
+
+.plan-viewer-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-viewer-heading {
+  min-width: 0;
+}
+
+.plan-viewer-title {
+  margin: 0;
+  overflow: hidden;
+  font: 400 26px var(--font-title);
+  letter-spacing: 0.03em;
+  text-decoration: underline wavy rgb(243 224 138 / 80%);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-viewer-meta {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font: 14px var(--font-num);
+}
+
+.plan-viewer-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--chalk-line);
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.plan-viewer-stage.dragging {
+  cursor: grabbing;
+}
+
+.plan-viewer-canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.plan-viewer-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-mid));
+  border: 3px solid var(--wood-dark);
+}
+
+.plan-viewer-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 8px;
+  border: 2px solid var(--chalk-stroke);
+  border-radius: var(--hand-drawn);
+  background: var(--board);
+  color: var(--fg);
+  font: 600 20px var(--font-ui);
+  cursor: pointer;
+}
+
+.plan-viewer-fit span {
+  font-size: 15px;
+}
+
+.plan-viewer-zoom {
+  min-width: 58px;
+  color: var(--chalk);
+  text-align: center;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  font: 600 15px var(--font-num);
+}
+
+.plan-viewer-hint {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--chalk-soft);
+  font: 14px var(--font-ui);
+}
+
+@media (pointer: coarse) {
+  .plan-remove,
+  .plan-viewer-btn {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .plan-name,
+  .plan-code,
+  .plan-copy,
+  .plan-btn {
+    min-height: 44px;
+  }
+
+  .plan-viewer-hint {
+    font-size: 0;
+  }
+
+  .plan-viewer-hint::after {
+    content: attr(data-touch);
+    font-size: 14px;
+  }
+}
+
+.plan-viewer-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+@media (hover: hover) {
+  .plan-thumb:hover {
+    border-color: var(--chalk-yellow);
+  }
+
+  .plan-name-box:hover .plan-name {
+    border-bottom-color: var(--chalk-line);
+  }
+
+  .plan-remove:hover {
+    border-color: var(--chalk-red);
+    background: var(--board-hover);
+  }
+
+  .plan-copy:hover,
+  .plan-viewer-btn:hover {
+    background: var(--board-hover);
+  }
+}
+
+/* A phone: the picture above the rest, the tools and hint on two lines. */
+@media (max-width: 560px) {
+  .plan-item {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-thumb {
+    justify-self: start;
+  }
+
+  .plan-viewer {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    padding: 12px;
+  }
+
+  .plan-viewer-hint {
+    display: none;
+  }
+}
