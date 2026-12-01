@@ -71,6 +71,9 @@ function saveBuilding(b: Building): SavedBuilding {
   if (b.edition !== undefined) s.edition = b.edition;
   if (b.editionApplied === true) s.editionApplied = true;
   if (b.filter) s.filter = { ...b.filter };
+  if (b.totalSize !== undefined) s.totalSize = b.totalSize;
+  if (b.totalSum !== undefined) s.totalSum = b.totalSum;
+  if (b.totalCount !== undefined) s.totalCount = b.totalCount;
   if (b.pair !== undefined) s.pair = b.pair;
   if (b.beacon !== undefined) s.beacon = b.beacon;
   if (b.fuel) s.fuel = b.fuel;
@@ -100,6 +103,9 @@ function loadBuilding(s: SavedBuilding): Building {
   if (s.edition !== undefined) b.edition = s.edition;
   if (s.editionApplied === true) b.editionApplied = true;
   if (s.filter) b.filter = { ...s.filter };
+  if (s.totalSize !== undefined) b.totalSize = s.totalSize;
+  if (s.totalSum !== undefined) b.totalSum = s.totalSum;
+  if (s.totalCount !== undefined) b.totalCount = s.totalCount;
   if (s.pair !== undefined) b.pair = s.pair;
   if (s.beacon !== undefined) {
     b.beacon = s.beacon;

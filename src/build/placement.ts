@@ -28,6 +28,8 @@ export interface BuildingPlan {
   edition?: SpecialEdition;
   /** Trieur only: the filter it is placed with (docs/objets/sorter.md). */
   filter?: SorterFilter;
+  /** Totaliseur only: the N it is placed with (docs/objets/totalizer.md). */
+  totalSize?: number;
   /** Téléporteur piece only: its pair number (docs/objets/teleporter.md). */
   pair?: number;
   /** Balise only (docs/objets/beacon.md): its index and the number it burns. */
@@ -203,7 +205,10 @@ export function applyBuildingPlan(world: World, plan: BuildingPlan): Building | 
   }
   if (isSpecial(plan.type)) {
     if (!canPlaceType(world.state, plan.type, plan.edition ?? 'base')) return null;
-    const extra = plan.edition ? { native: plan.edition } : {};
+    const extra = {
+      ...(plan.edition ? { native: plan.edition } : {}),
+      ...(plan.totalSize !== undefined ? { totalSize: plan.totalSize } : {}),
+    };
     return world.addBuilding(plan.type, plan.x, plan.y, plan.rot, extra);
   }
   if (plan.type === 'sorter' && plan.filter) {

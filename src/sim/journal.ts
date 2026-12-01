@@ -25,6 +25,8 @@ export interface BuildingSnap {
   editionApplied: boolean;
   /** Trieur filter (docs/objets/sorter.md): changing it is undoable. Absent otherwise. */
   filter?: SorterFilter;
+  /** Totaliseur N (docs/objets/totalizer.md): changing it is undoable. Absent otherwise. */
+  totalSize?: number;
   /** Téléporteur pair number (docs/objets/teleporter.md). Absent otherwise. */
   pair?: number;
   /** Balise index (docs/objets/beacon.md). Absent otherwise. */

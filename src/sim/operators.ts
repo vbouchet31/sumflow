@@ -1,4 +1,4 @@
-import { OUTPUT_BUFFER_SIZE, operatorSpeed, TICK_DT } from '../config/balance';
+import { OUTPUT_BUFFER_SIZE, TICK_DT } from '../config/balance';
 import { PASSIVE_EFFECTS, type SpecialEdition } from '../config/cards';
 import { operationOf, trackOf } from '../config/buildings';
 import { isUnary, type OperationResult } from '../config/operations';
@@ -14,6 +14,8 @@ import {
 import { editionEffect } from './inventory';
 import { beaconSpeed } from './beacon';
 import { outputGroup, pushOut } from './outputs';
+import { totalSizeOf } from './totalizer';
+import { trackValue } from './upgrades';
 import type { GameState } from './state';
 import type { World } from './world';
 
@@ -38,8 +40,9 @@ export function cycleDuration(
   b: { type: OperatorType; edition?: SpecialEdition | undefined; id?: number },
 ): number {
   const track = trackOf(b.type);
+  // `trackValue`: the Totaliseur runs on the belt track (items per second of a belt).
   const speed =
-    operatorSpeed(track, world.state.upgrades[track]) *
+    trackValue(track, world.state.upgrades[track]) *
     passiveSpeed(world.state) *
     TUNED_SPEED[b.type];
   const beacon = b.id === undefined ? 1 : beaconSpeed(world, b.id);
@@ -74,6 +77,21 @@ function finishCycle(world: World, b: Building, type: OperatorType): void {
   // A unary operation (the Inverseur) reads A only.
   const c = isUnary(op) ? 0 : b.inB?.shift();
   if (a === undefined || c === undefined) return;
+  if (op.folds) {
+    // Totaliseur: fold A into the sum; the total leaves after N numbers.
+    const sum = op.compute(a, b.totalSum ?? 0).O ?? 0;
+    const count = (b.totalCount ?? 0) + 1;
+    if (count >= totalSizeOf(b)) {
+      b.out?.push(sum);
+      b.totalSum = 0;
+      b.totalCount = 0;
+      b.flashTick = world.state.tick;
+    } else {
+      b.totalSum = sum;
+      b.totalCount = count;
+    }
+    return;
+  }
   const res = op.compute(a, c);
   for (const port of op.outputs) {
     const v = res[port];

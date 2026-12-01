@@ -239,6 +239,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     art: () => cardArt('special:concat', 'base'),
     when: (s) => ownedSpecials(s).some(([type]) => type === 'concat'),
   },
+  {
+    // Totaliseur (docs/objets/totalizer.md).
+    id: 'totalizer',
+    title: 'tool.totalizer',
+    text: 'help.totalizer',
+    icon: '⊞',
+    art: () => cardArt('special:totalizer', 'base'),
+    when: (s) => ownedSpecials(s).some(([type]) => type === 'totalizer'),
+  },
 
   // Reward cards (PLAN-recompenses §4.3): after the buildings they apply to.
   {

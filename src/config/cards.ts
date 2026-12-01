@@ -144,6 +144,7 @@ export const EDITION_EFFECTS: Partial<
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
   concat: operatorEdition,
+  totalizer: operatorEdition,
   beacon: {
     brillante: { boost: BEACON_EDITION_STEP.brillante },
     legendaire: { boost: BEACON_EDITION_STEP.legendaire },
@@ -341,6 +342,26 @@ export const CARDS: readonly CardDef[] = [
     icon: 'special:concat',
     title: 'card.concat.title',
     text: 'card.concat.text',
+  },
+  {
+    // Totaliseur (docs/objets/totalizer.md): two copies per pick, four at most. After the ×,
+    // which it shortcuts on a single line (five 2 → 10).
+    id: 'totalizer',
+    drawable: true,
+    effect: { kind: 'special', building: 'totalizer', count: 2 },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 9,
+    maxPicks: 2,
+    weight: [
+      { level: 9, w: 3 },
+      { level: 12, w: 5 },
+      { level: 24, w: 5 },
+      { level: 36, w: 3 },
+    ],
+    tip: 'totalizer',
+    icon: 'special:totalizer',
+    title: 'card.totalizer.title',
+    text: 'card.totalizer.text',
   },
   {
     // Inverseur (docs/objets/reverse.md): unlocked for good, placed without limit.

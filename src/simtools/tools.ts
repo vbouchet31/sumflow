@@ -11,7 +11,6 @@ import {
   LEVEL_TABLE,
   LEVELS,
   MAPGEN,
-  operatorSpeed,
   type Track,
   TRACKS,
   UPGRADE_GEN,
@@ -33,6 +32,7 @@ import {
   type TuningValues,
 } from '../config/tuning';
 import { passiveSpeed } from '../sim/operators';
+import { trackValue } from '../sim/upgrades';
 import { beaconFactor, ownedBeacons } from '../sim/beacon';
 import { BEACON } from '../config/beacon';
 import type { GameState } from '../sim/state';
@@ -108,7 +108,8 @@ export function throughputOf(
 ): Throughput {
   const up = scheduledUpgrades(level);
   const passive = passiveSpeed(state);
-  const speed = (track: Track): number => operatorSpeed(track, up[track]) * passive;
+  // `trackValue`: a building on the belt track (the Totaliseur) runs at belt pace.
+  const speed = (track: Track): number => trackValue(track, up[track]) * passive;
   const ordinary: Partial<Record<OperationId, number>> = {};
   let editionBonus = 0;
   const editionGain: Record<string, number> = {};
