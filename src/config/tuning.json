@@ -43,6 +43,10 @@
       "weightScale": 1,
       "boost": 1.5
     },
+    "ephemeral-vein": {
+      "weightScale": 1,
+      "share": 0.15
+    },
     "eventail": {
       "weightScale": 1
     },

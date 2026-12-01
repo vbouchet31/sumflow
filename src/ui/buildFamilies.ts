@@ -1,5 +1,6 @@
 import type { ToolId } from '../build/tools';
 import { SPECIAL_TYPES } from '../config/buildings';
+import { VEIN_TOOLS } from '../config/vein';
 import type { MessageKey } from '../i18n';
 
 /**
@@ -20,7 +21,8 @@ export const FAMILIES: readonly Family[] = [
   {
     id: 'production',
     label: 'family.production',
-    tools: ['extractor', 'storage', 'satellite', 'burner', 'beacon'],
+    // Filons éphémères held (docs/objets/ephemeral-vein.md) close the family.
+    tools: ['extractor', 'storage', 'satellite', 'burner', 'beacon', ...VEIN_TOOLS],
   },
   {
     id: 'calc',

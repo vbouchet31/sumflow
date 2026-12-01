@@ -1,4 +1,5 @@
 import { TICK_DT } from '../config/balance';
+import { veinOf, veinRate } from './vein';
 import { EPS } from './belts';
 import { editionEffect } from './inventory';
 import { beaconSpeed } from './beacon';
@@ -34,5 +35,42 @@ export function stepExtractors(world: World): void {
       acc -= 1;
     }
     b.extractAcc = Math.max(0, acc);
+  }
+}
+
+/**
+ * Veins give out their number at their own rate (PLAN §11.2, with the extractors), never
+ * more than their amount, and fade at the end of their time: the building goes away (no
+ * undo brings it back) and `veinSpent` is emitted.
+ */
+export function stepVeins(world: World): void {
+  const { state } = world;
+  let spent: Building[] | null = null;
+  for (const b of state.buildings.values()) {
+    if (b.type !== 'vein') continue;
+    if (state.tick >= (b.veinEnd ?? 0)) {
+      (spent ??= []).push(b);
+      continue;
+    }
+    const vein = veinOf(state, b);
+    if (!vein) continue;
+    let made = b.veinMade ?? 0;
+    let acc = (b.extractAcc ?? 0) + veinRate(vein) * TICK_DT;
+    while (acc >= 1 - EPS && made < vein.amount) {
+      if (!pushOut(world, b, 'out', vein.value)) {
+        acc = Math.min(acc, 1);
+        break;
+      }
+      acc -= 1;
+      made += 1;
+    }
+    b.extractAcc = Math.max(0, acc);
+    b.veinMade = made;
+  }
+  if (!spent) return;
+  for (const b of spent) {
+    const value = veinOf(state, b)?.value ?? 0;
+    world.removeBuilding(b.id);
+    world.events.emit('veinSpent', { value, x: b.x, y: b.y, made: b.veinMade ?? 0 });
   }
 }

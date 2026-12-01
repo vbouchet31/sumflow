@@ -4,6 +4,7 @@ import { type Edition, EDITIONS, SPECIAL_EDITIONS, type SpecialEdition } from '.
 import { formatFull } from '../core/format';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { el } from './dom';
+import { veinGoalLabel } from './labels';
 import { type Rect, rectSize } from '../build/area';
 
 function zoneSize(zone: Rect | null): { w: number; h: number } | null {
@@ -271,6 +272,16 @@ export class ToolActions {
         return next
           ? t('hint.beacon', { n: next.index + 1, fuel: formatFull(next.fuel, getLocale()) })
           : t('hint.beaconNone');
+      }
+      case 'vein-0':
+      case 'vein-1': {
+        // Filon éphémère (docs/objets/ephemeral-vein.md): its number and what it serves.
+        const held = tools.veinOfTool(tools.tool);
+        if (!held) return t('tool.vein');
+        const value = formatFull(held.vein.value, getLocale());
+        return held.open
+          ? t('hint.vein', { value, goal: veinGoalLabel(held.vein.goal) })
+          : t('hint.veinStale', { value });
       }
       case 'teleporter':
         return tools.teleporterPair === null

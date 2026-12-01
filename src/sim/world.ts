@@ -72,6 +72,8 @@ export type SimEvents = ProgressionEvents & {
    * them may now be drawn joined to them, or not.
    */
   tilesChanged: { x0: number; y0: number; x1: number; y1: number };
+  /** A filon éphémère faded at its time (docs/objets/ephemeral-vein.md). */
+  veinSpent: { value: number; x: number; y: number; made: number };
 };
 
 export interface PortRef {
@@ -120,6 +122,8 @@ export interface PlaceExtra {
   pair?: number;
   /** Balise index (docs/objets/beacon.md). */
   beacon?: number;
+  /** Filon éphémère index (docs/objets/ephemeral-vein.md). */
+  vein?: number;
 }
 
 export class World {
@@ -433,6 +437,7 @@ export class World {
       ...(b.totalSize !== undefined ? { totalSize: b.totalSize } : {}),
       ...(b.pair !== undefined ? { pair: b.pair } : {}),
       ...(b.beacon !== undefined ? { beacon: b.beacon } : {}),
+      ...(b.vein !== undefined ? { vein: b.vein } : {}),
     };
   }
 
@@ -467,13 +472,15 @@ export class World {
       const target = c[side];
       if (!target) continue;
       const cur = this.state.buildings.get(id);
-      if (cur && moved(cur, target)) this.moveBuilding(id, target.x, target.y, target.rot);
+      // A filon éphémère is never undone (docs/objets/ephemeral-vein.md): nothing goes under it.
+      if (cur && moved(cur, target) && !this.overlapsVein(target, id))
+        this.moveBuilding(id, target.x, target.y, target.rot);
       if (cur) {
         cur.priority = target.priority;
         if (target.extractValue !== null) cur.extractValue = target.extractValue;
         if (target.filter) cur.filter = { ...target.filter };
         if (target.totalSize !== undefined) cur.totalSize = target.totalSize;
-      } else if (this.canRestore(target)) {
+      } else if (this.canRestore(target) && !this.overlapsVein(target, id)) {
         this.insertBuilding(this.makeBuilding(id, target), target.priority);
       }
     }
@@ -490,6 +497,7 @@ export class World {
     for (const [k, c] of change.tiles) {
       const target = c[side];
       const { x, y } = unkey(k);
+      if (target && this.buildingAt(x, y)?.type === 'vein') continue;
       if (!target) {
         this.removeBelt(x, y);
         this.removeBridge(x, y);
@@ -517,10 +525,24 @@ export class World {
       return s.pair !== undefined && canRestorePiece(this.state, s.type, s.pair);
     if (s.type === 'beacon')
       return s.beacon !== undefined && canRestoreBeacon(this.state, s.beacon);
+    // A filon éphémère is spent once placed: no undo or redo brings one back.
+    if (s.type === 'vein') return false;
     if (!isSpecial(s.type)) return true;
     return (
       freeSpecials(this.state, specialKey(s.type, snapNative(s.edition, s.editionApplied))) > 0
     );
+  }
+
+  /**
+   * Would building `s` (id `self`) cover a filon éphémère? Veins are placed and fade outside
+   * the undo journal (docs/objets/ephemeral-vein.md), so an undo or a redo must never put a
+   * building, belt or bridge under one.
+   */
+  private overlapsVein(s: BuildingSnap, self: number): boolean {
+    return footprintTiles(s.type, s.x, s.y, s.rot, s.mirror).some((t) => {
+      const b = this.buildingAt(t.x, t.y);
+      return b !== null && b.id !== self && b.type === 'vein';
+    });
   }
 
   /**
@@ -746,6 +768,7 @@ export class World {
       ...(extra.totalSize !== undefined ? { totalSize: extra.totalSize } : {}),
       ...(extra.pair !== undefined ? { pair: extra.pair } : {}),
       ...(extra.beacon !== undefined ? { beacon: extra.beacon } : {}),
+      ...(extra.vein !== undefined ? { vein: extra.vein } : {}),
     });
     return this.insertBuilding(b, null);
   }
@@ -774,6 +797,7 @@ export class World {
       b.storeCount = 0;
     }
     if (isTeleporter(s.type) && s.pair !== undefined) b.pair = s.pair;
+    if (s.type === 'vein' && s.vein !== undefined) b.vein = s.vein;
     if (s.type === 'beacon' && s.beacon !== undefined) {
       b.beacon = s.beacon;
       b.fuel = 0;

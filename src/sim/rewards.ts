@@ -6,7 +6,8 @@
 import { CARDS, type CardDef, type Edition } from '../config/cards';
 import { hash2, mulberry32 } from '../core/rng';
 import { beaconFuels, drawFuel } from './beacon';
-import { nextValue, type OfferCard, type OfferContext } from './offers';
+import { drawCandidate, nextValue, type OfferCard, type OfferContext } from './offers';
+import { heldVeins, veinCandidates } from './vein';
 
 /** Salt of the number drawn for a balise granted outside an offer (debug). */
 const GRANT_SALT = 0x4245434e; // "BECN"
@@ -40,6 +41,8 @@ export function offerContext(state: GameState, level: number, palier = 0): Offer
     picks: pickCounts(state),
     pity: { ...state.pity },
     beaconFuels: beaconFuels(state),
+    veinCandidates: veinCandidates(state),
+    veinsHeld: heldVeins(state).length,
   };
 }
 
@@ -99,6 +102,9 @@ export function applyCard(state: GameState, card: OfferCard): number | undefined
     case 'beacon':
       // Read from the picks by `ownedBeacons` (sim/beacon.ts): edition and number.
       break;
+    case 'vein':
+      // Read from the picks by `ownedVeins` (sim/vein.ts): its number, drawn with the offer.
+      break;
   }
   syncUpgradeRequirements(state);
   return value;
@@ -116,7 +122,7 @@ export function obtainCard(
 ): OfferCard {
   const value = applyCard(state, card);
   const obtained: OfferCard = { card: card.card, edition: card.edition };
-  // A value card's value, or the number a balise burns (drawn with the offer).
+  // A value card's value, the number a balise burns or a vein gives (drawn with the offer).
   const kept = value ?? card.value;
   if (kept !== undefined) obtained.value = kept;
   const pick: CardPick = { level, ...obtained, tick: state.tick };
@@ -134,6 +140,15 @@ export function grantedFuel(state: GameState): number {
   return drawFuel(state.seed, Math.max(1, state.level), beaconFuels(state), rng);
 }
 
+/**
+ * The number a filon éphémère given outside an offer gives (debug grants and forced offers):
+ * drawn like an offer would, or undefined when nothing is asked for.
+ */
+export function grantedVeinValue(state: GameState): number | undefined {
+  const rng = mulberry32(hash2(state.seed ^ GRANT_SALT, state.level + 1, state.picks.length));
+  return drawCandidate(veinCandidates(state), rng);
+}
+
 /** Give card `id` outside an offer (level reward, debug). Undefined if the id is unknown. */
 export function grantCard(
   state: GameState,
@@ -143,5 +158,12 @@ export function grantCard(
 ): OfferCard | undefined {
   const card = grantedCard(id, edition);
   if (card && cardDef(id)?.effect.kind === 'beacon') card.value = grantedFuel(state);
+  if (card && cardDef(id)?.effect.kind === 'vein') {
+    // A vein is worked out from its number and its level: granted at the current level.
+    const value = grantedVeinValue(state);
+    if (value === undefined) return undefined;
+    card.value = value;
+    return obtainCard(state, card, Math.max(1, state.level));
+  }
   return card && obtainCard(state, card, level);
 }

@@ -11,6 +11,8 @@ import { editionEffect } from '../sim/inventory';
 import { partnerOf } from '../sim/teleporter';
 import { beaconCoverage, beaconFactor, bestBeacon, coveredBy, fuelOf, isLit } from '../sim/beacon';
 import { connectedOutputs } from '../sim/outputs';
+import { isGoalOpen, secondsLeft, veinOf } from '../sim/vein';
+import { veinGoalLabel } from './labels';
 import { isOperator } from '../sim/entities';
 import { cycleDuration, passiveSpeed } from '../sim/operators';
 import { isSpecial, isTeleporter, operationOf } from '../config/buildings';
@@ -132,6 +134,24 @@ function describeObject(world: World, x: number, y: number): string[] {
     } else lines.push(t('tip.beaconOff', { fuel }));
     lines.push(...editionLines(world, b));
     return lines;
+  }
+  if (b?.type === 'vein') {
+    // Filon éphémère (docs/objets/ephemeral-vein.md): what it serves and the time left.
+    const vein = veinOf(world.state, b);
+    if (!vein) return [t('tool.vein')];
+    const value = num(vein.value);
+    const left = Math.ceil(secondsLeft(world.state, b));
+    const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    const open = isGoalOpen(world.state, vein);
+    const outs = connectedOutputs(world, b);
+    return [
+      t('tip.vein', { value }),
+      open ? t('offer.gives.vein', { value, goal: veinGoalLabel(vein.goal) }) : t('tip.veinStale'),
+      t('tip.veinLeft', { time }),
+      t('tip.veinMade', { n: num(b.veinMade ?? 0), total: num(vein.amount) }),
+      outs > 0 ? t('tip.outputs', { n: outs }) : t('tip.noOutput'),
+      t('tip.veinGone'),
+    ];
   }
   if (b?.type === 'extractor') {
     const outs = connectedOutputs(world, b);
