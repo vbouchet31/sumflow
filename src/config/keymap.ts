@@ -62,6 +62,8 @@ export const TOOL_CODES = {
   KeyK: 'teleporter',
   /** Balise (docs/objets/beacon.md): O like its round pulsar (L is the Levels panel). */
   KeyO: 'beacon',
+  /** Brûleur (docs/objets/burner.md): V, a free letter (B and F are taken). */
+  KeyV: 'burner',
 } as const;
 
 /** Keys by event.key. */

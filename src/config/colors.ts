@@ -63,6 +63,8 @@ export const BUILDING_COLORS = {
   reverse: '#94588a',
   /** Réducteur (docs/objets/reducer.md): rose chalk. */
   reducer: '#b8607a',
+  /** Brûleur (docs/objets/burner.md): orange chalk of its flame. */
+  burner: '#ee8a4a',
 } as const;
 
 /** Objects of the board (docs/obstacles): yellow paint, bare wood under it, ink marks. */

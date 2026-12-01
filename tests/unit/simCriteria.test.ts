@@ -242,6 +242,7 @@ describe('criteria', () => {
       'sorter-compare',
       'sorter-multiple',
       'satellite',
+      'burner',
       'teleporter',
       'beacon',
       'eventail',

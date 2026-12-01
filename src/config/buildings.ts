@@ -23,6 +23,7 @@ export type BuildingType =
   | 'storage'
   | 'sorter'
   | 'satellite'
+  | 'burner'
   | TeleporterType
   | 'beacon'
   | SpecialType;
@@ -79,6 +80,8 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
   storage: { w: 3, h: 3, tiles: block(3), anyRole: 'dynamic', rotatable: false },
   /** Hub satellite (docs/objets/satellite.md): a 2×2 hub, inputs on every outer face. */
   satellite: { w: 2, h: 2, tiles: block(2), anyRole: 'input', rotatable: false },
+  /** Brûleur (docs/objets/burner.md): one tile, every face takes in and destroys. */
+  burner: { w: 1, h: 1, tiles: block(1), anyRole: 'input', rotatable: false },
   /** Téléporteur (docs/objets/teleporter.md): one round tile, every face takes in or gives out. */
   'tele-in': { w: 1, h: 1, tiles: block(1), anyRole: 'input', rotatable: false },
   'tele-out': { w: 1, h: 1, tiles: block(1), anyRole: 'output', rotatable: false },

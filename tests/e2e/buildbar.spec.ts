@@ -36,8 +36,9 @@ test('names of the tools while they fit, icons only when they no longer do', asy
   const all = await page.locator('.build-bar .build-btn:not([hidden])').count();
   expect(await toolsInView(page)).toBe(all);
 
-  // Too narrow for the names, wide enough for the icons: still every tool in view.
-  await page.setViewportSize({ width: 1366, height: 768 });
+  // Too narrow for the names, wide enough for the icons: still every tool in view. (Since the
+  // Brûleur, the full bar of icons needs about 1 380 px: narrower, it folds into families.)
+  await page.setViewportSize({ width: 1440, height: 768 });
   await expect(bar).toHaveAttribute('data-labels', 'off');
   expect(await toolsInView(page)).toBe(all);
 });

@@ -69,6 +69,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Balise (`beacon`)                     | 🚧 codé, partie de test à faire |
 | Inverseur (`reverse`)                 | 🚧 codé, partie de test à faire |
 | Réducteur (`reducer`)                 | 🚧 codé, partie de test à faire |
+| Brûleur (`burner`)                    | 🚧 codé, partie de test à faire |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
 ## Obstacles et tunnels (docs/obstacles)

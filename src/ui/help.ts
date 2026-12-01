@@ -189,6 +189,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'satellite'),
   },
   {
+    // Brûleur (docs/objets/burner.md).
+    id: 'burner',
+    title: 'tool.burner',
+    text: 'help.burner',
+    icon: '△',
+    art: () => cardArt('building:burner', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'burner'),
+  },
+  {
     // Téléporteur (docs/objets/teleporter.md).
     id: 'teleporter',
     title: 'tool.teleporter',

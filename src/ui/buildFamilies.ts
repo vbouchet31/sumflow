@@ -20,7 +20,7 @@ export const FAMILIES: readonly Family[] = [
   {
     id: 'production',
     label: 'family.production',
-    tools: ['extractor', 'storage', 'satellite', 'beacon'],
+    tools: ['extractor', 'storage', 'satellite', 'burner', 'beacon'],
   },
   {
     id: 'calc',
