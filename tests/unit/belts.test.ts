@@ -77,7 +77,7 @@ describe('belts', () => {
     beltLine(world, 18, 0, E, 2);
     const first = world.beltAt(18, 0);
     if (!first) throw new Error();
-    first.item = { value: 3, progress: 0, from: null, stamp: 0 };
+    first.item = { value: 3, progress: 0, from: null, stamp: 0, src: -1 };
     runTicks(world, 600);
     const last = world.beltAt(19, 0);
     expect(last?.item?.progress).toBe(1);
@@ -90,7 +90,7 @@ describe('belts', () => {
     world.setBelt(31, 0, dirMask(W));
     const a = world.beltAt(30, 0);
     if (!a) throw new Error();
-    a.item = { value: 1, progress: 0, from: null, stamp: 0 };
+    a.item = { value: 1, progress: 0, from: null, stamp: 0, src: -1 };
     runTicks(world, 120);
     expect(world.beltAt(30, 0)?.item?.value).toBe(1);
     expect(world.beltAt(31, 0)?.item).toBeNull();
@@ -105,7 +105,7 @@ describe('belts', () => {
     world.setBelt(40, 1, dirMask(N));
     const start = world.beltAt(40, 0);
     if (!start) throw new Error();
-    start.item = { value: 7, progress: 0, from: null, stamp: 0 };
+    start.item = { value: 7, progress: 0, from: null, stamp: 0, src: -1 };
     runTicks(world, 60 * 7);
     const items = [...world.state.belts.values()].filter((b) => b.item);
     expect(items).toHaveLength(1);

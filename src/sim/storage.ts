@@ -16,7 +16,7 @@ export function stepStorages(world: World): void {
       if (count <= 0 || b.storeValue === null || b.storeValue === undefined) break;
       // Belts only: storages do not feed buildings directly.
       if (target.kind !== 'belt') continue;
-      if (!offer(world, target, b.storeValue, 0, null)) continue;
+      if (!offer(world, target, b.storeValue, 0, null, b.id)) continue;
       b.storeCount = count - 1;
       if (b.storeCount === 0) b.storeValue = null;
     }

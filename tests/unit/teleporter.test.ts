@@ -118,7 +118,7 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
     expect(partnerOf(world.state, arrival)?.id).toBe(start.id);
     const belt = world.beltAt(32, 0);
     if (!belt) throw new Error();
-    belt.item = { value: 5, progress: 1, from: null, stamp: 0 };
+    belt.item = { value: 5, progress: 1, from: null, stamp: 0, src: -1 };
     runTicks(world, 1);
     // Gone from the belt in front of the start, and already on the belts after the arrival.
     expect(world.beltAt(32, 0)?.item).toBeNull();
@@ -137,7 +137,7 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
       if (!belt) throw new Error();
       // Wait for room on the belt in front of the start, then put the next value on it.
       for (let i = 0; i < 600 && belt.item; i++) runTicks(world, 1);
-      belt.item = { value: v, progress: 1, from: null, stamp: world.state.tick };
+      belt.item = { value: v, progress: 1, from: null, stamp: world.state.tick, src: -1 };
     }
     runTicks(world, 60 * 5);
     // The extractor of 1s also feeds the belt: keep only what was sent by hand.
@@ -151,7 +151,7 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
     expect(start.flashTick).toBeUndefined();
     const belt = world.beltAt(32, 0);
     if (!belt) throw new Error();
-    belt.item = { value: 5, progress: 1, from: null, stamp: 0 };
+    belt.item = { value: 5, progress: 1, from: null, stamp: 0, src: -1 };
     runTicks(world, 1);
     expect(start.flashTick).toBe(world.state.tick);
     expect(arrival.flashTick).toBe(world.state.tick);
@@ -175,7 +175,7 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
     world.removeBelt(13, 20);
     const belt = world.beltAt(32, 0);
     if (!belt) throw new Error();
-    belt.item = { value: 7, progress: 1, from: null, stamp: 0 };
+    belt.item = { value: 7, progress: 1, from: null, stamp: 0, src: -1 };
     runTicks(world, 30);
     expect(world.beltAt(32, 0)?.item?.value).toBe(7);
     // The belt comes back: the item goes through.
@@ -196,7 +196,7 @@ describe('Téléporteur (docs/objets/teleporter.md)', () => {
     world.addBuilding('tele-out', 30, 0, 0, { pair: 1 });
     const belt = world.beltAt(32, 0);
     if (!belt) throw new Error();
-    belt.item = { value: 3, progress: 1, from: null, stamp: 0 };
+    belt.item = { value: 3, progress: 1, from: null, stamp: 0, src: -1 };
     expect(() => runTicks(world, 60)).not.toThrow();
     // The first arrival has nowhere to put it but the next start, which refuses to chain.
     expect(world.beltAt(32, 0)?.item?.value).toBe(3);

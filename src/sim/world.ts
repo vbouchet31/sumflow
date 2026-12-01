@@ -168,7 +168,7 @@ export class World {
     for (const [k, belt] of state.belts) this.indexTile(this.beltChunks, k, belt.x, belt.y);
     for (const [k, br] of state.bridges) this.indexTile(this.bridgeChunks, k, br.x, br.y);
     this.stats.advance(state.tick);
-    this.events.on('delivered', ({ value }) => this.stats.record(value));
+    this.events.on('delivered', ({ value, src }) => this.stats.record(value, src));
   }
 
   /** Belt order and merge inputs, recomputed lazily after network changes. */

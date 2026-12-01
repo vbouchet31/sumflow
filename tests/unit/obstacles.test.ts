@@ -141,7 +141,7 @@ describe('objects of the board: building', () => {
     applyBeltPlan(world, planBeltPath(world, computeLPath(10, 0, 10, 9, false)));
     const first = world.beltAt(10, 0);
     if (!first) throw new Error('no belt');
-    first.item = { value: 3, progress: 0, from: null, stamp: 0 };
+    first.item = { value: 3, progress: 0, from: null, stamp: 0, src: -1 };
     runTicks(world, 60 * 12);
     // The line ends at (10, 9): the item waits there, out of the tunnel.
     expect(world.beltAt(10, 9)?.item?.value).toBe(3);

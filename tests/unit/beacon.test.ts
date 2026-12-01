@@ -166,13 +166,13 @@ describe('Balise (docs/objets/beacon.md)', () => {
     const belt = world.beltAt(O + -1, O + 0);
     if (!belt) throw new Error();
     // Another number waits on its belt, refused.
-    belt.item = { value: fuel + 1, progress: 1, from: null, stamp: 0 };
+    belt.item = { value: fuel + 1, progress: 1, from: null, stamp: 0, src: -1 };
     runTicks(world, 30);
     expect(world.beltAt(O + -1, O + 0)?.item?.value).toBe(fuel + 1);
     expect(isLit(bc)).toBe(false);
     // Its own number: taken, lit.
     for (let i = 0; i < 6; i++) {
-      belt.item = { value: fuel, progress: 1, from: null, stamp: world.state.tick };
+      belt.item = { value: fuel, progress: 1, from: null, stamp: world.state.tick, src: -1 };
       runTicks(world, 1);
     }
     expect(isLit(bc)).toBe(true);

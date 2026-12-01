@@ -24,7 +24,7 @@ function saveItem(item: Item | null): SavedItem | null {
 }
 
 function loadItem(s: SavedItem | null): Item | null {
-  return s ? { value: s[0], progress: s[1], from: s[2], stamp: -1 } : null;
+  return s ? { value: s[0], progress: s[1], from: s[2], stamp: -1, src: -1 } : null;
 }
 
 function saveLane(lane: Belt | null): SavedLane | null {

@@ -47,9 +47,16 @@ export function outputGroup(world: World, b: Building, kind: PortKind): OutputGr
  * Push one item out of a building through its `kind` output faces, round-robin among
  * connected faces that can accept (PLAN §6.3, §6.4). Belts must not point back at the
  * building. Direct links to another building's input face transfer at most one item per
- * tick and no faster than the belt speed (PLAN §6.4).
+ * tick and no faster than the belt speed (PLAN §6.4). `src`: origin given to the item, the
+ * building itself unless it only relays it (téléporteur).
  */
-export function pushOut(world: World, b: Building, kind: PortKind, value: number): boolean {
+export function pushOut(
+  world: World,
+  b: Building,
+  kind: PortKind,
+  value: number,
+  src: number = b.id,
+): boolean {
   const g = outputGroup(world, b, kind);
   const n = g.ports.length;
   if (n === 0) return false;
@@ -67,9 +74,9 @@ export function pushOut(world: World, b: Building, kind: PortKind, value: number
       const interval = 1 / (currentBeltSpeed(state) * TICK_DT);
       const last = world.directTransfers.get(pk);
       if (last !== undefined && state.tick - last < interval - EPS) continue;
-      if (!offer(world, target, value, 0, null)) continue;
+      if (!offer(world, target, value, 0, null, src)) continue;
       world.directTransfers.set(pk, state.tick);
-    } else if (!offer(world, target, value, 0, null)) {
+    } else if (!offer(world, target, value, 0, null, src)) {
       continue;
     }
     if (idx !== prio) b.rrOut = (idx + 1) % n;

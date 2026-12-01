@@ -29,6 +29,11 @@ export interface Item {
   from: Dir | null;
   /** Tick at which the item last moved or advanced (runtime only, never saved). */
   stamp: number;
+  /**
+   * Id of the building that put the item on the belt, -1 when unknown (runtime only, never
+   * saved): the delivered panel uses it to find where the hub's numbers come from.
+   */
+  src: number;
 }
 
 export interface Belt {
