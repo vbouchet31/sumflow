@@ -70,6 +70,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Inverseur (`reverse`)                 | 🚧 codé, partie de test à faire |
 | Réducteur (`reducer`)                 | 🚧 codé, partie de test à faire |
 | Brûleur (`burner`)                    | 🚧 codé, partie de test à faire |
+| Totaliseur (`totalizer`)              | 💡 proposé (PR), à valider      |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
 ## Obstacles et tunnels (docs/obstacles)

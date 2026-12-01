@@ -94,6 +94,7 @@ export const fr = {
   'tip.bufQ': 'Quotient : {items}',
   'tip.bufR': 'Reste : {items}',
   'tip.sorterFilter': 'Filtre : {filter}',
+  'tip.totalizer': 'Total de {size} nombres : {count} / {size} (somme {sum})',
   'tip.bufIn': 'Entrée : {items}',
   'tip.bufPass': '✓ Passe : {items}',
   'tip.bufRest': '✗ Reste : {items}',
@@ -430,13 +431,15 @@ export const fr = {
     'Un bâtiment légendaire fait encore mieux qu’un brillant. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.concat':
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
+  'help.totalizer':
+    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Choisis N de 2 à 9 dans sa bulle. L’entrée en haut, le total en bas.',
   'help.reverse':
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.reducer':
     'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. L’entrée en haut, le résultat en bas.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
-    'Un bâtiment spécial se compte à l’unité : son outil (touche 0) montre combien il t’en reste. Le démolir te le rend, avec son édition.',
+    'Un bâtiment spécial se compte à l’unité : son outil montre combien il t’en reste. Le démolir te le rend, avec son édition.',
   'help.title.passive': 'Effet permanent',
   'help.passive':
     'Un passif agit tout seul, pour toute la partie. Rien à poser ! Le panneau Améliorations liste tes effets actifs.',
@@ -489,6 +492,9 @@ export const fr = {
   'card.editionLegendaire.text': 'À appliquer sur un bâtiment posé. Démolir le bâtiment la rend.',
   'card.concat.title': 'Concaténateur',
   'card.concat.text': 'Écrit les chiffres de B après ceux de A : 4 ‖ 7 = 47. Démolir le rend.',
+  'card.totalizer.title': 'Totaliseur',
+  'card.totalizer.text':
+    'Additionne N nombres à la suite sur une seule entrée, puis sort le total : cinq 2 donnent 10.',
   'card.reverse.title': 'Inverseur',
   'card.reverse.text':
     'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
@@ -566,6 +572,7 @@ export const fr = {
   'tip.editionPermanent': 'Appliquée (définitive)',
   'tip.editionNative': 'D’origine',
   'tool.concat': 'Concaténateur',
+  'tool.totalizer': 'Totaliseur',
   'tool.reverse': 'Inverseur',
   'tool.reducer': 'Réducteur',
   'filter.title': 'Filtre du Trieur',
@@ -578,6 +585,8 @@ export const fr = {
   'filter.plus': 'Plus 1',
   'filter.target': 'Cible du niveau',
   'filter.ok': 'OK',
+  'act.totalSize': 'N = {n}',
+  'act.totalSizeTitle': 'Changer N, le nombre de valeurs additionnées (2 à 9)',
   'act.filter': 'Filtre',
   'act.filterTitle': 'Régler le filtre de ce Trieur',
   'tool.specialFree': 'Exemplaires libres : {list}',

@@ -96,6 +96,7 @@ export const en: Record<MessageKey, string> = {
   'tip.bufQ': 'Quotient: {items}',
   'tip.bufR': 'Remainder: {items}',
   'tip.sorterFilter': 'Filter: {filter}',
+  'tip.totalizer': 'Total of {size} numbers: {count} / {size} (sum {sum})',
   'tip.bufIn': 'Input: {items}',
   'tip.bufPass': '✓ Pass: {items}',
   'tip.bufRest': '✗ Rest: {items}',
@@ -429,13 +430,15 @@ export const en: Record<MessageKey, string> = {
     'A legendary building does even better than a shiny one. An edition card goes on a placed building, with the Edition tool (G) or its bubble; demolishing it gives the card back.',
   'help.concat':
     'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
+  'help.totalizer':
+    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Pick N from 2 to 9 in its bubble. The input on top, the total below.',
   'help.reverse':
     'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The input on top, the result below.',
   'help.reducer':
     'Reducer: a single input, it adds up the digits (27 gives 9, 1,234 gives 10, 99 gives 18). Handy to recycle a number you no longer need into a small useful one. The input on top, the result below.',
   'help.title.special': 'Special building',
   'help.special':
-    'Special buildings are counted: their tool (key 0) shows how many you have left. Demolishing one gives it back, edition included.',
+    'Special buildings are counted: their tool shows how many you have left. Demolishing one gives it back, edition included.',
   'help.title.passive': 'Passive effect',
   'help.passive':
     'A passive works on its own, for the whole game. Nothing to place! The Upgrades panel lists your active effects.',
@@ -489,6 +492,9 @@ export const en: Record<MessageKey, string> = {
   'card.concat.title': 'Concatenator',
   'card.concat.text':
     'Writes the digits of B after those of A: 4 ‖ 7 = 47. Demolishing it gives it back.',
+  'card.totalizer.title': 'Totalizer',
+  'card.totalizer.text':
+    'Adds up N numbers in a row on a single input, then outputs the total: five 2s give 10.',
   'card.reverse.title': 'Reverser',
   'card.reverse.text':
     'An operator placed without limit, with a single input: it flips the order of the digits (27 ⇆ 72).',
@@ -567,6 +573,7 @@ export const en: Record<MessageKey, string> = {
   'tip.editionPermanent': 'Applied (permanent)',
   'tip.editionNative': 'Native',
   'tool.concat': 'Concatenator',
+  'tool.totalizer': 'Totalizer',
   'tool.reverse': 'Reverser',
   'tool.reducer': 'Reducer',
   'filter.title': 'Sorter filter',
@@ -579,6 +586,8 @@ export const en: Record<MessageKey, string> = {
   'filter.plus': 'Plus 1',
   'filter.target': 'Level target',
   'filter.ok': 'OK',
+  'act.totalSize': 'N = {n}',
+  'act.totalSizeTitle': 'Change N, how many values are added up (2 to 9)',
   'act.filter': 'Filter',
   'act.filterTitle': 'Set the filter of this sorter',
   'tool.specialFree': 'Free copies: {list}',

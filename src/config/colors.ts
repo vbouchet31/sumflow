@@ -59,6 +59,8 @@ export const BUILDING_COLORS = {
   satellite: '#f2efe6',
   /** Concaténateur (docs/objets/concat.md): teal chalk. */
   concat: '#2f8a86',
+  /** Totaliseur (docs/objets/totalizer.md): moss green chalk, a cousin of the adder. */
+  totalizer: '#6f8f3a',
   /** Inverseur (docs/objets/reverse.md): plum chalk. */
   reverse: '#94588a',
   /** Réducteur (docs/objets/reducer.md): rose chalk. */

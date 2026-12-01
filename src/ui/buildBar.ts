@@ -42,7 +42,7 @@ interface ToolButton {
 /** Digit of a tool in TOOL_CODES (`Digit0` gives `0`), if it has one. */
 function digitOf(tool: ToolId): string | undefined {
   const code = Object.entries(TOOL_CODES).find(([, t]) => t === tool)?.[0];
-  return code?.replace('Digit', '');
+  return code?.replace(/^(Digit|Key)/, '');
 }
 
 /** An ordinary operator's tool, with the symbol of its operation as glyph. */

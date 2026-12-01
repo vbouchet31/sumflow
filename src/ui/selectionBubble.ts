@@ -2,10 +2,13 @@ import type { ToolController } from '../build/tools';
 import { type MessageKey, t } from '../i18n';
 import type { Camera } from '../render/camera';
 import { el } from './dom';
+import { TOTALIZER_SIZE } from '../config/totalizer';
+import { totalSizeOf } from '../sim/totalizer';
 
 type BubbleAction =
   | 'rotate'
   | 'filter'
+  | 'totalSize'
   | 'teleGo'
   | 'copy'
   | 'editionBrillante'
@@ -23,6 +26,8 @@ interface BubbleDef {
   danger?: boolean;
   /** Extra class (the chalk colour of an edition). */
   className?: string;
+  /** Label read from the selection each time it changes (else `label`). */
+  text?: (tools: ToolController) => string;
 }
 
 /** Four-pointed sparkle (brillante) and five-pointed star (légendaire), as on their cards. */
@@ -44,6 +49,18 @@ const ACTIONS: readonly BubbleDef[] = [
     icon: ['M4 5h16l-6 7v6l-4 2v-8z'],
     run: () => undefined,
     shown: (tools) => tools.canFilterSelection,
+  },
+  {
+    // Totaliseur (docs/objets/totalizer.md): each press, the next N (2 → … → 9 → 2).
+    id: 'totalSize',
+    label: 'act.totalSize',
+    icon: ['M8 4v8M4 8h8', 'M16 12v8M12 16h8'],
+    run: (tools) => tools.cycleSelectionSize(),
+    shown: (tools) => tools.canSizeSelection,
+    text: (tools) => {
+      const b = tools.selectedBuilding;
+      return t('act.totalSize', { n: b ? totalSizeOf(b) : TOTALIZER_SIZE.default });
+    },
   },
   {
     // Téléporteur (docs/objets/teleporter.md): centres the view on the other end of the pair
@@ -149,7 +166,7 @@ export class SelectionBubble {
         'button',
         'sel-bubble-btn',
         icon(def.icon),
-        el('span', undefined, t(def.label)),
+        el('span', 'sel-bubble-label', t(def.label)),
       );
       btn.type = 'button';
       btn.dataset['action'] = def.id;
@@ -192,12 +209,16 @@ export class SelectionBubble {
     const shown = ACTIONS.map((def) => def.shown(tools));
     if (!shown.some(Boolean)) return this.hide();
 
-    const key = `${b.id}|${shown.join()}`;
+    const texts = ACTIONS.map((def, i) => (shown[i] && def.text ? def.text(tools) : ''));
+    const key = `${b.id}|${shown.join()}|${texts.join()}`;
     if (key !== this.last) {
       this.last = key;
       ACTIONS.forEach((def, i) => {
         const btn = this.buttons.get(def.id);
-        if (btn) btn.hidden = !shown[i];
+        if (!btn) return;
+        btn.hidden = !shown[i];
+        const label = btn.querySelector('.sel-bubble-label');
+        if (def.text && label) label.textContent = texts[i] ?? '';
       });
       this.box.hidden = false;
       // Replay the entrance when another building is selected.

@@ -10,7 +10,7 @@ export type BaseOperatorType =
  * Special buildings (PLAN-recompenses §2, §3.5): owned in limited copies, each with a native
  * edition. Every code path reads `SPECIAL_BUILDINGS` and works for any special type.
  */
-export type SpecialType = 'concat';
+export type SpecialType = 'concat' | 'totalizer';
 
 /** Buildings that compute: the ordinary operators and the special buildings. */
 export type OperatorType = BaseOperatorType | SpecialType;
@@ -227,8 +227,23 @@ const CONCAT: BuildingDef = {
  * Special buildings, in build bar order. A new one may bring a new operation: add it to
  * `config/operations.ts`, then declare the building here with its own footprint.
  */
+/**
+ * Totaliseur (docs/objets/totalizer.md): one input on top, the total below (1 × 2), the same
+ * column as the Inverseur.
+ */
+const TOTALIZER: BuildingDef = {
+  w: 1,
+  h: 2,
+  rotatable: true,
+  tiles: [
+    { x: 0, y: 0, role: 'A', faces: [N, W, E] },
+    { x: 0, y: 1, role: 'O', faces: [W, S, E] },
+  ],
+};
+
 export const SPECIAL_BUILDINGS: Readonly<Record<SpecialType, SpecialDef>> = {
   concat: { op: 'concat', footprint: CONCAT },
+  totalizer: { op: 'total', footprint: TOTALIZER },
 };
 
 export const SPECIAL_TYPES = Object.keys(SPECIAL_BUILDINGS) as SpecialType[];

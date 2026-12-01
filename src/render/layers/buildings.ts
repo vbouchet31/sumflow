@@ -5,6 +5,7 @@ import { formatCompact } from '../../core/format';
 import { DEFAULT_SORTER_FILTER } from '../../sim/sorter';
 import { isTeleporter } from '../../config/buildings';
 import { buildingSize, type Building, isOperator } from '../../sim/entities';
+import { totalSizeOf } from '../../sim/totalizer';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
 import { itemColor } from '../itemColor';
@@ -117,6 +118,8 @@ export function drawBuilding(
       flash,
       mirror: b.mirror === true,
       edition: b.edition,
+      // Totaliseur (docs/objets/totalizer.md): numbers held so far, out of N.
+      ...(b.type === 'totalizer' ? { badge: `${b.totalCount ?? 0}/${totalSizeOf(b)}` } : {}),
     });
   }
 }

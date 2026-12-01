@@ -149,6 +149,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
     'le modèle ne simule ni tapis ni sorties bloquées : un Brûleur (qui détruit les nombres inutiles) ne change aucun coût',
   reducer:
     'Σ m = n demande un m bien plus grand que n : le Réducteur recycle des sorties perdues, et le modèle ne simule pas de sorties perdues',
+  totalizer:
+    'N × v demande N items de v pour un seul n, ce qu’un indice ne sait pas dire : le gain du Totaliseur (une seule ligne d’entrée au lieu de deux) tient au plan de l’usine, que le modèle ne simule pas',
 };
 
 /**
@@ -184,6 +186,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   beacon: 20,
   // Réducteur (docs/objets/reducer.md): offered from level 16.
   reducer: 22,
+  // Totaliseur (docs/objets/totalizer.md): offered from level 9.
+  totalizer: 16,
   // Brûleur (docs/objets/burner.md): offered from level 18, with the ÷.
   burner: 22,
 };
