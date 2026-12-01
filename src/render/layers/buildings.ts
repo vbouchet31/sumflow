@@ -16,6 +16,7 @@ import { drawOperator } from './operators';
 import { drawStorage } from './storage';
 import { drawTeleporterTile } from './teleporter';
 import { drawBeaconBuilding } from './beacon';
+import { BURN_TICKS, drawBurner } from './burner';
 import { fuelOf } from '../../sim/beacon';
 
 /**
@@ -96,6 +97,7 @@ export function drawBuilding(
 ): void {
   if (b.type === 'extractor') drawExtractor(ctx, cam, b);
   else if (b.type === 'beacon') drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
+  else if (b.type === 'burner') drawBurner(ctx, cam, b.x, b.y, 0, time);
   else if (isTeleporter(b.type)) {
     // Moving chalk only when animations are on and the spiral is big enough to show it.
     const moving = time !== undefined && cam.zoom >= LOD.buildingText;
@@ -143,6 +145,19 @@ export function drawBuildings(
     }
     if (b.type === 'satellite') {
       drawSatellite(ctx, cam, b.x, b.y, state);
+      continue;
+    }
+    if (b.type === 'burner') {
+      // Brûleur (docs/objets/burner.md): its flame flares for a moment after each item.
+      const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;
+      drawBurner(
+        ctx,
+        cam,
+        b.x,
+        b.y,
+        !reducedMotion && age < BURN_TICKS ? 1 - age / BURN_TICKS : 0,
+        reducedMotion ? undefined : state.tick / TICK_RATE,
+      );
       continue;
     }
     if (b.type === 'beacon') {

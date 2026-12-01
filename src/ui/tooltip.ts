@@ -108,6 +108,8 @@ function describeObject(world: World, x: number, y: number): string[] {
       t('tip.satellite'),
     ];
   }
+  // Brûleur (docs/objets/burner.md).
+  if (b?.type === 'burner') return [t('tool.burner'), t('tip.burner')];
   if (b && isTeleporter(b.type)) {
     // Téléporteur (docs/objets/teleporter.md): which end it is, and how far the other one is.
     const n = (b.pair ?? 0) + 1;

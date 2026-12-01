@@ -428,6 +428,22 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.satellite.text',
   },
   {
+    // Brûleur (docs/objets/burner.md): unlocked for good with the ÷, whose remainders or
+    // quotients often have nowhere to go.
+    id: 'burner',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'burner' },
+    requires: [{ building: 'divider' }],
+    minLevel: 18,
+    maxPicks: 1,
+    weight: flat(5),
+    pity: 4,
+    tip: 'burner',
+    icon: 'building:burner',
+    title: 'card.burner.title',
+    text: 'card.burner.text',
+  },
+  {
     // Téléporteur (docs/objets/teleporter.md): one pair per pick, five at most, rare.
     id: 'teleporter',
     drawable: true,

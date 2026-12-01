@@ -231,6 +231,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'storage',
   'sorter',
   'satellite',
+  'burner',
   'tele-in',
   'tele-out',
   'beacon',

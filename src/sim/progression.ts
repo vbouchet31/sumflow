@@ -16,6 +16,8 @@ import { buyUpgrade, isUpgradeReady } from './upgrades';
 export type ProgressionEvents = {
   /** `src`: id of the building the item comes from, -1 if unknown. */
   delivered: { value: number; src: number };
+  /** A brûleur destroyed an item (docs/objets/burner.md): counted nowhere, for display only. */
+  burned: { value: number; src: number };
   /** `reward`: the fil rouge card the level gave (PLAN-paliers §3.1), null if none was left. */
   levelCompleted: { level: number; reward: OfferCard | null; final: boolean };
   /** Palier `palier` of `of` of `level` was reached; its offer joined the queue. */

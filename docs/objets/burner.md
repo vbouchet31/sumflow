@@ -1,6 +1,6 @@
 # Brûleur (`burner`)
 
-> **État** : proposé
+> **État** : codé (réglage : le régleur garde les valeurs de départ ; partie de test à faire)
 > Proposition de l'auteur (2026-12-01) : un objet « brûleur » qui détruit simplement les nombres qui y entrent. Avec le diviseur (quotient, reste), certains nombres ne servent à rien et encombrent les tapis. Pas de limite de nombre. Trois propositions graphiques : `docs/objets/burner-visuels.html`.
 
 ## 1. Idée et effet
@@ -41,14 +41,14 @@
 
 ## 3. Bâtiment
 
-| Champ                 | Valeur                                                                                                                                                                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Règle                 | Pas d'opération du registre. `resolveTarget` renvoie une cible `burner` ; `offer` accepte **tout** nombre (négatifs, 0, `INT_MIN`, `INT_MAX`), tout de suite, sans tampon, sans limite de débit (comme le Hub). Rien n'est compté. |
-| Ce qui n'est pas fait | pas de `deliver` : ni objectif, ni palier, ni amélioration, ni `totalDelivered`. Un compteur « brûlés » par bâtiment, non sauvegardé, pour l'infobulle seulement (à trancher au code).                                             |
-| Empreinte et ports    | 1×1, non pivotable, entrées sur les 4 faces (`block(1)`, `anyRole: 'input'`), comme une pièce de départ de téléporteur. Se colle directement sur un port de sortie (lien direct, PLAN §6.4) ou au bout d'un tapis.                 |
-| Piste d'amélioration  | aucune (absorption instantanée)                                                                                                                                                                                                    |
-| Vitesse de base       | sans objet                                                                                                                                                                                                                         |
-| Dessin                | à choisir parmi les 3 propositions de `burner-visuels.html` ; recommandé : **B, la flamme** (craie orange et jaune), item qui rétrécit, grise, puis petite fumée. Touche **V** (Q, Y et Z sont les autres lettres libres).         |
+| Champ                 | Valeur                                                                                                                                                                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Règle                 | Pas d'opération du registre. `resolveTarget` renvoie une cible `burner` ; `offer` accepte **tout** nombre (négatifs, 0, `INT_MIN`, `INT_MAX`), tout de suite, sans tampon, sans limite de débit (comme le Hub). Rien n'est compté.                                                 |
+| Ce qui n'est pas fait | pas de `deliver` : ni objectif, ni palier, ni amélioration, ni `totalDelivered`. Pas de compteur « brûlés » : l'infobulle dit seulement ce qu'il fait. Un événement `burned` (valeur, origine) est émis pour l'affichage.                                                          |
+| Empreinte et ports    | 1×1, non pivotable, entrées sur les 4 faces (`block(1)`, `anyRole: 'input'`), comme une pièce de départ de téléporteur. Se colle directement sur un port de sortie (lien direct, PLAN §6.4) ou au bout d'un tapis.                                                                 |
+| Piste d'amélioration  | aucune (absorption instantanée)                                                                                                                                                                                                                                                    |
+| Vitesse de base       | sans objet                                                                                                                                                                                                                                                                         |
+| Dessin                | **B, la flamme** (choix de l'auteur, `burner-visuels.html`) : flamme à la craie orange et jaune sur une petite grille, qui vacille avec le temps de la simulation ; à chaque item, elle grandit et une petite fumée monte (0,5 s). Touche **V**. Captures : `docs/objets/burner/`. |
 
 ## 4. Éditions
 
@@ -73,13 +73,19 @@ Pas de bouton de vitesse : rien à régler, le Brûleur absorbe tout.
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                 | Verdict (1 / 2 / 3 / 4)       | Valeurs           | Remarque                                                                                                                                                                                                                                                                     |
+| ---------- | ------------------------ | ----------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | `npm run sim`            | ✓ 100 % / n/a / ✓ 100 % / n/a | `weightScale` = 1 | 1re offre en médiane au niveau 19. Les 14 objets passent. Autres objets, avant → après : Réducteur visible 80 → 63 % (1re offre niveau 18 → 19 ; à surveiller, il arrive en même temps), Trieur « multiple de » 93 → 98 %. Rythme des récompenses et temps cumulés inchangés |
+| 2026-12-01 | `npm run tune -- burner` | réglage et contrôle ✓         | inchangée (1)     | les valeurs de départ respectent déjà les critères : rien à appliquer                                                                                                                                                                                                        |
 
 ## 8. Décisions
 
 - 2026-12-01, **proposition** : bâtiment ordinaire débloqué par une carte tirable (`unlock`, `maxPicks: 1`), posé sans limite, hors registre des opérations, sans piste ni édition. Prérequis ÷, niveau 18, `flat(5)`, `pity: 4`, repère 22.
-- 2026-12-01, **alternative écartée (à confirmer)** : le donner d'office avec le ÷ (fil rouge). Plus simple pour le joueur et ne prend pas de place dans une offre, mais l'auteur veut le voir dans les offres.
+- 2026-12-01, **plan validé par l'auteur** (« ok B ») : dessin B (la flamme), carte tirable plutôt que donnée d'office avec le ÷.
+- 2026-12-01, **code** :
+  - **Cible `burner`** dans `resolveTarget` et `offer` (`sim/belts.ts`) : accepte tout, tout de suite, et pose `flashTick` (la flamme grandit). Pas de `deliver` : objectif, paliers, améliorations et `totalDelivered` ne bougent pas. Événement `burned` (valeur, origine), pour l'affichage seulement.
+  - **Bâtiment ordinaire** (`PLACEABLE_TYPES`, `FreeBuildingType`) : posé, déplacé, copié et démoli comme le satellite ; pas dans `EDITION_EFFECTS`, donc aucune carte Édition ne s'y applique. Sauvegarde inchangée (nouveau type seulement).
+  - **Dessin** : `render/layers/burner.ts` (carte, fantôme, icône de la barre et de la carte d'offre). La flamme mélange deux poses selon le temps ; « mouvement réduit » la fige.
 
 ## 9. Retours de parties de test
 

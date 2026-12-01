@@ -493,6 +493,13 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Déblocage permanent** par une carte tirable (choix délégué par l'auteur) : × débloquée, niveau 16, `flat(4)`, `maxPicks: 1`, sans filet, repère 22. Les 13 objets respectent les critères ; le régleur garde `weightScale` = 1.
 - **Non modélisé** (`UNMODELED`) : Σ m = n demande un m bien plus grand que n, hors de la borne du modèle, et son usage (recycler des sorties perdues) n'existe pas sans usine simulée. Son indice `up` reste exact mais ne sert presque jamais.
 
+## Brûleur (docs/objets/burner.md)
+
+- **Une case qui détruit** : `burner`, 1×1, non pivotable, entrées sur ses 4 faces (`block(1)`, `anyRole: 'input'`). `resolveTarget` renvoie la cible `burner` ; `offer` accepte tout nombre tout de suite et ne le compte nulle part (pas de `deliver`). Il se colle directement sur un port de sortie : le reste d'un ÷ ou le ✗ d'un Trieur ne bloquent plus le bâtiment.
+- **Carte de déblocage tirable** : `{ kind: 'unlock', building: 'burner' }`, ÷ débloqué, niveau 18, `flat(5)`, `maxPicks: 1`, `pity: 4`, repère 22. Pas avant 18 : avant le ÷, le Hub et le satellite suffisent, et une carte faible prendrait la place d'un vrai choix dans une offre de 2 cartes.
+- **Ni piste, ni édition** (absent de `EDITION_EFFECTS`). Non modélisé par le simulateur (ni tapis, ni sorties bloquées) ; les 14 objets respectent les critères, le régleur garde `weightScale` = 1.
+- **Dessin** : la flamme (proposition B de `docs/objets/burner-visuels.html`, choix de l'auteur), qui grandit avec une petite fumée à chaque item. Touche V. Événement `burned` pour l'affichage.
+
 ## Obstacles du tableau (docs/obstacles/obstacles-visuels.html)
 
 - **Un objet au plus par bloc de 32 × 32**, tiré de la graine comme les gisements (`world/obstacles.ts`, réglages dans `config/obstacles.ts`) : une chance sur deux, craie la plus fréquente, équerre et rapporteur les plus rares. Un quart de tour puis une inclinaison de −15° à +15° ; une case est bloquée quand l'objet en couvre plus de 2 % (12 × 12 points par case). Les trous de l'équerre et du rapporteur restent bloqués.

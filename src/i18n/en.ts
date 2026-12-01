@@ -201,6 +201,8 @@ export const en: Record<MessageKey, string> = {
   'tool.storage': 'Storage',
   'tool.sorter': 'Sorter',
   'tool.satellite': 'Satellite hub',
+  'tool.burner': 'Burner',
+  'tip.burner': 'Destroys everything that comes in. Nothing is counted.',
   'tip.satellite': 'Delivers like the Hub: every number counts for the goal and the upgrades.',
   'tip.storeValue': 'Holds: {value}',
   'tip.storeEmpty': 'Empty (takes the first value received)',
@@ -409,6 +411,8 @@ export const en: Record<MessageKey, string> = {
   'help.sorter.compare':
     'Your sorters can now compare: “> 40” lets 41 and up through, “< 9” lets 8 and below through.',
   'help.sorter.multiple': 'Your sorters can now keep multiples: “÷ 3” lets 3, 6, 9… and 0 through.',
+  'help.burner':
+    'Burner: one tile that destroys every number coming in. Put it on the output you do not need (the remainder of a ÷, the ✗ of a Sorter): it no longer blocks the building. Nothing is counted. Place as many as you like.',
   'help.satellite':
     'Satellite hub: a small Hub to place next to your distant modules. What it receives counts exactly as at the Hub (goal, milestones, upgrades). Place as many as you like.',
   'help.title.value': 'New value',
@@ -488,6 +492,9 @@ export const en: Record<MessageKey, string> = {
   'card.sorter.title': 'Sorter',
   'card.sorter.text':
     'A building placed without limit: ✓ for the numbers passing its filter (= n), ✗ for the rest.',
+  'card.burner.title': 'Burner',
+  'card.burner.text':
+    'One tile to place without limit: it destroys useless numbers (remainder, quotient), no belt to the Hub.',
   'card.satellite.title': 'Satellite hub',
   'card.satellite.text':
     'A small Hub to place without limit: it delivers on the spot, no long belt to the centre.',

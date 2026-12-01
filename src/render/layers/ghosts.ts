@@ -11,6 +11,7 @@ import type { Camera } from '../camera';
 import type { GameState } from '../../sim/state';
 import { beaconCentre } from '../../sim/beacon';
 import { beaconChalk, drawBeaconZone, drawPulsar } from './beacon';
+import { drawBurnerTile } from './burner';
 
 /** Construction ghosts (PLAN §10.2 layer 7): green new, orange replace, red impossible. */
 export function drawGhosts(
@@ -98,6 +99,15 @@ export function drawGhosts(
         edition: g.edition,
         fuel: g.fuel,
         index: g.beacon,
+        alpha: g.ok ? 0.85 : 0.5,
+        ...(g.ok ? {} : { tint: GHOST_COLORS.blocked }),
+      });
+      continue;
+    }
+    if (g.type === 'burner') {
+      // Brûleur (docs/objets/burner.md): its flame, translucent.
+      const p = cam.worldToScreen(g.x, g.y);
+      drawBurnerTile(ctx, p.x, p.y, s, {
         alpha: g.ok ? 0.85 : 0.5,
         ...(g.ok ? {} : { tint: GHOST_COLORS.blocked }),
       });

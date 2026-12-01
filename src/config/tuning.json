@@ -29,6 +29,9 @@
     "satellite": {
       "weightScale": 1
     },
+    "burner": {
+      "weightScale": 1
+    },
     "teleporter": {
       "weightScale": 1
     },

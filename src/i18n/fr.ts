@@ -199,6 +199,8 @@ export const fr = {
   'tool.storage': 'Stockage',
   'tool.sorter': 'Trieur',
   'tool.satellite': 'Hub satellite',
+  'tool.burner': 'Brûleur',
+  'tip.burner': 'Fait disparaître tout ce qui entre. Rien n’est compté.',
   'tip.satellite':
     'Livre comme le Hub : chaque nombre compte pour l’objectif et les améliorations.',
   'tip.storeValue': 'Contient : {value}',
@@ -409,6 +411,8 @@ export const fr = {
     'Ton Trieur sait maintenant comparer : « > 40 » laisse passer 41 et plus, « < 9 » laisse passer 8 et moins.',
   'help.sorter.multiple':
     'Ton Trieur sait maintenant garder les multiples : « ÷ 3 » laisse passer 3, 6, 9… et 0.',
+  'help.burner':
+    'Brûleur : une case qui fait disparaître tous les nombres qui y entrent. Colle-le sur la sortie dont tu n’as pas besoin (le reste d’un ÷, le ✗ d’un Trieur) : elle ne bloque plus le bâtiment. Rien n’est compté. Pose-en autant que tu veux.',
   'help.satellite':
     'Hub satellite : un petit Hub à poser près de tes modules lointains. Ce qu’il reçoit compte exactement comme au Hub (objectif, paliers, améliorations). Pose-en autant que tu veux.',
   'help.title.value': 'Nouvelle valeur',
@@ -488,6 +492,9 @@ export const fr = {
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
+  'card.burner.title': 'Brûleur',
+  'card.burner.text':
+    'Une case à poser sans limite : elle fait disparaître les nombres inutiles (reste, quotient), sans tapis jusqu’au Hub.',
   'card.satellite.title': 'Hub satellite',
   'card.satellite.text':
     'Un petit Hub à poser sans limite : il livre sur place, sans long tapis jusqu’au centre.',

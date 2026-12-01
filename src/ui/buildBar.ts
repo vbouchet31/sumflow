@@ -65,6 +65,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'bridge', label: 'tool.bridge', key: '9', icon: '≡' },
   { tool: 'sorter', label: 'tool.sorter', key: 'T', icon: '⑂' },
   { tool: 'satellite', label: 'tool.satellite', key: 'J', icon: '◎' },
+  { tool: 'burner', label: 'tool.burner', key: 'V', icon: '△' },
   { tool: 'teleporter', label: 'tool.teleporter', key: 'K', icon: '◉' },
   { tool: 'beacon', label: 'tool.beacon', key: 'O', icon: '◎' },
   ...SPECIAL_BUTTONS,

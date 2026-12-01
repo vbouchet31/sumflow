@@ -145,6 +145,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
   'sorter-multiple': 'un filtre de Trieur ne change aucun coût dans le modèle',
   satellite: 'le modèle ne simule ni tapis ni distances : un hub satellite ne change aucun coût',
   teleporter: 'le modèle ne simule ni tapis ni distances : un téléporteur ne change aucun coût',
+  burner:
+    'le modèle ne simule ni tapis ni sorties bloquées : un Brûleur (qui détruit les nombres inutiles) ne change aucun coût',
   reducer:
     'Σ m = n demande un m bien plus grand que n : le Réducteur recycle des sorties perdues, et le modèle ne simule pas de sorties perdues',
 };
@@ -182,6 +184,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   beacon: 20,
   // Réducteur (docs/objets/reducer.md): offered from level 16.
   reducer: 22,
+  // Brûleur (docs/objets/burner.md): offered from level 18, with the ÷.
+  burner: 22,
 };
 export const DEFAULT_BENCHMARK = 15;
 
