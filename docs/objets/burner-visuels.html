@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Brûleur, propositions visuelles</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --yellow: #f3e08a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 22px;
+        margin: 0 0 6px;
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .lead {
+        max-width: 780px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .reco {
+        border-color: rgba(243, 224, 138, 0.55);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f2a24;
+        background: var(--yellow);
+        border-radius: 6px;
+        padding: 0 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      svg text {
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+      }
+      .props {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 16px;
+      }
+      .props .card {
+        margin: 0;
+      }
+      .zooms {
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 6px 0 10px;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      li b {
+        color: var(--text);
+      }
+      .scene {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 6px 0 10px;
+      }
+      .toggle button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--text);
+        background: transparent;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 12px;
+        cursor: pointer;
+      }
+      .toggle button[aria-pressed='true'] {
+        border-color: var(--yellow);
+        color: var(--yellow);
+      }
+      .tip {
+        display: inline-block;
+        background: #1f2a24;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin: 6px 10px 6px 0;
+        font-size: 16px;
+        vertical-align: top;
+      }
+      .tip span {
+        color: var(--muted);
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Brûleur : trois propositions</h1>
+      <p class="lead">
+        Une case <b>1×1</b>, entrées sur ses 4 faces, qui avale tout nombre et le fait disparaître.
+        Contraintes du dessin : se lire à 1 case et très dézoomé, ne ressembler ni au
+        <b>pulsar de la Balise</b> (cercles jaunes), ni à la <b>spirale du Téléporteur</b>, ni à
+        l’<b>éponge</b> de la démolition. Les animations s’arrêtent avec « mouvement réduit ».
+      </p>
+      <div class="toggle" id="motion"></div>
+
+      <section class="card">
+        <h2>1. Le Brûleur seul, à trois zooms</h2>
+        <p>
+          Pour chaque proposition : au repos, en train de brûler (un nombre entre toutes les 1,5 s),
+          à 1 case au zoom normal, très dézoomé, et l’icône de la barre de construction.
+        </p>
+        <div class="props" id="props"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Sur la carte : le reste d’un diviseur</h2>
+        <p>
+          Niveau 18, cible 631 : <b>3 790 ÷ 6</b> donne Q = 631 et R = 4. Les 631 partent au Hub,
+          les 4 tombent dans un Brûleur <b>collé au port R</b>. À droite, un Trieur « = 631 » jette
+          sa sortie ✗ dans un second Brûleur, au bout d’un tapis court.
+        </p>
+        <div class="toggle" id="scene-toggle"></div>
+        <div id="scene"></div>
+      </section>
+
+      <section class="card reco">
+        <h2>3. Recommandation : <b>B, la flamme</b></h2>
+        <ul>
+          <li>
+            <b>Lisible partout</b> : la flamme reste une flamme à 16 px. Le réchaud (A) devient un
+            anneau de points, proche de la Balise ; le feu de camp (C) devient une croix, qui se lit
+            « interdit » ou « démolir ».
+          </li>
+          <li>
+            <b>Aucun nouveau sens à apprendre</b> : flamme = on brûle. Couleur de craie libre
+            (orange et jaune), loin du rouge du − et du brun du ×.
+          </li>
+          <li>
+            <b>Effet discret</b> : l’item rétrécit, grise, et une petite fumée monte. Pas de son à
+            chaque item (trop fréquent), au plus un crépitement très bas, à trancher en partie de
+            test.
+          </li>
+        </ul>
+        <p style="margin-top: 10px">Infobulle proposée :</p>
+        <div class="tip">
+          <b>Brûleur</b>
+          <span>Fait disparaître tout ce qui entre. Rien n’est compté.</span>
+          <span>4 brûlés à la seconde</span>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const C = {
+        bg: '#26332b',
+        grid: 'rgba(242,239,230,0.06)',
+        white: '#f2efe6',
+        yellow: '#f3e08a',
+        faint: 'rgba(242,239,230,0.35)',
+        rail: 'rgba(242,239,230,0.38)',
+        orange: '#ee8a4a',
+        ember: '#e5603a',
+        blue: '#7fb6e8',
+        wood: '#a9825a',
+        stone: '#9aa19a',
+        ash: '#8d918a',
+        bld: { extractor: '#3f6f7a', divider: '#6f5a95', sorter: '#4a6588' },
+      };
+      let motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const PERIOD = 1.5; // seconds between two burnt items
+
+      function defs() {
+        return `<defs>
+          <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+          </filter>
+          <radialGradient id="glow"><stop offset="0" stop-color="#f3a35a" stop-opacity=".45"/><stop offset="1" stop-color="#f3a35a" stop-opacity="0"/></radialGradient>
+        </defs>`;
+      }
+      const ns = 'vector-effect="non-scaling-stroke"';
+      /** SMIL animate if motion is on, else nothing. */
+      const anim = (attr, values, dur, extra = '') =>
+        motion
+          ? `<animate attributeName="${attr}" values="${values}" dur="${dur}s" repeatCount="indefinite" ${extra}/>`
+          : '';
+
+      // ---------- A. Le réchaud : couronne de petites flammes bleues, vue de dessus ----------
+      function rechaud(s, burning, far) {
+        const n = 8;
+        let tongues = '';
+        for (let i = 0; i < n; i++) {
+          const a = (i * 360) / n;
+          const len = burning ? 0.14 : 0.09;
+          const d = `M -0.045 -0.2 Q 0 ${-0.2 - len * 1.6} 0.045 -0.2 Z`;
+          tongues += `<path d="${d}" transform="rotate(${a})" fill="${burning && i % 2 ? C.orange : C.blue}" fill-opacity=".55" stroke="${C.blue}" stroke-width="1.3" ${ns}/>`;
+        }
+        const crown = `<g>${tongues}${motion ? `<animateTransform attributeName="transform" type="scale" values="1;${burning ? 1.08 : 1.04};0.97;1" dur="0.6s" repeatCount="indefinite"/>` : ''}</g>`;
+        if (far)
+          return `<g transform="scale(${s})"><circle r="0.26" fill="none" stroke="${C.blue}" stroke-width="2" stroke-dasharray="1.5 2" ${ns}/></g>`;
+        return `<g transform="scale(${s})">
+          <circle r="0.17" fill="#1b231e" stroke="${C.faint}" stroke-width="1.3" ${ns}/>
+          <circle r="0.08" fill="none" stroke="${C.faint}" stroke-width="1" ${ns}/>
+          ${crown}</g>`;
+      }
+
+      // ---------- B. La flamme : une flamme à la craie sur une petite grille ----------
+      const FLAME = [
+        'M 0 0.3 C -0.2 0.3 -0.24 0.1 -0.15 -0.04 C -0.09 -0.13 -0.06 -0.2 -0.03 -0.34 C 0.07 -0.21 0.2 -0.1 0.2 0.08 C 0.2 0.23 0.12 0.3 0 0.3 Z',
+        'M 0 0.3 C -0.21 0.3 -0.23 0.09 -0.13 -0.05 C -0.06 -0.15 -0.02 -0.22 0.03 -0.36 C 0.09 -0.2 0.21 -0.11 0.2 0.07 C 0.19 0.23 0.12 0.3 0 0.3 Z',
+      ];
+      const INNER = [
+        'M 0 0.27 C -0.1 0.27 -0.12 0.15 -0.07 0.07 C -0.04 0.02 -0.02 -0.04 0 -0.11 C 0.05 -0.03 0.1 0.04 0.1 0.13 C 0.1 0.22 0.06 0.27 0 0.27 Z',
+        'M 0 0.27 C -0.11 0.27 -0.11 0.14 -0.06 0.06 C -0.03 0.01 0.01 -0.05 0.02 -0.13 C 0.06 -0.03 0.11 0.04 0.1 0.13 C 0.1 0.22 0.06 0.27 0 0.27 Z',
+      ];
+      function flamme(s, burning, far) {
+        const k = burning ? 1.12 : 0.9;
+        const morph = (arr, dur) => anim('d', `${arr[0]};${arr[1]};${arr[0]}`, dur);
+        if (far)
+          return `<g transform="scale(${s})"><path d="${FLAME[0]}" fill="${C.orange}" fill-opacity=".85" stroke="none"/></g>`;
+        return `<g transform="scale(${s})">
+          <ellipse cy="0.06" rx="0.3" ry="0.3" fill="url(#glow)" opacity="${burning ? 1 : 0.5}"/>
+          <g transform="translate(0 0.02) scale(${k})">
+            <path d="${FLAME[0]}" fill="${C.ember}" fill-opacity=".35" stroke="${C.orange}" stroke-width="1.6" stroke-linejoin="round" ${ns}>${morph(FLAME, 0.7)}</path>
+            <path d="${INNER[0]}" fill="${C.yellow}" fill-opacity=".45" stroke="${C.yellow}" stroke-width="1.2" ${ns}>${morph(INNER, 0.55)}</path>
+          </g>
+          <g stroke="${C.faint}" stroke-width="1.3" stroke-linecap="round" ${ns}>
+            <line x1="-0.3" y1="0.37" x2="0.3" y2="0.37" ${ns}/>
+            <line x1="-0.2" y1="0.33" x2="-0.2" y2="0.41" ${ns}/><line x1="0" y1="0.33" x2="0" y2="0.41" ${ns}/><line x1="0.2" y1="0.33" x2="0.2" y2="0.41" ${ns}/>
+          </g></g>`;
+      }
+
+      // ---------- C. Le feu de camp : bûches en croix, cercle de pierres, braises ----------
+      function campfire(s, burning, far) {
+        const logs = `<g stroke="${C.wood}" stroke-width="1.6" fill="${C.wood}" fill-opacity=".3" ${ns}>
+            <rect x="-0.3" y="-0.055" width="0.6" height="0.11" rx="0.05" transform="rotate(35)" ${ns}/>
+            <rect x="-0.3" y="-0.055" width="0.6" height="0.11" rx="0.05" transform="rotate(-35)" ${ns}/></g>`;
+        if (far)
+          return `<g transform="scale(${s})"><g stroke="${C.wood}" stroke-width="2.4" ${ns}><line x1="-0.25" y1="-0.18" x2="0.25" y2="0.18" ${ns}/><line x1="-0.25" y1="0.18" x2="0.25" y2="-0.18" ${ns}/></g></g>`;
+        let stones = '';
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2;
+          stones += `<circle cx="${(Math.cos(a) * 0.38).toFixed(3)}" cy="${(Math.sin(a) * 0.38).toFixed(3)}" r="0.045" fill="none" stroke="${C.stone}" stroke-width="1.1" ${ns}/>`;
+        }
+        let embers = '';
+        [
+          [-0.06, 0.03],
+          [0.05, -0.04],
+          [0.02, 0.07],
+          [-0.03, -0.07],
+        ].forEach(([x, y], i) => {
+          embers += `<circle cx="${x}" cy="${y}" r="0.035" fill="${i % 2 ? C.ember : C.orange}">${anim('opacity', burning ? '1;.4;1' : '.7;.25;.7', (0.6 + i * 0.17).toFixed(2))}</circle>`;
+        });
+        const flame = burning
+          ? `<path d="M 0 0.04 C -0.08 0.04 -0.08 -0.05 -0.03 -0.1 C -0.01 -0.12 0 -0.16 0 -0.2 C 0.04 -0.14 0.08 -0.09 0.08 -0.03 C 0.08 0.02 0.04 0.04 0 0.04 Z" fill="${C.yellow}" fill-opacity=".5" stroke="${C.orange}" stroke-width="1.2" ${ns}>${anim('opacity', '1;.6;1', 0.5)}</path>`
+          : '';
+        return `<g transform="scale(${s})">${stones}${logs}${embers}${flame}</g>`;
+      }
+
+      const STYLES = {
+        A: { name: 'A. Le réchaud', draw: rechaud },
+        B: { name: 'B. La flamme', draw: flamme },
+        C: { name: 'C. Le feu de camp', draw: campfire },
+      };
+
+      /** Tile frame of the burner (1×1), centred, side s. */
+      function frame(s) {
+        return `<rect x="${-s / 2 + 1}" y="${-s / 2 + 1}" width="${s - 2}" height="${s - 2}" rx="${s * 0.1}" fill="rgba(0,0,0,.2)" stroke="${C.rail}" stroke-width="1.2" filter="url(#chalk)"/>`;
+      }
+
+      /**
+       * An item entering from the left over 40 % of the period, then shrinking, greying and
+       * gone; a small smoke puff rises. `from` is the start offset in px (relative to the centre).
+       */
+      function burntItem(s, v, col, from, delay = 0, dir = 'W') {
+        const r = s * 0.3;
+        const fs = s * (String(v).length > 2 ? 0.22 : 0.3);
+        if (!motion) return '';
+        const begin = `-${delay.toFixed(2)}s`;
+        const [fx, fy] = { W: [-from, 0], N: [0, -from], E: [from, 0] }[dir];
+        const kt = '0;0.45;0.7;1';
+        const tr = `<animateTransform attributeName="transform" type="translate" values="${fx} ${fy};0 0;0 0;0 0" keyTimes="${kt}" dur="${PERIOD}s" begin="${begin}" repeatCount="indefinite"/>`;
+        const sc = `<animateTransform attributeName="transform" type="scale" additive="sum" values="1;1;0.15;0.15" keyTimes="${kt}" dur="${PERIOD}s" begin="${begin}" repeatCount="indefinite"/>`;
+        const op = `<animate attributeName="opacity" values="1;1;0;0" keyTimes="${kt}" dur="${PERIOD}s" begin="${begin}" repeatCount="indefinite"/>`;
+        const grey = `<animate attributeName="stroke" values="${col};${col};${C.ash};${C.ash}" keyTimes="${kt}" dur="${PERIOD}s" begin="${begin}" repeatCount="indefinite"/>`;
+        const puff = (dx, rr, d0) =>
+          `<circle cx="${dx}" cy="0" r="${rr}" fill="none" stroke="${C.ash}" stroke-width="1.2" opacity="0">
+            <animate attributeName="opacity" values="0;0;.8;0" keyTimes="0;0.55;0.7;1" dur="${PERIOD}s" begin="-${(delay - d0).toFixed(2)}s" repeatCount="indefinite"/>
+            <animate attributeName="cy" values="0;0;${-s * 0.15};${-s * 0.55}" keyTimes="0;0.55;0.7;1" dur="${PERIOD}s" begin="-${(delay - d0).toFixed(2)}s" repeatCount="indefinite"/>
+            <animate attributeName="r" values="${rr};${rr};${rr * 1.3};${rr * 2}" keyTimes="0;0.55;0.7;1" dur="${PERIOD}s" begin="-${(delay - d0).toFixed(2)}s" repeatCount="indefinite"/>
+          </circle>`;
+        return `<g>${tr}<g>${sc}${op}
+            <circle r="${r}" fill="#2a382f" stroke="${col}" stroke-width="1.6">${grey}</circle>
+            <text y="${fs * 0.35}" font-size="${fs}" text-anchor="middle" fill="${col}">${v}</text></g></g>
+          ${puff(-s * 0.06, s * 0.06, 0)}${puff(s * 0.08, s * 0.045, 0.08)}`;
+      }
+
+      /** Belt segment leading into the burner from the left, for the "burning" figure. */
+      function beltInto(s) {
+        return `<g stroke="${C.rail}" stroke-width="1.2"><line x1="${-s * 1.4}" y1="${-s * 0.36}" x2="${-s / 2}" y2="${-s * 0.36}"/><line x1="${-s * 1.4}" y1="${s * 0.36}" x2="${-s / 2}" y2="${s * 0.36}"/></g>`;
+      }
+      function figure(style, s, burning, far, cap) {
+        const st = STYLES[style];
+        const pad = 6;
+        const left = burning ? s * 1.4 : s / 2 + pad;
+        const vb = `${-left} ${-s / 2 - pad - (burning ? s * 0.3 : 0)} ${left + s / 2 + pad} ${s + 2 * pad + (burning ? s * 0.3 : 0)}`;
+        const W = left + s / 2 + pad;
+        const H = s + 2 * pad + (burning ? s * 0.3 : 0);
+        const body = `${burning ? beltInto(s) : ''}${far ? '' : frame(s)}<g filter="url(#chalk)">${st.draw(s, burning, far)}</g>${burning ? burntItem(s, 4, '#86d8cc', s * 0.95) : ''}`;
+        return `<figure><svg viewBox="${vb}" width="${W}" height="${H}">${defs()}${body}</svg><figcaption>${cap}</figcaption></figure>`;
+      }
+      function toolIcon(style) {
+        const s = 40;
+        return `<figure><svg viewBox="-26 -26 52 52" width="52" height="52">${defs()}
+          <rect x="-24" y="-24" width="48" height="48" rx="8" fill="#1f2a24" stroke="${C.faint}"/>
+          <g filter="url(#chalk)">${STYLES[style].draw(s * 0.95, true, false)}</g>
+          <text x="20" y="21" font-size="10" text-anchor="end" fill="${C.faint}">V</text></svg><figcaption>barre</figcaption></figure>`;
+      }
+
+      const NOTES = {
+        A: [
+          '<b>+</b> dit « brûleur » au sens propre (gazinière vue de dessus).',
+          '<b>+</b> flamme bleue : couleur rare sur le tableau.',
+          '<b>−</b> dézoomé, un anneau de points : se confond avec la Balise.',
+          '<b>−</b> moins parlant : bleu = froid pour beaucoup de joueurs.',
+        ],
+        B: [
+          '<b>+</b> se lit à tous les zooms, même en 16 px.',
+          '<b>+</b> sens immédiat, aucun texte nécessaire.',
+          '<b>−</b> dessin vu de côté sur un tableau vu de dessus (comme les symboles des opérateurs, donc cohérent).',
+        ],
+        C: [
+          '<b>+</b> le plus chaleureux, très « dessin de craie ».',
+          '<b>+</b> braises qui rougeoient : vivant même au repos.',
+          '<b>−</b> dézoomé, une croix : se lit « interdit » ou « démolir ».',
+          '<b>−</b> chargé pour une seule case.',
+        ],
+      };
+
+      function props() {
+        return Object.keys(STYLES)
+          .map((k) => {
+            const reco = k === 'B';
+            return `<div class="card${reco ? ' reco' : ''}"><h3>${STYLES[k].name}${reco ? '<span class="tag">recommandé</span>' : ''}</h3>
+              <div class="zooms">
+                ${figure(k, 80, false, false, 'au repos')}
+                ${figure(k, 80, true, false, 'brûle un 4')}
+              </div>
+              <div class="zooms">
+                ${figure(k, 28, false, false, 'zoom normal')}
+                ${figure(k, 14, false, true, 'dézoomé')}
+                ${toolIcon(k)}
+              </div>
+              <ul>${NOTES[k].map((n) => `<li>${n}</li>`).join('')}</ul></div>`;
+          })
+          .join('');
+      }
+
+      // ---------- Scene ----------
+      const T = 26;
+      const W = 28;
+      const H = 12;
+      function belt(x, y, dir) {
+        const px = x * T;
+        const py = y * T;
+        const horiz = dir === 'W' || dir === 'E';
+        const rails = horiz
+          ? `<line x1="${px}" y1="${py + 3}" x2="${px + T}" y2="${py + 3}"/><line x1="${px}" y1="${py + T - 3}" x2="${px + T}" y2="${py + T - 3}"/>`
+          : `<line x1="${px + 3}" y1="${py}" x2="${px + 3}" y2="${py + T}"/><line x1="${px + T - 3}" y1="${py}" x2="${px + T - 3}" y2="${py + T}"/>`;
+        const rot = { N: 0, E: 90, S: 180, W: 270 }[dir];
+        return `<g stroke="${C.rail}" stroke-width="1.2">${rails}</g>
+          <path d="M -4 2 L 0 -2 L 4 2" transform="translate(${px + T / 2} ${py + T / 2}) rotate(${rot})" fill="none" stroke="${C.faint}" stroke-width="1.3"/>`;
+      }
+      function item(x, y, v, col) {
+        return `<circle cx="${x * T + T / 2}" cy="${y * T + T / 2}" r="${T * 0.36}" fill="#2a382f" stroke="${col}" stroke-width="1.6"/>
+          <text x="${x * T + T / 2}" y="${y * T + T / 2 + 3.5}" font-size="${v > 999 ? 7.5 : v > 99 ? 9 : 11}" text-anchor="middle" fill="${col}">${v}</text>`;
+      }
+      function bld(t, x, y, w, h, sym, chalk) {
+        const col = chalk || C.bld[t];
+        return `<g filter="url(#chalk)"><rect x="${x * T + 1}" y="${y * T + 1}" width="${w * T - 2}" height="${h * T - 2}" rx="3" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="1.6"/></g>
+          <text x="${(x + w / 2) * T}" y="${(y + h / 2) * T + T * 0.27}" font-size="${T * 0.78}" text-anchor="middle" fill="${C.white}">${sym}</text>`;
+      }
+      function portLabel(x, y, txt) {
+        return `<text x="${x * T}" y="${y * T}" font-size="11" text-anchor="middle" fill="${C.faint}">${txt}</text>`;
+      }
+      function burnerAt(style, x, y, dir, values, col) {
+        const cx = x * T + T / 2;
+        const cy = y * T + T / 2;
+        let items = '';
+        values.forEach((v, i) => {
+          items += burntItem(T, v, col, T * 1.1, (i * PERIOD) / values.length, dir);
+        });
+        return `<g transform="translate(${cx} ${cy})">${items}${frame(T)}<g filter="url(#chalk)">${STYLES[style].draw(T, true, false)}</g></g>`;
+      }
+
+      function scene(style) {
+        let s = `<svg viewBox="0 0 ${W * T} ${H * T}" class="scene" role="img" aria-label="Un diviseur et un trieur jettent leurs restes dans des brûleurs">${defs()}`;
+        s += `<rect width="${W * T}" height="${H * T}" fill="${C.bg}"/>`;
+        for (let x = 0; x <= W; x++)
+          s += `<line x1="${x * T}" y1="0" x2="${x * T}" y2="${H * T}" stroke="${C.grid}"/>`;
+        for (let y = 0; y <= H; y++)
+          s += `<line x1="0" y1="${y * T}" x2="${W * T}" y2="${y * T}" stroke="${C.grid}"/>`;
+        // Inputs of the divider: 3790 from the left (A), 6 from above (B).
+        for (let x = 1; x < 6; x++) s += belt(x, 3, 'E');
+        s += item(2, 3, 3790, '#f5b07a') + item(4, 3, 3790, '#f5b07a');
+        for (let y = 0; y < 3; y++) s += belt(7, y, 'S');
+        s += item(7, 1, 6, '#f29bb8');
+        s += bld('divider', 6, 3, 2, 2, '÷');
+        s += portLabel(6.5, 5.55, 'Q') + portLabel(7.5, 5.55, 'R');
+        // Q goes down then east to the hub.
+        for (let y = 5; y < 9; y++) s += belt(6, y, 'S');
+        for (let x = 6; x < 21; x++) s += belt(x, 9, 'E');
+        s += item(6, 7, 631, '#c9a6ea') + item(11, 9, 631, '#c9a6ea') + item(16, 9, 631, '#c9a6ea');
+        // R: burner glued to the R port.
+        s += burnerAt(style, 7, 5, 'N', [4, 4], '#86d8cc');
+        // Sorter on a mixed belt, ✗ into a second burner at the end of a short belt.
+        for (let x = 12; x < 15; x++) s += belt(x, 2, 'E');
+        s += item(12, 2, 628, '#9fd4a3') + item(14, 2, 631, '#c9a6ea');
+        s += bld('sorter', 15, 2, 2, 2, '= 631');
+        s += portLabel(15.5, 4.55, '✓') + portLabel(16.5, 4.55, '✗');
+        for (let y = 4; y < 9; y++) s += belt(15, y, 'S');
+        s += item(15, 6, 631, '#c9a6ea');
+        s += belt(16, 4, 'E') + belt(17, 4, 'E');
+        s += burnerAt(style, 18, 4, 'W', [628, 634, 629], '#9fd4a3');
+        // Hub.
+        s += `<g filter="url(#chalk)"><rect x="${21 * T}" y="${6 * T}" width="${6 * T}" height="${5 * T}" rx="6" fill="rgba(0,0,0,.18)" stroke="${C.white}" stroke-width="1.8"/></g>
+          <text x="${24 * T}" y="${8.4 * T}" font-size="30" text-anchor="middle" fill="${C.white}">631</text>
+          <text x="${24 * T}" y="${9.6 * T}" font-size="14" text-anchor="middle" fill="${C.faint}">2 140 / 6 000</text>`;
+        s += `<text x="${0.4 * T}" y="${11.4 * T}" font-size="14" fill="${C.faint}">Sans Brûleur : le port R se bloque après 2 restes, ou un tapis de 20 cases jusqu’au Hub.</text>`;
+        return s + '</svg>';
+      }
+
+      let sceneStyle = 'B';
+      function renderScene() {
+        document.getElementById('scene').innerHTML = scene(sceneStyle);
+        document
+          .querySelectorAll('#scene-toggle button')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === sceneStyle)));
+      }
+      function render() {
+        document.getElementById('props').innerHTML = props();
+        renderScene();
+      }
+      const st = document.getElementById('scene-toggle');
+      Object.keys(STYLES).forEach((k) => {
+        const b = document.createElement('button');
+        b.textContent = STYLES[k].name;
+        b.dataset.k = k;
+        b.onclick = () => {
+          sceneStyle = k;
+          renderScene();
+        };
+        st.appendChild(b);
+      });
+      const mt = document.getElementById('motion');
+      const mb = document.createElement('button');
+      const label = () => (mb.textContent = motion ? 'Animations : oui' : 'Mouvement réduit');
+      mb.onclick = () => {
+        motion = !motion;
+        label();
+        render();
+      };
+      label();
+      mt.appendChild(mb);
+      render();
+    </script>
+  </body>
+</html>
