@@ -533,15 +533,12 @@ body::before {
 }
 
 /*
- * A phone held upright: the centred action bar would cover the tray, so it (and the tooltip
- * above it) goes up. Wider screens have room for both side by side.
+ * When the centred action bar would cover the tray (a phone, or a bar folded into its
+ * families), it goes up, and the tooltip above it. buildBar.ts sets `tray-lift` from the
+ * real positions of both.
  */
-.ui-narrow #ui-root:has(> .sel-tray:not([hidden])) {
+.tray-lift {
   --tray-lift: 60px;
-}
-
-.ui-narrow .tool-hint {
-  bottom: calc(var(--above-bar) + var(--tray-lift, 0px));
 }
 
 .build-btn kbd {
@@ -1269,9 +1266,82 @@ body::before {
   flex: none;
 }
 
-.build-group-edit {
+/*
+ * Families of tools (buildFamilies.ts). In line, a chalk line parts them. Folded, each is
+ * one button and only the editing tools, still in line, keep the line before them.
+ */
+.build-fam-tools {
+  display: contents;
+}
+
+.build-bar[data-fold='none'] .build-group:not([hidden]) ~ .build-group,
+.build-bar[data-fold='families'] .build-group-edit {
   padding-left: 8px;
   border-left: 1px solid var(--chalk-line-strong);
+}
+
+/* A family button: its corner mark says that a press opens more tools. */
+.build-head {
+  touch-action: none;
+}
+
+.build-head[data-many]::after {
+  content: '';
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  border: 4px solid transparent;
+  border-right-color: var(--chalk-soft);
+  border-bottom-color: var(--chalk-soft);
+}
+
+.build-head[aria-pressed='true'][data-many]::after {
+  border-right-color: var(--chalk-yellow);
+  border-bottom-color: var(--chalk-yellow);
+}
+
+.build-head[aria-expanded='true'] {
+  background: var(--board-hover);
+}
+
+/* The tools of a folded family, above its button (wrapped when the screen is narrow). */
+.build-fly {
+  z-index: 16;
+  position: absolute;
+  bottom: var(--above-bar);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: calc(100vw - var(--edge-l) - var(--edge-r));
+  padding: 4px 6px 6px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-mid));
+  border: 3px solid var(--wood-dark);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 50%);
+}
+
+.build-fly::after {
+  content: '';
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  bottom: -10px;
+  transform: translateX(-50%);
+  border: 8px solid transparent;
+  border-top-color: var(--wood-dark);
+  border-bottom: 0;
+}
+
+.build-fly-title {
+  flex-basis: 100%;
+  color: var(--chalk);
+  font: 13px/1 var(--font-ui);
+}
+
+/* A finger dragged from the family button over a tool: it is the one taken on release. */
+.build-fly .build-btn.is-target {
+  border-color: var(--chalk-yellow);
+  background: var(--board-hover);
 }
 
 .build-btn:disabled {
@@ -1293,7 +1363,7 @@ body::before {
 .tool-hint {
   position: absolute;
   left: 50%;
-  bottom: var(--above-bar);
+  bottom: calc(var(--above-bar) + var(--tray-lift, 0px));
   transform: translateX(-50%);
   max-width: calc(100vw - var(--edge-l) - var(--edge-r));
   padding: 5px 12px;
@@ -2592,8 +2662,13 @@ body::before {
   gap: 4px;
 }
 
-.ui-compact .build-group-edit {
+.ui-compact .build-bar[data-fold='none'] .build-group:not([hidden]) ~ .build-group,
+.ui-compact .build-bar[data-fold='families'] .build-group-edit {
   padding-left: 6px;
+}
+
+.ui-compact .build-fly {
+  gap: 4px;
 }
 
 /* The save chip goes: failures still show as toasts. The pause chip stays. */

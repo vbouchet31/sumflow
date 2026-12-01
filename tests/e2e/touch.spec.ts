@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { DebugSnapshot } from '../../src/debug/debugApi';
-import { tileCentre, touchDriver } from './helpers';
+import { pickTool, tileCentre, touchDriver } from './helpers';
 
 async function pageScale(page: Page): Promise<number> {
   return page.evaluate(() => window.visualViewport?.scale ?? 1);
@@ -220,7 +220,7 @@ test('a long press selects the object; with a tool it picks it', async ({ page }
   expect((await state(page)).buildings).toBe(2);
 
   // With a tool: the pipette, as before.
-  await page.locator('.build-btn[data-tool="belt"]').tap();
+  await pickTool(page, 'belt', 'tap');
   await touch.start(tileCentre(page, 5, -3));
   await expect.poll(async () => (await state(page)).tool).toBe('adder');
   await touch.end();
@@ -542,4 +542,37 @@ test('the tutorial card plays a finger demo and closes with a tap, on the card o
   await expect(next.locator('.tut-count')).toHaveText('1 / 15');
   await touch.tap([4, 4]);
   await expect(page.locator('.tut-card[data-tip="upgrades"]')).toBeVisible();
+});
+
+test('a finger slides from a family of the bar onto one of its tools', async ({ page }) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await page.evaluate(() => {
+    window.__sumflow?.grant('concat');
+    window.__sumflow?.unlockAll();
+  });
+  const head = page.locator('.build-head[data-family="calc"]');
+  await expect(head).toBeVisible();
+  const box = await head.boundingBox();
+  if (!box) throw new Error('no family button');
+  const from: [number, number] = [box.x + box.width / 2, box.y + box.height / 2];
+  await touch.start(from);
+  await touch.move([from[0], from[1] - 30]);
+  const target = page.locator('.build-fly .build-btn[data-tool="exponent"]');
+  const t = await target.boundingBox();
+  if (!t) throw new Error('the family did not open');
+  await touch.move([t.x + t.width / 2, t.y + t.height / 2]);
+  await expect(target).toHaveClass(/is-target/);
+  await touch.end();
+  expect((await state(page)).tool).toBe('exponent');
+  await expect(page.locator('.build-fly')).toBeHidden();
+
+  // A held finger opens the family without taking a tool; a tap then chooses.
+  await page.locator('.hint-btn[data-action="quit"]').tap();
+  await touch.start(from);
+  await expect(page.locator('.build-fly')).toBeVisible();
+  await touch.end();
+  expect((await state(page)).tool).toBe('none');
+  await page.locator('.build-fly .build-btn[data-tool="adder"]').tap();
+  expect((await state(page)).tool).toBe('adder');
 });

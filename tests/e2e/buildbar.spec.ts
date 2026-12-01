@@ -9,8 +9,11 @@ async function fullBar(page: Page): Promise<void> {
     for (const card of ['concat', 'teleporter', 'beacon', 'edition-brillante']) api.grant(card);
     api.unlockAll();
   });
-  await expect(page.locator('.build-btn[data-tool="beacon"]')).toBeVisible();
+  await expect(page.locator('.build-group[data-family="settings"]')).toBeVisible();
 }
+
+const tool = (page: Page): Promise<string | undefined> =>
+  page.evaluate(() => window.__sumflow?.getState().tool);
 
 /** Tools of the bar inside its visible part (not scrolled away). */
 async function toolsInView(page: Page): Promise<number> {
@@ -50,7 +53,8 @@ test('the status chips never sit under a wide bar', async ({ page }) => {
 });
 
 test('the mouse wheel scrolls a bar that does not fit', async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 700 });
+  // Narrower than the bar folded down to its families.
+  await page.setViewportSize({ width: 250, height: 600 });
   await fullBar(page);
   const bar = page.locator('.build-bar');
   const box = await bar.boundingBox();
@@ -62,4 +66,88 @@ test('the mouse wheel scrolls a bar that does not fit', async ({ page }) => {
   await expect.poll(scroll).toBeGreaterThan(0);
   // The map did not zoom.
   expect(await page.evaluate(() => window.__sumflow?.getState().camera.zoom)).toBe(1);
+});
+
+test('a narrow bar folds into families; a family opens its tools above it', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await fullBar(page);
+  const bar = page.locator('.build-bar');
+  await expect(bar).toHaveAttribute('data-fold', 'families');
+  const calc = page.locator('.build-head[data-family="calc"]');
+  const panel = page.locator('.build-fly');
+  // The editing tools stay in line.
+  await expect(page.locator('.build-bar .build-btn[data-tool="demolish"]')).toBeVisible();
+
+  // A click takes the family's first tool and opens the others.
+  await calc.click();
+  expect(await tool(page)).toBe('adder');
+  await expect(panel).toBeVisible();
+  await expect(calc).toHaveAttribute('aria-expanded', 'true');
+  await panel.locator('.build-btn[data-tool="multiplier"]').click();
+  expect(await tool(page)).toBe('multiplier');
+  await expect(panel).toBeHidden();
+  // The family now shows, and takes again, its last tool.
+  await expect(calc).toHaveAttribute('title', /Multipli/);
+  await page.locator('.build-head[data-family="transport"]').click();
+  await page.locator('.build-fly .build-btn[data-tool="belt"]').click();
+  expect(await tool(page)).toBe('belt');
+  await calc.click();
+  expect(await tool(page)).toBe('multiplier');
+
+  // Escape closes the panel and keeps the tool; a key changes the family's tool.
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  expect(await tool(page)).toBe('multiplier');
+  await page.keyboard.press('Digit5');
+  expect(await tool(page)).toBe('subtractor');
+  await expect(calc).toHaveAttribute('aria-pressed', 'true');
+  await expect(calc).toHaveAttribute('title', /Subtract|Soustract/);
+
+  // A press on the map closes the panel.
+  await calc.click({ button: 'right' });
+  await expect(panel).toBeVisible();
+  expect(await tool(page)).toBe('subtractor');
+  await page.mouse.click(200, 200);
+  await expect(panel).toBeHidden();
+});
+
+test('press a family, slide onto a tool, release: one gesture', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await fullBar(page);
+  const head = await page.locator('.build-head[data-family="calc"]').boundingBox();
+  if (!head) throw new Error('no family button');
+  await page.mouse.move(head.x + head.width / 2, head.y + head.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(head.x + head.width / 2, head.y - 30, { steps: 4 });
+  const divider = await page.locator('.build-fly .build-btn[data-tool="divider"]').boundingBox();
+  if (!divider) throw new Error('no panel');
+  await page.mouse.move(divider.x + divider.width / 2, divider.y + divider.height / 2, {
+    steps: 4,
+  });
+  await expect(page.locator('.build-fly .build-btn[data-tool="divider"]')).toHaveClass(/is-target/);
+  await page.mouse.up();
+  expect(await tool(page)).toBe('divider');
+  await expect(page.locator('.build-fly')).toBeHidden();
+});
+
+test('a phone held upright folds the editing tools too; the panel stays on screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await fullBar(page);
+  await expect(page.locator('.build-bar')).toHaveAttribute('data-fold', 'all');
+  await page.locator('.build-head[data-family="calc"]').click();
+  const panel = await page.locator('.build-fly').boundingBox();
+  if (!panel) throw new Error('no panel');
+  expect(panel.x).toBeGreaterThanOrEqual(0);
+  expect(panel.x + panel.width).toBeLessThanOrEqual(390);
+  // Eight tools in two even rows of four (offsets: the chosen tool is drawn a bit turned).
+  const tops = await page
+    .locator('.build-fly .build-btn:visible')
+    .evaluateAll((buttons) =>
+      buttons.map((b) => (b as HTMLElement).offsetTop + (b as HTMLElement).offsetHeight),
+    );
+  const rows = new Map<number, number>();
+  for (const top of tops) rows.set(top, (rows.get(top) ?? 0) + 1);
+  expect([...rows.values()]).toEqual([4, 4]);
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { tileCentre, touchDriver } from './helpers';
+import { pickTool, tileCentre, touchDriver } from './helpers';
 
 /** Blocks that must never cover one another on the main screen. */
 const BLOCKS = ['.hud', '.top-bar', '.build-bar', '.tool-hint', '.tooltip', '.status-bar'];
@@ -120,8 +120,8 @@ async function prepare(page: Page): Promise<void> {
     api.place('belt', 4, -2, 0);
     api.setMarker(4, -3, 'ici');
   });
-  // The build bar shows the newly unlocked buildings on the next frame.
-  await expect(page.locator('.build-btn[data-tool="bridge"]')).toBeVisible();
+  // The build bar shows the newly unlocked families on the next frame.
+  await expect(page.locator('.build-group[data-family="settings"]')).toBeVisible();
 }
 
 /** Layout problems of a modal dialog: what is behind it is covered on purpose. */
@@ -164,7 +164,7 @@ test('everything unlocked: tools, action bar, tooltip and pause chip all fit', a
 
   // Every tool of the bar can be brought into view and chosen, down to the last one.
   for (const tool of ['belt', 'exponent', 'priority', 'select', 'marker']) {
-    await page.locator(`.build-btn[data-tool="${tool}"]`).tap();
+    await pickTool(page, tool, 'tap');
     expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe(tool);
     expect(await layoutIssues(page), `tool ${tool}`).toEqual([]);
   }
