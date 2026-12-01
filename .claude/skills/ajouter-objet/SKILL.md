@@ -72,7 +72,8 @@ Points de passage pour une **nouvelle opération** sur un **bâtiment spécial**
 5. `src/config/tuning.json` : la ligne de l'objet avec ses valeurs par défaut ; les bornes propres dans `KNOB_OVERRIDES` de `src/config/tuning.ts` si la fiche en définit.
 6. `src/i18n/fr.ts` et `src/i18n/en.ts` : `tool.<type>`, `card.<id>.title`, `card.<id>.text`, et la fiche tutoriel.
 7. `src/ui/help.ts` : la fiche tutoriel du bâtiment ; le dessin à la craie (`src/render/toolIcons.ts`, `src/render/cardArt.ts`) s'il faut plus qu'un symbole.
-8. Retirer un objet factice remplacé (`placeholder: true`) si la fiche le prévoit.
+8. Barre de construction : un nouvel **outil** (pas un bâtiment spécial, rangé d'office dans « Calcul ») a son bouton dans `BUTTONS` de `src/ui/buildBar.ts` **et** sa place dans une famille de `src/ui/buildFamilies.ts` (Transport, Production, Calcul, Réglages, Retouche). La barre refuse un outil sans famille. Dans les tests e2e, choisir l'outil avec `pickTool(page, '<outil>')` (la barre peut être repliée en familles).
+9. Retirer un objet factice remplacé (`placeholder: true`) si la fiche le prévoit.
 
 Pour les autres genres : `edition`, `passive`, `meta` passent surtout par `src/config/cards.ts` (`PASSIVE_EFFECTS`, `META_EFFECTS` : `extraCards` pour une carte d'offre en plus) et `src/sim/rewards.ts` (`applyCard`). Si l'effet n'est pas visible par le modèle de coût, l'ajouter à la liste des effets non modélisés du simulateur, avec la raison.
 
