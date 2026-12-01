@@ -8,7 +8,6 @@ import { totalSizeOf } from '../sim/totalizer';
 type BubbleAction =
   | 'rotate'
   | 'filter'
-  | 'totalSize'
   | 'teleGo'
   | 'copy'
   | 'editionBrillante'
@@ -26,8 +25,6 @@ interface BubbleDef {
   danger?: boolean;
   /** Extra class (the chalk colour of an edition). */
   className?: string;
-  /** Label read from the selection each time it changes (else `label`). */
-  text?: (tools: ToolController) => string;
 }
 
 /** Four-pointed sparkle (brillante) and five-pointed star (légendaire), as on their cards. */
@@ -49,18 +46,6 @@ const ACTIONS: readonly BubbleDef[] = [
     icon: ['M4 5h16l-6 7v6l-4 2v-8z'],
     run: () => undefined,
     shown: (tools) => tools.canFilterSelection,
-  },
-  {
-    // Totaliseur (docs/objets/totalizer.md): each press, the next N (2 → … → 9 → 2).
-    id: 'totalSize',
-    label: 'act.totalSize',
-    icon: ['M8 4v8M4 8h8', 'M16 12v8M12 16h8'],
-    run: (tools) => tools.cycleSelectionSize(),
-    shown: (tools) => tools.canSizeSelection,
-    text: (tools) => {
-      const b = tools.selectedBuilding;
-      return t('act.totalSize', { n: b ? totalSizeOf(b) : TOTALIZER_SIZE.default });
-    },
   },
   {
     // Téléporteur (docs/objets/teleporter.md): centres the view on the other end of the pair
@@ -143,6 +128,14 @@ const MARGIN = 8;
 export class SelectionBubble {
   private readonly box = el('div', 'sel-bubble');
   private readonly buttons = new Map<BubbleAction, HTMLButtonElement>();
+  /**
+   * Totaliseur (docs/objets/totalizer.md): « − N = 5 + », after Rotate. The value reads
+   * like the tooltip; − and + stop at 2 and 9.
+   */
+  private readonly stepper = el('div', 'sel-stepper');
+  private readonly stepValue = el('span', 'sel-stepper-value');
+  private readonly stepDown = el('button', 'sel-stepper-btn', '−');
+  private readonly stepUp = el('button', 'sel-stepper-btn', '+');
   private last = '';
   private size = { w: 0, h: 0 };
   /** Lowest y the bubble may reach (top of the bars at the bottom), measured on show. */
@@ -166,7 +159,7 @@ export class SelectionBubble {
         'button',
         'sel-bubble-btn',
         icon(def.icon),
-        el('span', 'sel-bubble-label', t(def.label)),
+        el('span', undefined, t(def.label)),
       );
       btn.type = 'button';
       btn.dataset['action'] = def.id;
@@ -189,10 +182,35 @@ export class SelectionBubble {
       });
       this.box.append(btn);
       this.buttons.set(def.id, btn);
+      if (def.id === 'rotate') this.box.append(this.buildStepper());
     }
     this.box.hidden = true;
     root.append(this.box);
     window.addEventListener('resize', () => (this.last = ''));
+  }
+
+  private buildStepper(): HTMLElement {
+    const caption = el('span', 'sel-stepper-caption', t('act.totalCaption'));
+    const mid = el('span', 'sel-stepper-mid', this.stepValue, caption);
+    for (const [btn, delta, label] of [
+      [this.stepDown, -1, 'act.totalLess'],
+      [this.stepUp, 1, 'act.totalMore'],
+    ] as const) {
+      btn.type = 'button';
+      btn.dataset['action'] = delta < 0 ? 'totalLess' : 'totalMore';
+      btn.title = t(label);
+      btn.setAttribute('aria-label', t(label));
+      btn.addEventListener('click', (e) => {
+        this.tools.stepSelectionSize(delta);
+        if (e.detail > 0) btn.blur();
+      });
+    }
+    this.stepper.dataset['action'] = 'totalSize';
+    this.stepper.setAttribute('role', 'group');
+    this.stepper.setAttribute('aria-label', t('act.totalSizeTitle'));
+    this.stepper.title = t('act.totalSizeTitle');
+    this.stepper.append(this.stepDown, mid, this.stepUp);
+    return this.stepper;
   }
 
   private hide(): void {
@@ -209,17 +227,20 @@ export class SelectionBubble {
     const shown = ACTIONS.map((def) => def.shown(tools));
     if (!shown.some(Boolean)) return this.hide();
 
-    const texts = ACTIONS.map((def, i) => (shown[i] && def.text ? def.text(tools) : ''));
-    const key = `${b.id}|${shown.join()}|${texts.join()}`;
+    const size = tools.canSizeSelection ? totalSizeOf(b) : null;
+    const key = `${b.id}|${shown.join()}|${size}`;
     if (key !== this.last) {
       this.last = key;
       ACTIONS.forEach((def, i) => {
         const btn = this.buttons.get(def.id);
-        if (!btn) return;
-        btn.hidden = !shown[i];
-        const label = btn.querySelector('.sel-bubble-label');
-        if (def.text && label) label.textContent = texts[i] ?? '';
+        if (btn) btn.hidden = !shown[i];
       });
+      this.stepper.hidden = size === null;
+      if (size !== null) {
+        this.stepValue.textContent = t('act.totalSize', { n: size });
+        this.stepDown.disabled = size <= TOTALIZER_SIZE.min;
+        this.stepUp.disabled = size >= TOTALIZER_SIZE.max;
+      }
       this.box.hidden = false;
       // Replay the entrance when another building is selected.
       this.box.classList.remove('sel-bubble-in');

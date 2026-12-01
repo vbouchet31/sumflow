@@ -31,7 +31,7 @@ import {
 import { togglePriorityAt } from '../sim/priority';
 import { ownedFilterModes } from '../sim/sorter';
 import { totalSizeOf } from '../sim/totalizer';
-import { nextTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
+import { clampTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
 import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
 import { freeBeacon, freeBeacons, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
@@ -1046,14 +1046,15 @@ export class ToolController {
   }
 
   /**
-   * Next N of the selected Totaliseur (2, 3, …, 9, then 2), undoable, remembered for the
-   * next one placed (docs/objets/totalizer.md).
+   * One more (`delta` = 1) or one less (−1) number per total on the selected Totaliseur,
+   * between 2 and 9, undoable, remembered for the next one placed (docs/objets/totalizer.md).
    */
-  cycleSelectionSize(): void {
+  stepSelectionSize(delta: 1 | -1): void {
     const b = this.selectedBuilding;
     if (b?.type !== 'totalizer') return;
-    const size = nextTotalSize(totalSizeOf(b));
+    const size = clampTotalSize(totalSizeOf(b) + delta);
     this.lastTotalSize = size;
+    if (size === totalSizeOf(b)) return;
     this.history.run(() => this.world.setTotalSize(b, size));
     this.notify();
   }

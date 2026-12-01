@@ -431,7 +431,7 @@ export const en: Record<MessageKey, string> = {
   'help.concat':
     'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
   'help.totalizer':
-    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Pick N from 2 to 9 in its bubble. The input on top, the total below.',
+    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Click it, then set N from 2 to 9 with − and + in its bubble. The input on top, the total below.',
   'help.reverse':
     'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The input on top, the result below.',
   'help.reducer':
@@ -587,7 +587,11 @@ export const en: Record<MessageKey, string> = {
   'filter.target': 'Level target',
   'filter.ok': 'OK',
   'act.totalSize': 'N = {n}',
-  'act.totalSizeTitle': 'Change N, how many values are added up (2 to 9)',
+  'act.totalSizeTitle':
+    'N: how many numbers the Totalizer adds up before it outputs the total (2 to 9)',
+  'act.totalCaption': 'numbers',
+  'act.totalLess': 'One number less per total',
+  'act.totalMore': 'One number more per total',
   'act.filter': 'Filter',
   'act.filterTitle': 'Set the filter of this sorter',
   'tool.specialFree': 'Free copies: {list}',
