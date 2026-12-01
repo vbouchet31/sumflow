@@ -136,4 +136,8 @@ export const OPERATION_HINTS: Readonly<Record<OperationId, OperationHint>> = {
       for (let m = n + 1; m <= bound; m++) if (digitSum(m) === n) emit(m, 0);
     },
   },
+  // No proposal: n = N × v needs N items of v for one n, and a hint names one A only. The
+  // Totaliseur's gain (one input line instead of two) is about layout, which the model does
+  // not see (docs/objets/totalizer.md, UNMODELED).
+  total: {},
 };

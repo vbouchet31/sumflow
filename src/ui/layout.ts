@@ -1,7 +1,8 @@
 /**
  * Screen layouts (PLAN-tactile §5.5). One place for the breakpoints: each query that
  * matches puts a class on `<html>`, and the style sheet is written against those classes.
- * - `ui-icons`: not wide enough for the build bar with its labels, icons only.
+ * - `ui-icons`: a tablet or a small window: the status chips go under the top bar. (The
+ *   build bar chooses between labels and icons from its own width, buildBar.ts.)
  * - `ui-compact`: a phone, either way up: one-line HUD, panels as sheets.
  * - `ui-narrow`: a phone held upright: the top bar folds its less used buttons away.
  */

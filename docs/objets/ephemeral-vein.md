@@ -110,10 +110,11 @@ export const EPHEMERAL_VEIN = {
 
 ## 7. Historique des simulations
 
-| Date       | Commande                                 | Verdict (1 / 2 / 3 / 4)             | Valeurs                                  | Remarque                                                                                                     |
-| ---------- | ---------------------------------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 2026-12-01 | `npm run sim -- --object ephemeral-vein` | ✓ 100 % / ✓ 41 % / ✓ 100 % / ✓ 16 % | `weightScale` 1, `share` 0,15            | 1re offre au niveau 14 (médiane) ; indice médian 1,00 (p10 0,85) en prenant chaque filon : un bonus ponctuel |
-| 2026-12-01 | `npm run tune -- ephemeral-vein`         | réglage et contrôle ✓               | `weightScale` 1 → 1, `share` 0,15 → 0,15 | rien à changer ; aucune régression sur les 14 objets                                                         |
+| Date       | Commande                                                                                | Verdict (1 / 2 / 3 / 4)             | Valeurs                                  | Remarque                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 2026-12-01 | `npm run sim -- --object ephemeral-vein`                                                | ✓ 100 % / ✓ 41 % / ✓ 100 % / ✓ 16 % | `weightScale` 1, `share` 0,15            | 1re offre au niveau 14 (médiane) ; indice médian 1,00 (p10 0,85) en prenant chaque filon : un bonus ponctuel |
+| 2026-12-01 | `npm run tune -- ephemeral-vein`                                                        | réglage et contrôle ✓               | `weightScale` 1 → 1, `share` 0,15 → 0,15 | rien à changer ; aucune régression sur les 14 objets                                                         |
+| 2026-12-01 | `npm run sim -- --object ephemeral-vein` (après fusion de `main` : Brûleur, Totaliseur) | ✓ 100 % / ✓ 35 % / ✓ 95 % / ✓ 13 %  | inchangées                               | critère 2 plus proche du seuil (33 %) : le catalogue grandit, à surveiller                                   |
 
 ## 8. Décisions
 

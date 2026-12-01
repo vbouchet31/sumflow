@@ -274,3 +274,32 @@ test('Reducer: key M, a 1 × 2 building that adds up the digits (docs/objets/red
   expect(await typeAt(page, 8, -6)).toBe('reducer');
   expect(errors).toEqual([]);
 });
+
+test('Totalizer: key Y, a 1 × 2 special whose bubble sets N (docs/objets/totalizer.md)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(gameUrl());
+  const tool = page.locator('.build-btn[data-tool="totalizer"]');
+  await expect(tool).toBeHidden();
+  await page.evaluate(() => window.__sumflow?.grant('totalizer'));
+  await expect(tool).toBeVisible();
+
+  await page.keyboard.press('y');
+  expect((await state(page)).tool).toBe('totalizer');
+  await page.mouse.click(...tileCentre(page, 6, -6));
+  expect(await typeAt(page, 6, -6)).toBe('totalizer');
+  expect(await typeAt(page, 6, -5)).toBe('totalizer');
+  expect(await typeAt(page, 7, -6)).toBeNull();
+
+  // No tool: a click selects it, its bubble button cycles N from 3.
+  await page.keyboard.press('Escape');
+  await page.mouse.click(...tileCentre(page, 6, -6));
+  const size = page.locator('.sel-bubble-btn[data-action="totalSize"]');
+  await expect(size).toBeVisible();
+  await expect(size).toContainText('N = 3');
+  await size.click();
+  await expect(size).toContainText('N = 4');
+  expect(errors).toEqual([]);
+});

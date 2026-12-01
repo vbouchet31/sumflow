@@ -11,6 +11,10 @@
       "weightScale": 1,
       "speed": 1
     },
+    "totalizer": {
+      "weightScale": 1,
+      "speed": 1
+    },
     "reverse": {
       "weightScale": 1
     },
@@ -27,6 +31,9 @@
       "weightScale": 1
     },
     "satellite": {
+      "weightScale": 1
+    },
+    "burner": {
       "weightScale": 1
     },
     "teleporter": {

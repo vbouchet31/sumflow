@@ -190,6 +190,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'satellite'),
   },
   {
+    // Brûleur (docs/objets/burner.md).
+    id: 'burner',
+    title: 'tool.burner',
+    text: 'help.burner',
+    icon: '△',
+    art: () => cardArt('building:burner', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'burner'),
+  },
+  {
     // Téléporteur (docs/objets/teleporter.md).
     id: 'teleporter',
     title: 'tool.teleporter',
@@ -239,6 +248,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     icon: '‖',
     art: () => cardArt('special:concat', 'base'),
     when: (s) => ownedSpecials(s).some(([type]) => type === 'concat'),
+  },
+  {
+    // Totaliseur (docs/objets/totalizer.md).
+    id: 'totalizer',
+    title: 'tool.totalizer',
+    text: 'help.totalizer',
+    icon: '⊞',
+    art: () => cardArt('special:totalizer', 'base'),
+    when: (s) => ownedSpecials(s).some(([type]) => type === 'totalizer'),
   },
 
   // Reward cards (PLAN-recompenses §4.3): after the buildings they apply to.

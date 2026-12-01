@@ -94,6 +94,7 @@ export const fr = {
   'tip.bufQ': 'Quotient : {items}',
   'tip.bufR': 'Reste : {items}',
   'tip.sorterFilter': 'Filtre : {filter}',
+  'tip.totalizer': 'Total de {size} nombres : {count} / {size} (somme {sum})',
   'tip.bufIn': 'Entrée : {items}',
   'tip.bufPass': '✓ Passe : {items}',
   'tip.bufRest': '✗ Reste : {items}',
@@ -223,6 +224,8 @@ export const fr = {
   'tool.storage': 'Stockage',
   'tool.sorter': 'Trieur',
   'tool.satellite': 'Hub satellite',
+  'tool.burner': 'Brûleur',
+  'tip.burner': 'Fait disparaître tout ce qui entre. Rien n’est compté.',
   'tip.satellite':
     'Livre comme le Hub : chaque nombre compte pour l’objectif et les améliorations.',
   'tip.storeValue': 'Contient : {value}',
@@ -235,6 +238,12 @@ export const fr = {
   'tool.marker': 'Marqueur',
   'toolbar.edit': 'Édition',
   'tool.select': 'Sélection',
+  'family.transport': 'Transport',
+  'family.production': 'Production',
+  'family.calc': 'Calcul',
+  'family.settings': 'Réglages',
+  'family.edit': 'Retouche',
+  'family.title': '{family} · {tool}',
   'toolbar.selection': 'Sélection',
   'btn.undo': 'Annuler (Ctrl+Z)',
   'btn.redo': 'Rétablir (Ctrl+Y)',
@@ -433,6 +442,8 @@ export const fr = {
     'Ton Trieur sait maintenant comparer : « > 40 » laisse passer 41 et plus, « < 9 » laisse passer 8 et moins.',
   'help.sorter.multiple':
     'Ton Trieur sait maintenant garder les multiples : « ÷ 3 » laisse passer 3, 6, 9… et 0.',
+  'help.burner':
+    'Brûleur : une case qui fait disparaître tous les nombres qui y entrent. Colle-le sur la sortie dont tu n’as pas besoin (le reste d’un ÷, le ✗ d’un Trieur) : elle ne bloque plus le bâtiment. Rien n’est compté. Pose-en autant que tu veux.',
   'help.satellite':
     'Hub satellite : un petit Hub à poser près de tes modules lointains. Ce qu’il reçoit compte exactement comme au Hub (objectif, paliers, améliorations). Pose-en autant que tu veux.',
   'help.title.value': 'Nouvelle valeur',
@@ -444,13 +455,15 @@ export const fr = {
     'Un bâtiment légendaire fait encore mieux qu’un brillant. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.concat':
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
+  'help.totalizer':
+    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Choisis N de 2 à 9 dans sa bulle. L’entrée en haut, le total en bas.',
   'help.reverse':
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.reducer':
     'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. L’entrée en haut, le résultat en bas.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
-    'Un bâtiment spécial se compte à l’unité : son outil (touche 0) montre combien il t’en reste. Le démolir te le rend, avec son édition.',
+    'Un bâtiment spécial se compte à l’unité : son outil montre combien il t’en reste. Le démolir te le rend, avec son édition.',
   'help.title.passive': 'Effet permanent',
   'help.passive':
     'Un passif agit tout seul, pour toute la partie. Rien à poser ! Le panneau Améliorations liste tes effets actifs.',
@@ -503,6 +516,9 @@ export const fr = {
   'card.editionLegendaire.text': 'À appliquer sur un bâtiment posé. Démolir le bâtiment la rend.',
   'card.concat.title': 'Concaténateur',
   'card.concat.text': 'Écrit les chiffres de B après ceux de A : 4 ‖ 7 = 47. Démolir le rend.',
+  'card.totalizer.title': 'Totaliseur',
+  'card.totalizer.text':
+    'Additionne N nombres à la suite sur une seule entrée, puis sort le total : cinq 2 donnent 10.',
   'card.reverse.title': 'Inverseur',
   'card.reverse.text':
     'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
@@ -512,6 +528,9 @@ export const fr = {
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
+  'card.burner.title': 'Brûleur',
+  'card.burner.text':
+    'Une case à poser sans limite : elle fait disparaître les nombres inutiles (reste, quotient), sans tapis jusqu’au Hub.',
   'card.satellite.title': 'Hub satellite',
   'card.satellite.text':
     'Un petit Hub à poser sans limite : il livre sur place, sans long tapis jusqu’au centre.',
@@ -577,6 +596,7 @@ export const fr = {
   'tip.editionPermanent': 'Appliquée (définitive)',
   'tip.editionNative': 'D’origine',
   'tool.concat': 'Concaténateur',
+  'tool.totalizer': 'Totaliseur',
   'tool.reverse': 'Inverseur',
   'tool.reducer': 'Réducteur',
   'filter.title': 'Filtre du Trieur',
@@ -589,6 +609,8 @@ export const fr = {
   'filter.plus': 'Plus 1',
   'filter.target': 'Cible du niveau',
   'filter.ok': 'OK',
+  'act.totalSize': 'N = {n}',
+  'act.totalSizeTitle': 'Changer N, le nombre de valeurs additionnées (2 à 9)',
   'act.filter': 'Filtre',
   'act.filterTitle': 'Régler le filtre de ce Trieur',
   'tool.specialFree': 'Exemplaires libres : {list}',

@@ -261,6 +261,18 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Surlignage rectangulaire** : l'outil choisi est encadré de craie jaune (plus le cercle d'avant, qui coupait les pièces longues et les libellés).
 - **Outil Sélection, plateau contextuel** : Copier et Couper étaient des outils toujours visibles. Ils n'apparaissent plus que quand une zone (outil Sélection) ou un bâtiment est sélectionné. Coller apparaît dès que le presse-papiers n'est pas vide. Ces boutons sont dans un petit plateau posé sur l'extrémité droite de la barre, pas dans la barre : elle garde sa largeur, rien ne se décale. Sur un téléphone en portrait, la barre d'actions monte au-dessus du plateau. `Ctrl+C` / `Ctrl+X` copient directement la sélection, sinon gardent leur ancien comportement (glisser une zone).
 
+## Barre de construction : familles dépliantes
+
+- **Pourquoi** : avec tout débloqué (22 outils), la barre débordait partout sauf sur un très grand écran : 17 outils visibles sur 22 à 1366 px, 13 sur tablette portrait ou téléphone couché, 6 sur téléphone debout. À la souris, la suite n'était atteignable qu'au clavier. D'autres objets vont arriver. Trois pistes maquettées (familles dépliantes, barre rapide + tiroir, barre qui change de forme), la première retenue : la seule qui garde une barre courte quel que soit le nombre d'objets, sans réglage à gérer.
+- **Cinq familles** (`src/ui/buildFamilies.ts`) : Transport (tapis, pont, trieur, téléporteur), Production (extracteur, stockage, hub satellite, balise), Calcul (opérateurs et bâtiments spéciaux), Réglages (priorité, édition), Retouche (sélection, démolir, vider, marqueur). Un nouvel outil rejoint une famille ; la barre refuse un outil sans famille.
+- **La barre choisit sa forme selon la place réelle**, du plus ouvert au plus compact : tout en ligne avec les noms, tout en ligne en icônes, un bouton par famille (outils de retouche encore en ligne) avec noms puis en icônes, enfin tout replié. Plus de seuil fixe à 1200 px. Les noms ne s'affichent jamais sur téléphone (hauteur trop courte). Repli sur le défilement seulement si même la forme la plus compacte déborde.
+- **Bouton de famille** : il montre le dernier outil utilisé de la famille (son dessin dans la rotation courante, sa pastille) et le nom de la famille. Un appui reprend cet outil et ouvre le volet de la famille au-dessus ; un choix dans le volet le referme. Un appui sur la famille ouverte la referme. Une famille d'un seul outil se comporte comme cet outil. Un coin marqué signale les familles de plusieurs outils.
+- **Au doigt, un seul geste** : appuyer sur la famille, glisser jusqu'à l'outil, relâcher. Un appui tenu (400 ms) ou un glisser ouvre le volet sans changer d'outil. À la souris : clic droit pour ouvrir sans changer d'outil.
+- **Rien ne change au clavier** : les touches choisissent l'outil directement et mettent la famille à jour. `Échap` referme d'abord le volet, puis quitte l'outil. Un appui ailleurs le referme (et agit normalement, il peut construire).
+- **Les boutons d'outil sont déplacés dans le volet**, pas copiés : pastilles, dessins et états restent ceux de la barre.
+- **Volet en rangées égales** sur un écran étroit (4 + 4 plutôt que 6 + 2).
+- **Corrections au passage** : la molette fait défiler la barre quand elle déborde ; à 1920 px elle n'était pas centrée sur toute la largeur (Marqueur coupé) et passait sous les pastilles d'état, qui montent maintenant dès que la barre approche du coin ; la barre d'actions monte au-dessus du bac Copier/Coller seulement quand ils se croisent (mesuré), plus selon la seule règle « téléphone debout ».
+
 ## Effets craie : éponge à la démolition, poussière à la pose
 
 - **Pourquoi** : poser ou démolir ne donnait aucun retour visuel, l'objet apparaissait ou disparaissait d'un coup. Deux effets renforcent le tableau noir : un coup d'éponge là où l'on efface, une bouffée de poussière de craie là où l'on construit.
@@ -502,6 +514,13 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Pose définitive** : sur un sol nu (ni bâtiment, ni objet du tableau, ni tapis, ni pont, ni gisement), hors du journal d'annulation : l'index va dans `GameState.veinsPlaced` (sauvegardé, absent des anciennes sauvegardes) et ne revient jamais. Démolir ne rend rien (pas de boîte de confirmation : le jeu n'en a pas, l'info-bulle le dit) ; une annulation ne remet jamais un filon, ni un tapis ou un bâtiment sous un filon (`overlapsVein`). Ni déplaçable, ni copiable ; un couper le laisse en place.
 - **Interface** (retours de l'auteur sur les maquettes) : anneau de craie qui s'efface dans le sens des aiguilles d'une montre, rouge les 10 dernières secondes, **sans chrono sur le tableau** ; le temps restant est dans les détails (info-bulle, survol ou clic). Rien dans le panneau Prochains niveaux ni dans le HUD. Carte allégée : recto = filon + ruban de l'objectif ; verso = « Filon éphémère », l'objectif en jaune, « 2 minutes » en vert, une phrase de règle. À la fin : effet éponge et toast.
 - **Simulateur** : un filon donne ses nombres au niveau qu'il vise (le joueur le pose ce niveau-là) ; un terme d'amélioration compte pour le niveau en cours. Critère 2 jugé sur la partie `object` (`USEFUL_ON_OBJECT_RUN`) : un consommable n'aide qu'un niveau. Les 14 objets respectent les critères ; le régleur garde les valeurs de départ.
+
+## Brûleur (docs/objets/burner.md)
+
+- **Une case qui détruit** : `burner`, 1×1, non pivotable, entrées sur ses 4 faces (`block(1)`, `anyRole: 'input'`). `resolveTarget` renvoie la cible `burner` ; `offer` accepte tout nombre tout de suite et ne le compte nulle part (pas de `deliver`). Il se colle directement sur un port de sortie : le reste d'un ÷ ou le ✗ d'un Trieur ne bloquent plus le bâtiment.
+- **Carte de déblocage tirable** : `{ kind: 'unlock', building: 'burner' }`, ÷ débloqué, niveau 18, `flat(5)`, `maxPicks: 1`, `pity: 4`, repère 22. Pas avant 18 : avant le ÷, le Hub et le satellite suffisent, et une carte faible prendrait la place d'un vrai choix dans une offre de 2 cartes.
+- **Ni piste, ni édition** (absent de `EDITION_EFFECTS`). Non modélisé par le simulateur (ni tapis, ni sorties bloquées) ; les 14 objets respectent les critères, le régleur garde `weightScale` = 1.
+- **Dessin** : la flamme (proposition B de `docs/objets/burner-visuels.html`, choix de l'auteur), qui grandit avec une petite fumée à chaque item. Touche V. Événement `burned` pour l'affichage.
 
 ## Obstacles du tableau (docs/obstacles/obstacles-visuels.html)
 

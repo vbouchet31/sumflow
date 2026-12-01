@@ -118,6 +118,12 @@ export function clearArea(world: World, r: Rect): number {
     }
     if (b.cycle !== undefined) b.cycle = -1;
     if (b.extractAcc !== undefined) b.extractAcc = 0;
+    // A Totaliseur's sum in progress: its numbers are gone too.
+    if (b.totalCount !== undefined) {
+      n += b.totalCount;
+      b.totalSum = 0;
+      b.totalCount = 0;
+    }
     if (b.type === 'storage') {
       n += b.storeCount ?? 0;
       b.storeCount = 0;

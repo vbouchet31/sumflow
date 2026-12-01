@@ -165,3 +165,25 @@ export function tileCentre(page: Page, tx: number, ty: number): Point {
 export function gameUrl(extra = '', pick: 'first' | 'none' = 'first'): string {
   return `./?debug=1&seed=42&tutorial=0&pick=${pick}${extra}`;
 }
+
+/**
+ * Choose a tool from the build bar as a player would: its own button when the bar shows it
+ * in line, otherwise its family's button, then the tool in the panel that opens above.
+ */
+export async function pickTool(
+  page: Page,
+  tool: string,
+  how: 'click' | 'tap' = 'click',
+): Promise<void> {
+  const button = page.locator(`.build-btn[data-tool="${tool}"]`);
+  if (await button.isVisible()) {
+    await button[how]();
+    return;
+  }
+  const family = await page
+    .locator(`.build-group:has(.build-btn[data-tool="${tool}"])`)
+    .getAttribute('data-family');
+  await page.locator(`.build-head[data-family="${family}"]`)[how]();
+  // A family of one tool takes it at once; otherwise its panel is open.
+  if (await button.isVisible()) await button[how]();
+}

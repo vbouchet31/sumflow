@@ -6,6 +6,7 @@ import { MAX_BEACONS } from '../config/beacon';
 import { VEIN_CARD } from '../config/vein';
 import { MAX_LIGHT, ownedBeacons } from '../sim/beacon';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
+import { TOTALIZER_SIZE } from '../config/totalizer';
 import {
   CARDS,
   type Edition,
@@ -78,6 +79,10 @@ export interface SavedBuilding {
   editionApplied?: boolean;
   /** Trieur only (docs/objets/sorter.md). */
   filter?: SorterFilter;
+  /** Totaliseur only (docs/objets/totalizer.md): N, the sum so far and how many it holds. */
+  totalSize?: number;
+  totalSum?: number;
+  totalCount?: number;
   /** Téléporteur pieces only (docs/objets/teleporter.md): pair number, 0-based. */
   pair?: number;
   /** Balise only (docs/objets/beacon.md): its index, 0-based, and its seconds of light. */
@@ -244,6 +249,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'storage',
   'sorter',
   'satellite',
+  'burner',
   'tele-in',
   'tele-out',
   'beacon',
@@ -394,6 +400,19 @@ function building(v: unknown, path: string): SavedBuilding {
     if (b.type !== 'sorter') fail(`${path}.filter`);
     b.filter = sorterFilter(o['filter'], `${path}.filter`);
   }
+  if (b.type === 'totalizer') {
+    if (o['totalSize'] !== undefined) b.totalSize = totalSize(o['totalSize'], `${path}.totalSize`);
+    if (o['totalSum'] !== undefined) b.totalSum = int32(o['totalSum'], `${path}.totalSum`);
+    const max = (b.totalSize ?? TOTALIZER_SIZE.max) - 1;
+    if (o['totalCount'] !== undefined)
+      b.totalCount = int(o['totalCount'], `${path}.totalCount`, 0, max);
+  } else if (
+    o['totalSize'] !== undefined ||
+    o['totalSum'] !== undefined ||
+    o['totalCount'] !== undefined
+  ) {
+    fail(`${path}.totalSize`);
+  }
   if (isTeleporter(b.type)) b.pair = int(o['pair'], `${path}.pair`, 0, MAX_TELEPORTERS - 1);
   else if (o['pair'] !== undefined) fail(`${path}.pair`);
   if (b.type === 'beacon') {
@@ -467,6 +486,9 @@ function clip(v: unknown, path: string): Clip {
         ...(b['filter'] === undefined
           ? {}
           : { filter: clipFilter(b['filter'], b['type'], `${p}.filter`) }),
+        ...(b['totalSize'] === undefined
+          ? {}
+          : { totalSize: clipTotalSize(b['totalSize'], b['type'], `${p}.totalSize`) }),
       };
     }),
   };
@@ -483,6 +505,17 @@ function clipEdition(v: unknown, type: unknown, path: string): SpecialEdition {
 function clipFilter(v: unknown, type: unknown, path: string): SorterFilter {
   if (type !== 'sorter') fail(path);
   return sorterFilter(v, path);
+}
+
+/** N of a Totaliseur (docs/objets/totalizer.md). */
+function totalSize(v: unknown, path: string): number {
+  return int(v, path, TOTALIZER_SIZE.min, TOTALIZER_SIZE.max);
+}
+
+/** N of a Totaliseur in a clip: refused on any other building. */
+function clipTotalSize(v: unknown, type: unknown, path: string): number {
+  if (type !== 'totalizer') fail(path);
+  return totalSize(v, path);
 }
 
 function pendingOffer(v: unknown, path: string): { level: number; palier: number } {

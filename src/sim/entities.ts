@@ -126,6 +126,13 @@ export interface Building {
   veinEnd?: number;
   /** Filon éphémère: numbers it gave so far. */
   veinMade?: number;
+  /**
+   * Totaliseur (docs/objets/totalizer.md): how many numbers make one total (`N`, 2 to 9),
+   * the sum so far and how many numbers it holds (0 to N − 1).
+   */
+  totalSize?: number;
+  totalSum?: number;
+  totalCount?: number;
   /** Storage: stored value (null when empty) and count (PLAN §6.3). */
   storeValue?: number | null;
   storeCount?: number;
@@ -163,10 +170,16 @@ export function isOperator(type: string): type is OperatorType {
 }
 
 /** Buildings placed freely with the generic tool (centred ghost, rows by dragging). */
-export type FreeBuildingType = OperatorType | 'storage' | 'sorter' | 'satellite';
+export type FreeBuildingType = OperatorType | 'storage' | 'sorter' | 'satellite' | 'burner';
 
 export function isFreeBuilding(type: string): type is FreeBuildingType {
-  return type === 'storage' || type === 'sorter' || type === 'satellite' || isOperator(type);
+  return (
+    type === 'storage' ||
+    type === 'sorter' ||
+    type === 'satellite' ||
+    type === 'burner' ||
+    isOperator(type)
+  );
 }
 
 export type PortKind = 'A' | 'B' | 'O' | 'Q' | 'R' | 'in' | 'out' | 'dynamic';

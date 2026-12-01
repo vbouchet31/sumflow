@@ -10,7 +10,8 @@
 import { add, concat, digitSum, divmod, mul, pow, reverseDigits, sub } from '../core/intmath';
 import type { Track } from './balance';
 
-export type OperationId = 'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse' | 'digitsum';
+export type OperationId =
+  'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse' | 'digitsum' | 'total';
 
 export type InputPort = 'A' | 'B';
 export type OutputPort = 'O' | 'Q' | 'R';
@@ -42,6 +43,12 @@ export interface OperationDef {
   commutative: boolean;
   /** Upgrade track setting the speed of the buildings performing it (unless they name one). */
   track: Track;
+  /**
+   * Running total (docs/objets/totalizer.md): each cycle folds one `A` into the building's
+   * sum (`compute(a, sum)`), and the sum leaves on `O` only after `N` of them (`N` set on the
+   * building). Absent = every cycle emits its result.
+   */
+  folds?: boolean;
 }
 
 /** The operations, in build bar order of the ordinary operators performing them. */
@@ -124,6 +131,19 @@ export const OPERATIONS: Readonly<Record<OperationId, OperationDef>> = {
     compute: (a) => ({ O: digitSum(a) }),
     commutative: false,
     track: 'adder',
+  },
+  total: {
+    id: 'total',
+    symbol: '⊞',
+    inputs: ['A'],
+    outputs: ['O'],
+    // One step of a running total: B is the sum so far, saturating like `add`. The building
+    // emits the sum after N steps (`folds`, docs/objets/totalizer.md).
+    compute: (a, sum) => ({ O: add(sum, a) }),
+    commutative: true,
+    // One step per item, at belt pace: it never slows its line down.
+    track: 'belt',
+    folds: true,
   },
 };
 

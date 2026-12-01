@@ -30,6 +30,8 @@ import {
 } from '../sim/inventory';
 import { togglePriorityAt } from '../sim/priority';
 import { ownedFilterModes } from '../sim/sorter';
+import { totalSizeOf } from '../sim/totalizer';
+import { nextTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
 import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
 import { freeBeacon, freeBeacons, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
 import { heldVein, isGoalOpen, type OwnedVein } from '../sim/vein';
@@ -201,6 +203,8 @@ export class ToolController {
    * Null until then: the first one filters « = target of the level ».
    */
   private lastSorterFilter: SorterFilter | null = null;
+  /** N of the last Totaliseur set (docs/objets/totalizer.md): a new Totaliseur takes it. */
+  private lastTotalSize: number = TOTALIZER_SIZE.default;
   private hover: { x: number; y: number } | null = null;
   private selected: Selection | null = null;
   /** Zone selected with the `select` tool (kept until a new drag, a click or another tool). */
@@ -934,6 +938,7 @@ export class ToolController {
           // Re-check: an earlier copy of the row may now occupy the spot.
           if (p.ok && this.world.isFootprintFree(p.type, p.x, p.y, p.rot)) {
             if (p.type === 'sorter') p.filter = this.nextSorterFilter();
+            if (p.type === 'totalizer') p.totalSize = this.lastTotalSize;
             if (applyBuildingPlan(this.world, p)) n++;
           }
         }
@@ -1074,6 +1079,24 @@ export class ToolController {
   /** The selection is a Trieur whose filter can be set (bubble button). */
   get canFilterSelection(): boolean {
     return this.tool === 'none' && this.selectedBuilding?.type === 'sorter';
+  }
+
+  /** The selection is a Totaliseur whose N can be changed (bubble button). */
+  get canSizeSelection(): boolean {
+    return this.tool === 'none' && this.selectedBuilding?.type === 'totalizer';
+  }
+
+  /**
+   * Next N of the selected Totaliseur (2, 3, …, 9, then 2), undoable, remembered for the
+   * next one placed (docs/objets/totalizer.md).
+   */
+  cycleSelectionSize(): void {
+    const b = this.selectedBuilding;
+    if (b?.type !== 'totalizer') return;
+    const size = nextTotalSize(totalSizeOf(b));
+    this.lastTotalSize = size;
+    this.history.run(() => this.world.setTotalSize(b, size));
+    this.notify();
   }
 
   /** Filter a new Trieur is placed with: the last one used, else « = target of the level ». */

@@ -53,12 +53,13 @@ describe('operations registry', () => {
       'concat',
       'reverse',
       'digitsum',
+      'total',
     ]);
-    const unary = new Set(['reverse', 'digitsum']);
+    const unary = new Set(['reverse', 'digitsum', 'total']);
     for (const id of OPERATION_IDS) {
       const op = OPERATIONS[id];
       expect(op.id).toBe(id);
-      // Every operation reads A and B, except the unary Inverseur and Réducteur (A only).
+      // Every operation reads A and B, except the unary Inverseur, Réducteur and Totaliseur.
       expect(op.inputs).toEqual(unary.has(id) ? ['A'] : ['A', 'B']);
       expect(isUnary(op)).toBe(unary.has(id));
       expect(op.outputs.length).toBeGreaterThan(0);

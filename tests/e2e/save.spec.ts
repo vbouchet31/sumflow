@@ -104,11 +104,11 @@ test('a tutorial card opens on a new game, then one per unlock, and is not shown
   // adds one.
   await page.evaluate(() => window.__sumflow?.unlockAll());
   await expect(card).toHaveAttribute('data-tip', 'adder');
-  await expect(card.locator('.tut-count')).toHaveText('1 / 15');
+  await expect(card.locator('.tut-count')).toHaveText('1 / 16');
   await expect(card.locator('.tut-ok')).toHaveText('Next');
   await page.keyboard.press('Escape');
   await expect(card).toHaveAttribute('data-tip', 'upgrades');
-  await expect(card.locator('.tut-count')).toHaveText('2 / 15');
+  await expect(card.locator('.tut-count')).toHaveText('2 / 16');
   // The upgrades card has a demo too: the factory, with the game's interface over it.
   await expect(card.locator('.tut-canvas')).toHaveCount(1);
   await expect(card.locator('.tut-ui')).toBeVisible();
@@ -132,7 +132,7 @@ test('the Help menu replays any card already met', async ({ page }) => {
   await page.keyboard.press('Escape');
   await page.locator('.menu-card .menu-btn').nth(6).click(); // Help
   const tips = page.locator('.menu-card .help-tip');
-  await expect(tips).toHaveCount(16); // the start, the buildings, the features and the first value
+  await expect(tips).toHaveCount(17); // the start, the buildings, the features and the first value
   await tips.filter({ hasText: 'Divider' }).click();
   const card = page.locator('.tut-card');
   await expect(card).toHaveAttribute('data-tip', 'divider');

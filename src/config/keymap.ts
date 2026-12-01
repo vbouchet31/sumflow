@@ -46,10 +46,11 @@ export const TOOL_CODES = {
   Digit8: 'storage',
   Digit9: 'bridge',
   /**
-   * The special building (PLAN-recompenses §4.5): pressed again, its next native edition.
-   * Only one special type exists (the Concaténateur); a second one would need a key of its own.
+   * The Concaténateur (PLAN-recompenses §4.5): pressed again, its next native edition.
    */
   Digit0: 'concat',
+  /** Totaliseur (docs/objets/totalizer.md): Y, a free letter on QWERTY and AZERTY alike. */
+  KeyY: 'totalizer',
   /** Inverseur (docs/objets/reverse.md): I like Inverseur, every digit is taken. */
   KeyI: 'reverse',
   /** Réducteur (docs/objets/reducer.md): M like a Σ lying on its side (R, S and D are taken). */
@@ -62,6 +63,8 @@ export const TOOL_CODES = {
   KeyK: 'teleporter',
   /** Balise (docs/objets/beacon.md): O like its round pulsar (L is the Levels panel). */
   KeyO: 'beacon',
+  /** Brûleur (docs/objets/burner.md): V, a free letter (B and F are taken). */
+  KeyV: 'burner',
 } as const;
 
 /** Keys by event.key. */

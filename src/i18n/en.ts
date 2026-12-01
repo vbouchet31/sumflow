@@ -96,6 +96,7 @@ export const en: Record<MessageKey, string> = {
   'tip.bufQ': 'Quotient: {items}',
   'tip.bufR': 'Remainder: {items}',
   'tip.sorterFilter': 'Filter: {filter}',
+  'tip.totalizer': 'Total of {size} numbers: {count} / {size} (sum {sum})',
   'tip.bufIn': 'Input: {items}',
   'tip.bufPass': '✓ Pass: {items}',
   'tip.bufRest': '✗ Rest: {items}',
@@ -226,6 +227,8 @@ export const en: Record<MessageKey, string> = {
   'tool.storage': 'Storage',
   'tool.sorter': 'Sorter',
   'tool.satellite': 'Satellite hub',
+  'tool.burner': 'Burner',
+  'tip.burner': 'Destroys everything that comes in. Nothing is counted.',
   'tip.satellite': 'Delivers like the Hub: every number counts for the goal and the upgrades.',
   'tip.storeValue': 'Holds: {value}',
   'tip.storeEmpty': 'Empty (takes the first value received)',
@@ -237,6 +240,12 @@ export const en: Record<MessageKey, string> = {
   'tool.marker': 'Marker',
   'toolbar.edit': 'Edit',
   'tool.select': 'Select',
+  'family.transport': 'Transport',
+  'family.production': 'Production',
+  'family.calc': 'Compute',
+  'family.settings': 'Settings',
+  'family.edit': 'Edit',
+  'family.title': '{family} · {tool}',
   'toolbar.selection': 'Selection',
   'btn.undo': 'Undo (Ctrl+Z)',
   'btn.redo': 'Redo (Ctrl+Y)',
@@ -434,6 +443,8 @@ export const en: Record<MessageKey, string> = {
   'help.sorter.compare':
     'Your sorters can now compare: “> 40” lets 41 and up through, “< 9” lets 8 and below through.',
   'help.sorter.multiple': 'Your sorters can now keep multiples: “÷ 3” lets 3, 6, 9… and 0 through.',
+  'help.burner':
+    'Burner: one tile that destroys every number coming in. Put it on the output you do not need (the remainder of a ÷, the ✗ of a Sorter): it no longer blocks the building. Nothing is counted. Place as many as you like.',
   'help.satellite':
     'Satellite hub: a small Hub to place next to your distant modules. What it receives counts exactly as at the Hub (goal, milestones, upgrades). Place as many as you like.',
   'help.title.value': 'New value',
@@ -444,13 +455,15 @@ export const en: Record<MessageKey, string> = {
     'A legendary building does even better than a shiny one. An edition card goes on a placed building, with the Edition tool (G) or its bubble; demolishing it gives the card back.',
   'help.concat':
     'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
+  'help.totalizer':
+    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Pick N from 2 to 9 in its bubble. The input on top, the total below.',
   'help.reverse':
     'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The input on top, the result below.',
   'help.reducer':
     'Reducer: a single input, it adds up the digits (27 gives 9, 1,234 gives 10, 99 gives 18). Handy to recycle a number you no longer need into a small useful one. The input on top, the result below.',
   'help.title.special': 'Special building',
   'help.special':
-    'Special buildings are counted: their tool (key 0) shows how many you have left. Demolishing one gives it back, edition included.',
+    'Special buildings are counted: their tool shows how many you have left. Demolishing one gives it back, edition included.',
   'help.title.passive': 'Passive effect',
   'help.passive':
     'A passive works on its own, for the whole game. Nothing to place! The Upgrades panel lists your active effects.',
@@ -504,6 +517,9 @@ export const en: Record<MessageKey, string> = {
   'card.concat.title': 'Concatenator',
   'card.concat.text':
     'Writes the digits of B after those of A: 4 ‖ 7 = 47. Demolishing it gives it back.',
+  'card.totalizer.title': 'Totalizer',
+  'card.totalizer.text':
+    'Adds up N numbers in a row on a single input, then outputs the total: five 2s give 10.',
   'card.reverse.title': 'Reverser',
   'card.reverse.text':
     'An operator placed without limit, with a single input: it flips the order of the digits (27 ⇆ 72).',
@@ -513,6 +529,9 @@ export const en: Record<MessageKey, string> = {
   'card.sorter.title': 'Sorter',
   'card.sorter.text':
     'A building placed without limit: ✓ for the numbers passing its filter (= n), ✗ for the rest.',
+  'card.burner.title': 'Burner',
+  'card.burner.text':
+    'One tile to place without limit: it destroys useless numbers (remainder, quotient), no belt to the Hub.',
   'card.satellite.title': 'Satellite hub',
   'card.satellite.text':
     'A small Hub to place without limit: it delivers on the spot, no long belt to the centre.',
@@ -579,6 +598,7 @@ export const en: Record<MessageKey, string> = {
   'tip.editionPermanent': 'Applied (permanent)',
   'tip.editionNative': 'Native',
   'tool.concat': 'Concatenator',
+  'tool.totalizer': 'Totalizer',
   'tool.reverse': 'Reverser',
   'tool.reducer': 'Reducer',
   'filter.title': 'Sorter filter',
@@ -591,6 +611,8 @@ export const en: Record<MessageKey, string> = {
   'filter.plus': 'Plus 1',
   'filter.target': 'Level target',
   'filter.ok': 'OK',
+  'act.totalSize': 'N = {n}',
+  'act.totalSizeTitle': 'Change N, how many values are added up (2 to 9)',
   'act.filter': 'Filter',
   'act.filterTitle': 'Set the filter of this sorter',
   'tool.specialFree': 'Free copies: {list}',

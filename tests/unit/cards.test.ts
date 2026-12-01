@@ -45,7 +45,9 @@ describe('card catalogue', () => {
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
       satellite: [{ building: 'multiplier' }],
+      burner: [{ building: 'divider' }],
       teleporter: [],
+      totalizer: [{ building: 'multiplier' }],
       beacon: [{ building: 'subtractor' }],
       'ephemeral-vein': [],
       eventail: [],
@@ -98,6 +100,10 @@ describe('card catalogue', () => {
     expect(card('satellite')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1, pity: 4 });
     expect(card('satellite').effect).toEqual({ kind: 'unlock', building: 'satellite' });
     expect(at('satellite', 30)).toBe(5);
+    // Brûleur (docs/objets/burner.md): unlocked for good with the ÷, placed without limit.
+    expect(card('burner')).toMatchObject({ drawable: true, minLevel: 18, maxPicks: 1, pity: 4 });
+    expect(card('burner').effect).toEqual({ kind: 'unlock', building: 'burner' });
+    expect(at('burner', 30)).toBe(5);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

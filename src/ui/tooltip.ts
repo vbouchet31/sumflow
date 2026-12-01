@@ -1,4 +1,5 @@
 import { filterLabel } from '../config/sorter';
+import { totalSizeOf } from '../sim/totalizer';
 import { DEFAULT_SORTER_FILTER, sorterCycle } from '../sim/sorter';
 import { formatFull } from '../core/format';
 import { key } from '../core/grid';
@@ -110,6 +111,8 @@ function describeObject(world: World, x: number, y: number): string[] {
       t('tip.satellite'),
     ];
   }
+  // Brûleur (docs/objets/burner.md).
+  if (b?.type === 'burner') return [t('tool.burner'), t('tip.burner')];
   if (b && isTeleporter(b.type)) {
     // Téléporteur (docs/objets/teleporter.md): which end it is, and how far the other one is.
     const n = (b.pair ?? 0) + 1;
@@ -197,6 +200,16 @@ function describeObject(world: World, x: number, y: number): string[] {
     const dur = cycleDuration(world, { type: b.type, edition: b.edition, id: b.id });
     const lines = [t(`tool.${b.type}` as MessageKey)];
     lines.push(t('tip.bufA', { items: list(b.inA) }));
+    // Totaliseur (docs/objets/totalizer.md): where the running total stands.
+    if (operationOf(b.type).folds) {
+      lines.push(
+        t('tip.totalizer', {
+          size: totalSizeOf(b),
+          count: b.totalCount ?? 0,
+          sum: num(b.totalSum ?? 0),
+        }),
+      );
+    }
     if (!isUnary(operationOf(b.type))) lines.push(t('tip.bufB', { items: list(b.inB) }));
     for (const port of operationOf(b.type).outputs) {
       lines.push(t(OUTPUT_TIP[port], { items: list(b[OUTPUT_BUFFER[port]]) }));

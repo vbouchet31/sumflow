@@ -7,6 +7,7 @@ import {
 } from '../config/buildings';
 import { isUnary } from '../config/operations';
 import type { SorterFilter } from '../config/sorter';
+import { clampTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
 import {
   EDITION_RULES,
   type EditionRules,
@@ -115,6 +116,8 @@ export interface PlaceExtra {
   native?: SpecialEdition;
   /** Filter of a Trieur (docs/objets/sorter.md); absent = `DEFAULT_SORTER_FILTER`. */
   filter?: SorterFilter;
+  /** N of a Totaliseur (docs/objets/totalizer.md); absent = `TOTALIZER_SIZE.default`. */
+  totalSize?: number;
   /** Téléporteur pair number (docs/objets/teleporter.md). */
   pair?: number;
   /** Balise index (docs/objets/beacon.md). */
@@ -431,6 +434,7 @@ export class World {
       edition: b.edition ?? null,
       editionApplied: b.editionApplied === true,
       ...(b.filter ? { filter: { ...b.filter } } : {}),
+      ...(b.totalSize !== undefined ? { totalSize: b.totalSize } : {}),
       ...(b.pair !== undefined ? { pair: b.pair } : {}),
       ...(b.beacon !== undefined ? { beacon: b.beacon } : {}),
       ...(b.vein !== undefined ? { vein: b.vein } : {}),
@@ -475,6 +479,7 @@ export class World {
         cur.priority = target.priority;
         if (target.extractValue !== null) cur.extractValue = target.extractValue;
         if (target.filter) cur.filter = { ...target.filter };
+        if (target.totalSize !== undefined) cur.totalSize = target.totalSize;
       } else if (this.canRestore(target) && !this.overlapsVein(target, id)) {
         this.insertBuilding(this.makeBuilding(id, target), target.priority);
       }
@@ -601,6 +606,16 @@ export class World {
     if (b.type !== 'sorter') return;
     this.noteBuilding(b.id);
     b.filter = { ...filter };
+  }
+
+  /**
+   * Set N of a Totaliseur (docs/objets/totalizer.md), undoable. The sum in progress is kept:
+   * a smaller N lets it out at the next number.
+   */
+  setTotalSize(b: Building, size: number): void {
+    if (!isOperator(b.type) || operationOf(b.type).folds !== true) return;
+    this.noteBuilding(b.id);
+    b.totalSize = clampTotalSize(size);
   }
 
   /** Create, edit (non-empty text) or delete (null or empty text) the marker of a tile. */
@@ -750,6 +765,7 @@ export class World {
       edition: extra.native ?? null,
       editionApplied: false,
       ...(extra.filter ? { filter: extra.filter } : {}),
+      ...(extra.totalSize !== undefined ? { totalSize: extra.totalSize } : {}),
       ...(extra.pair !== undefined ? { pair: extra.pair } : {}),
       ...(extra.beacon !== undefined ? { beacon: extra.beacon } : {}),
       ...(extra.vein !== undefined ? { vein: extra.vein } : {}),
@@ -800,6 +816,12 @@ export class World {
       if (!isUnary(op)) b.inB = [];
       b.cycle = -1;
       for (const port of op.outputs) b[OUTPUT_BUFFER[port]] = [];
+      // Totaliseur: its N and an empty sum (docs/objets/totalizer.md).
+      if (op.folds) {
+        b.totalSize = clampTotalSize(s.totalSize ?? TOTALIZER_SIZE.default);
+        b.totalSum = 0;
+        b.totalCount = 0;
+      }
     }
     return b;
   }

@@ -29,6 +29,8 @@ export type Target =
   | { kind: 'teleport'; start: Building; arrival: Building }
   /** A balise: it burns its own number only (docs/objets/beacon.md). */
   | { kind: 'beacon'; building: Building }
+  /** A brûleur: it takes any number at once and destroys it (docs/objets/burner.md). */
+  | { kind: 'burner'; building: Building }
   | { kind: 'none' }
   | { kind: 'blocked' };
 
@@ -57,6 +59,7 @@ export function resolveTarget(world: World, x: number, y: number, d: Dir): Targe
     // The hub and its satellites take everything (docs/objets/satellite.md).
     if (ref.building.type === 'hub' || ref.building.type === 'satellite') return { kind: 'hub' };
     if (ref.building.type === 'beacon') return { kind: 'beacon', building: ref.building };
+    if (ref.building.type === 'burner') return { kind: 'burner', building: ref.building };
     if (ref.building.type === 'tele-in') {
       const arrival = partnerOf(world.state, ref.building);
       return arrival ? { kind: 'teleport', start: ref.building, arrival } : { kind: 'none' };
@@ -133,6 +136,11 @@ export function offer(
       // Another number, or a full reserve: refused, it waits on its belt.
       if (!acceptsFuel(state, target.building, value)) return false;
       feedBeacon(target.building);
+      return true;
+    case 'burner':
+      // Destroyed at once, counted nowhere (docs/objets/burner.md); the flame flares.
+      target.building.flashTick = state.tick;
+      world.emit('burned', { value, src });
       return true;
     case 'teleport': {
       // No buffer: the item leaves the arrival now, or the start refuses it and it waits on

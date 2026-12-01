@@ -145,8 +145,12 @@ export const UNMODELED: Readonly<Record<string, string>> = {
   'sorter-multiple': 'un filtre de Trieur ne change aucun coût dans le modèle',
   satellite: 'le modèle ne simule ni tapis ni distances : un hub satellite ne change aucun coût',
   teleporter: 'le modèle ne simule ni tapis ni distances : un téléporteur ne change aucun coût',
+  burner:
+    'le modèle ne simule ni tapis ni sorties bloquées : un Brûleur (qui détruit les nombres inutiles) ne change aucun coût',
   reducer:
     'Σ m = n demande un m bien plus grand que n : le Réducteur recycle des sorties perdues, et le modèle ne simule pas de sorties perdues',
+  totalizer:
+    'N × v demande N items de v pour un seul n, ce qu’un indice ne sait pas dire : le gain du Totaliseur (une seule ligne d’entrée au lieu de deux) tient au plan de l’usine, que le modèle ne simule pas',
 };
 
 /**
@@ -194,6 +198,10 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   reducer: 22,
   // Filon éphémère (docs/objets/ephemeral-vein.md): offered from level 12.
   'ephemeral-vein': 18,
+  // Totaliseur (docs/objets/totalizer.md): offered from level 9.
+  totalizer: 16,
+  // Brûleur (docs/objets/burner.md): offered from level 18, with the ÷.
+  burner: 22,
 };
 export const DEFAULT_BENCHMARK = 15;
 
