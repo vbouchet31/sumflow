@@ -38,6 +38,7 @@ import { BEACON } from '../config/beacon';
 import type { GameState } from '../sim/state';
 import { COST } from './config';
 import type { CostTools, PricedOperation } from './cost';
+import { OPERATION_HINTS } from './hints';
 
 /** Reference target of level `L` for the upgrade schedule (no seeded jitter). */
 export function referenceTarget(level: number): number {
@@ -157,6 +158,10 @@ export function pricedOperations(
 ): PricedOperation[] {
   const ops: PricedOperation[] = [];
   for (const op of OPERATION_IDS) {
+    // An operation without a hint is never part of a recipe (the Totaliseur, the Copieur):
+    // listing it would only split the cache.
+    const hint = OPERATION_HINTS[op];
+    if (!hint.down && !hint.up) continue;
     const v = ordinary[op];
     const lim = limited[op] ?? 0;
     if (v !== undefined && v > 0) ops.push({ op, price: (1 / v) * (G / (G + lim / v)) });
@@ -205,7 +210,7 @@ export function costTools(
   state: GameState,
   level: number,
   tuning: TuningValues = TUNED,
-): { tools: CostTools; capacity: number } {
+): { tools: CostTools; capacity: number; throughput: Throughput } {
   const t = throughputOf(state, level, tuning);
   const G = factoryCapacity(level) + t.editionBonus;
   const tools: CostTools = {
@@ -214,5 +219,5 @@ export function costTools(
     rawPenalty: COST.raw.valuePenalty,
     ops: pricedOperations(t.ordinary, t.limited, G),
   };
-  return { tools, capacity: G };
+  return { tools, capacity: G, throughput: t };
 }

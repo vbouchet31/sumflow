@@ -61,6 +61,8 @@ export const BUILDING_COLORS = {
   concat: '#2f8a86',
   /** Totaliseur (docs/objets/totalizer.md): moss green chalk, a cousin of the adder. */
   totalizer: '#6f8f3a',
+  /** Copieur (docs/objets/copier.md): carbon-paper indigo chalk, far from the ÷ violet. */
+  copier: '#3f5aa8',
   /** Inverseur (docs/objets/reverse.md): plum chalk. */
   reverse: '#94588a',
   /** Réducteur (docs/objets/reducer.md): rose chalk. */

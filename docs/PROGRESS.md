@@ -59,19 +59,20 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 
 ## Objets répétables (PLAN-objets.md)
 
-| Étape                                 | État                            |
-| ------------------------------------- | ------------------------------- |
-| 2a Outillage (registre, sim, régleur) | ✅ terminé                      |
-| 2b Pilote : Concaténateur             | 🚧 codé, partie de test à faire |
-| Trieur et ses filtres (`sorter`)      | 🚧 codé, partie de test à faire |
-| Hub satellite (`satellite`)           | 🚧 codé, partie de test à faire |
-| Téléporteur (`teleporter`)            | 🚧 codé, partie de test à faire |
-| Balise (`beacon`)                     | 🚧 codé, partie de test à faire |
-| Inverseur (`reverse`)                 | 🚧 codé, partie de test à faire |
-| Réducteur (`reducer`)                 | 🚧 codé, partie de test à faire |
-| Brûleur (`burner`)                    | 🚧 codé, partie de test à faire |
-| Totaliseur (`totalizer`)              | 💡 proposé (PR), à valider      |
-| 2c Retour d'expérience                | ⏳ à faire                      |
+| Étape                                 | État                              |
+| ------------------------------------- | --------------------------------- |
+| 2a Outillage (registre, sim, régleur) | ✅ terminé                        |
+| 2b Pilote : Concaténateur             | 🚧 codé, partie de test à faire   |
+| Trieur et ses filtres (`sorter`)      | 🚧 codé, partie de test à faire   |
+| Hub satellite (`satellite`)           | 🚧 codé, partie de test à faire   |
+| Téléporteur (`teleporter`)            | 🚧 codé, partie de test à faire   |
+| Balise (`beacon`)                     | 🚧 codé, partie de test à faire   |
+| Inverseur (`reverse`)                 | 🚧 codé, partie de test à faire   |
+| Réducteur (`reducer`)                 | 🚧 codé, partie de test à faire   |
+| Brûleur (`burner`)                    | 🚧 codé, partie de test à faire   |
+| Totaliseur (`totalizer`)              | 💡 proposé (PR), à valider        |
+| Copieur (`copier`)                    | 💡 proposé (PR), dessin à choisir |
+| 2c Retour d'expérience                | ⏳ à faire                        |
 
 ## Obstacles et tunnels (docs/obstacles)
 

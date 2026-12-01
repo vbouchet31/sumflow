@@ -512,6 +512,13 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Ni piste, ni édition** (absent de `EDITION_EFFECTS`). Non modélisé par le simulateur (ni tapis, ni sorties bloquées) ; les 14 objets respectent les critères, le régleur garde `weightScale` = 1.
 - **Dessin** : la flamme (proposition B de `docs/objets/burner-visuels.html`, choix de l'auteur), qui grandit avec une petite fumée à chaque item. Touche V. Événement `burned` pour l'affichage.
 
+## Copieur (docs/objets/copier.md)
+
+- **Deux copies de A, B brûlé** : opération `copy` du registre, sorties `Q` et `R` (empreinte du ÷), aucun changement moteur (la PR 40 ajoutait une sortie `o2`). Un cycle attend la place sur les deux sorties : aucune copie perdue.
+- **Édition limitée, tardive** : bâtiment spécial, 1 par carte, 2 prises au plus, ÷ débloqué, niveau 22, poids 2 → 3, sans filet, repère 30.
+- **Simulateur, modèle de débit** (`src/simtools/copier.ts`) : un programme linéaire au-dessus du coût de l'item (capacité, copies par seconde, profondeur 2^k). Une opération sans indice de décomposition n'est plus listée dans les prix du modèle de coût (elle ne change aucune recette) ; aucun verdict ne bouge.
+- **Balise, tirage du nombre brûlé** : au-delà d'un million de valeurs possibles (cibles des derniers niveaux), le nombre est tiré au hasard au lieu d'être choisi dans une liste qui ne tenait pas en mémoire. Les parties normales tirent exactement les mêmes nombres qu'avant.
+
 ## Obstacles du tableau (docs/obstacles/obstacles-visuels.html)
 
 - **Un objet au plus par bloc de 32 × 32**, tiré de la graine comme les gisements (`world/obstacles.ts`, réglages dans `config/obstacles.ts`) : une chance sur deux, craie la plus fréquente, équerre et rapporteur les plus rares. Un quart de tour puis une inclinaison de −15° à +15° ; une case est bloquée quand l'objet en couvre plus de 2 % (12 × 12 points par case). Les trous de l'équerre et du rapporteur restent bloqués.

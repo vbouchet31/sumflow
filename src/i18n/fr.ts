@@ -93,6 +93,8 @@ export const fr = {
   'tip.bufOut': 'Sortie : {items}',
   'tip.bufQ': 'Quotient : {items}',
   'tip.bufR': 'Reste : {items}',
+  'tip.bufFuel': 'Carburant (B) : {items}',
+  'tip.bufCopy': 'Copies : {items}',
   'tip.sorterFilter': 'Filtre : {filter}',
   'tip.totalizer': 'Total de {size} nombres : {count} / {size} (somme {sum})',
   'tip.bufIn': 'Entrée : {items}',
@@ -433,6 +435,8 @@ export const fr = {
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
   'help.totalizer':
     'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Choisis N de 2 à 9 dans sa bulle. L’entrée en haut, le total en bas.',
+  'help.copier':
+    'Copieur : il copie le nombre reçu en A et brûle celui reçu en B, quel qu’il soit. Il sort deux copies de A, une par case du bas : un 1 brûlé, et ton 631 vaut double. Il attend tant que les deux sorties n’ont pas de place.',
   'help.reverse':
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.reducer':
@@ -495,6 +499,9 @@ export const fr = {
   'card.totalizer.title': 'Totaliseur',
   'card.totalizer.text':
     'Additionne N nombres à la suite sur une seule entrée, puis sort le total : cinq 2 donnent 10.',
+  'card.copier.title': 'Copieur',
+  'card.copier.text':
+    'Brûle le nombre reçu en B pour sortir deux copies de A : un 1 brûlé, et ton 631 vaut double. Édition limitée.',
   'card.reverse.title': 'Inverseur',
   'card.reverse.text':
     'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
@@ -573,6 +580,7 @@ export const fr = {
   'tip.editionNative': 'D’origine',
   'tool.concat': 'Concaténateur',
   'tool.totalizer': 'Totaliseur',
+  'tool.copier': 'Copieur',
   'tool.reverse': 'Inverseur',
   'tool.reducer': 'Réducteur',
   'filter.title': 'Filtre du Trieur',

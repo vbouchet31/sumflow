@@ -46,6 +46,9 @@ export function demandedNumbers(seed: number, level: number, hi: number): Set<nu
   return out;
 }
 
+/** Widest fuel range listed number by number in `drawFuel` (beyond, drawn at random). */
+const FUEL_SCAN_MAX = 1_000_000;
+
 /**
  * Draw the number a new balise burns (docs/objets/beacon.md): uniform in the range of the
  * level's target, never a number a level or an upgrade asks for, nor one another balise
@@ -56,6 +59,14 @@ export function drawFuel(seed: number, level: number, taken: readonly number[], 
   let { lo, hi } = fuelRange(target);
   for (;;) {
     const demanded = demandedNumbers(seed, level, hi);
+    // A huge range (the targets of the last levels): demanded numbers are sparse in it, a
+    // random draw lands on a free one at once. Listing it would not fit in memory.
+    if (hi - lo + 1 > FUEL_SCAN_MAX) {
+      for (let k = 0; k < 64; k++) {
+        const v = lo + Math.floor(rng() * (hi - lo + 1));
+        if (!demanded.has(v) && !taken.includes(v)) return v;
+      }
+    }
     const free: number[] = [];
     for (let v = lo; v <= hi; v++) if (!demanded.has(v) && !taken.includes(v)) free.push(v);
     if (free.length > 0)

@@ -12,7 +12,8 @@ import { DEFAULT_CATALOGUE, drawOffer, isAvailable, nextPity } from '../sim/offe
 import { chooseCard, completeLevel } from '../sim/progression';
 import { offerContext } from '../sim/rewards';
 import { createInitialState } from '../sim/state';
-import { type CostCache, explain } from './cost';
+import { copierItemCost, copierLine } from './copier';
+import { type CostCache, explain, rawPrice } from './cost';
 import { pickIndex, type Strategy, strategyName } from './strategies';
 import { beaconCapacity, costTools } from './tools';
 
@@ -99,11 +100,18 @@ export function playGame(opts: GameOptions): GameRecord {
       (rec.recipes ??= []).push(explain(costTools(state, level, tuning).tools, def.target).expr);
     const parts: number[] = [];
     for (let k = 0; k + 1 < bounds.length; k++) {
-      const { tools, capacity: base } = costTools(state, level, tuning);
+      const { tools, capacity: base, throughput } = costTools(state, level, tuning);
       // Balises (docs/objets/beacon.md): more generic capacity, minus their numbers.
       const capacity = beaconCapacity(state, base, (n) => opts.cache.itemCost(tools, n), tuning);
       const share = (bounds[k + 1] ?? 1) - (bounds[k] ?? 0);
-      parts.push((share * quantity * opts.cache.itemCost(tools, def.target)) / capacity);
+      // Copieurs (docs/objets/copier.md): more items of the target, for cheap fuel.
+      const item = copierItemCost(
+        opts.cache.itemCost(tools, def.target),
+        rawPrice(tools, tools.values[0] ?? 1),
+        capacity,
+        copierLine(state, throughput.limited),
+      );
+      parts.push((share * quantity * item) / capacity);
       if (k < fractions.length) offerAt(state, level, k + 1, opts.strategy, catalogue, rec);
     }
     rec.segments.push(parts);

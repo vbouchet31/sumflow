@@ -95,6 +95,8 @@ export const en: Record<MessageKey, string> = {
   'tip.bufOut': 'Output: {items}',
   'tip.bufQ': 'Quotient: {items}',
   'tip.bufR': 'Remainder: {items}',
+  'tip.bufFuel': 'Fuel (B): {items}',
+  'tip.bufCopy': 'Copies: {items}',
   'tip.sorterFilter': 'Filter: {filter}',
   'tip.totalizer': 'Total of {size} numbers: {count} / {size} (sum {sum})',
   'tip.bufIn': 'Input: {items}',
@@ -432,6 +434,8 @@ export const en: Record<MessageKey, string> = {
     'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
   'help.totalizer':
     'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Pick N from 2 to 9 in its bubble. The input on top, the total below.',
+  'help.copier':
+    'Copier: it copies the number on A and burns the one on B, whatever it is. It outputs two copies of A, one per bottom tile: burn a 1 and your 631 counts twice. It waits until both outputs have room.',
   'help.reverse':
     'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The input on top, the result below.',
   'help.reducer':
@@ -495,6 +499,9 @@ export const en: Record<MessageKey, string> = {
   'card.totalizer.title': 'Totalizer',
   'card.totalizer.text':
     'Adds up N numbers in a row on a single input, then outputs the total: five 2s give 10.',
+  'card.copier.title': 'Copier',
+  'card.copier.text':
+    'Burns the number on B to output two copies of A: burn a 1 and your 631 counts twice. Limited edition.',
   'card.reverse.title': 'Reverser',
   'card.reverse.text':
     'An operator placed without limit, with a single input: it flips the order of the digits (27 ⇆ 72).',
@@ -574,6 +581,7 @@ export const en: Record<MessageKey, string> = {
   'tip.editionNative': 'Native',
   'tool.concat': 'Concatenator',
   'tool.totalizer': 'Totalizer',
+  'tool.copier': 'Copier',
   'tool.reverse': 'Reverser',
   'tool.reducer': 'Reducer',
   'filter.title': 'Sorter filter',

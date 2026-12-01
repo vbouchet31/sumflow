@@ -11,7 +11,7 @@ import { add, concat, digitSum, divmod, mul, pow, reverseDigits, sub } from '../
 import type { Track } from './balance';
 
 export type OperationId =
-  'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse' | 'digitsum' | 'total';
+  'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse' | 'digitsum' | 'total' | 'copy';
 
 export type InputPort = 'A' | 'B';
 export type OutputPort = 'O' | 'Q' | 'R';
@@ -144,6 +144,18 @@ export const OPERATIONS: Readonly<Record<OperationId, OperationDef>> = {
     // One step per item, at belt pace: it never slows its line down.
     track: 'belt',
     folds: true,
+  },
+  copy: {
+    id: 'copy',
+    symbol: '⧉',
+    inputs: ['A', 'B'],
+    // Two copies of A, one per output port: a cycle starts only when both have room, so no
+    // copy is ever lost (docs/objets/copier.md).
+    outputs: ['Q', 'R'],
+    // B is fuel: burnt whatever its value, it never reaches an output.
+    compute: (a) => ({ Q: a, R: a }),
+    commutative: false,
+    track: 'multiplier',
   },
 };
 

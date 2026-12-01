@@ -48,6 +48,7 @@ describe('card catalogue', () => {
       burner: [{ building: 'divider' }],
       teleporter: [],
       totalizer: [{ building: 'multiplier' }],
+      copier: [{ building: 'divider' }],
       beacon: [{ building: 'subtractor' }],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],

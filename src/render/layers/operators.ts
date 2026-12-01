@@ -37,6 +37,8 @@ export const SORTER_SYMBOL = '⑂';
 /** Letter written on a port tile, or null for none. The Trieur marks ✓ and ✗ only. */
 export function portLetter(type: DrawnOperator, role: PortRole): string | null {
   if (type === 'sorter') return role === 'Q' ? '✓' : role === 'R' ? '✗' : null;
+  // Copieur (docs/objets/copier.md): both outputs give the same copy, no letter.
+  if (type === 'copier') return role === 'A' || role === 'B' ? role : null;
   return role === 'A' || role === 'B' || role === 'Q' || role === 'R' ? role : null;
 }
 

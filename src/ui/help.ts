@@ -248,6 +248,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     art: () => cardArt('special:totalizer', 'base'),
     when: (s) => ownedSpecials(s).some(([type]) => type === 'totalizer'),
   },
+  {
+    // Copieur (docs/objets/copier.md).
+    id: 'copier',
+    title: 'tool.copier',
+    text: 'help.copier',
+    icon: '⧉',
+    art: () => cardArt('special:copier', 'base'),
+    when: (s) => ownedSpecials(s).some(([type]) => type === 'copier'),
+  },
 
   // Reward cards (PLAN-recompenses §4.3): after the buildings they apply to.
   {

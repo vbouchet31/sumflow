@@ -15,6 +15,10 @@
       "weightScale": 1,
       "speed": 1
     },
+    "copier": {
+      "weightScale": 1,
+      "speed": 1
+    },
     "reverse": {
       "weightScale": 1
     },

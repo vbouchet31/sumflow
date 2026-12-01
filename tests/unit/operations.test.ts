@@ -54,6 +54,7 @@ describe('operations registry', () => {
       'reverse',
       'digitsum',
       'total',
+      'copy',
     ]);
     const unary = new Set(['reverse', 'digitsum', 'total']);
     for (const id of OPERATION_IDS) {
