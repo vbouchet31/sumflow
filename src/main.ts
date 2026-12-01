@@ -735,6 +735,7 @@ async function bootstrap(): Promise<void> {
     buildBar.reducedMotion = settings.reduceMotion;
     buildBar.update(now);
     toolActions.update();
+    buildBar.updateTrayLift();
     selectionBubble.update();
     showPendingTip();
     syncOffer();
