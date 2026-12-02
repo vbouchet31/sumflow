@@ -16,7 +16,7 @@ import { cardLabel, cardParams } from './labels';
 export const OFFER_INTRO_ID = 'offer-intro';
 
 /** Tags on the back of a card. */
-export type OfferTag = 'new' | 'unique';
+export type OfferTag = 'new' | 'unique' | 'limited';
 
 export interface OfferCardView {
   card: OfferCard;
@@ -119,8 +119,13 @@ export function givesLabel(card: OfferCard): string {
       return t('offer.gives.feature');
     case 'value':
       return t('offer.gives.value');
-    case 'special':
-      return t('offer.gives.special', { n: e.count });
+    case 'special': {
+      // A limited edition says how many the game holds in all (docs/objets/copier.md).
+      const def = cardDef(card.card);
+      return def?.limited === true && def.maxPicks !== undefined
+        ? t('offer.gives.limited', { n: e.count, max: e.count * def.maxPicks })
+        : t('offer.gives.special', { n: e.count });
+    }
     case 'edition':
       return t('offer.gives.edition');
     case 'passive':
@@ -137,8 +142,8 @@ export function givesLabel(card: OfferCard): string {
 }
 
 /**
- * Tags of `card`: new (never obtained in this game; a special building counts by edition) and
- * unique (`maxPicks: 1`).
+ * Tags of `card`: new (never obtained in this game; a special building counts by edition),
+ * unique (`maxPicks: 1`) and limited edition (`limited`).
  */
 export function offerTags(state: GameState, card: OfferCard): OfferTag[] {
   const def = cardDef(card.card);
@@ -149,6 +154,7 @@ export function offerTags(state: GameState, card: OfferCard): OfferTag[] {
   );
   if (!owned) tags.push('new');
   if (def?.maxPicks === 1) tags.push('unique');
+  if (def?.limited === true) tags.push('limited');
   return tags;
 }
 

@@ -501,7 +501,7 @@ export const en: Record<MessageKey, string> = {
     'Adds up N numbers in a row on a single input, then outputs the total: five 2s give 10.',
   'card.copier.title': 'Copier',
   'card.copier.text':
-    'Burns the number on B to output two copies of A: burn a 1 and your 631 counts twice. Limited edition.',
+    'Burns the number on B to output two copies of A: burn a 1 and your 631 counts twice.',
   'card.reverse.title': 'Reverser',
   'card.reverse.text':
     'An operator placed without limit, with a single input: it flips the order of the digits (27 ⇆ 72).',
@@ -541,6 +541,7 @@ export const en: Record<MessageKey, string> = {
   'offer.gives.feature': 'Unlocked for the whole game',
   'offer.gives.value': 'New extractable value',
   'offer.gives.special': 'Copies × {n}',
+  'offer.gives.limited': 'Copies × {n} · {max} in the game',
   'offer.gives.edition': 'Card to apply',
   'offer.gives.passive': 'Permanent effect',
   'offer.gives.meta': 'Changes the next offers',
@@ -560,6 +561,7 @@ export const en: Record<MessageKey, string> = {
   'offer.genre.filter': 'Sorting',
   'offer.tag.new': 'New',
   'offer.tag.unique': 'Unique',
+  'offer.tag.limited': 'Limited edition',
   'tool.edition': 'Edition',
   'hint.edition': 'Pick a building: it takes the edition',
   'act.variants': 'Edition tool variants',

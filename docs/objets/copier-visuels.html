@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Copieur, propositions visuelles</title>
+    <title>Copieur, option C</title>
     <link
       href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Patrick+Hand&display=swap"
       rel="stylesheet"
@@ -18,15 +18,11 @@
         --chalk: #f2efe6;
         --chalk-soft: #cdd3c8;
         --chalk-dim: #b1baae;
-        --chalk-line: #6b7d70;
         --chalk-stroke: rgb(242 239 230 / 75%);
         --chalk-yellow: #f3e08a;
-        --chalk-green: #9fd39a;
         --chalk-pink: #f29bb8;
-        --chalk-red: #f29b8f;
         --wood: #8a5a2e;
         --wood-dark: #5a3818;
-        --wood-light: #a87745;
         --line: rgb(242 239 230 / 16%);
         --hand-drawn: 255px 15px 225px 15px / 15px 225px 15px 255px;
         --font-ui: 'Patrick Hand', 'Comic Sans MS', cursive;
@@ -43,7 +39,7 @@
         padding: 24px 16px 56px;
       }
       main {
-        max-width: 1120px;
+        max-width: 1080px;
         margin: 0 auto;
       }
       h1 {
@@ -55,8 +51,8 @@
         margin: 0 0 6px;
       }
       h3 {
-        font-size: 22px;
-        margin: 0 0 4px;
+        font-size: 21px;
+        margin: 14px 0 4px;
       }
       p {
         margin: 0 0 10px;
@@ -72,18 +68,8 @@
         padding: 18px;
         margin: 22px 0;
       }
-      .reco {
+      .changes {
         border-color: rgb(243 224 138 / 55%);
-      }
-      .tag {
-        display: inline-block;
-        font-size: 14px;
-        color: #1f2a24;
-        background: var(--chalk-yellow);
-        border-radius: 6px;
-        padding: 0 8px;
-        margin-left: 8px;
-        vertical-align: middle;
       }
       .toggle {
         display: flex;
@@ -119,7 +105,7 @@
       .row {
         display: flex;
         flex-wrap: wrap;
-        gap: 18px;
+        gap: 22px;
         align-items: flex-end;
         justify-content: center;
         margin: 10px 0;
@@ -127,10 +113,17 @@
       figure {
         margin: 0;
         text-align: center;
+        max-width: 100%;
+      }
+      figure svg {
+        max-width: 100%;
+        height: auto;
       }
       figcaption {
         color: var(--chalk-dim);
         font-size: 14px;
+        max-width: 240px;
+        margin: 2px auto 0;
       }
       .scene {
         width: 100%;
@@ -140,15 +133,14 @@
         border: 1px solid var(--line);
       }
 
-      /* ---------- Offer sheet, a copy of the game's (src/ui/styles.css) ---------- */
+      /* ---------- Offer sheet, as in the game (src/ui/styles.css) ---------- */
       .offer-sheet {
-        --card-w: 190px;
         display: grid;
         justify-items: center;
         gap: 14px;
         width: min(720px, 100%);
         margin: 8px auto;
-        padding: 16px 18px 16px;
+        padding: 16px 18px;
         border-radius: 6px;
         background: var(--board);
         border: 7px solid var(--wood);
@@ -163,30 +155,25 @@
         font: 700 14px var(--font-ui);
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        text-align: center;
       }
       .offer-title {
         margin: 0;
         font: 400 28px var(--font-title);
-        letter-spacing: 0.03em;
         text-decoration: underline wavy rgb(243 224 138 / 80%);
         text-decoration-thickness: 2px;
         text-underline-offset: 7px;
-        text-align: center;
       }
       .offer-cards {
         display: flex;
         flex-wrap: wrap;
         justify-content: center;
         gap: 18px;
-        max-width: 100%;
       }
       .offer-slot {
         display: grid;
         grid-template-rows: 1fr auto;
         gap: 10px;
-        width: var(--card-w);
-        max-width: 100%;
+        width: 190px;
       }
       .offer-card {
         display: grid;
@@ -216,7 +203,6 @@
         grid-area: 1 / 1;
         display: flex;
         flex-direction: column;
-        min-width: 0;
         min-height: 236px;
         padding: 14px 12px 12px;
         border: 2px solid var(--chalk-stroke);
@@ -241,7 +227,6 @@
       }
       .offer-name {
         font: 700 21px/1.15 var(--font-ui);
-        text-align: center;
       }
       .offer-genre {
         color: var(--chalk-pink);
@@ -299,22 +284,11 @@
       .offer-slot.dim {
         opacity: 0.45;
       }
-      /* Limited-edition marks, one per proposal. */
-      .mark-number {
-        position: absolute;
-        left: 10px;
-        top: 8px;
-        font: 16px var(--font-ui);
-        color: var(--chalk-soft);
-        transform: rotate(-6deg);
-        border-bottom: 1px solid var(--chalk-dim);
-        padding: 0 2px;
-      }
       .mark-ribbon {
         position: absolute;
-        left: -34px;
-        top: 18px;
-        width: 140px;
+        left: -38px;
+        top: 24px;
+        width: 150px;
         transform: rotate(-38deg);
         text-align: center;
         font: 700 11px var(--font-ui);
@@ -323,11 +297,6 @@
         background: repeating-linear-gradient(-45deg, #b9c7ff 0 6px, #a9b8f4 6px 8px);
         padding: 1px 0;
         box-shadow: 0 2px 0 rgb(0 0 0 / 25%);
-      }
-      .mark-seal {
-        position: absolute;
-        right: 10px;
-        top: 10px;
       }
       .faces {
         display: flex;
@@ -339,10 +308,6 @@
         cursor: default;
         width: 190px;
       }
-      .note {
-        font-size: 15px;
-        color: var(--chalk-dim);
-      }
       @media (prefers-reduced-motion: reduce) {
         .offer-card-inner {
           transition: none;
@@ -352,69 +317,71 @@
   </head>
   <body>
     <main>
-      <h1>Copieur ⧉ : trois propositions</h1>
+      <h1>Copieur ⧉ : option C, deuxième essai</h1>
       <p class="lead">
-        Bâtiment spécial <b>2×2</b> en <b>édition limitée</b> (1 par carte, 2 dans la partie, à
-        partir du niveau 22). <b>A</b> en haut à gauche : le nombre à copier. <b>B</b> en haut à
-        droite : le carburant, brûlé quel qu’il soit. Une copie de A sort sur
-        <b>chaque case du bas</b>. Pour chaque proposition : la carte dans le panneau de choix
-        (recto, verso, à retourner d’un clic), le bâtiment à trois zooms, puis en action sur la
-        carte.
+        On garde la <b>barre de lumière qui descend</b>. Tout le reste suit les règles des autres
+        opérateurs : les nombres entrent par un port et disparaissent, rien n’est dessiné dans le
+        bâtiment, un éclair blanc marque la fin du cycle, et les résultats sortent d’un coup sur les
+        tapis.
       </p>
       <div class="toggle" id="motion"></div>
 
-      <div id="props"></div>
+      <section class="card changes">
+        <h2>Ce qui change depuis le premier essai</h2>
+        <ul>
+          <li>
+            <b>Plus de nombres dans le bâtiment</b>, ni fondu, ni tache d’encre : comme le ÷, le
+            Copieur avale A et B à son port, et l’éclair blanc de fin de cycle pose les deux copies
+            sur ses deux tapis de sortie.
+          </li>
+          <li>
+            <b>La barre est la jauge du cycle</b> : elle part du haut (le côté A et B) quand le
+            cycle commence et touche le bas (le côté des copies) quand il finit. Copieur à l’arrêt
+            (pas de carburant, sorties pleines) : pas de barre, comme un opérateur immobile.
+          </li>
+          <li>
+            <b>Le dessin est celui des bâtiments spéciaux</b> : quatre cases de craie indigo, cadre
+            intérieur et clous, lettres A et B, symbole ⧉ dans son disque cerclé. Plus de feuille
+            dessinée au centre.
+          </li>
+          <li>
+            <b>Dézoomé</b> : comme les autres, plus de lettres ni de symbole, et plus de barre (elle
+            ne peut plus passer pour un tapis).
+          </li>
+          <li><b>Carte</b> : la barre figée à mi-course, et le ruban « Édition limitée ».</li>
+        </ul>
+      </section>
 
       <section class="card">
-        <h2>Le panneau de choix (cliquer la carte pour la retourner)</h2>
-        <p>
-          Niveau 24, palier 2 / 3. Les deux autres cartes sont grisées : seule la carte du Copieur
-          change d’une proposition à l’autre.
-        </p>
-        <div class="toggle" id="offer-toggle"></div>
+        <h2>La carte, recto et verso</h2>
+        <div class="faces" id="faces"></div>
+        <h3>Dans le panneau de choix (cliquer la carte pour la retourner)</h3>
         <div id="offer"></div>
+      </section>
+
+      <section class="card">
+        <h2>Le bâtiment</h2>
+        <div class="row" id="figures"></div>
       </section>
 
       <section class="card">
         <h2>En action : un 1 brûlé, deux 631</h2>
         <p>
-          Niveau 24, cible 631. La ligne de gauche fabrique les 631 (plusieurs opérateurs plus
-          haut). Un extracteur de 1 nourrit B. Les deux copies partent au Hub par deux tapis : la
-          ligne livre <b>deux fois plus</b> pour un 1 par cycle.
+          Niveau 24, cible 631. La ligne de gauche fabrique les 631. Un extracteur de 1 nourrit B.
+          Les deux copies partent au Hub par deux tapis. Coupe le carburant : le Copieur s’arrête et
+          la ligne de 631 se bloque derrière lui.
         </p>
         <div class="toggle" id="scene-toggle"></div>
         <div id="scene"></div>
-      </section>
-
-      <section class="card reco">
-        <h2>Recommandation : <b>A, le papier carbone</b></h2>
-        <ul>
-          <li>
-            <b>Le symbole dit déjà tout</b> : ⧉ (deux feuilles décalées) devient le dessin, et
-            l’animation le montre littéralement (la copie glisse de sous l’original). Rien de
-            nouveau à apprendre.
-          </li>
-          <li>
-            <b>Lisible dézoomé</b> : deux carrés décalés restent deux carrés à 8 px. La division (B)
-            devient une tache ronde ; la photocopieuse (C) un trait jaune, proche d’un tapis.
-          </li>
-          <li>
-            <b>Aucune confusion</b> : B reprend la flamme du Brûleur (on croit que tout brûle) ; A
-            garde la craie indigo, seule de cette couleur sur le tableau.
-          </li>
-          <li>
-            <b>Édition limitée</b> : la numérotation au crayon « 1 / 2 » (comme une estampe) se lit
-            sans texte et dit combien il en reste. Le ruban de C est plus voyant : il peut remplacer
-            le numéro si tu préfères, les deux vont avec A.
-          </li>
-        </ul>
       </section>
     </main>
 
     <script>
       const P = 2.4; // seconds per copy cycle
-      const STILL = 0.42; // phase shown with reduced motion
+      const FLASH = 0.15 / P; // 150 ms white flash, as every operator (PLAN §6.2)
+      const STILL = 0.45; // phase shown with reduced motion
       let motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let fuel = true;
 
       const C = {
         bg: '#26332b',
@@ -426,16 +393,13 @@
         copier: '#3f5aa8',
         copierLight: '#8fa2e0',
         ornament: 'rgba(242,226,190,0.75)',
-        orange: '#ee8a4a',
-        ember: '#e5603a',
-        ash: '#8d918a',
+        shadow: 'rgba(0,0,0,0.28)',
         v631: '#c9a6ea',
         v1: '#86d8cc',
         extractor: '#3f6f7a',
-        seal: '#c2503f',
       };
-      const ns = 'vector-effect="non-scaling-stroke"';
-      const defs = `<defs>
+      let uid = 0;
+      const defs = () => `<defs>
         <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
           <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4"/>
@@ -446,7 +410,6 @@
         <pattern id="hatchDark" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <line x1="0" y1="0" x2="0" y2="6" stroke="${C.copier}" stroke-opacity=".7" stroke-width="2"/>
         </pattern>
-        <radialGradient id="glow"><stop offset="0" stop-color="#f3a35a" stop-opacity=".5"/><stop offset="1" stop-color="#f3a35a" stop-opacity="0"/></radialGradient>
         <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="${C.yellow}" stop-opacity="0"/>
           <stop offset=".5" stop-color="${C.yellow}" stop-opacity=".85"/>
@@ -454,484 +417,107 @@
         </linearGradient>
       </defs>`;
 
-      // ---------- Timelines (SMIL), or a still frame with reduced motion ----------
-      /** Linear interpolation of keyed values at phase `p`. */
-      function at(keys, p, f) {
-        for (let i = 1; i < keys.length; i++) {
-          const a = keys[i - 1];
-          const b = keys[i];
-          if (p <= b.t) {
-            const u = b.t === a.t ? 1 : (p - a.t) / (b.t - a.t);
-            return f(a) + (f(b) - f(a)) * u;
-          }
-        }
-        return f(keys[keys.length - 1]);
+      // ---------- The building, drawn like every special building ----------
+      function tileRect(x, y, s) {
+        const i = s * 0.06;
+        return { x: x + i, y: y + i, w: s - 2 * i, r: s * 0.16 };
       }
-      /** Make key times strictly increasing and starting at 0, ending at 1. */
-      function norm(keys) {
-        const out = [];
-        let last = -1;
-        for (const k of keys) {
-          const t = Math.max(k.t, last + 0.001);
-          out.push({ ...k, t: Math.min(1, t) });
-          last = t;
-        }
-        if (out[0].t > 0) out.unshift({ ...out[0], t: 0 });
-        if (out[out.length - 1].t < 1) out.push({ ...out[out.length - 1], t: 1 });
-        return out;
+      function tile(x, y, s, input) {
+        const { x: tx, y: ty, w, r } = tileRect(x, y, s);
+        const studs = [
+          [0.16, 0.16],
+          [0.84, 0.16],
+          [0.16, 0.84],
+          [0.84, 0.84],
+        ]
+          .map(
+            ([u, v]) =>
+              `<circle cx="${tx + w * u}" cy="${ty + w * v}" r="${Math.max(1, s * 0.035)}" fill="${C.ornament}"/>`,
+          )
+          .join('');
+        return `<g filter="url(#chalk)">
+          <rect x="${tx}" y="${ty}" width="${w}" height="${w}" rx="${r}" fill="${C.copier}" fill-opacity=".3"/>
+          <rect x="${tx}" y="${ty}" width="${w}" height="${w}" rx="${r}" fill="url(#${input ? 'hatchDark' : 'hatch'})"/>
+          <rect x="${tx}" y="${ty}" width="${w}" height="${w}" rx="${r}" fill="none" stroke="${C.copierLight}" stroke-width="1.6"/>
+          <rect x="${tx + w * 0.16}" y="${ty + w * 0.16}" width="${w * 0.68}" height="${w * 0.68}" rx="${s * 0.06}" fill="none" stroke="${C.ornament}" stroke-width="1" opacity=".7"/>
+          ${studs}</g>`;
       }
-      /**
-       * Content moved along keys {t, x, y, s, o}: translate, scale and opacity over one cycle.
-       */
-      function tl(content, raw) {
-        const keys = norm(raw);
-        const g = (k, d) => (k === undefined ? d : k);
-        if (!motion) {
-          const x = at(keys, STILL, (k) => k.x);
-          const y = at(keys, STILL, (k) => k.y);
-          const s = at(keys, STILL, (k) => g(k.s, 1));
-          const o = at(keys, STILL, (k) => g(k.o, 1));
-          return `<g transform="translate(${x} ${y}) scale(${s})" opacity="${o}">${content}</g>`;
-        }
-        const kt = keys.map((k) => k.t.toFixed(3)).join(';');
-        const a = (attr, type, vals) =>
-          `<animateTransform attributeName="${attr}" type="${type}" values="${vals}" keyTimes="${kt}" dur="${P}s" repeatCount="indefinite"/>`;
-        return `<g>${a('transform', 'translate', keys.map((k) => `${k.x} ${k.y}`).join(';'))}
-          <animate attributeName="opacity" values="${keys.map((k) => g(k.o, 1)).join(';')}" keyTimes="${kt}" dur="${P}s" repeatCount="indefinite"/>
-          <g>${a('transform', 'scale', keys.map((k) => g(k.s, 1)).join(';'))}${content}</g></g>`;
-      }
-      /** Opacity only, for fixed shapes (glyph flashes, scan bar…). */
-      function fade(content, raw) {
-        return tl(
-          content,
-          raw.map((k) => ({ x: 0, y: 0, ...k })),
-        );
+      const TILES = [
+        [0, 0, true],
+        [1, 0, true],
+        [0, 1, false],
+        [1, 1, false],
+      ];
+      /** Clip path of the four tiles (the bar and the flash never leave them). */
+      function tileClip(id, s) {
+        return `<clipPath id="${id}">${TILES.map(([x, y]) => {
+          const t = tileRect(x * s, y * s, s);
+          return `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.w}" rx="${t.r}"/>`;
+        }).join('')}</clipPath>`;
       }
 
-      // ---------- Items ----------
-      function item(v, col, r, dashed = false) {
+      /**
+       * The scan bar: `mode` = 'run' (animated, one sweep per cycle), a phase 0..1 (still),
+       * or null (idle: no bar).
+       */
+      function scanBar(s, mode) {
+        if (mode === null) return '';
+        const h = s * 0.3;
+        const band = (y) =>
+          `<rect x="0" y="${y - h / 2}" width="${2 * s}" height="${h}" fill="url(#scan)"/>
+           <line x1="0" y1="${y}" x2="${2 * s}" y2="${y}" stroke="${C.yellow}" stroke-width="1.4" opacity=".9"/>`;
+        if (typeof mode === 'number') return band(mode * 2 * s);
+        return `<g>${band(0)}<animateTransform attributeName="transform" type="translate" values="0 0;0 ${2 * s}" keyTimes="0;1" dur="${P}s" repeatCount="indefinite"/></g>`;
+      }
+      /** White flash on the tiles at the end of each cycle (animated runs only). */
+      function flash(s) {
+        if (!motion) return '';
+        return `<rect width="${2 * s}" height="${2 * s}" fill="${C.white}" opacity="0">
+          <animate attributeName="opacity" values="0.35;0;0" keyTimes="0;${FLASH.toFixed(4)};1" dur="${P}s" repeatCount="indefinite"/></rect>`;
+      }
+
+      /**
+       * The copier at (0, 0), tile side s. `bar`: 'run', a phase, or null. `far`: zoomed out
+       * (tiles only, like every building under the text zoom).
+       */
+      function building(s, { bar = null, far = false, running = false } = {}) {
+        const id = `clip${uid++}`;
+        let out = `<defs>${tileClip(id, s)}</defs>`;
+        out += TILES.map(([x, y, input]) => tile(x * s, y * s, s, input)).join('');
+        if (far) return out;
+        out += `<g clip-path="url(#${id})">${scanBar(s, bar)}${running ? flash(s) : ''}</g>`;
+        // Port notches: inputs dark (A west and north, B north and east), outputs light.
+        const n = s * 0.4;
+        const th = Math.max(1.5, s * 0.09);
+        const i = s * 0.06 + th / 2;
+        const notch = (cx, cy, vertical, input) =>
+          `<rect x="${vertical ? cx - th / 2 : cx - n / 2}" y="${vertical ? cy - n / 2 : cy - th / 2}" width="${vertical ? th : n}" height="${vertical ? n : th}" fill="${input ? 'rgba(0,0,0,.55)' : 'rgba(242,239,230,.75)'}"/>`;
+        out +=
+          notch(0.5 * s, i, false, true) +
+          notch(i, 0.5 * s, true, true) +
+          notch(1.5 * s, i, false, true) +
+          notch(2 * s - i, 0.5 * s, true, true) +
+          notch(0.5 * s, 2 * s - i, false, false) +
+          notch(i, 1.5 * s, true, false) +
+          notch(1.5 * s, 2 * s - i, false, false) +
+          notch(2 * s - i, 1.5 * s, true, false);
+        // Letters, pushed away from the centre, then the ringed symbol.
+        const fs = s * 0.34;
+        const push = s * 0.14 * Math.SQRT1_2;
+        out += `<text x="${0.5 * s - push}" y="${0.5 * s - push + fs * 0.35}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${C.white}">A</text>
+          <text x="${1.5 * s + push}" y="${0.5 * s - push + fs * 0.35}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${C.white}">B</text>
+          <circle cx="${s}" cy="${s}" r="${0.36 * s}" fill="${C.shadow}"/>
+          <circle cx="${s}" cy="${s}" r="${0.44 * s}" fill="none" stroke="${C.ornament}" stroke-width="${Math.max(1, 0.05 * s)}"/>
+          <text x="${s}" y="${s + 0.62 * s * 0.36}" font-size="${0.62 * s}" font-weight="700" text-anchor="middle" fill="${C.white}">⧉</text>`;
+        return out;
+      }
+
+      // ---------- Items on belts ----------
+      function item(v, col, r) {
         const fs = r * (String(v).length > 2 ? 0.78 : 1.05);
-        return `<circle r="${r}" fill="#2a382f" stroke="${col}" stroke-width="1.6" ${dashed ? 'stroke-dasharray="3 2"' : ''}/>
+        return `<circle r="${r}" fill="#2a382f" stroke="${col}" stroke-width="1.6"/>
           <text y="${fs * 0.36}" font-size="${fs}" text-anchor="middle" fill="${col}">${v}</text>`;
       }
-
-      // ---------- The building ----------
-      /** One footprint tile of the copier, chalk style of the game (wash, hatch, outline, ornament). */
-      function tile(x, y, s, input) {
-        const i = s * 0.06;
-        const w = s - 2 * i;
-        return `<g filter="url(#chalk)">
-          <rect x="${x + i}" y="${y + i}" width="${w}" height="${w}" rx="${s * 0.16}" fill="${C.copier}" fill-opacity=".3"/>
-          <rect x="${x + i}" y="${y + i}" width="${w}" height="${w}" rx="${s * 0.16}" fill="url(#${input ? 'hatchDark' : 'hatch'})"/>
-          <rect x="${x + i}" y="${y + i}" width="${w}" height="${w}" rx="${s * 0.16}" fill="none" stroke="${C.copierLight}" stroke-width="1.6"/>
-          <rect x="${x + i + w * 0.12}" y="${y + i + w * 0.12}" width="${w * 0.76}" height="${w * 0.76}" rx="${s * 0.08}" fill="none" stroke="${C.ornament}" stroke-width="1" opacity=".7"/>
-          ${[
-            [0.12, 0.12],
-            [0.88, 0.12],
-            [0.12, 0.88],
-            [0.88, 0.88],
-          ]
-            .map(
-              ([u, v]) =>
-                `<circle cx="${x + i + w * u}" cy="${y + i + w * v}" r="${Math.max(1, s * 0.035)}" fill="${C.ornament}"/>`,
-            )
-            .join('')}
-        </g>`;
-      }
-
-      /** Centre glyph of each proposal, at the building centre (0, 0), building side 2s. */
-      const GLYPH = {
-        A(s) {
-          const k = s * 0.3;
-          return `<rect x="${-k * 0.95}" y="${-k * 0.95}" width="${k * 1.3}" height="${k * 1.3}" rx="2" fill="none" stroke="${C.copierLight}" stroke-width="1.6" stroke-dasharray="3 2"/>
-            <rect x="${-k * 0.35}" y="${-k * 0.35}" width="${k * 1.3}" height="${k * 1.3}" rx="2" fill="#2a382f" stroke="${C.white}" stroke-width="1.8"/>`;
-        },
-        B(s) {
-          const k = s * 0.2;
-          return `<circle cx="${-k * 0.55}" cy="${-k * 0.15}" r="${k}" fill="none" stroke="${C.white}" stroke-width="1.7"/>
-            <circle cx="${k * 0.55}" cy="${-k * 0.15}" r="${k}" fill="none" stroke="${C.white}" stroke-width="1.7"/>
-            <path d="M ${-k * 0.4} ${k * 1.25} Q 0 ${k * 0.55} ${k * 0.4} ${k * 1.25} Q 0 ${k * 1.6} ${-k * 0.4} ${k * 1.25} Z" fill="${C.orange}" fill-opacity=".6" stroke="${C.orange}" stroke-width="1.2"/>`;
-        },
-        C(s) {
-          const k = s * 0.3;
-          return `<rect x="${-k}" y="${-k * 0.8}" width="${k * 2}" height="${k * 1.6}" rx="2" fill="#2a382f" stroke="${C.white}" stroke-width="1.7"/>
-            <line x1="${-k * 0.7}" y1="${-k * 0.35}" x2="${k * 0.7}" y2="${-k * 0.35}" stroke="${C.faint}" stroke-width="1.2"/>
-            <line x1="${-k * 0.7}" y1="${k * 0.35}" x2="${k * 0.3}" y2="${k * 0.35}" stroke="${C.faint}" stroke-width="1.2"/>
-            <rect x="${-k * 1.15}" y="${-k * 0.08}" width="${k * 2.3}" height="${k * 0.16}" fill="${C.yellow}" opacity=".9"/>`;
-        },
-      };
-
-      /** Far zoom: one distinctive mark over the plain 2×2 wash. */
-      const FAR = {
-        A: (s) =>
-          `<rect x="${-s * 0.55}" y="${-s * 0.55}" width="${s * 0.75}" height="${s * 0.75}" fill="none" stroke="${C.white}" stroke-width="1.6"/><rect x="${-s * 0.2}" y="${-s * 0.2}" width="${s * 0.75}" height="${s * 0.75}" fill="none" stroke="${C.white}" stroke-width="1.6"/>`,
-        B: (s) =>
-          `<circle cx="${-s * 0.22}" r="${s * 0.35}" fill="none" stroke="${C.white}" stroke-width="1.6"/><circle cx="${s * 0.22}" r="${s * 0.35}" fill="none" stroke="${C.white}" stroke-width="1.6"/>`,
-        C: (s) =>
-          `<rect x="${-s * 0.6}" y="${-s * 0.08}" width="${s * 1.2}" height="${s * 0.16}" fill="${C.yellow}"/>`,
-      };
-
-      /**
-       * The copier at (0, 0), tile side s. `far`: zoomed out. `labels`: A / B letters.
-       */
-      function building(style, s, { far = false, labels = true, glyph = true } = {}) {
-        if (far)
-          return `<g><rect width="${2 * s}" height="${2 * s}" rx="${s * 0.2}" fill="${C.copier}" fill-opacity=".55" stroke="${C.copierLight}" stroke-width="1.2"/>
-            <g transform="translate(${s} ${s})">${FAR[style](s)}</g></g>`;
-        let out =
-          tile(0, 0, s, true) + tile(s, 0, s, true) + tile(0, s, s, false) + tile(s, s, s, false);
-        if (labels && s >= 20) {
-          const fs = s * 0.34;
-          out += `<text x="${s * 0.32}" y="${s * 0.42}" font-size="${fs}" text-anchor="middle" fill="${C.white}">A</text>
-            <text x="${s * 1.68}" y="${s * 0.42}" font-size="${fs}" text-anchor="middle" fill="${C.white}">B</text>`;
-        }
-        // Port notches: inputs dark on top faces, outputs light on bottom faces.
-        const n = s * 0.36;
-        const th = Math.max(1.5, s * 0.07);
-        out += `<rect x="${s * 0.5 - n / 2}" y="${-th / 2}" width="${n}" height="${th}" fill="rgba(0,0,0,.55)"/>
-          <rect x="${s * 1.5 - n / 2}" y="${-th / 2}" width="${n}" height="${th}" fill="rgba(0,0,0,.55)"/>
-          <rect x="${-th / 2}" y="${s * 0.5 - n / 2}" width="${th}" height="${n}" fill="rgba(0,0,0,.55)"/>
-          <rect x="${2 * s - th / 2}" y="${s * 0.5 - n / 2}" width="${th}" height="${n}" fill="rgba(0,0,0,.55)"/>
-          <rect x="${s * 0.5 - n / 2}" y="${2 * s - th / 2}" width="${n}" height="${th}" fill="rgba(242,239,230,.75)"/>
-          <rect x="${s * 1.5 - n / 2}" y="${2 * s - th / 2}" width="${n}" height="${th}" fill="rgba(242,239,230,.75)"/>
-          <rect x="${-th / 2}" y="${s * 1.5 - n / 2}" width="${th}" height="${n}" fill="rgba(242,239,230,.75)"/>
-          <rect x="${2 * s - th / 2}" y="${s * 1.5 - n / 2}" width="${th}" height="${n}" fill="rgba(242,239,230,.75)"/>`;
-        if (glyph)
-          out += `<g transform="translate(${s} ${s})"><circle r="${s * 0.48}" fill="#26332b" stroke="${C.ornament}" stroke-width="1.2"/>${GLYPH[style](s)}</g>`;
-        return out;
-      }
-
-      // ---------- One cycle inside the building, per proposal ----------
-      /**
-       * Items and effects of one copy cycle, building at (0, 0), tile side s.
-       * `sc`: phases {enter, center, fx, ports, exit} (fractions of the cycle); `enter` and
-       * `exit` are null when belts bring and take the items (the scene).
-       */
-      function cycle(style, s, sc) {
-        const r = s * 0.34;
-        const A = [0.5 * s, 0.5 * s];
-        const B = [1.5 * s, 0.5 * s];
-        const Q = [0.5 * s, 1.5 * s];
-        const R = [1.5 * s, 1.5 * s];
-        const M = [s, s];
-        const Ain = [-0.9 * s, 0.5 * s];
-        const Bin = [1.5 * s, -0.9 * s];
-        const Qout = [0.5 * s, 2.9 * s];
-        const Rout = [1.5 * s, 2.9 * s];
-        const [c0, c1] = sc.center;
-        const [f0, f1] = sc.fx;
-        const [p0, p1] = sc.ports;
-        const end = sc.exit ? sc.exit[1] : p1;
-        const k = (t, [x, y], o = 1, sz = 1) => ({ t, x, y, o, s: sz });
-        const start = sc.enter
-          ? [k(0, Ain, 0), k(sc.enter[0] + 0.02, Ain, 1), k(sc.enter[1], A)]
-          : [k(0, A)];
-        const fuelStart = sc.enter
-          ? [k(0, Bin, 0), k(sc.enter[0] + 0.02, Bin, 1), k(sc.enter[1], B)]
-          : [k(0, B)];
-        const tail = (to, out) =>
-          sc.exit
-            ? [k(p1, to), k(sc.exit[1], out, 0.2), k(sc.exit[1] + 0.01, out, 0)]
-            : [k(p1, to), k(p1 + 0.01, to, 0)];
-        const orig = item(631, C.v631, r);
-        let fx = '';
-        let o = [];
-        let cp = [];
-        let fu = [];
-        const off = (dx, dy) => [M[0] + dx * s, M[1] + dy * s];
-        if (style === 'A') {
-          o = [
-            ...start,
-            k(c1, M),
-            k(f1, off(-0.16, -0.16)),
-            k(p0, off(-0.16, -0.16)),
-            ...tail(Q, Qout),
-          ];
-          cp = [
-            k(0, M, 0),
-            k(f0, M, 0),
-            k(f0 + 0.02, M, 0.4),
-            k(f1, off(0.16, 0.16), 1),
-            k(p0, off(0.16, 0.16)),
-            ...tail(R, Rout),
-          ];
-          fu = [...fuelStart, k(c0, B), k(f0, B, 0.8, 0.7), k(f0 + 0.1, B, 0, 0.15)];
-          // Chalk dust where the fuel was rubbed out.
-          const dust = [
-            [-0.18, -0.1],
-            [0.15, -0.16],
-            [0.05, 0.18],
-            [-0.12, 0.14],
-          ]
-            .map(([dx, dy]) =>
-              tl(`<circle r="${s * 0.05}" fill="${C.ash}"/>`, [
-                k(0, B, 0),
-                k(f0, B, 0),
-                k(f0 + 0.04, [B[0] + dx * s * 0.6, B[1] + dy * s * 0.6], 0.9),
-                k(f1, [B[0] + dx * s * 1.6, B[1] + dy * s * 1.6 - s * 0.2], 0),
-              ]),
-            )
-            .join('');
-          fx = dust;
-          return fx + tl(item(1, C.v1, r), fu) + tl(item(631, C.v631, r, true), cp) + tl(orig, o);
-        }
-        if (style === 'B') {
-          o = [...start, k(c1, M), k(f1, off(-0.3, 0)), k(p0, off(-0.3, 0)), ...tail(Q, Qout)];
-          cp = [
-            k(0, M, 0),
-            k(f0, M, 0),
-            k(f0 + 0.03, M, 1),
-            k(f1, off(0.3, 0)),
-            k(p0, off(0.3, 0)),
-            ...tail(R, Rout),
-          ];
-          fu = [
-            ...fuelStart,
-            k(c0, B),
-            k(f0, off(0, 0.42), 0.8, 0.55),
-            k(f0 + 0.06, off(0, 0.42), 0, 0.3),
-          ];
-          const flame = `<ellipse rx="${s * 0.5}" ry="${s * 0.35}" fill="url(#glow)"/><path d="M 0 ${s * 0.2} C ${-s * 0.18} ${s * 0.2} ${-s * 0.2} ${s * 0.02} ${-s * 0.1} ${-s * 0.1} C ${-s * 0.05} ${-s * 0.17} ${-s * 0.03} ${-s * 0.22} 0 ${-s * 0.3} C ${s * 0.07} ${-s * 0.18} ${s * 0.18} ${-s * 0.08} ${s * 0.18} ${s * 0.06} C ${s * 0.18} ${s * 0.17} ${s * 0.1} ${s * 0.2} 0 ${s * 0.2} Z" fill="${C.ember}" fill-opacity=".45" stroke="${C.orange}" stroke-width="1.5"/>`;
-          fx =
-            tl(flame, [
-              k(0, off(0, 0.42), 0),
-              k(f0, off(0, 0.42), 0, 0.6),
-              k(f0 + 0.05, off(0, 0.42), 1, 1),
-              k(f1, off(0, 0.42), 0.9, 0.9),
-              k(p0, off(0, 0.42), 0, 0.5),
-            ]) +
-            tl(
-              `<ellipse rx="${s * 0.62}" ry="${s * 0.42}" fill="none" stroke="${C.v631}" stroke-width="1.3" stroke-dasharray="4 3"/>`,
-              [k(0, M, 0), k(f0, M, 0, 0.6), k(f0 + 0.08, M, 0.8, 1), k(f1, M, 0, 1.3)],
-            );
-          return fx + tl(item(1, C.v1, r), fu) + tl(item(631, C.v631, r), cp) + tl(orig, o);
-        }
-        // C: photocopier, a light bar sweeps, the copy is printed beside the original.
-        o = [...start, k(c1, M), k(f0, off(-0.3, 0)), k(p0, off(-0.3, 0)), ...tail(Q, Qout)];
-        cp = [
-          k(0, off(0.3, 0), 0),
-          k(f0, off(0.3, 0), 0),
-          k(f1, off(0.3, 0), 1),
-          k(p0, off(0.3, 0)),
-          ...tail(R, Rout),
-        ];
-        fu = [...fuelStart, k(c0, [B[0] + 0.25 * s, B[1]]), k(f0, [B[0] + 0.25 * s, B[1]], 0, 0.4)];
-        const bar = `<rect x="${-0.05 * s}" y="${-0.12 * s}" width="${2.1 * s}" height="${0.24 * s}" fill="url(#scan)"/>`;
-        fx =
-          tl(bar, [
-            k(0, [0, 0.15 * s], 0),
-            k(f0, [0, 0.15 * s], 0),
-            k(f0 + 0.02, [0, 0.15 * s], 1),
-            k(f1, [0, 1.85 * s], 1),
-            k(f1 + 0.02, [0, 1.85 * s], 0),
-          ]) +
-          // Toner: the fuel turns to a grey smudge.
-          tl(
-            `<circle r="${s * 0.3}" fill="url(#hatchDark)" stroke="${C.ash}" stroke-width="1" stroke-dasharray="2 2"/>`,
-            [
-              k(0, [B[0] + 0.25 * s, B[1]], 0),
-              k(c0, [B[0] + 0.25 * s, B[1]], 0),
-              k(f0, [B[0] + 0.25 * s, B[1]], 0.9),
-              k(f1, [B[0] + 0.25 * s, B[1]], 0),
-            ],
-          );
-        return tl(item(1, C.v1, r), fu) + fx + tl(item(631, C.v631, r), cp) + tl(orig, o);
-      }
-
-      const FIG = {
-        enter: [0, 0.14],
-        center: [0.14, 0.26],
-        fx: [0.26, 0.56],
-        ports: [0.56, 0.66],
-        exit: [0.66, 0.86],
-      };
-      const SCENE = {
-        enter: null,
-        center: [0, 0.14],
-        fx: [0.14, 0.5],
-        ports: [0.5, 0.6],
-        exit: null,
-      };
-
-      /** Big figure: the building working, belt stubs around. */
-      function bigFigure(style, s) {
-        const pad = s;
-        const W = 2 * s + 2 * pad;
-        const H = 2 * s + 2 * pad + s * 0.4;
-        const stub = (x1, y1, x2, y2) =>
-          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.rail}" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-        return `<figure><svg viewBox="${-pad} ${-pad} ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Copieur ${style} en train de copier">${defs}
-          ${stub(-pad, 0.5 * s - s * 0.38, 0, 0.5 * s - s * 0.38)}${stub(-pad, 0.5 * s + s * 0.38, 0, 0.5 * s + s * 0.38)}
-          ${stub(1.5 * s - s * 0.38, -pad, 1.5 * s - s * 0.38, 0)}${stub(1.5 * s + s * 0.38, -pad, 1.5 * s + s * 0.38, 0)}
-          ${building(style, s)}${cycle(style, s, FIG)}
-          <text x="${-pad + 4}" y="${0.5 * s - s * 0.5}" font-size="13" fill="${C.faint}">A</text>
-          <text x="${1.5 * s + s * 0.5}" y="${-pad + 14}" font-size="13" fill="${C.faint}">B, carburant</text>
-        </svg><figcaption>copie un 631, brûle un 1</figcaption></figure>`;
-      }
-      function smallFigure(style, s, far, cap) {
-        const W = 2 * s + 12;
-        return `<figure><svg viewBox="-6 -6 ${W} ${W}" width="${W}" height="${W}">${defs}${building(style, s, { far, labels: !far })}</svg><figcaption>${cap}</figcaption></figure>`;
-      }
-      function toolIcon(style) {
-        return `<figure><svg viewBox="-26 -26 52 52" width="56" height="56">${defs}
-          <rect x="-24" y="-24" width="48" height="48" rx="8" fill="#1f2a24" stroke="${C.faint}"/>
-          <g transform="translate(-18 -18)">${building(style, 18, { labels: false })}</g>
-          <circle cx="17" cy="-17" r="7" fill="${C.copier}" stroke="${C.white}" stroke-width="1"/>
-          <text x="17" y="-13.5" font-size="10" text-anchor="middle" fill="${C.white}">1</text>
-        </svg><figcaption>barre (1 libre)</figcaption></figure>`;
-      }
-
-      // ---------- Offer card ----------
-      /** Card picture (160 × 128, the 5:4 of the game). */
-      function cardArt(style) {
-        const s = 46;
-        let extra = '';
-        if (style === 'A') {
-          // A second, dashed silhouette behind: the carbon copy.
-          extra = `<g transform="translate(${80 - s + 7} ${64 - s + 7})" opacity=".45"><rect width="${2 * s}" height="${2 * s}" rx="8" fill="none" stroke="${C.copierLight}" stroke-width="1.6" stroke-dasharray="5 4"/></g>`;
-        }
-        if (style === 'B') {
-          extra = `<ellipse cx="80" cy="${64 + s + 6}" rx="${s * 0.9}" ry="${s * 0.22}" fill="url(#glow)"/>`;
-        }
-        if (style === 'C') {
-          extra = `<rect x="${80 - s - 8}" y="${64 - 3}" width="${2 * s + 16}" height="6" fill="url(#scan)" transform="rotate(0)"/>`;
-        }
-        const body = `<g transform="translate(${80 - s} ${64 - s})">${building(style, s)}</g>`;
-        return `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true">${defs}${style === 'A' ? extra + body : body + extra}</svg>`;
-      }
-      function seal() {
-        return `<svg class="mark-seal" viewBox="-20 -20 40 40" width="40" height="40" aria-hidden="true">
-          <path d="${Array.from({ length: 16 }, (_, i) => {
-            const a = (i / 16) * Math.PI * 2;
-            const rr = i % 2 ? 15 : 18;
-            return `${i ? 'L' : 'M'} ${(Math.cos(a) * rr).toFixed(1)} ${(Math.sin(a) * rr).toFixed(1)}`;
-          }).join(
-            ' ',
-          )} Z" fill="${C.seal}" fill-opacity=".55" stroke="${C.seal}" stroke-width="1.5"/>
-          <circle r="10.5" fill="none" stroke="#f2c7bd" stroke-width="1" stroke-dasharray="2 2"/>
-          <text y="4.5" font-size="12" text-anchor="middle" fill="#fbe7e2">1/2</text></svg>`;
-      }
-      const LIMITED = {
-        A: {
-          front: '<span class="mark-number" aria-hidden="true">1 / 2</span>',
-          gives: 'Exemplaire n° 1 sur 2',
-        },
-        B: { front: seal(), gives: 'Exemplaire × 1 (2 au plus)' },
-        C: {
-          front: '<span class="mark-ribbon" aria-hidden="true">ÉDITION LIMITÉE</span>',
-          gives: 'Exemplaire × 1 · 2 dans la partie',
-        },
-      };
-      function copierCard(style, flippable, id) {
-        const lim = LIMITED[style];
-        const front = `<span class="offer-face offer-front">${lim.front}${cardArt(style)}<span class="offer-name">Copieur</span><span class="offer-flip-mark" aria-hidden="true">↻</span></span>`;
-        const back = `<span class="offer-face offer-back" id="${id}">
-          <span class="offer-genre">Bâtiment spécial · Édition limitée</span>
-          <span class="offer-full-name">Copieur</span>
-          <span class="offer-gives">${lim.gives}</span>
-          <span class="offer-text">Brûle le nombre reçu en B pour sortir <b>deux copies</b> de A : un 1 brûlé, et ton 631 vaut double.</span>
-          <span class="offer-tags"><span class="offer-tag offer-tag-new">Nouveau</span><span class="offer-tag offer-tag-limited">Édition limitée</span></span>
-          <span class="offer-flip-mark" aria-hidden="true">↻</span></span>`;
-        return `<button type="button" class="offer-card" ${flippable ? `aria-pressed="false" aria-describedby="${id}" title="Retourner la carte"` : 'tabindex="-1"'}><span class="offer-card-inner">${front}${back}</span></button>`;
-      }
-      /** Recto and verso side by side (a still back face: the card turned over). */
-      function faces(style) {
-        const flipped = copierCard(style, false, `back-${style}`).replace(
-          'class="offer-card"',
-          'class="offer-card is-flipped"',
-        );
-        return `<div class="faces"><figure>${copierCard(style, false, `front-${style}`)}<figcaption>recto</figcaption></figure><figure>${flipped}<figcaption>verso</figcaption></figure></div>`;
-      }
-      function dimCard(name, art) {
-        return `<div class="offer-slot dim"><button class="offer-card" tabindex="-1"><span class="offer-card-inner"><span class="offer-face offer-front">${art}<span class="offer-name">${name}</span></span></span></button><button class="offer-choose" tabindex="-1">Choisir</button></div>`;
-      }
-      function offerSheet(style) {
-        const beaconArt = `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true"><g fill="none" stroke="${C.yellow}" stroke-width="2"><circle cx="80" cy="64" r="14"/><circle cx="80" cy="64" r="28" opacity=".6"/><circle cx="80" cy="64" r="42" opacity=".3"/></g></svg>`;
-        const teleArt = `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true"><g fill="none" stroke="#b39ddb" stroke-width="2"><circle cx="52" cy="64" r="22"/><path d="M 52 64 m -12 0 a 12 12 0 1 1 12 12" /><circle cx="108" cy="64" r="22"/><path d="M 108 64 m 12 0 a 12 12 0 1 0 -12 -12"/></g></svg>`;
-        return `<div class="offer-sheet">
-          <p class="offer-kicker">Niveau 24 · Palier 2 / 3</p>
-          <h3 class="offer-title">Choisis ta récompense</h3>
-          <div class="offer-cards">
-            ${dimCard('Balise', beaconArt)}
-            <div class="offer-slot">${copierCard(style, true, `live-back-${style}`)}<button class="offer-choose">Choisir</button></div>
-            ${dimCard('Téléporteur', teleArt)}
-          </div></div>`;
-      }
-
-      // ---------- Proposals ----------
-      const STYLES = {
-        A: {
-          name: 'A. Le papier carbone',
-          intro:
-            'Le symbole ⧉ pris au mot : une feuille, et sa copie au carbone décalée dessous. Le carburant s’efface en poussière de craie, la copie glisse de sous l’original. Édition limitée : numérotée au crayon, « 1 / 2 », comme une estampe.',
-          notes: [
-            '<b>+</b> le symbole ⧉ existe déjà, l’animation le rend évident.',
-            '<b>+</b> à tous les zooms : deux carrés décalés.',
-            '<b>+</b> « 1 / 2 » dit l’édition limitée et le rang, sans texte.',
-            '<b>−</b> le brûlage de B est discret (poussière) : le verso et la bulle d’aide doivent le dire.',
-          ],
-        },
-        B: {
-          name: 'B. Le fourneau à copies',
-          intro:
-            'Le carburant devient une petite flamme sous l’original, qui s’étire et se divise en deux, comme une cellule. Montre bien que B est brûlé. Édition limitée : un sceau de cire « 1/2 » en coin de carte.',
-          notes: [
-            '<b>+</b> le coût (B brûlé) se voit à chaque cycle.',
-            '<b>+</b> la division en deux est très lisible de près.',
-            '<b>−</b> la flamme est celle du Brûleur : on croit que tout disparaît.',
-            '<b>−</b> dézoomé, deux ronds : se confond avec un item.',
-          ],
-        },
-        C: {
-          name: 'C. La photocopieuse',
-          intro:
-            'Un copieur, au sens du bureau : une barre de lumière jaune balaie la machine et imprime la copie à côté de l’original ; le carburant sert d’encre (une tache grise). Édition limitée : un ruban en travers du coin.',
-          notes: [
-            '<b>+</b> le nom et le dessin disent la même chose.',
-            '<b>+</b> le ruban « Édition limitée » est le plus voyant des trois.',
-            '<b>−</b> dézoomé, la barre jaune ressemble à un tapis ou au filtre d’un Trieur.',
-            '<b>−</b> la barre qui balaie est la plus coûteuse à suivre quand il y en a deux.',
-          ],
-        },
-      };
-
-      function props() {
-        return Object.keys(STYLES)
-          .map((k) => {
-            const st = STYLES[k];
-            const reco = k === 'A';
-            return `<section class="card${reco ? ' reco' : ''}"><h2>${st.name}${reco ? '<span class="tag">recommandé</span>' : ''}</h2>
-              <p>${st.intro}</p>
-              <h3>La carte, recto et verso</h3>
-              ${faces(k)}
-              <h3 style="margin-top:14px">Le bâtiment</h3>
-              <div class="row">
-                ${bigFigure(k, 64)}
-                ${smallFigure(k, 28, false, 'zoom normal')}
-                ${smallFigure(k, 10, true, 'dézoomé')}
-                ${toolIcon(k)}
-              </div>
-              <ul>${st.notes.map((n) => `<li>${n}</li>`).join('')}</ul></section>`;
-          })
-          .join('');
-      }
-
-      // ---------- Scene ----------
-      const T = 30;
-      const W = 22;
-      const H = 11;
-      function belt(x, y, dir) {
-        const px = x * T;
-        const py = y * T;
-        const horiz = dir === 'W' || dir === 'E';
-        const rails = horiz
-          ? `<line x1="${px}" y1="${py + 3}" x2="${px + T}" y2="${py + 3}"/><line x1="${px}" y1="${py + T - 3}" x2="${px + T}" y2="${py + T - 3}"/>`
-          : `<line x1="${px + 3}" y1="${py}" x2="${px + 3}" y2="${py + T}"/><line x1="${px + T - 3}" y1="${py}" x2="${px + T - 3}" y2="${py + T}"/>`;
-        const rot = { N: 0, E: 90, S: 180, W: 270 }[dir];
-        return `<g stroke="${C.rail}" stroke-width="1.2">${rails}</g>
-          <path d="M -4 2 L 0 -2 L 4 2" transform="translate(${px + T / 2} ${py + T / 2}) rotate(${rot})" fill="none" stroke="${C.faint}" stroke-width="1.3"/>`;
-      }
-      /** Point at fraction `u` of a polyline (tile centres, in tiles). */
       function along(pts, u) {
         const seg = [];
         let total = 0;
@@ -954,126 +540,226 @@
         return pts[pts.length - 1];
       }
       /**
-       * Items flowing on `pts` (tiles), one every cycle, reaching the end at phase `phase` of
-       * each cycle. `n` items on the path (its travel lasts n cycles).
+       * Items on a belt (points in px), one per cycle, each reaching the end at phase 0 (an
+       * input taken by its port, or an output reaching the hub) and, on an output, appearing
+       * at the start at phase 0 (pushed out at the cycle end). No fade: like the game, an item
+       * is there or not. `n` items on the path (its travel lasts n cycles).
        */
-      function flow(pts, n, v, col, phase) {
-        const d = `M ${pts.map(([x, y]) => `${x * T} ${y * T}`).join(' L ')}`;
-        const content = item(v, col, T * 0.34);
+      function flow(pts, n, v, col, r) {
+        const d = `M ${pts.map(([x, y]) => `${x} ${y}`).join(' L ')}`;
         let out = '';
         for (let k = 1; k <= n; k++) {
           if (!motion) {
-            // Item k reaches the end k − 1 cycles + (phase − STILL) from now.
-            let u = 1 - (k - 1 + ((phase - STILL + 1) % 1)) / n;
+            const u = 1 - (k - 1 + (1 - STILL)) / n;
             if (u < 0 || u > 1) continue;
             const [x, y] = along(pts, u);
-            out += `<g transform="translate(${x * T} ${y * T})">${content}</g>`;
+            out += `<g transform="translate(${x} ${y})">${item(v, col, r)}</g>`;
             continue;
           }
-          const begin = ((phase - k) * P).toFixed(2);
-          out += `<g opacity="0">${content}
-            <animateMotion path="${d}" dur="${n * P}s" begin="${begin}s" repeatCount="indefinite"/>
-            <animate attributeName="opacity" values="0;1;1;1" keyTimes="0;0.04;0.97;1" dur="${n * P}s" begin="${begin}s" repeatCount="indefinite"/></g>`;
+          out += `<g>${item(v, col, r)}<animateMotion path="${d}" dur="${n * P}s" begin="${(-k * P).toFixed(2)}s" repeatCount="indefinite"/></g>`;
         }
         return out;
       }
+      /** Items waiting in a queue at the end of a belt (a blocked line), still. */
+      function queue(pts, n, v, col, r, gap) {
+        let out = '';
+        const [x0, y0] = pts[pts.length - 1];
+        const [x1, y1] = pts[pts.length - 2];
+        const len = Math.hypot(x0 - x1, y0 - y1);
+        for (let k = 0; k < n; k++) {
+          const x = x0 + ((x1 - x0) / len) * gap * k;
+          const y = y0 + ((y1 - y0) / len) * gap * k;
+          out += `<g transform="translate(${x} ${y})">${item(v, col, r)}</g>`;
+        }
+        return out;
+      }
+      function rails(pts, w) {
+        const d = `M ${pts.map(([x, y]) => `${x} ${y}`).join(' L ')}`;
+        return `<path d="${d}" fill="none" stroke="${C.rail}" stroke-width="${w}" stroke-linejoin="round" opacity=".35"/>
+          <path d="${d}" fill="none" stroke="${C.bg}" stroke-width="${w - 2.4}" stroke-linejoin="round"/>`;
+      }
 
-      function scene(style) {
+      // ---------- Figures ----------
+      /** The copier working, with belt stubs: A from the west, B from the north, two outputs south. */
+      function workingFigure(s, label, withFuel) {
+        const pad = 2 * s;
+        const W = 2 * s + 2 * pad;
+        const H = 2 * s + 2 * pad;
+        const r = s * 0.34;
+        const edge = r + s * 0.06;
+        const inA = [
+          [-pad - r * 2, 0.5 * s],
+          [-edge, 0.5 * s],
+        ];
+        const inB = [
+          [1.5 * s, -pad - r * 2],
+          [1.5 * s, -edge],
+        ];
+        const outQ = [
+          [0.5 * s, 2 * s + edge],
+          [0.5 * s, 2 * s + pad + r * 2],
+        ];
+        const outR = [
+          [1.5 * s, 2 * s + edge],
+          [1.5 * s, 2 * s + pad + r * 2],
+        ];
+        let body =
+          rails(inA, 2 * r + 6) +
+          rails(inB, 2 * r + 6) +
+          rails(outQ, 2 * r + 6) +
+          rails(outR, 2 * r + 6);
+        if (withFuel) {
+          body += flow(inA, 2, 631, C.v631, r) + flow(inB, 2, 1, C.v1, r);
+          body += flow(outQ, 2, 631, C.v631, r) + flow(outR, 2, 631, C.v631, r);
+        } else {
+          body += queue(inA, 2, 631, C.v631, r, 2 * r + 4);
+        }
+        body += building(s, { bar: withFuel ? (motion ? 'run' : STILL) : null, running: withFuel });
+        return `<figure><svg viewBox="${-pad} ${-pad} ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">${defs()}${body}</svg><figcaption>${label}</figcaption></figure>`;
+      }
+      function smallFigure(s, far, cap) {
+        const W = 2 * s + 12;
+        return `<figure><svg viewBox="-6 -6 ${W} ${W}" width="${W}" height="${W}">${defs()}${building(s, { far, bar: far ? null : motion ? 'run' : STILL, running: !far })}</svg><figcaption>${cap}</figcaption></figure>`;
+      }
+      function toolIcon() {
+        return `<figure><svg viewBox="-26 -26 52 52" width="58" height="58">${defs()}
+          <rect x="-24" y="-24" width="48" height="48" rx="8" fill="#1f2a24" stroke="${C.faint}"/>
+          <g transform="translate(-17 -17)">${building(17, {})}</g>
+          <text x="-21" y="-14" font-size="10" fill="${C.white}">×1</text>
+        </svg><figcaption>barre (1 libre)</figcaption></figure>`;
+      }
+      function figures() {
+        return [
+          workingFigure(56, 'au travail : la barre suit le cycle, éclair à la fin', true),
+          workingFigure(56, 'sans carburant : à l’arrêt, pas de barre', false),
+          smallFigure(28, false, 'zoom normal'),
+          smallFigure(10, true, 'dézoomé'),
+          toolIcon(),
+        ].join('');
+      }
+
+      // ---------- Card ----------
+      function cardArt() {
+        const s = 46;
+        return `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true">${defs()}<g transform="translate(${80 - s} ${64 - s})">${building(s, { bar: 0.42 })}</g></svg>`;
+      }
+      function copierCard(flippable, id) {
+        const front = `<span class="offer-face offer-front"><span class="mark-ribbon" aria-hidden="true">ÉDITION LIMITÉE</span>${cardArt()}<span class="offer-name">Copieur</span><span class="offer-flip-mark" aria-hidden="true">↻</span></span>`;
+        const back = `<span class="offer-face offer-back" id="${id}">
+          <span class="offer-genre">Bâtiment spécial · Édition limitée</span>
+          <span class="offer-full-name">Copieur</span>
+          <span class="offer-gives">Exemplaire × 1 · 2 dans la partie</span>
+          <span class="offer-text">Brûle le nombre reçu en B pour sortir <b>deux copies</b> de A : un 1 brûlé, et ton 631 vaut double.</span>
+          <span class="offer-tags"><span class="offer-tag offer-tag-new">Nouveau</span><span class="offer-tag offer-tag-limited">Édition limitée</span></span>
+          <span class="offer-flip-mark" aria-hidden="true">↻</span></span>`;
+        return `<button type="button" class="offer-card" ${flippable ? `aria-pressed="false" aria-describedby="${id}" title="Retourner la carte"` : 'tabindex="-1"'}><span class="offer-card-inner">${front}${back}</span></button>`;
+      }
+      function faces() {
+        const flipped = copierCard(false, 'back-still').replace(
+          'class="offer-card"',
+          'class="offer-card is-flipped"',
+        );
+        return `<figure>${copierCard(false, 'front-still')}<figcaption>recto</figcaption></figure><figure>${flipped}<figcaption>verso</figcaption></figure>`;
+      }
+      function dimCard(name, art) {
+        return `<div class="offer-slot dim"><button class="offer-card" tabindex="-1"><span class="offer-card-inner"><span class="offer-face offer-front">${art}<span class="offer-name">${name}</span></span></span></button><button class="offer-choose" tabindex="-1">Choisir</button></div>`;
+      }
+      function offerSheet() {
+        const beaconArt = `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true"><g fill="none" stroke="${C.yellow}" stroke-width="2"><circle cx="80" cy="64" r="14"/><circle cx="80" cy="64" r="28" opacity=".6"/><circle cx="80" cy="64" r="42" opacity=".3"/></g></svg>`;
+        const teleArt = `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true"><g fill="none" stroke="#b39ddb" stroke-width="2"><circle cx="52" cy="64" r="22"/><circle cx="108" cy="64" r="22"/></g></svg>`;
+        return `<div class="offer-sheet">
+          <p class="offer-kicker">Niveau 24 · Palier 2 / 3</p>
+          <h3 class="offer-title">Choisis ta récompense</h3>
+          <div class="offer-cards">
+            ${dimCard('Balise', beaconArt)}
+            <div class="offer-slot">${copierCard(true, 'live-back')}<button class="offer-choose">Choisir</button></div>
+            ${dimCard('Téléporteur', teleArt)}
+          </div></div>`;
+      }
+
+      // ---------- Scene ----------
+      const T = 30;
+      const W = 22;
+      const H = 11;
+      function belt(x, y, dir) {
+        const px = x * T;
+        const py = y * T;
+        const horiz = dir === 'W' || dir === 'E';
+        const r = horiz
+          ? `<line x1="${px}" y1="${py + 3}" x2="${px + T}" y2="${py + 3}"/><line x1="${px}" y1="${py + T - 3}" x2="${px + T}" y2="${py + T - 3}"/>`
+          : `<line x1="${px + 3}" y1="${py}" x2="${px + 3}" y2="${py + T}"/><line x1="${px + T - 3}" y1="${py}" x2="${px + T - 3}" y2="${py + T}"/>`;
+        const rot = { N: 0, E: 90, S: 180, W: 270 }[dir];
+        return `<g stroke="${C.rail}" stroke-width="1.2">${r}</g>
+          <path d="M -4 2 L 0 -2 L 4 2" transform="translate(${px + T / 2} ${py + T / 2}) rotate(${rot})" fill="none" stroke="${C.faint}" stroke-width="1.3"/>`;
+      }
+      function scene() {
         const bx = 10;
         const by = 4;
-        let s = `<svg viewBox="0 0 ${W * T} ${H * T}" class="scene" role="img" aria-label="Un Copieur double la ligne de 631 qui va au Hub">${defs}`;
+        const r = T * 0.34;
+        const edge = r / T + 0.06;
+        let s = `<svg viewBox="0 0 ${W * T} ${H * T}" class="scene" role="img" aria-label="Un Copieur double la ligne de 631 qui va au Hub">${defs()}`;
         s += `<rect width="${W * T}" height="${H * T}" fill="${C.bg}"/>`;
         for (let x = 0; x <= W; x++)
           s += `<line x1="${x * T}" y1="0" x2="${x * T}" y2="${H * T}" stroke="${C.grid}"/>`;
         for (let y = 0; y <= H; y++)
           s += `<line x1="0" y1="${y * T}" x2="${W * T}" y2="${y * T}" stroke="${C.grid}"/>`;
-        // The 631 line, coming from the factory on the left.
-        s += `<g filter="url(#chalk)"><rect x="${0.15 * T}" y="${2.6 * T}" width="${2.7 * T}" height="${3.8 * T}" rx="6" fill="rgba(0,0,0,.18)" stroke="${C.faint}" stroke-dasharray="5 4"/></g>
-          <text x="${1.5 * T}" y="${4.2 * T}" font-size="13" text-anchor="middle" fill="${C.faint}">ligne</text>
-          <text x="${1.5 * T}" y="${4.75 * T}" font-size="13" text-anchor="middle" fill="${C.faint}">× + −</text>`;
         for (let x = 3; x < bx; x++) s += belt(x, by, 'E');
-        // Fuel: extractor of 1 above B.
-        s += `<g filter="url(#chalk)"><rect x="${10 * T + 2}" y="${-0.4 * T}" width="${3 * T - 4}" height="${3.2 * T}" rx="6" fill="${C.extractor}" fill-opacity=".35" stroke="#6fa3ae" stroke-width="1.6"/></g>
-          <text x="${11.5 * T}" y="${1.65 * T}" font-size="30" text-anchor="middle" fill="${C.white}">1</text>`;
         s += belt(11, 3, 'S');
-        // Outputs: Q down then east, R east, both to the hub.
         for (let y = by + 2; y < 8; y++) s += belt(bx, y, 'S');
         for (let x = bx; x < 15; x++) s += belt(x, 8, 'E');
         for (let x = bx + 2; x < 15; x++) s += belt(x, by + 1, 'E');
-        // Hub.
-        s += `<g filter="url(#chalk)"><rect x="${15 * T + 2}" y="${3 * T + 2}" width="${6 * T - 4}" height="${7 * T - 4}" rx="8" fill="rgba(0,0,0,.18)" stroke="${C.white}" stroke-width="1.8"/></g>
+        const px = (pts) => pts.map(([x, y]) => [x * T, y * T]);
+        const inA = px([
+          [1.5, by + 0.5],
+          [bx - edge, by + 0.5],
+        ]);
+        const inB = px([
+          [11.5, 1.6],
+          [11.5, by - edge],
+        ]);
+        const outQ = px([
+          [bx + 0.5, by + 2 + edge],
+          [bx + 0.5, 8.5],
+          [15 + edge, 8.5],
+        ]);
+        const outR = px([
+          [bx + 2 + edge, by + 1.5],
+          [15 + edge, by + 1.5],
+        ]);
+        if (fuel) {
+          s += flow(inA, 3, 631, C.v631, r) + flow(inB, 1, 1, C.v1, r);
+          s += flow(outQ, 3, 631, C.v631, r) + flow(outR, 1, 631, C.v631, r);
+        } else {
+          s += queue(inA, 6, 631, C.v631, r, T * 1.0);
+        }
+        // Drawn over the belt ends: the line of 631, the extractor of 1 and the hub.
+        s += `<g filter="url(#chalk)"><rect x="${0.15 * T}" y="${2.6 * T}" width="${2.7 * T}" height="${3.8 * T}" rx="6" fill="${C.bg}" stroke="${C.faint}" stroke-dasharray="5 4"/></g>
+          <text x="${1.5 * T}" y="${4.2 * T}" font-size="13" text-anchor="middle" fill="${C.faint}">ligne</text>
+          <text x="${1.5 * T}" y="${4.75 * T}" font-size="13" text-anchor="middle" fill="${C.faint}">× + −</text>`;
+        if (fuel)
+          s += `<g filter="url(#chalk)"><rect x="${10 * T + 2}" y="${-0.4 * T}" width="${3 * T - 4}" height="${3.2 * T}" rx="6" fill="#2e4a4f" stroke="#6fa3ae" stroke-width="1.6"/></g>
+            <text x="${11.5 * T}" y="${1.65 * T}" font-size="30" text-anchor="middle" fill="${C.white}">1</text>`;
+        else
+          s += `<text x="${11.5 * T}" y="${1.65 * T}" font-size="14" text-anchor="middle" fill="${C.faint}">(plus de 1)</text>`;
+        s += `<g filter="url(#chalk)"><rect x="${15 * T + 2}" y="${3 * T + 2}" width="${6 * T - 4}" height="${7 * T - 4}" rx="8" fill="${C.bg}" stroke="${C.white}" stroke-width="1.8"/></g>
           <text x="${18 * T}" y="${6.3 * T}" font-size="40" text-anchor="middle" fill="${C.white}">631</text>
-          <text x="${18 * T}" y="${7.3 * T}" font-size="15" text-anchor="middle" fill="${C.faint}">× 2 par cycle</text>`;
-        // Items on belts (phase 0 = arrival at A and B; outputs leave at the end of the ports phase).
-        const out = SCENE.ports[1];
-        s += flow(
-          [
-            [2.5, by + 0.5],
-            [bx + 0.5, by + 0.5],
-          ],
-          3,
-          631,
-          C.v631,
-          0,
-        );
-        s += flow(
-          [
-            [11.5, 2.3],
-            [11.5, by + 0.5],
-          ],
-          1,
-          1,
-          C.v1,
-          0,
-        );
-        s += flow(
-          [
-            [bx + 0.5, by + 1.5],
-            [bx + 0.5, 8.5],
-            [15.6, 8.5],
-          ],
-          3,
-          631,
-          C.v631,
-          out,
-        );
-        s += flow(
-          [
-            [bx + 1.5, by + 1.5],
-            [15.6, by + 1.5],
-          ],
-          2,
-          631,
-          C.v631,
-          out,
-        );
-        // The copier, with its cycle.
-        s += `<g transform="translate(${bx * T} ${by * T})">${building(style, T)}${cycle(style, T, SCENE)}</g>`;
-        s += `<text x="${0.4 * T}" y="${10.55 * T}" font-size="14" fill="${C.faint}">Sans Copieur : un 631 par cycle de la ligne. Avec : deux, pour un 1 brûlé.</text>`;
+          <text x="${18 * T}" y="${7.3 * T}" font-size="15" text-anchor="middle" fill="${C.faint}">${fuel ? '× 2 par cycle' : 'plus rien'}</text>`;
+        s += `<g transform="translate(${bx * T} ${by * T})">${building(T, { bar: fuel ? (motion ? 'run' : STILL) : null, running: fuel })}</g>`;
+        s += `<text x="${0.4 * T}" y="${10.55 * T}" font-size="14" fill="${C.faint}">${
+          fuel
+            ? 'Avec carburant : deux 631 par cycle, pour un 1 brûlé.'
+            : 'Sans carburant : le Copieur attend, et la ligne de 631 se bloque derrière lui.'
+        }</text>`;
         return s + '</svg>';
       }
 
       // ---------- Wiring ----------
-      let sceneStyle = 'A';
-      let offerStyle = 'A';
-      function toggleRow(id, get, set) {
-        const row = document.getElementById(id);
-        row.innerHTML = '';
-        for (const k of Object.keys(STYLES)) {
-          const b = document.createElement('button');
-          b.textContent = STYLES[k].name;
-          b.setAttribute('aria-pressed', String(get() === k));
-          b.onclick = () => {
-            set(k);
-            render();
-          };
-          row.appendChild(b);
-        }
-      }
       function render() {
-        document.getElementById('props').innerHTML = props();
-        document.getElementById('scene').innerHTML = scene(sceneStyle);
-        document.getElementById('offer').innerHTML = offerSheet(offerStyle);
+        uid = 0;
+        document.getElementById('faces').innerHTML = faces();
+        document.getElementById('offer').innerHTML = offerSheet();
+        document.getElementById('figures').innerHTML = figures();
+        document.getElementById('scene').innerHTML = scene();
         document.querySelectorAll('#offer .offer-card[aria-pressed]').forEach((card) => {
           card.addEventListener('click', () => {
             const on = card.getAttribute('aria-pressed') !== 'true';
@@ -1081,16 +767,21 @@
             card.classList.toggle('is-flipped', on);
           });
         });
-        toggleRow(
-          'scene-toggle',
-          () => sceneStyle,
-          (k) => (sceneStyle = k),
-        );
-        toggleRow(
-          'offer-toggle',
-          () => offerStyle,
-          (k) => (offerStyle = k),
-        );
+        const row = document.getElementById('scene-toggle');
+        row.innerHTML = '';
+        for (const [label, value] of [
+          ['Avec carburant', true],
+          ['Sans carburant', false],
+        ]) {
+          const b = document.createElement('button');
+          b.textContent = label;
+          b.setAttribute('aria-pressed', String(fuel === value));
+          b.onclick = () => {
+            fuel = value;
+            render();
+          };
+          row.appendChild(b);
+        }
       }
       const mb = document.createElement('button');
       const label = () => (mb.textContent = motion ? 'Animations : oui' : 'Mouvement réduit');

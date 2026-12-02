@@ -6,6 +6,7 @@ import { OPERATIONS } from '../../src/config/operations';
 import { INT_MAX, INT_MIN } from '../../src/core/intmath';
 import { validateSave } from '../../src/save/schema';
 import { deserialize, serialize, stateHash } from '../../src/save/serialize';
+import { cycleDuration } from '../../src/sim/operators';
 import { runTicks } from '../../src/sim/tick';
 import { World } from '../../src/sim/world';
 import { DepositMap } from '../../src/world/chunks';
@@ -55,6 +56,8 @@ describe('Copieur (docs/objets/copier.md)', () => {
     expect(b.inB).toEqual([8]);
     expect(b.outQ).toEqual([631, 631]);
     expect(b.outR).toEqual([631, 631]);
+    // Its scan bar reads the length of the cycle it started (runtime only, never saved).
+    expect(b.cycleLen).toBeCloseTo(cycleDuration(world, { type: 'copier', id: b.id }), 10);
   });
 
   it('waits for fuel, and waits while one output is full (no copy lost)', () => {

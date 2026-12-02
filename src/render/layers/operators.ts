@@ -1,5 +1,12 @@
 import { BUILDINGS, isSpecial, operationOf } from '../../config/buildings';
-import { BUILDING_COLORS, CHALK, COLORS, FONT_NUM, SPECIAL_ORNAMENT } from '../../config/colors';
+import {
+  BUILDING_COLORS,
+  CHALK,
+  COLORS,
+  FONT_NUM,
+  SCAN_LIGHT,
+  SPECIAL_ORNAMENT,
+} from '../../config/colors';
 import { DX, DY, type Rot, transformLocal } from '../../core/grid';
 import { buildingSize, type OperatorType, portFaces } from '../../sim/entities';
 import type { PortRole } from '../../config/buildings';
@@ -26,6 +33,11 @@ export interface OperatorDrawOptions {
    * (docs/objets/totalizer.md).
    */
   badge?: string;
+  /**
+   * Progress of the current cycle, 0..1: a band of light sweeps from the input side to the
+   * output side (the Copieur, docs/objets/copier.md). Absent = idle, no band.
+   */
+  scan?: number;
 }
 
 /** Buildings drawn by `drawOperator`: the operators, and the Trieur (docs/objets/sorter.md). */
@@ -111,6 +123,9 @@ export function drawOperator(
     drawn.push({ x: sp.x + inset, y: sp.y + inset, s: side, seed });
   }
   if (edition) editionFrame(ctx, edition, drawn, s);
+  // The caller decides when it shows (the map hides it zoomed out, like the letters).
+  if (opts.scan !== undefined && !opts.tint)
+    drawScan(ctx, cam, type, ox, oy, rot, mirror, drawn, opts.scan);
 
   if (cam.zoom >= LOD.buildingText && !opts.tint) {
     // Port face notches.
@@ -215,6 +230,56 @@ function drawBadge(
   ctx.fill();
   ctx.fillStyle = COLORS.text;
   ctx.fillText(text, x, y + 0.02 * s);
+}
+
+/**
+ * The Copieur's band of light at `progress` (0 = input side, 1 = output side), across the
+ * whole footprint, clipped to its tiles. Drawn under the notches, letters and symbol.
+ */
+function drawScan(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  type: DrawnOperator,
+  ox: number,
+  oy: number,
+  rot: Rot,
+  mirror: boolean,
+  tiles: readonly ScreenTile[],
+  progress: number,
+): void {
+  const s = cam.scale;
+  const def = BUILDINGS[type];
+  // A point of the footprint in rotation 0 (continuous, in tiles) on the screen: the tile
+  // transform is affine, so it maps tile centres and any point alike.
+  const at = (x: number, y: number): { x: number; y: number } => {
+    const p = transformLocal(x - 0.5, y - 0.5, def.w, def.h, rot, mirror);
+    return cam.worldToScreen(ox + p.x + 0.5, oy + p.y + 0.5);
+  };
+  const y = Math.min(1, Math.max(0, progress)) * def.h;
+  const half = 0.16;
+  const a = at(0, y - half);
+  const b = at(def.w, y + half);
+  const from = at(def.w / 2, y - half);
+  const to = at(def.w / 2, y + half);
+  ctx.save();
+  ctx.beginPath();
+  for (const t of tiles) ctx.roundRect(t.x, t.y, t.s, t.s, 0.18 * s);
+  ctx.clip();
+  const g = ctx.createLinearGradient(from.x, from.y, to.x, to.y);
+  g.addColorStop(0, `rgba(${SCAN_LIGHT}, 0)`);
+  g.addColorStop(0.5, `rgba(${SCAN_LIGHT}, 0.8)`);
+  g.addColorStop(1, `rgba(${SCAN_LIGHT}, 0)`);
+  ctx.fillStyle = g;
+  ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+  const l0 = at(0, y);
+  const l1 = at(def.w, y);
+  ctx.strokeStyle = `rgba(${SCAN_LIGHT}, 0.9)`;
+  ctx.lineWidth = Math.max(1, 0.05 * s);
+  ctx.beginPath();
+  ctx.moveTo(l0.x, l0.y);
+  ctx.lineTo(l1.x, l1.y);
+  ctx.stroke();
+  ctx.restore();
 }
 
 /** White overlay of a cycle end, `flash` ∈ 0..1. */

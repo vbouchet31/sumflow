@@ -501,7 +501,7 @@ export const fr = {
     'Additionne N nombres à la suite sur une seule entrée, puis sort le total : cinq 2 donnent 10.',
   'card.copier.title': 'Copieur',
   'card.copier.text':
-    'Brûle le nombre reçu en B pour sortir deux copies de A : un 1 brûlé, et ton 631 vaut double. Édition limitée.',
+    'Brûle le nombre reçu en B pour sortir deux copies de A : un 1 brûlé, et ton 631 vaut double.',
   'card.reverse.title': 'Inverseur',
   'card.reverse.text':
     'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
@@ -541,6 +541,7 @@ export const fr = {
   'offer.gives.feature': 'Débloqué pour toute la partie',
   'offer.gives.value': 'Nouvelle valeur extractible',
   'offer.gives.special': 'Exemplaire × {n}',
+  'offer.gives.limited': 'Exemplaire × {n} · {max} dans la partie',
   'offer.gives.edition': 'Carte à appliquer',
   'offer.gives.passive': 'Effet permanent',
   'offer.gives.meta': 'Change les offres suivantes',
@@ -560,6 +561,7 @@ export const fr = {
   'offer.genre.filter': 'Tri',
   'offer.tag.new': 'Nouveau',
   'offer.tag.unique': 'Unique',
+  'offer.tag.limited': 'Édition limitée',
   'tool.edition': 'Édition',
   'hint.edition': 'Choisis un bâtiment : il prend l’édition',
   'act.variants': 'Variantes de l’outil Édition',

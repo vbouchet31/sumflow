@@ -82,6 +82,11 @@ export interface CardDef {
   text: MessageKey;
   /** Placeholder object, removed or replaced in phase 2. */
   placeholder?: boolean;
+  /**
+   * Limited edition (docs/objets/copier.md): a ribbon on the front of the card, a tag and the
+   * copies left in the game on its back. Only for a card with `maxPicks`.
+   */
+  limited?: boolean;
 }
 
 /** Palier offer settings (PLAN-paliers §3.4). */
@@ -373,6 +378,7 @@ export const CARDS: readonly CardDef[] = [
     requires: [{ building: 'divider' }],
     minLevel: 22,
     maxPicks: 2,
+    limited: true,
     weight: [
       { level: 22, w: 2 },
       { level: 30, w: 3 },

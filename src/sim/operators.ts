@@ -134,6 +134,7 @@ export function stepOperators(world: World): void {
     if (cycle < 0) {
       if (!canStart(b, type)) continue;
       cycle = cycleDuration(world, { type, edition: b.edition, id: b.id });
+      b.cycleLen = cycle;
     }
     cycle -= TICK_DT;
     while (cycle <= EPS) {
@@ -142,7 +143,9 @@ export function stepOperators(world: World): void {
         cycle = -1;
         break;
       }
-      cycle += cycleDuration(world, { type, edition: b.edition, id: b.id });
+      const next = cycleDuration(world, { type, edition: b.edition, id: b.id });
+      cycle += next;
+      b.cycleLen = next;
     }
     b.cycle = cycle;
   }
