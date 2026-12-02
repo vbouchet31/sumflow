@@ -456,7 +456,7 @@ export const fr = {
   'help.concat':
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
   'help.totalizer':
-    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Choisis N de 2 à 9 dans sa bulle. L’entrée en haut, le total en bas.',
+    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Clique dessus, puis règle N de 2 à 9 avec − et + dans sa bulle. L’entrée en haut, le total en bas.',
   'help.reverse':
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.reducer':
@@ -610,7 +610,11 @@ export const fr = {
   'filter.target': 'Cible du niveau',
   'filter.ok': 'OK',
   'act.totalSize': 'N = {n}',
-  'act.totalSizeTitle': 'Changer N, le nombre de valeurs additionnées (2 à 9)',
+  'act.totalSizeTitle':
+    'N : combien de nombres le Totaliseur additionne avant de sortir le total (2 à 9)',
+  'act.totalCaption': 'nombres',
+  'act.totalLess': 'Un nombre de moins par total',
+  'act.totalMore': 'Un nombre de plus par total',
   'act.filter': 'Filtre',
   'act.filterTitle': 'Régler le filtre de ce Trieur',
   'tool.specialFree': 'Exemplaires libres : {list}',

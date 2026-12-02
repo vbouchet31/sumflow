@@ -6,7 +6,7 @@ import { beltSpeed } from '../../src/config/balance';
 import { BUILDINGS, operationOf, trackOf } from '../../src/config/buildings';
 import { CARDS } from '../../src/config/cards';
 import { INT_MAX } from '../../src/core/intmath';
-import { nextTotalSize, TOTALIZER_SIZE } from '../../src/config/totalizer';
+import { TOTALIZER_SIZE } from '../../src/config/totalizer';
 import { validateSave } from '../../src/save/schema';
 import { deserialize, serialize, stateHash } from '../../src/save/serialize';
 import { cycleDuration } from '../../src/sim/operators';
@@ -75,19 +75,23 @@ describe('Totaliseur (docs/objets/totalizer.md)', () => {
     );
   });
 
-  it('the bubble cycles N 2 → … → 9 → 2, undoably, and the next one takes it', () => {
-    expect([2, 3, 8, 9].map(nextTotalSize)).toEqual([3, 4, 9, 2]);
+  it('− and + in the bubble set N between 2 and 9, undoably; the next one takes it', () => {
     const { world, tools } = setup();
     const b = world.addBuilding('totalizer', 20, 20, 0);
     tools.pointerDown(20, 20, NO_MODS);
     tools.pointerUp(20, 20, NO_MODS);
     expect(tools.canSizeSelection).toBe(true);
-    tools.cycleSelectionSize();
-    expect(b.totalSize).toBe(4);
+    tools.stepSelectionSize(1);
+    tools.stepSelectionSize(1);
+    expect(b.totalSize).toBe(5);
     tools.undo();
-    expect(world.state.buildings.get(b.id)?.totalSize).toBe(3);
-    tools.redo();
     expect(world.state.buildings.get(b.id)?.totalSize).toBe(4);
+    tools.redo();
+    expect(world.state.buildings.get(b.id)?.totalSize).toBe(5);
+    for (let i = 0; i < 10; i++) tools.stepSelectionSize(1);
+    expect(b.totalSize).toBe(TOTALIZER_SIZE.max);
+    for (let i = 0; i < 10; i++) tools.stepSelectionSize(-1);
+    expect(b.totalSize).toBe(TOTALIZER_SIZE.min);
   });
 
   it('clearing the zone empties the sum in progress', () => {
