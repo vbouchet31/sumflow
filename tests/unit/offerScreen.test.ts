@@ -128,6 +128,11 @@ describe('the back of a card', () => {
     grantCard(s, 'concat', 'base');
     expect(offerTags(s, { card: 'concat', edition: 'base' })).toEqual([]);
     expect(offerTags(s, { card: 'concat', edition: 'legendaire' })).toEqual(['new']);
+    // Copieur (docs/objets/copier.md): a limited edition.
+    expect(offerTags(s, { card: 'copier', edition: 'base' })).toEqual(['new', 'limited']);
+    expect(givesLabel({ card: 'copier', edition: 'base' })).toBe(
+      'Exemplaire × 1 · 2 dans la partie',
+    );
   });
 });
 

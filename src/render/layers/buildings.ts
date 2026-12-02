@@ -39,6 +39,17 @@ function extractorChalk(value: number | undefined): {
   return { wash: c, hatch: shade(c, -0.38), outline: shade(c, -0.12) };
 }
 
+/**
+ * Progress of the cycle in progress, 0..1, or undefined when idle (or just loaded: the
+ * length of a cycle is not saved, its band comes back with the next cycle).
+ */
+function scanProgress(b: Building): number | undefined {
+  const left = b.cycle ?? -1;
+  const len = b.cycleLen;
+  if (left < 0 || len === undefined || len <= 0) return undefined;
+  return 1 - Math.min(1, left / len);
+}
+
 /** Cycle-end flash duration in ticks (150 ms, PLAN §6.2). */
 const FLASH_TICKS = 9;
 
@@ -116,12 +127,17 @@ export function drawBuilding(
       label: filterLabel(b.filter ?? DEFAULT_SORTER_FILTER, formatCompact),
     });
   } else if (isOperator(b.type)) {
+    // Copieur (docs/objets/copier.md): the band of light follows the cycle in progress.
+    // Zoomed out, no band: like the letters and the symbol, it would only read as a belt.
+    const shown = time !== undefined && b.type === 'copier' && cam.zoom >= LOD.buildingText;
+    const scan = shown ? scanProgress(b) : undefined;
     drawOperator(ctx, cam, b.type, b.x, b.y, b.rot, {
       flash,
       mirror: b.mirror === true,
       edition: b.edition,
       // Totaliseur (docs/objets/totalizer.md): numbers held so far, out of N.
       ...(b.type === 'totalizer' ? { badge: `${b.totalCount ?? 0}/${totalSizeOf(b)}` } : {}),
+      ...(scan === undefined ? {} : { scan }),
     });
   }
 }

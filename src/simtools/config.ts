@@ -202,6 +202,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   totalizer: 16,
   // Brûleur (docs/objets/burner.md): offered from level 18, with the ÷.
   burner: 22,
+  // Copieur (docs/objets/copier.md): a late limited edition, offered from level 22.
+  copier: 30,
 };
 export const DEFAULT_BENCHMARK = 15;
 

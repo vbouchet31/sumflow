@@ -87,6 +87,11 @@ export interface CardDef {
   text: MessageKey;
   /** Placeholder object, removed or replaced in phase 2. */
   placeholder?: boolean;
+  /**
+   * Limited edition (docs/objets/copier.md): a ribbon on the front of the card, a tag and the
+   * copies left in the game on its back. Only for a card with `maxPicks`.
+   */
+  limited?: boolean;
 }
 
 /** Palier offer settings (PLAN-paliers §3.4). */
@@ -150,6 +155,7 @@ export const EDITION_EFFECTS: Partial<
   sorter: operatorEdition,
   concat: operatorEdition,
   totalizer: operatorEdition,
+  copier: operatorEdition,
   beacon: {
     brillante: { boost: BEACON_EDITION_STEP.brillante },
     legendaire: { boost: BEACON_EDITION_STEP.legendaire },
@@ -367,6 +373,26 @@ export const CARDS: readonly CardDef[] = [
     icon: 'special:totalizer',
     title: 'card.totalizer.title',
     text: 'card.totalizer.text',
+  },
+  {
+    // Copieur (docs/objets/copier.md): a limited edition. One copy per pick, two at most,
+    // late (its numbers are dear only once the targets are), rare and never forced.
+    id: 'copier',
+    drawable: true,
+    effect: { kind: 'special', building: 'copier', count: 1 },
+    requires: [{ building: 'divider' }],
+    minLevel: 22,
+    maxPicks: 2,
+    limited: true,
+    weight: [
+      { level: 22, w: 2 },
+      { level: 30, w: 3 },
+      { level: 45, w: 3 },
+    ],
+    tip: 'copier',
+    icon: 'special:copier',
+    title: 'card.copier.title',
+    text: 'card.copier.text',
   },
   {
     // Inverseur (docs/objets/reverse.md): unlocked for good, placed without limit.

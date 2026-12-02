@@ -10,7 +10,7 @@ export type BaseOperatorType =
  * Special buildings (PLAN-recompenses §2, §3.5): owned in limited copies, each with a native
  * edition. Every code path reads `SPECIAL_BUILDINGS` and works for any special type.
  */
-export type SpecialType = 'concat' | 'totalizer';
+export type SpecialType = 'concat' | 'totalizer' | 'copier';
 
 /** Buildings that compute: the ordinary operators and the special buildings. */
 export type OperatorType = BaseOperatorType | SpecialType;
@@ -244,9 +244,26 @@ const TOTALIZER: BuildingDef = {
   ],
 };
 
+/**
+ * Copieur (docs/objets/copier.md): shaped like the divider, A (the number to copy) top left,
+ * B (the fuel) top right, one copy on each bottom tile.
+ */
+const COPIER: BuildingDef = {
+  w: 2,
+  h: 2,
+  rotatable: true,
+  tiles: [
+    { x: 0, y: 0, role: 'A', faces: [N, W] },
+    { x: 1, y: 0, role: 'B', faces: [N, E] },
+    { x: 0, y: 1, role: 'Q', faces: [W, S] },
+    { x: 1, y: 1, role: 'R', faces: [S, E] },
+  ],
+};
+
 export const SPECIAL_BUILDINGS: Readonly<Record<SpecialType, SpecialDef>> = {
   concat: { op: 'concat', footprint: CONCAT },
   totalizer: { op: 'total', footprint: TOTALIZER },
+  copier: { op: 'copy', footprint: COPIER },
 };
 
 export const SPECIAL_TYPES = Object.keys(SPECIAL_BUILDINGS) as SpecialType[];

@@ -309,3 +309,22 @@ test('Totalizer: key Y, a 1 × 2 special whose bubble sets N (docs/objets/totali
   await expect(less).toBeDisabled();
   expect(errors).toEqual([]);
 });
+
+test('Copier: a limited edition, ribbon on the front, count on the back (docs/objets/copier.md)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(gameUrl('', 'none'));
+  await page.evaluate(() => {
+    window.__sumflow?.setLevel(24);
+    window.__sumflow?.forceOffer(['copier', 'teleporter']);
+  });
+  const card = page.locator('.offer-card[data-card="copier"]');
+  await expect(card.locator('.offer-ribbon')).toBeVisible();
+  await expect(page.locator('.offer-card[data-card="teleporter"] .offer-ribbon')).toHaveCount(0);
+  await card.click();
+  await expect(card.locator('.offer-tag-limited')).toBeVisible();
+  await expect(card.locator('.offer-gives')).toContainText('2');
+  expect(errors).toEqual([]);
+});

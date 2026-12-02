@@ -210,9 +210,15 @@ function describeObject(world: World, x: number, y: number): string[] {
         }),
       );
     }
-    if (!isUnary(operationOf(b.type))) lines.push(t('tip.bufB', { items: list(b.inB) }));
-    for (const port of operationOf(b.type).outputs) {
-      lines.push(t(OUTPUT_TIP[port], { items: list(b[OUTPUT_BUFFER[port]]) }));
+    // Copieur (docs/objets/copier.md): B is fuel, and both outputs hold the same copies.
+    if (b.type === 'copier') {
+      lines.push(t('tip.bufFuel', { items: list(b.inB) }));
+      lines.push(t('tip.bufCopy', { items: list([...(b.outQ ?? []), ...(b.outR ?? [])]) }));
+    } else {
+      if (!isUnary(operationOf(b.type))) lines.push(t('tip.bufB', { items: list(b.inB) }));
+      for (const port of operationOf(b.type).outputs) {
+        lines.push(t(OUTPUT_TIP[port], { items: list(b[OUTPUT_BUFFER[port]]) }));
+      }
     }
     const cycle = b.cycle ?? -1;
     lines.push(

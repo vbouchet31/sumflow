@@ -117,6 +117,9 @@ function iconCamera(s: number, ox: number, oy: number): Camera {
  * Operator: its chalk tiles as on the map, then letters and symbol sized for the bar (the
  * map sizes would be unreadable at a few pixels per tile). Letters stay upright.
  */
+/** Where the Copieur's band of light stands on its pictures (card, build bar). */
+const COPIER_ICON_SCAN = 0.42;
+
 function drawOperatorIcon(
   ctx: CanvasRenderingContext2D,
   type: DrawnOperator,
@@ -131,7 +134,11 @@ function drawOperatorIcon(
   const box = buildingSize(type, rot);
   const ox = (size - box.w * s) / 2;
   const oy = (size - box.h * s) / 2;
-  drawOperator(ctx, iconCamera(s, ox, oy), type, 0, 0, rot, { edition });
+  drawOperator(ctx, iconCamera(s, ox, oy), type, 0, 0, rot, {
+    edition,
+    // Copieur (docs/objets/copier.md): its band of light, still, half-way down.
+    ...(type === 'copier' ? { scan: COPIER_ICON_SCAN } : {}),
+  });
 
   const at = (x: number, y: number): { x: number; y: number } => ({ x: ox + x * s, y: oy + y * s });
   let centre = at(box.w / 2, box.h / 2);

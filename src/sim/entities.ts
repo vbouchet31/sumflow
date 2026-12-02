@@ -109,6 +109,8 @@ export interface Building {
   cycle?: number;
   /** Tick of the last completed cycle (drawing the flash; runtime only). */
   flashTick?: number;
+  /** Seconds of the current cycle when it started (drawing its progress; runtime only). */
+  cycleLen?: number;
   /**
    * Trieur (docs/objets/sorter.md): its filter. It uses `inA` for its input and `outQ` (✓,
    * passes) and `outR` (✗, the rest) for its outputs, and `cycle` for the item in progress.

@@ -12,7 +12,8 @@ import { DEFAULT_CATALOGUE, drawOffer, isAvailable, nextPity } from '../sim/offe
 import { chooseCard, completeLevel } from '../sim/progression';
 import { offerContext } from '../sim/rewards';
 import { createInitialState } from '../sim/state';
-import { type CostCache, explain } from './cost';
+import { copierItemCost, copierLine } from './copier';
+import { type CostCache, explain, rawPrice } from './cost';
 import { pickIndex, type Strategy, strategyName } from './strategies';
 import { beaconCapacity, costTools } from './tools';
 import { heldVeins } from '../sim/vein';
@@ -103,15 +104,22 @@ export function playGame(opts: GameOptions): GameRecord {
     // Filons éphémères (docs/objets/ephemeral-vein.md): numbers of the target given for free.
     let free = 0;
     for (let k = 0; k + 1 < bounds.length; k++) {
-      const { tools, capacity: base } = costTools(state, level, tuning);
+      const { tools, capacity: base, throughput } = costTools(state, level, tuning);
       // Balises (docs/objets/beacon.md): more generic capacity, minus their numbers.
       const capacity = beaconCapacity(state, base, (n) => opts.cache.itemCost(tools, n), tuning);
       const share = (bounds[k + 1] ?? 1) - (bounds[k] ?? 0);
+      // Copieurs (docs/objets/copier.md): more items of the target, for cheap fuel.
+      const item = copierItemCost(
+        opts.cache.itemCost(tools, def.target),
+        rawPrice(tools, tools.values[0] ?? 1),
+        capacity,
+        copierLine(state, throughput.limited),
+      );
       free += placeVeins(state, level, tuning);
       const items = share * quantity;
       const given = Math.min(items, free);
       free -= given;
-      parts.push(((items - given) * opts.cache.itemCost(tools, def.target)) / capacity);
+      parts.push(((items - given) * item) / capacity);
       if (k < fractions.length) offerAt(state, level, k + 1, opts.strategy, catalogue, rec);
     }
     rec.segments.push(parts);

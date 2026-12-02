@@ -237,6 +237,7 @@ describe('criteria', () => {
       'edition-legendaire',
       'concat',
       'totalizer',
+      'copier',
       'reverse',
       'reducer',
       'sorter',

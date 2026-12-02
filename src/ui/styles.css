@@ -75,6 +75,9 @@
   --chalk-green: #9fd39a;
   --chalk-red: #f29b8f;
   --chalk-pink: #f29bb8;
+  /* Limited edition (docs/objets/copier.md): pale indigo of the Copieur. */
+  --chalk-limited: #b9c7ff;
+  --chalk-limited-deep: #a9b8f4;
   /* Wooden frames and tray. */
   --wood-pale: #b07e4a;
   --wood-light: #a87745;
@@ -3043,6 +3046,8 @@ body::before {
   align-items: center;
   justify-content: center;
   gap: 10px;
+  /* The limited-edition ribbon stops at the card's edge. */
+  overflow: hidden;
 }
 
 .offer-back {
@@ -3111,6 +3116,32 @@ body::before {
 
 .offer-tag-new {
   color: var(--chalk-yellow);
+}
+
+.offer-tag-limited {
+  color: var(--chalk-limited);
+}
+
+/* Limited edition (docs/objets/copier.md): a striped ribbon across the top left corner. */
+.offer-ribbon {
+  position: absolute;
+  top: 24px;
+  left: -38px;
+  width: 150px;
+  padding: 1px 0;
+  transform: rotate(-38deg);
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--chalk-limited) 0 6px,
+    var(--chalk-limited-deep) 6px 8px
+  );
+  box-shadow: 0 2px 0 rgb(0 0 0 / 25%);
+  color: var(--board-deep);
+  font: 700 11px var(--font-ui);
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  pointer-events: none;
 }
 
 .offer-tag-unique {

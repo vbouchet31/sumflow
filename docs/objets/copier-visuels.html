@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Copieur, option C</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --board-deep: #1f2a24;
+        --board-sunk: #223029;
+        --board: #26332b;
+        --board-card: #2b3a31;
+        --board-raised: #2f4036;
+        --chalk: #f2efe6;
+        --chalk-soft: #cdd3c8;
+        --chalk-dim: #b1baae;
+        --chalk-stroke: rgb(242 239 230 / 75%);
+        --chalk-yellow: #f3e08a;
+        --chalk-pink: #f29bb8;
+        --wood: #8a5a2e;
+        --wood-dark: #5a3818;
+        --line: rgb(242 239 230 / 16%);
+        --hand-drawn: 255px 15px 225px 15px / 15px 225px 15px 255px;
+        --font-ui: 'Patrick Hand', 'Comic Sans MS', cursive;
+        --font-title: 'Fredericka the Great', 'Patrick Hand', cursive;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--board-deep);
+        color: var(--chalk);
+        font: 18px/1.35 var(--font-ui);
+        padding: 24px 16px 56px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font: 400 34px var(--font-title);
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 21px;
+        margin: 14px 0 4px;
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--chalk-soft);
+      }
+      .lead {
+        max-width: 820px;
+      }
+      .card {
+        background: var(--board);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 22px 0;
+      }
+      .changes {
+        border-color: rgb(243 224 138 / 55%);
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 6px 0 12px;
+      }
+      .toggle button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--chalk);
+        background: transparent;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 12px;
+        cursor: pointer;
+      }
+      .toggle button[aria-pressed='true'] {
+        border-color: var(--chalk-yellow);
+        color: var(--chalk-yellow);
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+        color: var(--chalk-soft);
+      }
+      li b {
+        color: var(--chalk);
+      }
+      svg text {
+        font-family: var(--font-ui);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        align-items: flex-end;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+        max-width: 100%;
+      }
+      figure svg {
+        max-width: 100%;
+        height: auto;
+      }
+      figcaption {
+        color: var(--chalk-dim);
+        font-size: 14px;
+        max-width: 240px;
+        margin: 2px auto 0;
+      }
+      .scene {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+
+      /* ---------- Offer sheet, as in the game (src/ui/styles.css) ---------- */
+      .offer-sheet {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+        width: min(720px, 100%);
+        margin: 8px auto;
+        padding: 16px 18px;
+        border-radius: 6px;
+        background: var(--board);
+        border: 7px solid var(--wood);
+        box-shadow:
+          inset 0 0 0 1px var(--wood-dark),
+          inset 0 0 24px rgb(0 0 0 / 35%),
+          0 8px 24px rgb(0 0 0 / 45%);
+      }
+      .offer-kicker {
+        margin: 0;
+        color: var(--chalk-pink);
+        font: 700 14px var(--font-ui);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .offer-title {
+        margin: 0;
+        font: 400 28px var(--font-title);
+        text-decoration: underline wavy rgb(243 224 138 / 80%);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 7px;
+      }
+      .offer-cards {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+      }
+      .offer-slot {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        gap: 10px;
+        width: 190px;
+      }
+      .offer-card {
+        display: grid;
+        padding: 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: inherit;
+        cursor: pointer;
+        perspective: 900px;
+      }
+      .offer-card:focus-visible {
+        outline: 2px solid var(--chalk-yellow);
+        outline-offset: 4px;
+      }
+      .offer-card-inner {
+        display: grid;
+        transform-style: preserve-3d;
+        transition: transform 0.3s ease-in-out;
+      }
+      .offer-card.is-flipped .offer-card-inner {
+        transform: rotateY(180deg);
+      }
+      .offer-face {
+        position: relative;
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        min-height: 236px;
+        padding: 14px 12px 12px;
+        border: 2px solid var(--chalk-stroke);
+        border-radius: 14px 10px 13px 9px / 10px 14px 9px 13px;
+        background: var(--board-raised);
+        box-shadow:
+          inset 0 0 18px rgb(0 0 0 / 28%),
+          0 5px 0 rgb(0 0 0 / 25%);
+        backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .offer-front {
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .offer-back {
+        gap: 3px;
+        background: var(--board-sunk);
+        border-style: dashed;
+        transform: rotateY(180deg);
+      }
+      .offer-name {
+        font: 700 21px/1.15 var(--font-ui);
+      }
+      .offer-genre {
+        color: var(--chalk-pink);
+        font: 700 12px var(--font-ui);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .offer-full-name {
+        font: 700 17px/1.15 var(--font-ui);
+      }
+      .offer-gives {
+        color: var(--chalk-yellow);
+        font: 600 14px/1.25 var(--font-ui);
+      }
+      .offer-text {
+        margin-top: 3px;
+        font: 14px/1.3 var(--font-ui);
+      }
+      .offer-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: auto;
+        padding: 6px 18px 0 0;
+      }
+      .offer-tag {
+        padding: 0 7px;
+        border: 1px solid currentcolor;
+        border-radius: var(--hand-drawn);
+        font: 600 12px/1.5 var(--font-ui);
+      }
+      .offer-tag-new {
+        color: var(--chalk-yellow);
+      }
+      .offer-tag-limited {
+        color: #b9c7ff;
+      }
+      .offer-flip-mark {
+        position: absolute;
+        right: 8px;
+        bottom: 4px;
+        color: var(--chalk-dim);
+        font: 16px var(--font-ui);
+      }
+      .offer-choose {
+        width: 100%;
+        font: 600 18px var(--font-ui);
+        color: var(--chalk-yellow);
+        background: var(--board-card);
+        border: 2px solid rgb(243 224 138 / 85%);
+        border-radius: 3px 6px 2px 5px;
+        padding: 6px;
+        cursor: pointer;
+      }
+      .offer-slot.dim {
+        opacity: 0.45;
+      }
+      .mark-ribbon {
+        position: absolute;
+        left: -38px;
+        top: 24px;
+        width: 150px;
+        transform: rotate(-38deg);
+        text-align: center;
+        font: 700 11px var(--font-ui);
+        letter-spacing: 0.08em;
+        color: #1f2a24;
+        background: repeating-linear-gradient(-45deg, #b9c7ff 0 6px, #a9b8f4 6px 8px);
+        padding: 1px 0;
+        box-shadow: 0 2px 0 rgb(0 0 0 / 25%);
+      }
+      .faces {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .faces .offer-card {
+        cursor: default;
+        width: 190px;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .offer-card-inner {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Copieur ⧉ : option C, deuxième essai</h1>
+      <p class="lead">
+        On garde la <b>barre de lumière qui descend</b>. Tout le reste suit les règles des autres
+        opérateurs : les nombres entrent par un port et disparaissent, rien n’est dessiné dans le
+        bâtiment, un éclair blanc marque la fin du cycle, et les résultats sortent d’un coup sur les
+        tapis.
+      </p>
+      <div class="toggle" id="motion"></div>
+
+      <section class="card changes">
+        <h2>Ce qui change depuis le premier essai</h2>
+        <ul>
+          <li>
+            <b>Plus de nombres dans le bâtiment</b>, ni fondu, ni tache d’encre : comme le ÷, le
+            Copieur avale A et B à son port, et l’éclair blanc de fin de cycle pose les deux copies
+            sur ses deux tapis de sortie.
+          </li>
+          <li>
+            <b>La barre est la jauge du cycle</b> : elle part du haut (le côté A et B) quand le
+            cycle commence et touche le bas (le côté des copies) quand il finit. Copieur à l’arrêt
+            (pas de carburant, sorties pleines) : pas de barre, comme un opérateur immobile.
+          </li>
+          <li>
+            <b>Le dessin est celui des bâtiments spéciaux</b> : quatre cases de craie indigo, cadre
+            intérieur et clous, lettres A et B, symbole ⧉ dans son disque cerclé. Plus de feuille
+            dessinée au centre.
+          </li>
+          <li>
+            <b>Dézoomé</b> : comme les autres, plus de lettres ni de symbole, et plus de barre (elle
+            ne peut plus passer pour un tapis).
+          </li>
+          <li><b>Carte</b> : la barre figée à mi-course, et le ruban « Édition limitée ».</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2>La carte, recto et verso</h2>
+        <div class="faces" id="faces"></div>
+        <h3>Dans le panneau de choix (cliquer la carte pour la retourner)</h3>
+        <div id="offer"></div>
+      </section>
+
+      <section class="card">
+        <h2>Le bâtiment</h2>
+        <div class="row" id="figures"></div>
+      </section>
+
+      <section class="card">
+        <h2>En action : un 1 brûlé, deux 631</h2>
+        <p>
+          Niveau 24, cible 631. La ligne de gauche fabrique les 631. Un extracteur de 1 nourrit B.
+          Les deux copies partent au Hub par deux tapis. Coupe le carburant : le Copieur s’arrête et
+          la ligne de 631 se bloque derrière lui.
+        </p>
+        <div class="toggle" id="scene-toggle"></div>
+        <div id="scene"></div>
+      </section>
+    </main>
+
+    <script>
+      const P = 2.4; // seconds per copy cycle
+      const FLASH = 0.15 / P; // 150 ms white flash, as every operator (PLAN §6.2)
+      const STILL = 0.45; // phase shown with reduced motion
+      let motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let fuel = true;
+
+      const C = {
+        bg: '#26332b',
+        grid: 'rgba(242,239,230,0.06)',
+        white: '#f2efe6',
+        faint: 'rgba(242,239,230,0.38)',
+        rail: 'rgba(242,239,230,0.38)',
+        yellow: '#f3e08a',
+        copier: '#3f5aa8',
+        copierLight: '#8fa2e0',
+        ornament: 'rgba(242,226,190,0.75)',
+        shadow: 'rgba(0,0,0,0.28)',
+        v631: '#c9a6ea',
+        v1: '#86d8cc',
+        extractor: '#3f6f7a',
+      };
+      let uid = 0;
+      const defs = () => `<defs>
+        <filter id="chalk" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4"/>
+        </filter>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="${C.copierLight}" stroke-opacity=".45" stroke-width="2"/>
+        </pattern>
+        <pattern id="hatchDark" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="6" stroke="${C.copier}" stroke-opacity=".7" stroke-width="2"/>
+        </pattern>
+        <linearGradient id="scan" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${C.yellow}" stop-opacity="0"/>
+          <stop offset=".5" stop-color="${C.yellow}" stop-opacity=".85"/>
+          <stop offset="1" stop-color="${C.yellow}" stop-opacity="0"/>
+        </linearGradient>
+      </defs>`;
+
+      // ---------- The building, drawn like every special building ----------
+      function tileRect(x, y, s) {
+        const i = s * 0.06;
+        return { x: x + i, y: y + i, w: s - 2 * i, r: s * 0.16 };
+      }
+      function tile(x, y, s, input) {
+        const { x: tx, y: ty, w, r } = tileRect(x, y, s);
+        const studs = [
+          [0.16, 0.16],
+          [0.84, 0.16],
+          [0.16, 0.84],
+          [0.84, 0.84],
+        ]
+          .map(
+            ([u, v]) =>
+              `<circle cx="${tx + w * u}" cy="${ty + w * v}" r="${Math.max(1, s * 0.035)}" fill="${C.ornament}"/>`,
+          )
+          .join('');
+        return `<g filter="url(#chalk)">
+          <rect x="${tx}" y="${ty}" width="${w}" height="${w}" rx="${r}" fill="${C.copier}" fill-opacity=".3"/>
+          <rect x="${tx}" y="${ty}" width="${w}" height="${w}" rx="${r}" fill="url(#${input ? 'hatchDark' : 'hatch'})"/>
+          <rect x="${tx}" y="${ty}" width="${w}" height="${w}" rx="${r}" fill="none" stroke="${C.copierLight}" stroke-width="1.6"/>
+          <rect x="${tx + w * 0.16}" y="${ty + w * 0.16}" width="${w * 0.68}" height="${w * 0.68}" rx="${s * 0.06}" fill="none" stroke="${C.ornament}" stroke-width="1" opacity=".7"/>
+          ${studs}</g>`;
+      }
+      const TILES = [
+        [0, 0, true],
+        [1, 0, true],
+        [0, 1, false],
+        [1, 1, false],
+      ];
+      /** Clip path of the four tiles (the bar and the flash never leave them). */
+      function tileClip(id, s) {
+        return `<clipPath id="${id}">${TILES.map(([x, y]) => {
+          const t = tileRect(x * s, y * s, s);
+          return `<rect x="${t.x}" y="${t.y}" width="${t.w}" height="${t.w}" rx="${t.r}"/>`;
+        }).join('')}</clipPath>`;
+      }
+
+      /**
+       * The scan bar: `mode` = 'run' (animated, one sweep per cycle), a phase 0..1 (still),
+       * or null (idle: no bar).
+       */
+      function scanBar(s, mode) {
+        if (mode === null) return '';
+        const h = s * 0.3;
+        const band = (y) =>
+          `<rect x="0" y="${y - h / 2}" width="${2 * s}" height="${h}" fill="url(#scan)"/>
+           <line x1="0" y1="${y}" x2="${2 * s}" y2="${y}" stroke="${C.yellow}" stroke-width="1.4" opacity=".9"/>`;
+        if (typeof mode === 'number') return band(mode * 2 * s);
+        return `<g>${band(0)}<animateTransform attributeName="transform" type="translate" values="0 0;0 ${2 * s}" keyTimes="0;1" dur="${P}s" repeatCount="indefinite"/></g>`;
+      }
+      /** White flash on the tiles at the end of each cycle (animated runs only). */
+      function flash(s) {
+        if (!motion) return '';
+        return `<rect width="${2 * s}" height="${2 * s}" fill="${C.white}" opacity="0">
+          <animate attributeName="opacity" values="0.35;0;0" keyTimes="0;${FLASH.toFixed(4)};1" dur="${P}s" repeatCount="indefinite"/></rect>`;
+      }
+
+      /**
+       * The copier at (0, 0), tile side s. `bar`: 'run', a phase, or null. `far`: zoomed out
+       * (tiles only, like every building under the text zoom).
+       */
+      function building(s, { bar = null, far = false, running = false } = {}) {
+        const id = `clip${uid++}`;
+        let out = `<defs>${tileClip(id, s)}</defs>`;
+        out += TILES.map(([x, y, input]) => tile(x * s, y * s, s, input)).join('');
+        if (far) return out;
+        out += `<g clip-path="url(#${id})">${scanBar(s, bar)}${running ? flash(s) : ''}</g>`;
+        // Port notches: inputs dark (A west and north, B north and east), outputs light.
+        const n = s * 0.4;
+        const th = Math.max(1.5, s * 0.09);
+        const i = s * 0.06 + th / 2;
+        const notch = (cx, cy, vertical, input) =>
+          `<rect x="${vertical ? cx - th / 2 : cx - n / 2}" y="${vertical ? cy - n / 2 : cy - th / 2}" width="${vertical ? th : n}" height="${vertical ? n : th}" fill="${input ? 'rgba(0,0,0,.55)' : 'rgba(242,239,230,.75)'}"/>`;
+        out +=
+          notch(0.5 * s, i, false, true) +
+          notch(i, 0.5 * s, true, true) +
+          notch(1.5 * s, i, false, true) +
+          notch(2 * s - i, 0.5 * s, true, true) +
+          notch(0.5 * s, 2 * s - i, false, false) +
+          notch(i, 1.5 * s, true, false) +
+          notch(1.5 * s, 2 * s - i, false, false) +
+          notch(2 * s - i, 1.5 * s, true, false);
+        // Letters, pushed away from the centre, then the ringed symbol.
+        const fs = s * 0.34;
+        const push = s * 0.14 * Math.SQRT1_2;
+        out += `<text x="${0.5 * s - push}" y="${0.5 * s - push + fs * 0.35}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${C.white}">A</text>
+          <text x="${1.5 * s + push}" y="${0.5 * s - push + fs * 0.35}" font-size="${fs}" font-weight="700" text-anchor="middle" fill="${C.white}">B</text>
+          <circle cx="${s}" cy="${s}" r="${0.36 * s}" fill="${C.shadow}"/>
+          <circle cx="${s}" cy="${s}" r="${0.44 * s}" fill="none" stroke="${C.ornament}" stroke-width="${Math.max(1, 0.05 * s)}"/>
+          <text x="${s}" y="${s + 0.62 * s * 0.36}" font-size="${0.62 * s}" font-weight="700" text-anchor="middle" fill="${C.white}">⧉</text>`;
+        return out;
+      }
+
+      // ---------- Items on belts ----------
+      function item(v, col, r) {
+        const fs = r * (String(v).length > 2 ? 0.78 : 1.05);
+        return `<circle r="${r}" fill="#2a382f" stroke="${col}" stroke-width="1.6"/>
+          <text y="${fs * 0.36}" font-size="${fs}" text-anchor="middle" fill="${col}">${v}</text>`;
+      }
+      function along(pts, u) {
+        const seg = [];
+        let total = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          seg.push(d);
+          total += d;
+        }
+        let left = u * total;
+        for (let i = 0; i < seg.length; i++) {
+          if (left <= seg[i]) {
+            const f = seg[i] === 0 ? 0 : left / seg[i];
+            return [
+              pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f,
+              pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f,
+            ];
+          }
+          left -= seg[i];
+        }
+        return pts[pts.length - 1];
+      }
+      /**
+       * Items on a belt (points in px), one per cycle, each reaching the end at phase 0 (an
+       * input taken by its port, or an output reaching the hub) and, on an output, appearing
+       * at the start at phase 0 (pushed out at the cycle end). No fade: like the game, an item
+       * is there or not. `n` items on the path (its travel lasts n cycles).
+       */
+      function flow(pts, n, v, col, r) {
+        const d = `M ${pts.map(([x, y]) => `${x} ${y}`).join(' L ')}`;
+        let out = '';
+        for (let k = 1; k <= n; k++) {
+          if (!motion) {
+            const u = 1 - (k - 1 + (1 - STILL)) / n;
+            if (u < 0 || u > 1) continue;
+            const [x, y] = along(pts, u);
+            out += `<g transform="translate(${x} ${y})">${item(v, col, r)}</g>`;
+            continue;
+          }
+          out += `<g>${item(v, col, r)}<animateMotion path="${d}" dur="${n * P}s" begin="${(-k * P).toFixed(2)}s" repeatCount="indefinite"/></g>`;
+        }
+        return out;
+      }
+      /** Items waiting in a queue at the end of a belt (a blocked line), still. */
+      function queue(pts, n, v, col, r, gap) {
+        let out = '';
+        const [x0, y0] = pts[pts.length - 1];
+        const [x1, y1] = pts[pts.length - 2];
+        const len = Math.hypot(x0 - x1, y0 - y1);
+        for (let k = 0; k < n; k++) {
+          const x = x0 + ((x1 - x0) / len) * gap * k;
+          const y = y0 + ((y1 - y0) / len) * gap * k;
+          out += `<g transform="translate(${x} ${y})">${item(v, col, r)}</g>`;
+        }
+        return out;
+      }
+      function rails(pts, w) {
+        const d = `M ${pts.map(([x, y]) => `${x} ${y}`).join(' L ')}`;
+        return `<path d="${d}" fill="none" stroke="${C.rail}" stroke-width="${w}" stroke-linejoin="round" opacity=".35"/>
+          <path d="${d}" fill="none" stroke="${C.bg}" stroke-width="${w - 2.4}" stroke-linejoin="round"/>`;
+      }
+
+      // ---------- Figures ----------
+      /** The copier working, with belt stubs: A from the west, B from the north, two outputs south. */
+      function workingFigure(s, label, withFuel) {
+        const pad = 2 * s;
+        const W = 2 * s + 2 * pad;
+        const H = 2 * s + 2 * pad;
+        const r = s * 0.34;
+        const edge = r + s * 0.06;
+        const inA = [
+          [-pad - r * 2, 0.5 * s],
+          [-edge, 0.5 * s],
+        ];
+        const inB = [
+          [1.5 * s, -pad - r * 2],
+          [1.5 * s, -edge],
+        ];
+        const outQ = [
+          [0.5 * s, 2 * s + edge],
+          [0.5 * s, 2 * s + pad + r * 2],
+        ];
+        const outR = [
+          [1.5 * s, 2 * s + edge],
+          [1.5 * s, 2 * s + pad + r * 2],
+        ];
+        let body =
+          rails(inA, 2 * r + 6) +
+          rails(inB, 2 * r + 6) +
+          rails(outQ, 2 * r + 6) +
+          rails(outR, 2 * r + 6);
+        if (withFuel) {
+          body += flow(inA, 2, 631, C.v631, r) + flow(inB, 2, 1, C.v1, r);
+          body += flow(outQ, 2, 631, C.v631, r) + flow(outR, 2, 631, C.v631, r);
+        } else {
+          body += queue(inA, 2, 631, C.v631, r, 2 * r + 4);
+        }
+        body += building(s, { bar: withFuel ? (motion ? 'run' : STILL) : null, running: withFuel });
+        return `<figure><svg viewBox="${-pad} ${-pad} ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${label}">${defs()}${body}</svg><figcaption>${label}</figcaption></figure>`;
+      }
+      function smallFigure(s, far, cap) {
+        const W = 2 * s + 12;
+        return `<figure><svg viewBox="-6 -6 ${W} ${W}" width="${W}" height="${W}">${defs()}${building(s, { far, bar: far ? null : motion ? 'run' : STILL, running: !far })}</svg><figcaption>${cap}</figcaption></figure>`;
+      }
+      function toolIcon() {
+        return `<figure><svg viewBox="-26 -26 52 52" width="58" height="58">${defs()}
+          <rect x="-24" y="-24" width="48" height="48" rx="8" fill="#1f2a24" stroke="${C.faint}"/>
+          <g transform="translate(-17 -17)">${building(17, {})}</g>
+          <text x="-21" y="-14" font-size="10" fill="${C.white}">×1</text>
+        </svg><figcaption>barre (1 libre)</figcaption></figure>`;
+      }
+      function figures() {
+        return [
+          workingFigure(56, 'au travail : la barre suit le cycle, éclair à la fin', true),
+          workingFigure(56, 'sans carburant : à l’arrêt, pas de barre', false),
+          smallFigure(28, false, 'zoom normal'),
+          smallFigure(10, true, 'dézoomé'),
+          toolIcon(),
+        ].join('');
+      }
+
+      // ---------- Card ----------
+      function cardArt() {
+        const s = 46;
+        return `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true">${defs()}<g transform="translate(${80 - s} ${64 - s})">${building(s, { bar: 0.42 })}</g></svg>`;
+      }
+      function copierCard(flippable, id) {
+        const front = `<span class="offer-face offer-front"><span class="mark-ribbon" aria-hidden="true">ÉDITION LIMITÉE</span>${cardArt()}<span class="offer-name">Copieur</span><span class="offer-flip-mark" aria-hidden="true">↻</span></span>`;
+        const back = `<span class="offer-face offer-back" id="${id}">
+          <span class="offer-genre">Bâtiment spécial · Édition limitée</span>
+          <span class="offer-full-name">Copieur</span>
+          <span class="offer-gives">Exemplaire × 1 · 2 dans la partie</span>
+          <span class="offer-text">Brûle le nombre reçu en B pour sortir <b>deux copies</b> de A : un 1 brûlé, et ton 631 vaut double.</span>
+          <span class="offer-tags"><span class="offer-tag offer-tag-new">Nouveau</span><span class="offer-tag offer-tag-limited">Édition limitée</span></span>
+          <span class="offer-flip-mark" aria-hidden="true">↻</span></span>`;
+        return `<button type="button" class="offer-card" ${flippable ? `aria-pressed="false" aria-describedby="${id}" title="Retourner la carte"` : 'tabindex="-1"'}><span class="offer-card-inner">${front}${back}</span></button>`;
+      }
+      function faces() {
+        const flipped = copierCard(false, 'back-still').replace(
+          'class="offer-card"',
+          'class="offer-card is-flipped"',
+        );
+        return `<figure>${copierCard(false, 'front-still')}<figcaption>recto</figcaption></figure><figure>${flipped}<figcaption>verso</figcaption></figure>`;
+      }
+      function dimCard(name, art) {
+        return `<div class="offer-slot dim"><button class="offer-card" tabindex="-1"><span class="offer-card-inner"><span class="offer-face offer-front">${art}<span class="offer-name">${name}</span></span></span></button><button class="offer-choose" tabindex="-1">Choisir</button></div>`;
+      }
+      function offerSheet() {
+        const beaconArt = `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true"><g fill="none" stroke="${C.yellow}" stroke-width="2"><circle cx="80" cy="64" r="14"/><circle cx="80" cy="64" r="28" opacity=".6"/><circle cx="80" cy="64" r="42" opacity=".3"/></g></svg>`;
+        const teleArt = `<svg viewBox="0 0 160 128" width="160" height="128" aria-hidden="true"><g fill="none" stroke="#b39ddb" stroke-width="2"><circle cx="52" cy="64" r="22"/><circle cx="108" cy="64" r="22"/></g></svg>`;
+        return `<div class="offer-sheet">
+          <p class="offer-kicker">Niveau 24 · Palier 2 / 3</p>
+          <h3 class="offer-title">Choisis ta récompense</h3>
+          <div class="offer-cards">
+            ${dimCard('Balise', beaconArt)}
+            <div class="offer-slot">${copierCard(true, 'live-back')}<button class="offer-choose">Choisir</button></div>
+            ${dimCard('Téléporteur', teleArt)}
+          </div></div>`;
+      }
+
+      // ---------- Scene ----------
+      const T = 30;
+      const W = 22;
+      const H = 11;
+      function belt(x, y, dir) {
+        const px = x * T;
+        const py = y * T;
+        const horiz = dir === 'W' || dir === 'E';
+        const r = horiz
+          ? `<line x1="${px}" y1="${py + 3}" x2="${px + T}" y2="${py + 3}"/><line x1="${px}" y1="${py + T - 3}" x2="${px + T}" y2="${py + T - 3}"/>`
+          : `<line x1="${px + 3}" y1="${py}" x2="${px + 3}" y2="${py + T}"/><line x1="${px + T - 3}" y1="${py}" x2="${px + T - 3}" y2="${py + T}"/>`;
+        const rot = { N: 0, E: 90, S: 180, W: 270 }[dir];
+        return `<g stroke="${C.rail}" stroke-width="1.2">${r}</g>
+          <path d="M -4 2 L 0 -2 L 4 2" transform="translate(${px + T / 2} ${py + T / 2}) rotate(${rot})" fill="none" stroke="${C.faint}" stroke-width="1.3"/>`;
+      }
+      function scene() {
+        const bx = 10;
+        const by = 4;
+        const r = T * 0.34;
+        const edge = r / T + 0.06;
+        let s = `<svg viewBox="0 0 ${W * T} ${H * T}" class="scene" role="img" aria-label="Un Copieur double la ligne de 631 qui va au Hub">${defs()}`;
+        s += `<rect width="${W * T}" height="${H * T}" fill="${C.bg}"/>`;
+        for (let x = 0; x <= W; x++)
+          s += `<line x1="${x * T}" y1="0" x2="${x * T}" y2="${H * T}" stroke="${C.grid}"/>`;
+        for (let y = 0; y <= H; y++)
+          s += `<line x1="0" y1="${y * T}" x2="${W * T}" y2="${y * T}" stroke="${C.grid}"/>`;
+        for (let x = 3; x < bx; x++) s += belt(x, by, 'E');
+        s += belt(11, 3, 'S');
+        for (let y = by + 2; y < 8; y++) s += belt(bx, y, 'S');
+        for (let x = bx; x < 15; x++) s += belt(x, 8, 'E');
+        for (let x = bx + 2; x < 15; x++) s += belt(x, by + 1, 'E');
+        const px = (pts) => pts.map(([x, y]) => [x * T, y * T]);
+        const inA = px([
+          [1.5, by + 0.5],
+          [bx - edge, by + 0.5],
+        ]);
+        const inB = px([
+          [11.5, 1.6],
+          [11.5, by - edge],
+        ]);
+        const outQ = px([
+          [bx + 0.5, by + 2 + edge],
+          [bx + 0.5, 8.5],
+          [15 + edge, 8.5],
+        ]);
+        const outR = px([
+          [bx + 2 + edge, by + 1.5],
+          [15 + edge, by + 1.5],
+        ]);
+        if (fuel) {
+          s += flow(inA, 3, 631, C.v631, r) + flow(inB, 1, 1, C.v1, r);
+          s += flow(outQ, 3, 631, C.v631, r) + flow(outR, 1, 631, C.v631, r);
+        } else {
+          s += queue(inA, 6, 631, C.v631, r, T * 1.0);
+        }
+        // Drawn over the belt ends: the line of 631, the extractor of 1 and the hub.
+        s += `<g filter="url(#chalk)"><rect x="${0.15 * T}" y="${2.6 * T}" width="${2.7 * T}" height="${3.8 * T}" rx="6" fill="${C.bg}" stroke="${C.faint}" stroke-dasharray="5 4"/></g>
+          <text x="${1.5 * T}" y="${4.2 * T}" font-size="13" text-anchor="middle" fill="${C.faint}">ligne</text>
+          <text x="${1.5 * T}" y="${4.75 * T}" font-size="13" text-anchor="middle" fill="${C.faint}">× + −</text>`;
+        if (fuel)
+          s += `<g filter="url(#chalk)"><rect x="${10 * T + 2}" y="${-0.4 * T}" width="${3 * T - 4}" height="${3.2 * T}" rx="6" fill="#2e4a4f" stroke="#6fa3ae" stroke-width="1.6"/></g>
+            <text x="${11.5 * T}" y="${1.65 * T}" font-size="30" text-anchor="middle" fill="${C.white}">1</text>`;
+        else
+          s += `<text x="${11.5 * T}" y="${1.65 * T}" font-size="14" text-anchor="middle" fill="${C.faint}">(plus de 1)</text>`;
+        s += `<g filter="url(#chalk)"><rect x="${15 * T + 2}" y="${3 * T + 2}" width="${6 * T - 4}" height="${7 * T - 4}" rx="8" fill="${C.bg}" stroke="${C.white}" stroke-width="1.8"/></g>
+          <text x="${18 * T}" y="${6.3 * T}" font-size="40" text-anchor="middle" fill="${C.white}">631</text>
+          <text x="${18 * T}" y="${7.3 * T}" font-size="15" text-anchor="middle" fill="${C.faint}">${fuel ? '× 2 par cycle' : 'plus rien'}</text>`;
+        s += `<g transform="translate(${bx * T} ${by * T})">${building(T, { bar: fuel ? (motion ? 'run' : STILL) : null, running: fuel })}</g>`;
+        s += `<text x="${0.4 * T}" y="${10.55 * T}" font-size="14" fill="${C.faint}">${
+          fuel
+            ? 'Avec carburant : deux 631 par cycle, pour un 1 brûlé.'
+            : 'Sans carburant : le Copieur attend, et la ligne de 631 se bloque derrière lui.'
+        }</text>`;
+        return s + '</svg>';
+      }
+
+      // ---------- Wiring ----------
+      function render() {
+        uid = 0;
+        document.getElementById('faces').innerHTML = faces();
+        document.getElementById('offer').innerHTML = offerSheet();
+        document.getElementById('figures').innerHTML = figures();
+        document.getElementById('scene').innerHTML = scene();
+        document.querySelectorAll('#offer .offer-card[aria-pressed]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const on = card.getAttribute('aria-pressed') !== 'true';
+            card.setAttribute('aria-pressed', String(on));
+            card.classList.toggle('is-flipped', on);
+          });
+        });
+        const row = document.getElementById('scene-toggle');
+        row.innerHTML = '';
+        for (const [label, value] of [
+          ['Avec carburant', true],
+          ['Sans carburant', false],
+        ]) {
+          const b = document.createElement('button');
+          b.textContent = label;
+          b.setAttribute('aria-pressed', String(fuel === value));
+          b.onclick = () => {
+            fuel = value;
+            render();
+          };
+          row.appendChild(b);
+        }
+      }
+      const mb = document.createElement('button');
+      const label = () => (mb.textContent = motion ? 'Animations : oui' : 'Mouvement réduit');
+      mb.onclick = () => {
+        motion = !motion;
+        label();
+        render();
+      };
+      label();
+      document.getElementById('motion').appendChild(mb);
+      render();
+    </script>
+  </body>
+</html>

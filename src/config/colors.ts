@@ -61,6 +61,8 @@ export const BUILDING_COLORS = {
   concat: '#2f8a86',
   /** Totaliseur (docs/objets/totalizer.md): moss green chalk, a cousin of the adder. */
   totalizer: '#6f8f3a',
+  /** Copieur (docs/objets/copier.md): indigo chalk, far from the ÷ violet. */
+  copier: '#3f5aa8',
   /** Inverseur (docs/objets/reverse.md): plum chalk. */
   reverse: '#94588a',
   /** Réducteur (docs/objets/reducer.md): rose chalk. */
@@ -73,6 +75,12 @@ export const BUILDING_COLORS = {
 export const OBSTACLE_PAINT = '#dfb73f';
 export const OBSTACLE_EDGE = '#7f5228';
 export const OBSTACLE_INK = '#3d2c06';
+
+/**
+ * Scan bar of the Copieur (docs/objets/copier.md, option C): yellow chalk light, as `r, g, b`
+ * for its gradient.
+ */
+export const SCAN_LIGHT = '243, 224, 138';
 
 /** Ornament of the special buildings: a second, inner frame and studs in its corners. */
 export const SPECIAL_ORNAMENT = 'rgba(242, 226, 190, 0.75)';
