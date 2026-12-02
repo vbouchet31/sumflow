@@ -4,7 +4,6 @@ import { type Edition, EDITIONS, SPECIAL_EDITIONS, type SpecialEdition } from '.
 import { formatFull } from '../core/format';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { el } from './dom';
-import { planLabel } from './planNames';
 import { type Rect, rectSize } from '../build/area';
 
 function zoneSize(zone: Rect | null): { w: number; h: number } | null {
@@ -251,12 +250,10 @@ export class ToolActions {
         return at ? this.describe(at.x, at.y) : '';
       }
       case 'paste': {
-        const clip = tools.selectedClip;
-        return t('hint.paste', {
-          i: tools.clipIndex + 1,
-          n: tools.clipboardSize,
-          name: clip ? planLabel(clip) : '',
-        });
+        // The plan's name, when the player gave one (docs/plans.md).
+        const name = tools.selectedClip?.name;
+        const at = { i: tools.clipIndex + 1, n: tools.clipboardSize };
+        return name ? t('hint.pasteNamed', { ...at, name }) : t('hint.paste', at);
       }
       case 'demolish':
       case 'clear':

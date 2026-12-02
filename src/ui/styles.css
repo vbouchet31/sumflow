@@ -3337,19 +3337,31 @@ body::before {
 
 /* ---- Shared plans (docs/plans.md) --------------------------------------------------------- */
 
-/* Tray buttons with their name: "Create a plan" and "Plans". */
-.sel-tray .build-btn.tray-labelled {
-  grid-template-columns: auto auto;
-  grid-template-rows: none;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+/* A narrow screen keeps the tray small: the plans are in the menu. */
+@media (max-width: 999px) {
+  .sel-tray .build-btn[data-action='plans'] {
+    display: none;
+  }
 }
 
-.sel-tray .tray-labelled .build-label {
-  display: inline;
-  font: 600 15px var(--font-ui);
-  white-space: nowrap;
+/*
+ * Tray buttons with their name: "Create a plan" and "Plans". On a narrow screen they are
+ * icons like the others, so the tray never pushes the action bar up.
+ */
+@media (min-width: 1000px) {
+  .sel-tray .build-btn.tray-labelled {
+    grid-template-columns: auto auto;
+    grid-template-rows: none;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+  }
+
+  .sel-tray .tray-labelled .build-label {
+    display: inline;
+    font: 600 15px var(--font-ui);
+    white-space: nowrap;
+  }
 }
 
 .plans-card {

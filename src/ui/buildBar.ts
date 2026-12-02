@@ -968,13 +968,15 @@ export class BuildBar {
   private updateTray(): void {
     const { tools } = this;
     const target = tools.copyTarget !== null;
+    const zone = tools.selectedZone !== null;
     const paste = tools.clipboardSize > 0;
-    const key = `${target}|${paste}|${tools.tool === 'paste'}`;
+    const key = `${target}|${zone}|${paste}|${tools.tool === 'paste'}`;
     if (key === this.trayKey) return;
     this.trayKey = key;
     this.trayButtons.get('copy')?.toggleAttribute('hidden', !target);
     this.trayButtons.get('cut')?.toggleAttribute('hidden', !target);
-    this.trayButtons.get('savePlan')?.toggleAttribute('hidden', !target);
+    // A plan is a part of the factory: offered for a zone, not for one selected building.
+    this.trayButtons.get('savePlan')?.toggleAttribute('hidden', !zone);
     this.trayButtons.get('plans')?.toggleAttribute('hidden', !paste);
     const pasteBtn = this.trayButtons.get('paste');
     if (pasteBtn) {
