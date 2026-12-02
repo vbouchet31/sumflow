@@ -109,7 +109,7 @@ export const LEVELS = {
  * `ceil(fraction × quantity)`. No entry reached = no palier. Fractions are in (0, 1), increasing.
  */
 export const PALIERS: readonly { from: number; at: readonly number[] }[] = [
-  { from: 6, at: [1 / 2] },
+  { from: 5, at: [1 / 2] },
   { from: 13, at: [1 / 3, 2 / 3] },
   { from: 17, at: [1 / 4, 1 / 2, 3 / 4] },
 ];

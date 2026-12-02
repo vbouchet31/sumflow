@@ -21,8 +21,8 @@ Trois cartes, toutes uniques.
 | Genre                     | `unlock` tirable (débloque pour de bon) | `filter` (nouveau genre)                   | `filter`                                  |
 | Filet de sécurité         | `pity: 4`                               | aucun                                      | aucun                                     |
 | Carte unique (`maxPicks`) | 1                                       | 1                                          | 1                                         |
-| Prérequis                 | × débloquée                             | carte `sorter` prise                       | carte `sorter` prise                      |
-| Niveau minimum            | 8                                       | 12                                         | 16                                        |
+| Prérequis                 | aucun (avant 2026-12-02 : × débloquée)  | carte `sorter` prise                       | carte `sorter` prise                      |
+| Niveau minimum            | 5 (avant 2026-12-02 : 8)                | 12                                         | 16                                        |
 | Courbe de poids de départ | `flat(6)`                               | `flat(5)`                                  | `flat(4)`                                 |
 | **Niveau repère**         | 12                                      | 18                                         | 22                                        |
 
@@ -68,6 +68,7 @@ Pas de bouton de vitesse : le Trieur n'est pas un bâtiment spécial et le modè
 | 2026-11-28 | `npm run sim`                                                 | `sorter` ✓ 100 % / n/a / ✓ 93 % / n/a ; `sorter-compare` ✓ / n/a / ✓ 100 % / n/a ; `sorter-multiple` ✓ / n/a / ✓ 100 % / n/a | `weightScale` = 1 (les 3) | 1re offre en médiane aux niveaux 8, 12 et 16 (le niveau minimum). Les 8 objets passent. Autres objets, avant → après : Édition brillante visible 97 → 92 %, critère 4 29 → 18 % ; légendaire 100 → 98 %, 32 → 21 % ; Concaténateur 1re offre niveau 9 → 10. Partie `random` : niveau 20 en 1,7 h (1,6 h avant), niveau 30 inchangé (3,3 h) |
 | 2026-11-28 | `npm run sim`, `minLevel` du Trieur à 6, 10 et 12             | 3. visible : ✓ 100 % / ✓ 75 % / ✗ 0 % (repère 12)                                                                            | `weightScale` = 1         | la 1re offre tombe au niveau minimum (6, 10, 12) : c'est lui qui fixe le déblocage. À 6 (sans prérequis ×), l'Édition brillante passe à 88 % de visibilité ; à 12, il faudrait repousser le repère                                                                                                                                         |
 | 2026-11-28 | `npm run tune -- sorter`, `sorter-compare`, `sorter-multiple` | réglage et contrôle ✓                                                                                                        | inchangées (1)            | les valeurs de départ respectent déjà les critères : rien à appliquer                                                                                                                                                                                                                                                                      |
+| 2026-12-02 | `npm run sim` (paliers dès 5, Trieur dès 5 sans ×)            | `sorter` ✓ 100 % / n/a / ✓ 100 % / n/a ; filtres inchangés                                                                   | `weightScale` = 1 (les 3) | 1re offre au niveau 5 en médiane (8 avant). Les 18 objets passent, avant comme après. Édition brillante : 1re offre niveau 7 → 6, visible 90 → 92 %. Rythme des niveaux 1 à 10 : 2 min → 85 s entre deux récompenses ; niveaux 11 à 30 et temps total inchangés                                                                            |
 
 ## 8. Décisions
 
@@ -82,6 +83,8 @@ Pas de bouton de vitesse : le Trieur n'est pas un bâtiment spécial et le modè
   - **Sauvegarde** : version inchangée (3). Le filtre est un champ optionnel du bâtiment ; une sauvegarde sans la piste `sorter` se charge avec la piste au niveau 1.
   - **Piste** : `sorter` ajoutée en dernier dans `TRACKS` (son rang sert au tirage de sa suite : les suites des autres pistes ne changent pas).
 - 2026-11-28, **simulation** : `minLevel` est le seul vrai réglage du niveau de déblocage (le filet de sécurité et un petit tas d'objets font sortir la carte dès qu'elle est disponible). Gardé à 8 ; le simulateur ne dit pas si le Trieur est utile si tôt, la partie de test tranche.
+
+- 2026-12-02, **Trieur avancé** (accord de l'auteur) : niveau minimum 8 → **5**, sans le prérequis ×, avec le premier palier avancé au niveau 5 (`PALIERS`). But : rendre le Trieur disponible tôt pour le Filon π (`docs/objets/pi-vein.md`), qui sort des chiffres encore bloqués. Simulé avant : avancer le Trieur seul (offres dès 6) faisait tomber la visibilité de l'Édition brillante de 90 à 77 % ; avancer les offres en même temps l'évite.
 
 ## 9. Retours de parties de test
 

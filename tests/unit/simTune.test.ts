@@ -274,7 +274,7 @@ describe('level settings of npm run sim (PLAN-paliers §5.4)', () => {
   it('the game settings by default', () => {
     expect(levels()).toEqual(GAME_LEVELS);
     expect(levelsText(levels())).toBe(
-      'Paliers : dès 6 : 50 % ; dès 13 : 33 %, 67 % ; dès 17 : 25 %, 50 %, 75 %. Quantités : × 0.75 dès 17.',
+      'Paliers : dès 5 : 50 % ; dès 13 : 33 %, 67 % ; dès 17 : 25 %, 50 %, 75 %. Quantités : × 0.75 dès 17.',
     );
   });
 

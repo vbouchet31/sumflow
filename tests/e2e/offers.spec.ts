@@ -24,14 +24,14 @@ async function completeLevels(page: Page, n: number): Promise<void> {
 }
 
 /**
- * Reach the next `n` paliers (PLAN-paliers §3.2), jumping to level 6 (the first with one)
+ * Reach the next `n` paliers (PLAN-paliers §3.2), jumping to level 5 (the first with one)
  * if needed: deliveries up to each palier, or to the end of a level without one left.
  */
 async function reachPaliers(page: Page, n: number): Promise<void> {
   await page.evaluate((count) => {
     const api = window.__sumflow;
     if (!api) throw new Error('debug API missing');
-    if (api.getState().level < 6) api.setLevel(6);
+    if (api.getState().level < 5) api.setLevel(5);
     for (let i = 0; i < count; i++) {
       const before = api.getState().pendingOffers.length;
       for (let guard = 0; api.getState().pendingOffers.length === before; guard++) {
@@ -54,7 +54,7 @@ const pending = (page: Page): Promise<string[] | undefined> =>
 /** Let a few frames run: the screen opens (or not) on the next frame. */
 const frames = (page: Page): Promise<void> => page.waitForTimeout(300);
 
-test('opens at the first palier, half of level 6, never at the end of a level', async ({
+test('opens at the first palier, half of level 5, never at the end of a level', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -62,18 +62,18 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
   await page.goto(URL);
   const screen = page.locator('.offer-overlay');
 
-  // Levels 1 to 5 give their fil rouge at once, without any screen.
-  await completeLevels(page, 5);
+  // Levels 1 to 4 give their fil rouge at once, without any screen.
+  await completeLevels(page, 4);
   await frames(page);
   await expect(screen).toBeHidden();
   expect(await pending(page)).toEqual([]);
-  expect(await page.evaluate(() => window.__sumflow?.getState().picks)).toBe(5);
+  expect(await page.evaluate(() => window.__sumflow?.getState().picks)).toBe(4);
 
   await reachPaliers(page, 1);
   await expect(screen).toBeVisible();
   await expect(screen).toHaveAttribute('role', 'dialog');
   await expect(screen).toHaveAttribute('aria-modal', 'true');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 6 · palier 1 / 1');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 5 · palier 1 / 1');
   await expect(screen.locator('.offer-title')).toHaveText('Choisis ta récompense');
   await expect(screen.locator('.offer-intro')).toBeVisible();
   await expect(screen.locator('.offer-count')).toBeHidden(); // a single offer waits
@@ -85,7 +85,7 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
 
   // Each card: a button named after it, its back as description, and its own Choose button.
   const offer = await page.evaluate(() => window.__sumflow?.offer().current);
-  expect(offer).toMatchObject({ level: 6, palier: 1 });
+  expect(offer).toMatchObject({ level: 5, palier: 1 });
   for (let i = 0; i < 2; i++) {
     const card = cards.nth(i);
     await expect(card).toHaveAttribute('data-card', offer?.cards[i]?.card ?? '');
@@ -206,7 +206,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   for (let d = 1; d <= 9; d++) await page.keyboard.press(`Digit${d}`);
   await frames(page);
   await expect(screen).toBeVisible();
-  expect(await pending(page)).toEqual(['6/1']);
+  expect(await pending(page)).toEqual(['5/1']);
   expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe('none');
 
   // Escape = See the map: the offer stays pending, the badge appears, nothing reopens alone.
@@ -217,7 +217,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   await expect(badge).toHaveAttribute('aria-label', 'Récompense à choisir');
   await frames(page);
   await expect(screen).toBeHidden();
-  expect(await pending(page)).toEqual(['6/1']);
+  expect(await pending(page)).toEqual(['5/1']);
   // Digits work again on the map.
   await page.keyboard.press('Digit1');
   expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe('belt');
@@ -459,7 +459,7 @@ test('after See the map, the next palier opens the screen again', async ({ page 
   await reachPaliers(page, 1);
   await expect(screen).toBeVisible();
   // The oldest offer comes first.
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 6 · palier 1 / 1');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 5 · palier 1 / 1');
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
 });
 

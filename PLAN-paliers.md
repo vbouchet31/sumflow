@@ -25,7 +25,7 @@
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Fin de niveau             | La récompense du fil rouge est **donnée d'office**, à chaque niveau, sans écran de choix (comme aujourd'hui aux niveaux 1 et 2).                               |
 | Choix                     | Tous les choix passent par les **offres de palier**, qui ne proposent que des objets (jamais une carte du socle).                                              |
-| Paliers                   | 50 % à partir du niveau 6 ; 33-66 % à partir du niveau 12 ; 25-50-75 % à partir du niveau 16. Réglable.                                                        |
+| Paliers                   | 50 % à partir du niveau 6 (5 depuis le 2026-12-02, voir `docs/DECISIONS.md`) ; 33-66 % à partir du niveau 12 ; 25-50-75 % à partir du niveau 16. Réglable.     |
 | Quantités                 | × 0,75 à partir du niveau 16, **niveaux infinis compris**. Réglable.                                                                                           |
 | Rythme cible              | Une récompense toutes les 3 à 4 minutes en milieu de partie (niveaux 11 à 30).                                                                                 |
 | Taille d'une offre        | 2 cartes au départ. Éventail I la passe à 3, Éventail II à 4 (le maximum).                                                                                     |

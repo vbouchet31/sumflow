@@ -353,15 +353,23 @@ describe('safety net (PLAN-paliers §3.5)', () => {
   });
 
   it('counts offers where the card was available but not offered, back to 0 when offered', () => {
-    const ctx = ctxAt(9, { pity: { eventail: 2 } });
+    // The Trieur (pity 4, no prerequisite) is already taken: only Éventail counts here.
+    const taken = { sorter: 1 };
+    const ctx = ctxAt(9, { pity: { eventail: 2 }, picks: taken });
     expect(nextPity(ctx, [{ card: 'edition-brillante', edition: 'brillante' }])).toEqual({
       eventail: 3,
     });
     expect(nextPity(ctx, [{ card: 'eventail', edition: 'base' }])).toEqual({ eventail: 0 });
     // Not available (Éventail II before Éventail I, or Éventail before level 6): unchanged.
-    expect(nextPity(ctxAt(5, { pity: { eventail: 2 } }), [])).toEqual({ eventail: 2 });
-    expect(nextPity(ctxAt(14), [])).toEqual({ eventail: 1 });
-    expect(nextPity(ctxAt(14, { picks: { eventail: 1 } }), [])).toEqual({ 'eventail-2': 1 });
+    expect(nextPity(ctxAt(5, { pity: { eventail: 2 }, picks: taken }), [])).toEqual({
+      eventail: 2,
+    });
+    expect(nextPity(ctxAt(14, { picks: taken }), [])).toEqual({ eventail: 1 });
+    expect(nextPity(ctxAt(14, { picks: { ...taken, eventail: 1 } }), [])).toEqual({
+      'eventail-2': 1,
+    });
+    // The Trieur counts too while it is available (from level 5, PLAN-paliers §3.5).
+    expect(nextPity(ctxAt(5), [])).toEqual({ sorter: 1 });
   });
 
   it('a whole run of offers never goes 5 offers without Éventail while it is available', () => {

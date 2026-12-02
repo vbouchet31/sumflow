@@ -113,12 +113,12 @@ describe('level rewards: the fil rouge, given at once (PLAN-paliers §3.1)', () 
 });
 
 describe('paliers and the queue of offers (PLAN-paliers §3.2)', () => {
-  it('no palier before level 6', () => {
+  it('no palier before level 5', () => {
     const s = createInitialState(42);
-    setLevel(s, 5);
+    setLevel(s, 4);
     expect(levelPaliers(s)).toEqual([]);
     feed(s, s.levelRequirement?.required ?? 0);
-    expect(s.level).toBe(6);
+    expect(s.level).toBe(5);
     expect(s.pendingOffers).toEqual([]);
   });
 

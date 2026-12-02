@@ -175,9 +175,9 @@ test('end screen: "Your picks" lists the cards, level by level and palier by pal
       }
       return true;
     };
-    for (let i = 0; i < 5; i++) play([]); // levels 1 to 5: no palier
-    play(['concat'], 'legendaire'); // the palier of level 6
-    play(['edition-brillante']); // the palier of level 7
+    for (let i = 0; i < 4; i++) play([]); // levels 1 to 4: no palier
+    play(['concat'], 'legendaire'); // the palier of level 5
+    play(['edition-brillante']); // the palier of level 6
     // Then the natural cards to the end.
     for (let i = 0; i < 3000 && play([]); i++);
   });
@@ -187,9 +187,9 @@ test('end screen: "Your picks" lists the cards, level by level and palier by pal
   await expect(picks.nth(0)).toHaveText(/Lv\. 1\s*Adder/);
   await expect(picks.nth(2)).toHaveText(/Lv\. 3\s*Value 2/);
   // Each level is delivered at once here: its reward comes before the choice of its palier.
-  await expect(picks.nth(5)).toHaveText(/Lv\. 6\s*Value 4/);
-  await expect(picks.nth(6)).toHaveText(/Lv\. 6 · milestone 1\s*Concatenator \(legendary\)/);
-  await expect(picks.nth(8)).toHaveText(/Lv\. 7 · milestone 1\s*Shiny edition/);
+  await expect(picks.nth(4)).toHaveText(/Lv\. 5\s*Value 3/);
+  await expect(picks.nth(5)).toHaveText(/Lv\. 5 · milestone 1\s*Concatenator \(legendary\)/);
+  await expect(picks.nth(7)).toHaveText(/Lv\. 6 · milestone 1\s*Shiny edition/);
   // Long: it scrolls inside the card, the button stays on screen.
   expect(await picks.count()).toBeGreaterThan(20);
   await expect(end.locator('.primary-btn')).toBeInViewport();

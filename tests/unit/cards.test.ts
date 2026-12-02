@@ -42,7 +42,7 @@ describe('card catalogue', () => {
       reverse: [{ building: 'multiplier' }],
       reducer: [{ building: 'multiplier' }],
       square: [{ building: 'multiplier' }],
-      sorter: [{ building: 'multiplier' }],
+      sorter: [],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
       satellite: [{ building: 'multiplier' }],
@@ -94,7 +94,7 @@ describe('card catalogue', () => {
     expect(card('square').pity).toBeUndefined();
     expect(at('square', 30)).toBe(5);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
-    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 4 });
+    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 5, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });
     expect(at('sorter', 30)).toBe(6);
     expect(card('sorter-compare')).toMatchObject({ minLevel: 12, maxPicks: 1 });

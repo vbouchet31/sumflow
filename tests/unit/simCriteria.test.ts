@@ -196,8 +196,8 @@ describe('criteria', () => {
     expect(always).toMatchObject({ status: 'fail', value: 1 });
     expect(always.distance).toBeCloseTo(0.2);
     expect(always.target).toBe('50 % à 80 % des parties, offert avant le niveau 15');
-    // No offer before the first palier (level 6): the criterion does not apply.
-    expect(visibleCriterion(run([seen]), 'x', 6, t).status).toBe('n/a');
+    // No offer before the first palier (level 5): the criterion does not apply.
+    expect(visibleCriterion(run([seen]), 'x', 5, t).status).toBe('n/a');
   });
 
   it('4. not invasive: in at most 40 % of the offers drawn while available (median)', () => {
@@ -296,13 +296,13 @@ describe('a small run', () => {
       'object:eventail',
     ]);
     for (const ix of r.runs.get('none')?.index ?? []) for (const x of ix) expect(x).toBe(1);
-    // No palier before level 6: every strategy plays levels 1 to 5 alike.
+    // No palier before level 5: every strategy plays levels 1 to 4 alike.
     for (const run of r.runs.values())
-      for (const ix of run.index) expect(ix.slice(0, 5)).toEqual([1, 1, 1, 1, 1]);
-    // Each level with paliers is cut in parts: 2 from level 6, 3 from 13, 4 from 17.
+      for (const ix of run.index) expect(ix.slice(0, 4)).toEqual([1, 1, 1, 1]);
+    // Each level with paliers is cut in parts: 2 from level 5, 3 from 13, 4 from 17.
     const g = r.runs.get('none')?.games[0];
     expect(g?.segments.map((parts) => parts.length)).toEqual([
-      1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+      1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 4,
     ]);
     g?.segments.forEach((parts, i) =>
       expect(parts.reduce((a, b) => a + b, 0)).toBeCloseTo(g.times[i] ?? 0),

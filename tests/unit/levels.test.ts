@@ -117,9 +117,9 @@ describe('quantities (PLAN-paliers §3.3)', () => {
 });
 
 describe('paliers (PLAN-paliers §3.2)', () => {
-  it('none before level 6, then 1/2, 1/3 2/3 from 13, 1/4 1/2 3/4 from 17', () => {
-    for (let n = 1; n <= 5; n++) expect(paliersFor(n)).toEqual([]);
-    expect(paliersFor(6)).toEqual([1 / 2]);
+  it('none before level 5, then 1/2, 1/3 2/3 from 13, 1/4 1/2 3/4 from 17', () => {
+    for (let n = 1; n <= 4; n++) expect(paliersFor(n)).toEqual([]);
+    expect(paliersFor(5)).toEqual([1 / 2]);
     expect(paliersFor(12)).toEqual([1 / 2]);
     expect(paliersFor(13)).toEqual([1 / 3, 2 / 3]);
     expect(paliersFor(16)).toEqual([1 / 3, 2 / 3]);

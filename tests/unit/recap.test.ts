@@ -69,7 +69,7 @@ describe('active effects (passive cards)', () => {
 describe('debug weights table (PLAN-recompenses §5.4)', () => {
   it('next offer level, and per card probabilities that sum to 1', () => {
     const s = createInitialState(42);
-    expect(nextOfferLevel(s)).toBe(6); // the first palier (PLAN-paliers §3.2)
+    expect(nextOfferLevel(s)).toBe(5); // the first palier (PLAN-paliers §3.2)
     s.level = 9;
     expect(nextOfferLevel(s)).toBe(9);
     s.pendingOffers = [
