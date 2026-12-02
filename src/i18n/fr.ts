@@ -94,6 +94,7 @@ export const fr = {
   'tip.bufQ': 'Quotient : {items}',
   'tip.bufR': 'Reste : {items}',
   'tip.sorterFilter': 'Filtre : {filter}',
+  'tip.totalizer': 'Total de {size} nombres : {count} / {size} (somme {sum})',
   'tip.bufIn': 'Entrée : {items}',
   'tip.bufPass': '✓ Passe : {items}',
   'tip.bufRest': '✗ Reste : {items}',
@@ -194,6 +195,30 @@ export const fr = {
   'offer.effect.beacon': 'Accélération × {x}',
   'help.beacon':
     'Balise : elle ne prend qu’un nombre, écrit dessus, que rien d’autre ne demande. Tant qu’elle en brûle, les opérateurs et extracteurs qui touchent son cercle vont plus vite (× 1,5, plus avec une édition). Deux balises ne se cumulent pas : la meilleure compte.',
+  'tool.vein': 'Filon éphémère',
+  'tool.veinValue': 'Filon {value}',
+  'tool.veinTitle': 'Filon éphémère de {value} · {goal}',
+  'vein.goalLevel': 'la cible du niveau {n}',
+  'vein.goalUpgrade': 'amélioration {track}',
+  'vein.goalNone': 'n’est plus demandé',
+  'vein.ribbonLevel': 'Cible du niveau {n}',
+  'vein.ribbonUpgrade': 'Amélioration {track}',
+  'hint.vein': 'Pose le filon de {value} ({goal}). Le sablier démarre à la pose.',
+  'hint.veinStale':
+    'Pose le filon de {value} : il n’est plus demandé. Le sablier démarre à la pose.',
+  'tip.vein': 'Filon éphémère de {value}',
+  'tip.veinStale': 'Ce nombre n’est plus demandé',
+  'tip.veinLeft': 'Temps restant : {time}',
+  'tip.veinMade': 'Nombres sortis : {n} sur {total}',
+  'tip.veinGone': 'Démoli, il ne revient pas',
+  'toast.veinSpent': 'Le filon de {value} s’est effacé',
+  'card.vein.title': 'Filon éphémère',
+  'card.vein.text': 'À poser quand tu veux. Le sablier démarre à la pose, puis le filon s’efface.',
+  'offer.gives.vein': 'Donne des {value}, {goal}',
+  'offer.genre.vein': 'Filon',
+  'offer.effect.vein': '{n} minutes',
+  'help.vein':
+    'Filon éphémère : un filon doré qui donne tout seul un nombre demandé, sans extracteur. Garde-le en main et pose-le quand tu veux, sur un terrain libre. Le tour du filon s’efface à mesure que le temps passe ; à la fin, il disparaît. Démoli, il ne revient pas.',
   'help.teleporter':
     'Téléporteur : pose le départ, puis l’arrivée, où tu veux sur la carte. Ce qui entre dans le départ sort aussitôt de l’arrivée. Clique sur un des ronds pour voir les pointillés vers l’autre. Démolir un rond retire la paire et te la rend.',
   'tool.storage': 'Stockage',
@@ -431,13 +456,15 @@ export const fr = {
     'Un bâtiment légendaire fait encore mieux qu’un brillant. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.concat':
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
+  'help.totalizer':
+    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Choisis N de 2 à 9 dans sa bulle. L’entrée en haut, le total en bas.',
   'help.reverse':
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.reducer':
     'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. L’entrée en haut, le résultat en bas.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
-    'Un bâtiment spécial se compte à l’unité : son outil (touche 0) montre combien il t’en reste. Le démolir te le rend, avec son édition.',
+    'Un bâtiment spécial se compte à l’unité : son outil montre combien il t’en reste. Le démolir te le rend, avec son édition.',
   'help.title.passive': 'Effet permanent',
   'help.passive':
     'Un passif agit tout seul, pour toute la partie. Rien à poser ! Le panneau Améliorations liste tes effets actifs.',
@@ -490,6 +517,9 @@ export const fr = {
   'card.editionLegendaire.text': 'À appliquer sur un bâtiment posé. Démolir le bâtiment la rend.',
   'card.concat.title': 'Concaténateur',
   'card.concat.text': 'Écrit les chiffres de B après ceux de A : 4 ‖ 7 = 47. Démolir le rend.',
+  'card.totalizer.title': 'Totaliseur',
+  'card.totalizer.text':
+    'Additionne N nombres à la suite sur une seule entrée, puis sort le total : cinq 2 donnent 10.',
   'card.reverse.title': 'Inverseur',
   'card.reverse.text':
     'Un opérateur à poser sans limite, à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
@@ -567,6 +597,7 @@ export const fr = {
   'tip.editionPermanent': 'Appliquée (définitive)',
   'tip.editionNative': 'D’origine',
   'tool.concat': 'Concaténateur',
+  'tool.totalizer': 'Totaliseur',
   'tool.reverse': 'Inverseur',
   'tool.reducer': 'Réducteur',
   'filter.title': 'Filtre du Trieur',
@@ -579,6 +610,8 @@ export const fr = {
   'filter.plus': 'Plus 1',
   'filter.target': 'Cible du niveau',
   'filter.ok': 'OK',
+  'act.totalSize': 'N = {n}',
+  'act.totalSizeTitle': 'Changer N, le nombre de valeurs additionnées (2 à 9)',
   'act.filter': 'Filtre',
   'act.filterTitle': 'Régler le filtre de ce Trieur',
   'tool.specialFree': 'Exemplaires libres : {list}',

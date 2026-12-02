@@ -52,7 +52,12 @@ export type CardEffect =
    * One numbered balise (docs/objets/beacon.md), read from the picks: its native edition and
    * the number it burns (`value`) are drawn with the offer.
    */
-  | { kind: 'beacon' };
+  | { kind: 'beacon' }
+  /**
+   * One filon éphémère (docs/objets/ephemeral-vein.md), read from the picks: the number it
+   * gives (`value`) is drawn with the offer among the numbers something asks for.
+   */
+  | { kind: 'vein' };
 
 export interface CardDef {
   id: string;
@@ -144,6 +149,7 @@ export const EDITION_EFFECTS: Partial<
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
   concat: operatorEdition,
+  totalizer: operatorEdition,
   beacon: {
     brillante: { boost: BEACON_EDITION_STEP.brillante },
     legendaire: { boost: BEACON_EDITION_STEP.legendaire },
@@ -343,6 +349,26 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.concat.text',
   },
   {
+    // Totaliseur (docs/objets/totalizer.md): two copies per pick, four at most. After the ×,
+    // which it shortcuts on a single line (five 2 → 10).
+    id: 'totalizer',
+    drawable: true,
+    effect: { kind: 'special', building: 'totalizer', count: 2 },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 9,
+    maxPicks: 2,
+    weight: [
+      { level: 9, w: 3 },
+      { level: 12, w: 5 },
+      { level: 24, w: 5 },
+      { level: 36, w: 3 },
+    ],
+    tip: 'totalizer',
+    icon: 'special:totalizer',
+    title: 'card.totalizer.title',
+    text: 'card.totalizer.text',
+  },
+  {
     // Inverseur (docs/objets/reverse.md): unlocked for good, placed without limit.
     id: 'reverse',
     drawable: true,
@@ -480,6 +506,23 @@ export const CARDS: readonly CardDef[] = [
     icon: 'beacon:beacon',
     title: 'card.beacon.title',
     text: 'card.beacon.text',
+  },
+  {
+    // Filon éphémère (docs/objets/ephemeral-vein.md): one vein per pick, no limit, but the card
+    // is not offered while two are held (`isAvailable`).
+    id: 'ephemeral-vein',
+    drawable: true,
+    effect: { kind: 'vein' },
+    minLevel: 12,
+    weight: [
+      { level: 12, w: 3 },
+      { level: 17, w: 4 },
+      { level: 30, w: 4 },
+    ],
+    tip: 'vein',
+    icon: 'vein:vein',
+    title: 'card.vein.title',
+    text: 'card.vein.text',
   },
   {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.

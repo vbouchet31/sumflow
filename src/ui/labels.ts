@@ -4,6 +4,26 @@ import { paliersFor } from '../sim/levels';
 import { naturalAt, naturalStep } from '../sim/offers';
 import { cardDef, offerContext } from '../sim/rewards';
 import type { GameState } from '../sim/state';
+import type { VeinGoal } from '../config/vein';
+
+/**
+ * What a filon éphémère serves (docs/objets/ephemeral-vein.md), in a sentence ("la cible du
+ * niveau 18", "amélioration Extracteur"), or "no longer asked for" when its goal is gone.
+ */
+export function veinGoalLabel(goal: VeinGoal | null, open = true): string {
+  if (!goal || !open) return t('vein.goalNone');
+  return goal.kind === 'level'
+    ? t('vein.goalLevel', { n: goal.level })
+    : t('vein.goalUpgrade', { track: t(`track.${goal.track}`) });
+}
+
+/** The ribbon of a vein card: its goal, capitalised ("Cible du niveau 18"). */
+export function veinRibbon(goal: VeinGoal | null): string {
+  if (!goal) return '';
+  return goal.kind === 'level'
+    ? t('vein.ribbonLevel', { n: goal.level })
+    : t('vein.ribbonUpgrade', { track: t(`track.${goal.track}`) });
+}
 
 /** Placeholders of a card's title and text: its value (`n`) and a passive's percentage. */
 export function cardParams(def: CardDef, value?: number): Record<string, string | number> {

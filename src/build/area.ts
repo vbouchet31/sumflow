@@ -71,8 +71,9 @@ export function demolishArea(
 ): number {
   let n = 0;
   for (const b of buildingsInArea(world, r)) {
-    // A cut copies neither téléporteurs nor balises: it leaves them in place.
-    if (opts.keepTeleporters && (isTeleporter(b.type) || b.type === 'beacon')) continue;
+    // A cut copies neither téléporteurs, balises nor filons éphémères: it leaves them in place.
+    if (opts.keepTeleporters && (isTeleporter(b.type) || b.type === 'beacon' || b.type === 'vein'))
+      continue;
     if (world.removeBuilding(b.id)) n++;
   }
   const { belts, bridges } = tilesInArea(world, r);
@@ -117,6 +118,12 @@ export function clearArea(world: World, r: Rect): number {
     }
     if (b.cycle !== undefined) b.cycle = -1;
     if (b.extractAcc !== undefined) b.extractAcc = 0;
+    // A Totaliseur's sum in progress: its numbers are gone too.
+    if (b.totalCount !== undefined) {
+      n += b.totalCount;
+      b.totalSum = 0;
+      b.totalCount = 0;
+    }
     if (b.type === 'storage') {
       n += b.storeCount ?? 0;
       b.storeCount = 0;

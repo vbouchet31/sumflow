@@ -140,6 +140,8 @@ export function canPlaceType(
   if (isTeleporter(type)) return freePair(state) !== null;
   // A balise goes by its index (docs/objets/beacon.md): one must be free.
   if (type === 'beacon') return freeBeacon(state) !== null;
+  // A filon éphémère is placed by its own tool only (docs/objets/ephemeral-vein.md).
+  if (type === 'vein') return false;
   return isBuildingUnlocked(state, type satisfies PlaceableType);
 }
 

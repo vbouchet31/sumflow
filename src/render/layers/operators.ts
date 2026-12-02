@@ -21,6 +21,11 @@ export interface OperatorDrawOptions {
   edition?: SpecialEdition | undefined;
   /** Text in the centre instead of the symbol (a Trieur's filter, « = 47 »). */
   label?: string;
+  /**
+   * Small pill on the output tile, away from the symbol: a Totaliseur's progress, « 2/5 »
+   * (docs/objets/totalizer.md).
+   */
+  badge?: string;
 }
 
 /** Buildings drawn by `drawOperator`: the operators, and the Trieur (docs/objets/sorter.md). */
@@ -168,10 +173,46 @@ export function drawOperator(
     ctx.fillStyle = COLORS.text;
     ctx.font = `700 ${0.62 * s}px ${FONT_NUM}`;
     ctx.fillText(centreSymbol(type), center.x, center.y + 0.04 * s);
+    if (opts.badge !== undefined)
+      drawBadge(ctx, cam, type, ox, oy, rot, mirror, center, opts.badge);
   }
 
   drawFlash(ctx, cam, type, ox, oy, rot, mirror, inset, opts.flash);
   ctx.globalAlpha = 1;
+}
+
+/** The `badge` pill on the output tile, pushed away from the symbol at the centre. */
+function drawBadge(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  type: DrawnOperator,
+  ox: number,
+  oy: number,
+  rot: Rot,
+  mirror: boolean,
+  center: { x: number; y: number },
+  text: string,
+): void {
+  const s = cam.scale;
+  const def = BUILDINGS[type];
+  const o = def.tiles.find((t) => t.role === 'O');
+  if (!o) return;
+  const p = transformLocal(o.x, o.y, def.w, def.h, rot, mirror);
+  const tc = cam.worldToScreen(ox + p.x + 0.5, oy + p.y + 0.5);
+  const vx = tc.x - center.x;
+  const vy = tc.y - center.y;
+  const len = Math.hypot(vx, vy) || 1;
+  const x = tc.x + (vx / len) * 0.16 * s;
+  const y = tc.y + (vy / len) * 0.16 * s;
+  ctx.font = `700 ${0.3 * s}px ${FONT_NUM}`;
+  const w = ctx.measureText(text).width + 0.18 * s;
+  const h = 0.34 * s;
+  ctx.fillStyle = CHALK.shadow;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
+  ctx.fill();
+  ctx.fillStyle = COLORS.text;
+  ctx.fillText(text, x, y + 0.02 * s);
 }
 
 /** White overlay of a cycle end, `flash` ∈ 0..1. */

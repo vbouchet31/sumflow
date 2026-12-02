@@ -20,6 +20,8 @@ import { drawEditionSparkle, drawEditionStar, editionGradient } from './editions
 import { itemColor } from './itemColor';
 import { drawToolIcon, type IconTool, isIconTool } from './toolIcons';
 import { drawPulsar } from './layers/beacon';
+import { drawVeinShape } from './layers/vein';
+import { VEIN_CHALK } from '../config/vein';
 
 /** What the front of a card shows. */
 export type CardArt =
@@ -33,6 +35,11 @@ export type CardArt =
   | { kind: 'beacon'; edition: Edition; value?: number }
   /** A filter card of the Trieur (docs/objets/sorter.md): its filters written in a funnel. */
   | { kind: 'filter'; glyph: string }
+  /**
+   * A filon éphémère (docs/objets/ephemeral-vein.md): the golden vein with its number, and the
+   * goal it serves on a ribbon.
+   */
+  | { kind: 'vein'; value?: number; caption?: string }
   | { kind: 'unknown' };
 
 /** What a filter card shows, by its icon name. */
@@ -45,7 +52,7 @@ const FEATURE_TOOL: Readonly<Record<string, IconTool>> = { priorities: 'priority
  * The picture of a card from its icon id (`kind:name`, see `CardDef.icon`), its edition and,
  * for a value card, the value it gives.
  */
-export function cardArt(icon: string, edition: Edition, value?: number): CardArt {
+export function cardArt(icon: string, edition: Edition, value?: number, caption?: string): CardArt {
   const [kind, name = ''] = icon.split(':');
   switch (kind) {
     case 'value':
@@ -66,6 +73,12 @@ export function cardArt(icon: string, edition: Edition, value?: number): CardArt
     }
     case 'beacon':
       return value === undefined ? { kind: 'beacon', edition } : { kind: 'beacon', edition, value };
+    case 'vein':
+      return {
+        kind: 'vein',
+        ...(value === undefined ? {} : { value }),
+        ...(caption ? { caption } : {}),
+      };
     case 'teleporter':
       // The pair, as on the build bar.
       return { kind: 'building', tool: 'teleporter', edition: 'base' };
@@ -83,6 +96,40 @@ export function cardArt(icon: string, edition: Edition, value?: number): CardArt
 }
 
 /**
+ * A filon éphémère card (docs/objets/ephemeral-vein.md): the vein in the middle and, with a
+ * caption, the goal on a ribbon under it.
+ */
+function drawVeinCard(
+  ctx: CanvasRenderingContext2D,
+  value: number | undefined,
+  caption: string | undefined,
+  w: number,
+  h: number,
+): void {
+  const ribbon = caption ? Math.min(26, h * 0.22) : 0;
+  const side = Math.min(w, h - ribbon) * 0.9;
+  const top = (h - ribbon - side) / 2;
+  drawVeinShape(ctx, (w - side) / 2, top, side, { value });
+  if (!caption) return;
+  ctx.save();
+  ctx.font = `700 ${ribbon * 0.62}px ${FONT_NUM}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const tw = Math.min(w - 4, ctx.measureText(caption).width + ribbon * 0.8);
+  const ry = h - ribbon / 2 - 1;
+  ctx.fillStyle = 'rgba(242, 198, 90, 0.16)';
+  ctx.beginPath();
+  ctx.roundRect(w / 2 - tw / 2, ry - ribbon / 2 + 1, tw, ribbon - 2, ribbon * 0.25);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(w / 2 - tw / 2, ry - ribbon / 2 + 1, tw, ribbon - 2, ribbon * 0.25);
+  chalkStroke(ctx, VEIN_CHALK.outline, 1.4);
+  ctx.fillStyle = VEIN_CHALK.text;
+  ctx.fillText(caption, w / 2, ry + 1, w - 8);
+  ctx.restore();
+}
+
+/**
  * Draw `art` in a `w` × `h` rectangle at the origin of `ctx` (CSS pixels; square by default).
  * A building fills the rectangle as far as its footprint allows (a long multiplier uses the
  * whole width); every other picture is drawn in the centred square.
@@ -96,6 +143,10 @@ export function drawCardArt(
   ctx.clearRect(0, 0, w, h);
   if (art.kind === 'building') {
     drawBuilding(ctx, art.tool, art.edition, w, h);
+    return;
+  }
+  if (art.kind === 'vein') {
+    drawVeinCard(ctx, art.value, art.caption, w, h);
     return;
   }
   const size = Math.min(w, h);

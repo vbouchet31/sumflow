@@ -15,8 +15,8 @@ import tunedFile from './tuning.json';
 /** Path of the values file, from the repository root (for the tuner). */
 export const TUNING_FILE = 'src/config/tuning.json';
 
-export type KnobId = 'weightScale' | 'speed' | 'boost';
-export const KNOB_IDS: readonly KnobId[] = ['weightScale', 'speed', 'boost'];
+export type KnobId = 'weightScale' | 'speed' | 'boost' | 'share';
+export const KNOB_IDS: readonly KnobId[] = ['weightScale', 'speed', 'boost', 'share'];
 
 export interface KnobSpec {
   /** Neutral value: the game as designed before any tuning. */
@@ -32,12 +32,15 @@ export interface KnobSpec {
  * - `speed`: factor on the operations per second of a special building, on top of its track
  *   (upgrades), the passives and its edition; cards granting a special building;
  * - `boost`: acceleration of a base balise (docs/objets/beacon.md), its editions adding their
- *   step on top; the balise card. Neutral value 1.5, as designed.
+ *   step on top; the balise card. Neutral value 1.5, as designed;
+ * - `share`: share of a level's quantity a filon éphémère gives in all
+ *   (docs/objets/ephemeral-vein.md); the vein card. Neutral value 0.15, as designed.
  */
 export const KNOB_KINDS: Readonly<Record<KnobId, KnobSpec>> = {
   weightScale: { default: 1, min: 0.2, max: 3 },
   speed: { default: 1, min: 0.3, max: 1.5 },
   boost: { default: 1.5, min: 1.25, max: 2 },
+  share: { default: 0.15, min: 0.08, max: 0.25 },
 };
 
 /** Bounds of one object narrowed or widened from the standard ones, argued in its fiche. */
@@ -52,6 +55,7 @@ function cardKnobs(card: CardDef): ObjectKnobs {
   if (card.drawable) kinds.push('weightScale');
   if (card.effect.kind === 'special') kinds.push('speed');
   if (card.effect.kind === 'beacon') kinds.push('boost');
+  if (card.effect.kind === 'vein') kinds.push('share');
   const over = KNOB_OVERRIDES[card.id] ?? {};
   return Object.fromEntries(kinds.map((k) => [k, { ...KNOB_KINDS[k], ...over[k] }]));
 }
@@ -113,6 +117,15 @@ export function specialSpeedFactor(type: SpecialType, values: TuningValues = TUN
 export function beaconBoost(values: TuningValues = TUNED): number {
   const card = CARDS.find((c) => c.effect.kind === 'beacon');
   return card === undefined ? KNOB_KINDS.boost.default : knobValue(card.id, 'boost', values);
+}
+
+/**
+ * Share of a level's quantity a filon éphémère gives (docs/objets/ephemeral-vein.md), tuned on
+ * its card.
+ */
+export function veinShare(values: TuningValues = TUNED): number {
+  const card = CARDS.find((c) => c.effect.kind === 'vein');
+  return card === undefined ? KNOB_KINDS.share.default : knobValue(card.id, 'share', values);
 }
 
 /** Tuned speed factor of any computing building: 1 for the ordinary operators. */

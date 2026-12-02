@@ -50,6 +50,8 @@ export interface ClipBuilding {
   edition?: SpecialEdition;
   /** Filter of a Trieur (docs/objets/sorter.md). */
   filter?: SorterFilter;
+  /** N of a Totaliseur (docs/objets/totalizer.md). */
+  totalSize?: number;
 }
 
 /** A text marker on a tile (PLAN §8.2). */

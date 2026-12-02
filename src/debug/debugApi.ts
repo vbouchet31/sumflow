@@ -7,12 +7,15 @@ import {
   applyBuildingPlan,
   placeBeacon,
   placeTeleporterPair,
+  placeVein,
   planBeacon,
+  planVein,
   planExtractor,
   planOperator,
 } from '../build/placement';
 import { freePair } from '../sim/teleporter';
 import { feedBeacon, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
+import { type OwnedVein, ownedVeins } from '../sim/vein';
 import { FEATURES, PLACEABLE_TYPES, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { CHUNK_SIZE, type Dir, normalizeRot, rotateDir } from '../core/grid';
@@ -30,7 +33,14 @@ import { SPECIAL_TYPES } from '../config/buildings';
 import type { SimLoop } from '../sim/loop';
 import { type CardDraw, drawOffer, nextValue, type OfferCard } from '../sim/offers';
 import { chooseCard, deliver, ensureOffer, levelPaliers, setLevel } from '../sim/progression';
-import { cardDef, grantCard, grantedCard, grantedFuel, offerContext } from '../sim/rewards';
+import {
+  cardDef,
+  grantCard,
+  grantedCard,
+  grantedFuel,
+  grantedVeinValue,
+  offerContext,
+} from '../sim/rewards';
 import type { StoredOffer } from '../sim/state';
 import { runTicks } from '../sim/tick';
 import { setUpgradeLevel, syncUpgradeRequirements } from '../sim/upgrades';
@@ -137,6 +147,13 @@ export interface DebugApi {
    * (capped by its reserve). False when there is no balise there.
    */
   feedBeacon: (x: number, y: number, count?: number) => boolean;
+  /**
+   * Place the vein held in `slot` (0-based) centred on tile (x, y), outside the undo journal
+   * (docs/objets/ephemeral-vein.md). False when no vein is held there or the ground is taken.
+   */
+  placeVein: (slot: number, x: number, y: number) => boolean;
+  /** The veins obtained: index, number, goal, amount, and whether each one is placed. */
+  veins: () => (OwnedVein & { placed: boolean })[];
   /** Simulate `seconds` immediately (synchronously). */
   step: (seconds: number) => void;
   setTimeScale: (x: number) => void;
@@ -308,6 +325,12 @@ export function installDebugApi(ctx: DebugContext): void {
     },
     placeBeacon: (x, y) => history.run(() => placeBeacon(world, planBeacon(world, x, y)) !== null),
     beacons: () => ownedBeacons(world.state).map((b) => ({ ...b })),
+    placeVein: (slot, x, y) => placeVein(world, planVein(world, slot, x, y)) !== null,
+    veins: () =>
+      ownedVeins(world.state).map((v) => ({
+        ...v,
+        placed: world.state.veinsPlaced.includes(v.index),
+      })),
     feedBeacon: (x, y, count = 1) => {
       const b = world.buildingAt(x, y);
       if (b?.type !== 'beacon') return false;
@@ -404,6 +427,11 @@ export function installDebugApi(ctx: DebugContext): void {
         if (!card) return false;
         if (cardDef(id)?.effect.kind === 'value') card.value = nextValue(st.maxExtraction);
         if (cardDef(id)?.effect.kind === 'beacon') card.value = grantedFuel(st);
+        if (cardDef(id)?.effect.kind === 'vein') {
+          const value = grantedVeinValue(st);
+          if (value === undefined) return false;
+          card.value = value;
+        }
         cards.push(card);
       }
       if (cards.length === 0) return false;

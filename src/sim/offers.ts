@@ -28,6 +28,8 @@ import {
 import { TUNED, type TuningValues, weightScale } from '../config/tuning';
 import { hash2, mulberry32, type Rng } from '../core/rng';
 import { drawFuel } from './beacon';
+import { EPHEMERAL_VEIN } from '../config/vein';
+import type { VeinCandidate } from './vein';
 
 /** Everything a draw reads from the game. */
 export interface OfferContext extends GuardView {
@@ -42,6 +44,12 @@ export interface OfferContext extends GuardView {
   pity: Readonly<Record<string, number>>;
   /** Numbers burnt by the balises owned (docs/objets/beacon.md): a new one burns another. */
   beaconFuels?: readonly number[];
+  /**
+   * Filon éphémère (docs/objets/ephemeral-vein.md): the numbers a new vein may give, and the
+   * veins held. Absent: the card is never available.
+   */
+  veinCandidates?: readonly VeinCandidate[];
+  veinsHeld?: number;
 }
 
 /** Cards, guards and tuned values a draw uses (tests and the simulator can pass their own). */
@@ -232,6 +240,12 @@ export function isAvailable(card: CardDef, ctx: OfferContext): boolean {
   if (card.maxPicks !== undefined && (ctx.picks[card.id] ?? 0) >= card.maxPicks) return false;
   const e = card.effect;
   if ((e.kind === 'unlock' || e.kind === 'feature') && isObtained(card, ctx)) return false;
+  // Filon éphémère: not while the hand is full, nor without a number to give.
+  if (
+    e.kind === 'vein' &&
+    ((ctx.veinsHeld ?? 0) >= EPHEMERAL_VEIN.maxHeld || (ctx.veinCandidates ?? []).length === 0)
+  )
+    return false;
   return (card.requires ?? []).every((p) => isPrereqMet(p, ctx));
 }
 
@@ -344,7 +358,26 @@ function toOfferCard(card: CardDef, ctx: OfferContext, rng: Rng): OfferCard {
       value: drawFuel(ctx.seed, ctx.level, ctx.beaconFuels ?? [], rng),
     };
   }
+  if (e.kind === 'vein') {
+    // Filon éphémère (docs/objets/ephemeral-vein.md): one of the numbers asked for, by weight.
+    const value = drawCandidate(ctx.veinCandidates ?? [], rng);
+    return value === undefined
+      ? { card: card.id, edition: 'base' }
+      : { card: card.id, edition: 'base', value };
+  }
   return { card: card.id, edition: 'base' };
+}
+
+/** One candidate number in proportion to its weight (docs/objets/ephemeral-vein.md). */
+export function drawCandidate(candidates: readonly VeinCandidate[], rng: Rng): number | undefined {
+  let total = 0;
+  for (const c of candidates) total += c.weight;
+  let r = rng() * total;
+  for (const c of candidates) {
+    r -= c.weight;
+    if (r < 0) return c.value;
+  }
+  return candidates[candidates.length - 1]?.value;
 }
 
 /**

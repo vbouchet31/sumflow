@@ -5,6 +5,7 @@ import { formatCompact } from '../../core/format';
 import { DEFAULT_SORTER_FILTER } from '../../sim/sorter';
 import { isTeleporter } from '../../config/buildings';
 import { buildingSize, type Building, isOperator } from '../../sim/entities';
+import { totalSizeOf } from '../../sim/totalizer';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
 import { itemColor } from '../itemColor';
@@ -18,6 +19,8 @@ import { drawTeleporterTile } from './teleporter';
 import { drawBeaconBuilding } from './beacon';
 import { BURN_TICKS, drawBurner } from './burner';
 import { fuelOf } from '../../sim/beacon';
+import { secondsLeft, veinOf } from '../../sim/vein';
+import { drawVeinBuilding } from './vein';
 
 /**
  * Chalk colours of an extractor: the colour of its items, a little darker for the hatching.
@@ -117,6 +120,8 @@ export function drawBuilding(
       flash,
       mirror: b.mirror === true,
       edition: b.edition,
+      // Totaliseur (docs/objets/totalizer.md): numbers held so far, out of N.
+      ...(b.type === 'totalizer' ? { badge: `${b.totalCount ?? 0}/${totalSizeOf(b)}` } : {}),
     });
   }
 }
@@ -169,6 +174,11 @@ export function drawBuildings(
         fuelOf(state, b),
         reducedMotion ? undefined : state.tick / TICK_RATE,
       );
+      continue;
+    }
+    if (b.type === 'vein') {
+      // Filon éphémère (docs/objets/ephemeral-vein.md): golden, its ring wearing away.
+      drawVeinBuilding(ctx, cam, b.x, b.y, veinOf(state, b)?.value, secondsLeft(state, b));
       continue;
     }
     const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;

@@ -120,6 +120,19 @@ export interface Building {
   beacon?: number;
   /** Balise: seconds of light left (0 or absent = unlit). */
   fuel?: number;
+  /** Filon éphémère (docs/objets/ephemeral-vein.md): its index (0-based) among the veins. */
+  vein?: number;
+  /** Filon éphémère: tick at which it fades. */
+  veinEnd?: number;
+  /** Filon éphémère: numbers it gave so far. */
+  veinMade?: number;
+  /**
+   * Totaliseur (docs/objets/totalizer.md): how many numbers make one total (`N`, 2 to 9),
+   * the sum so far and how many numbers it holds (0 to N − 1).
+   */
+  totalSize?: number;
+  totalSum?: number;
+  totalCount?: number;
   /** Storage: stored value (null when empty) and count (PLAN §6.3). */
   storeValue?: number | null;
   storeCount?: number;

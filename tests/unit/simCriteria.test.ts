@@ -236,6 +236,7 @@ describe('criteria', () => {
       'edition-brillante',
       'edition-legendaire',
       'concat',
+      'totalizer',
       'reverse',
       'reducer',
       'sorter',
@@ -245,6 +246,7 @@ describe('criteria', () => {
       'burner',
       'teleporter',
       'beacon',
+      'ephemeral-vein',
       'eventail',
       'eventail-2',
     ]);

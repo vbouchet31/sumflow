@@ -15,6 +15,8 @@ import { createInitialState } from '../sim/state';
 import { type CostCache, explain } from './cost';
 import { pickIndex, type Strategy, strategyName } from './strategies';
 import { beaconCapacity, costTools } from './tools';
+import { heldVeins } from '../sim/vein';
+import { veinShare } from '../config/tuning';
 
 export interface PickRecord {
   /** Level and palier (1-based) of the offer. */
@@ -98,12 +100,18 @@ export function playGame(opts: GameOptions): GameRecord {
     if (opts.explain)
       (rec.recipes ??= []).push(explain(costTools(state, level, tuning).tools, def.target).expr);
     const parts: number[] = [];
+    // Filons éphémères (docs/objets/ephemeral-vein.md): numbers of the target given for free.
+    let free = 0;
     for (let k = 0; k + 1 < bounds.length; k++) {
       const { tools, capacity: base } = costTools(state, level, tuning);
       // Balises (docs/objets/beacon.md): more generic capacity, minus their numbers.
       const capacity = beaconCapacity(state, base, (n) => opts.cache.itemCost(tools, n), tuning);
       const share = (bounds[k + 1] ?? 1) - (bounds[k] ?? 0);
-      parts.push((share * quantity * opts.cache.itemCost(tools, def.target)) / capacity);
+      free += placeVeins(state, level, tuning);
+      const items = share * quantity;
+      const given = Math.min(items, free);
+      free -= given;
+      parts.push(((items - given) * opts.cache.itemCost(tools, def.target)) / capacity);
       if (k < fractions.length) offerAt(state, level, k + 1, opts.strategy, catalogue, rec);
     }
     rec.segments.push(parts);
@@ -112,6 +120,27 @@ export function playGame(opts: GameOptions): GameRecord {
     completeLevel(state);
   }
   return rec;
+}
+
+/**
+ * Place the veins held that serve `level` (docs/objets/ephemeral-vein.md): a level target when
+ * that level is played, an upgrade term at once (the model has no upgrade to feed: it counts
+ * as numbers of the level). Returns the numbers they give.
+ */
+function placeVeins(
+  state: ReturnType<typeof createInitialState>,
+  level: number,
+  tuning: TuningValues,
+): number {
+  let given = 0;
+  for (const v of heldVeins(state)) {
+    if (v.goal?.kind === 'level' && v.goal.level > level) continue;
+    state.veinsPlaced.push(v.index);
+    // A level gone by: the player places it for nothing (its number is no longer asked for).
+    if (v.goal?.kind === 'level' && v.goal.level < level) continue;
+    given += Math.round((v.amount * veinShare(tuning)) / veinShare());
+  }
+  return given;
 }
 
 /** Draw the offer of `palier` of `level` with the game's code and let `strategy` choose. */

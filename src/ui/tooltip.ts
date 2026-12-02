@@ -1,4 +1,5 @@
 import { filterLabel } from '../config/sorter';
+import { totalSizeOf } from '../sim/totalizer';
 import { DEFAULT_SORTER_FILTER, sorterCycle } from '../sim/sorter';
 import { formatFull } from '../core/format';
 import { key } from '../core/grid';
@@ -10,6 +11,8 @@ import { editionEffect } from '../sim/inventory';
 import { partnerOf } from '../sim/teleporter';
 import { beaconCoverage, beaconFactor, bestBeacon, coveredBy, fuelOf, isLit } from '../sim/beacon';
 import { connectedOutputs } from '../sim/outputs';
+import { isGoalOpen, secondsLeft, veinOf } from '../sim/vein';
+import { veinGoalLabel } from './labels';
 import { isOperator } from '../sim/entities';
 import { cycleDuration, passiveSpeed } from '../sim/operators';
 import { isSpecial, isTeleporter, operationOf } from '../config/buildings';
@@ -132,6 +135,24 @@ function describeObject(world: World, x: number, y: number): string[] {
     lines.push(...editionLines(world, b));
     return lines;
   }
+  if (b?.type === 'vein') {
+    // Filon éphémère (docs/objets/ephemeral-vein.md): what it serves and the time left.
+    const vein = veinOf(world.state, b);
+    if (!vein) return [t('tool.vein')];
+    const value = num(vein.value);
+    const left = Math.ceil(secondsLeft(world.state, b));
+    const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    const open = isGoalOpen(world.state, vein);
+    const outs = connectedOutputs(world, b);
+    return [
+      t('tip.vein', { value }),
+      open ? t('offer.gives.vein', { value, goal: veinGoalLabel(vein.goal) }) : t('tip.veinStale'),
+      t('tip.veinLeft', { time }),
+      t('tip.veinMade', { n: num(b.veinMade ?? 0), total: num(vein.amount) }),
+      outs > 0 ? t('tip.outputs', { n: outs }) : t('tip.noOutput'),
+      t('tip.veinGone'),
+    ];
+  }
   if (b?.type === 'extractor') {
     const outs = connectedOutputs(world, b);
     return [
@@ -179,6 +200,16 @@ function describeObject(world: World, x: number, y: number): string[] {
     const dur = cycleDuration(world, { type: b.type, edition: b.edition, id: b.id });
     const lines = [t(`tool.${b.type}` as MessageKey)];
     lines.push(t('tip.bufA', { items: list(b.inA) }));
+    // Totaliseur (docs/objets/totalizer.md): where the running total stands.
+    if (operationOf(b.type).folds) {
+      lines.push(
+        t('tip.totalizer', {
+          size: totalSizeOf(b),
+          count: b.totalCount ?? 0,
+          sum: num(b.totalSum ?? 0),
+        }),
+      );
+    }
     if (!isUnary(operationOf(b.type))) lines.push(t('tip.bufB', { items: list(b.inB) }));
     for (const port of operationOf(b.type).outputs) {
       lines.push(t(OUTPUT_TIP[port], { items: list(b[OUTPUT_BUFFER[port]]) }));

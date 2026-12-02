@@ -30,8 +30,12 @@ import {
 } from '../sim/inventory';
 import { togglePriorityAt } from '../sim/priority';
 import { ownedFilterModes } from '../sim/sorter';
+import { totalSizeOf } from '../sim/totalizer';
+import { nextTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
 import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
 import { freeBeacon, freeBeacons, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
+import { heldVein, isGoalOpen, type OwnedVein } from '../sim/vein';
+import { isVeinTool, type VeinTool, VEIN_TOOLS } from '../config/vein';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
 import { singleOutput, type World } from '../sim/world';
 import { clearArea, demolishArea, type Rect, rectSize, selectionRect } from './area';
@@ -67,7 +71,9 @@ import {
   planOperatorRow,
   placeBeacon,
   placeTeleporterPair,
+  placeVein,
   planBeacon,
+  planVein,
   planTeleporterPiece,
 } from './placement';
 
@@ -96,6 +102,7 @@ export type ToolId =
   | 'edition'
   | 'teleporter'
   | 'beacon'
+  | VeinTool
   | AreaTool
   | FreeBuildingType;
 
@@ -196,6 +203,8 @@ export class ToolController {
    * Null until then: the first one filters « = target of the level ».
    */
   private lastSorterFilter: SorterFilter | null = null;
+  /** N of the last Totaliseur set (docs/objets/totalizer.md): a new Totaliseur takes it. */
+  private lastTotalSize: number = TOTALIZER_SIZE.default;
   private hover: { x: number; y: number } | null = null;
   private selected: Selection | null = null;
   /** Zone selected with the `select` tool (kept until a new drag, a click or another tool). */
@@ -291,6 +300,8 @@ export class ToolController {
     if (tool === 'teleporter') return ownedPairs(state) > 0;
     // Balise (docs/objets/beacon.md): shown once one is owned (all placed: greyed).
     if (tool === 'beacon') return ownedBeacons(state).length > 0;
+    // Filon éphémère (docs/objets/ephemeral-vein.md): one tool per vein held.
+    if (isVeinTool(tool)) return heldVein(state, VEIN_TOOLS.indexOf(tool)) !== null;
     if (isFreeBuilding(tool) || tool === 'bridge') return isBuildingUnlocked(state, tool);
     if (tool === 'priority') return isFeatureUnlocked(state, 'priorities');
     if (tool === 'paste') return state.clipboard.length > 0;
@@ -590,7 +601,13 @@ export class ToolController {
   get canCopySelection(): boolean {
     const b = this.selectedBuilding;
     // A téléporteur piece is one of a limited pair: it is moved or demolished, never copied.
-    return b !== null && b.type !== 'hub' && !isTeleporter(b.type) && b.type !== 'beacon';
+    return (
+      b !== null &&
+      b.type !== 'hub' &&
+      !isTeleporter(b.type) &&
+      b.type !== 'beacon' &&
+      b.type !== 'vein'
+    );
   }
 
   /**
@@ -915,6 +932,10 @@ export class ToolController {
       else this.events.onError?.();
       return;
     }
+    if (isVeinTool(tool)) {
+      this.placeVein(tool, x, y);
+      return;
+    }
     if (tool === 'bridge') {
       const plan = planManualBridge(this.world, x, y, this.beltDir);
       if (plan) {
@@ -961,6 +982,7 @@ export class ToolController {
           // Re-check: an earlier copy of the row may now occupy the spot.
           if (p.ok && this.world.isFootprintFree(p.type, p.x, p.y, p.rot)) {
             if (p.type === 'sorter') p.filter = this.nextSorterFilter();
+            if (p.type === 'totalizer') p.totalSize = this.lastTotalSize;
             if (applyBuildingPlan(this.world, p)) n++;
           }
         }
@@ -969,6 +991,30 @@ export class ToolController {
       if (placed > 0) this.built();
       else this.events.onError?.();
     }
+  }
+
+  // ---- filon éphémère ------------------------------------------------------
+
+  /**
+   * Place the vein of `tool` centred on `(x, y)` (docs/objets/ephemeral-vein.md), outside the
+   * undo journal: the timer starts and the vein is spent. The tool is dropped once its slot is
+   * empty.
+   */
+  private placeVein(tool: VeinTool, x: number, y: number): void {
+    const b = placeVein(this.world, planVein(this.world, VEIN_TOOLS.indexOf(tool), x, y));
+    if (!b) {
+      this.events.onError?.();
+      return;
+    }
+    this.built({ placed: [{ x: b.x, y: b.y, w: 3, h: 3, type: 'vein' }], removed: [], area: null });
+    if (!this.isAvailable(tool)) this.forceTool('none');
+    else this.notify();
+  }
+
+  /** The vein a vein tool places and whether its goal is still asked for, or null. */
+  veinOfTool(tool: ToolId): { vein: OwnedVein; open: boolean } | null {
+    const vein = isVeinTool(tool) ? heldVein(this.world.state, VEIN_TOOLS.indexOf(tool)) : null;
+    return vein ? { vein, open: isGoalOpen(this.world.state, vein) } : null;
   }
 
   // ---- balise --------------------------------------------------------------
@@ -1077,6 +1123,24 @@ export class ToolController {
   /** The selection is a Trieur whose filter can be set (bubble button). */
   get canFilterSelection(): boolean {
     return this.tool === 'none' && this.selectedBuilding?.type === 'sorter';
+  }
+
+  /** The selection is a Totaliseur whose N can be changed (bubble button). */
+  get canSizeSelection(): boolean {
+    return this.tool === 'none' && this.selectedBuilding?.type === 'totalizer';
+  }
+
+  /**
+   * Next N of the selected Totaliseur (2, 3, …, 9, then 2), undoable, remembered for the
+   * next one placed (docs/objets/totalizer.md).
+   */
+  cycleSelectionSize(): void {
+    const b = this.selectedBuilding;
+    if (b?.type !== 'totalizer') return;
+    const size = nextTotalSize(totalSizeOf(b));
+    this.lastTotalSize = size;
+    this.history.run(() => this.world.setTotalSize(b, size));
+    this.notify();
   }
 
   /** Filter a new Trieur is placed with: the last one used, else « = target of the level ». */
@@ -1290,6 +1354,10 @@ export class ToolController {
     if (tool === 'beacon') {
       return { ...empty, buildings: [planBeacon(this.world, this.hover.x, this.hover.y)] };
     }
+    if (isVeinTool(tool)) {
+      const plan = planVein(this.world, VEIN_TOOLS.indexOf(tool), this.hover.x, this.hover.y);
+      return { ...empty, buildings: [plan] };
+    }
     if (tool === 'extractor') {
       return { ...empty, buildings: [planExtractor(this.world, this.hover.x, this.hover.y)] };
     }
@@ -1320,7 +1388,8 @@ export class ToolController {
 
 /** The tool that builds `type`, or null when none does (the hub). */
 function toolOf(type: BuildingType): ToolId | null {
-  if (type === 'hub') return null;
+  // A filon éphémère is placed from the vein held, never picked from the map.
+  if (type === 'hub' || type === 'vein') return null;
   return isTeleporter(type) ? 'teleporter' : type;
 }
 

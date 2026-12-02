@@ -29,7 +29,7 @@ import { buildingsInArea, type Rect, tilesInArea } from './area';
 export function copyArea(world: World, r: Rect): Clip | null {
   // A téléporteur piece or a balise is one of a few: it is never copied.
   const buildings = buildingsInArea(world, r).filter(
-    (b) => !isTeleporter(b.type) && b.type !== 'beacon',
+    (b) => !isTeleporter(b.type) && b.type !== 'beacon' && b.type !== 'vein',
   );
   const { belts, bridges } = tilesInArea(world, r);
   if (buildings.length + belts.length + bridges.length === 0) return null;
@@ -89,6 +89,7 @@ export function copyArea(world: World, r: Rect): Clip | null {
     const native = nativeEdition(b);
     if (isSpecial(b.type) && native !== 'base') entry.edition = native;
     if (b.filter) entry.filter = { ...b.filter };
+    if (b.totalSize !== undefined) entry.totalSize = b.totalSize;
     clip.buildings.push(entry);
   }
   return clip;
@@ -146,6 +147,7 @@ export function transformClip(clip: Clip, rot: number, mirror: boolean): Clip {
       };
       if (b.edition) out.edition = b.edition;
       if (b.filter) out.filter = b.filter;
+      if (b.totalSize !== undefined) out.totalSize = b.totalSize;
       return out;
     }),
   };
@@ -171,6 +173,8 @@ export interface PastePlan {
     edition?: SpecialEdition;
     /** Filter of a Trieur. */
     filter?: SorterFilter;
+    /** N of a Totaliseur. */
+    totalSize?: number;
   }[];
 }
 
@@ -240,6 +244,7 @@ export function planPaste(
     if (value !== undefined) entry.value = value;
     if (b.edition) entry.edition = b.edition;
     if (b.filter) entry.filter = b.filter;
+    if (b.totalSize !== undefined) entry.totalSize = b.totalSize;
     plan.buildings.push(entry);
   }
   for (const b of clip.belts) {
@@ -264,6 +269,7 @@ export function applyPaste(world: World, plan: PastePlan): number {
     if (!b.ok || !world.isFootprintFree(b.type, b.x, b.y, b.rot, b.mirror)) continue;
     const extra: PlaceExtra = { mirror: b.mirror };
     if (b.filter) extra.filter = { ...b.filter };
+    if (b.totalSize !== undefined) extra.totalSize = b.totalSize;
     if (b.type === 'extractor') {
       if (b.value === undefined) continue;
       extra.extractValue = b.value;
