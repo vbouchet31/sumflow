@@ -67,6 +67,8 @@ export const BUILDING_COLORS = {
   reverse: '#94588a',
   /** Réducteur (docs/objets/reducer.md): rose chalk. */
   reducer: '#b8607a',
+  /** Carré (docs/objets/square.md): umber chalk, a dark cousin of the multiplier. */
+  square: '#7a5236',
   /** Brûleur (docs/objets/burner.md): orange chalk of its flame. */
   burner: '#ee8a4a',
 } as const;

@@ -7,11 +7,31 @@
  * building that performs it (`config/buildings.ts`: footprint with matching ports, `op`),
  * its art and its texts.
  */
-import { add, concat, digitSum, divmod, mul, pow, reverseDigits, sub } from '../core/intmath';
+import {
+  add,
+  concat,
+  digitSum,
+  divmod,
+  mul,
+  pow,
+  reverseDigits,
+  square,
+  sub,
+} from '../core/intmath';
 import type { Track } from './balance';
 
 export type OperationId =
-  'add' | 'mul' | 'sub' | 'div' | 'pow' | 'concat' | 'reverse' | 'digitsum' | 'total' | 'copy';
+  | 'add'
+  | 'mul'
+  | 'sub'
+  | 'div'
+  | 'pow'
+  | 'concat'
+  | 'reverse'
+  | 'digitsum'
+  | 'square'
+  | 'total'
+  | 'copy';
 
 export type InputPort = 'A' | 'B';
 export type OutputPort = 'O' | 'Q' | 'R';
@@ -131,6 +151,17 @@ export const OPERATIONS: Readonly<Record<OperationId, OperationDef>> = {
     compute: (a) => ({ O: digitSum(a) }),
     commutative: false,
     track: 'adder',
+  },
+  square: {
+    id: 'square',
+    symbol: 'x²',
+    inputs: ['A'],
+    outputs: ['O'],
+    // A × A, saturating like `mul` (docs/objets/square.md).
+    compute: (a) => ({ O: square(a) }),
+    commutative: false,
+    // The multiplier's track, upgraded long before the Exposant's: faster than A ^ 2.
+    track: 'multiplier',
   },
   total: {
     id: 'total',

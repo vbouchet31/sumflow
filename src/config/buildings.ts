@@ -4,7 +4,7 @@ import { type OperationDef, type OperationId, OPERATIONS } from './operations';
 
 /** Operators placed without limit once unlocked (the Inverseur, the Réducteur by a palier card). */
 export type BaseOperatorType =
-  'adder' | 'multiplier' | 'subtractor' | 'divider' | 'exponent' | 'reverse' | 'reducer';
+  'adder' | 'multiplier' | 'subtractor' | 'divider' | 'exponent' | 'reverse' | 'reducer' | 'square';
 
 /**
  * Special buildings (PLAN-recompenses §2, §3.5): owned in limited copies, each with a native
@@ -165,6 +165,16 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
       { x: 0, y: 1, role: 'O', faces: [W, S, E] },
     ],
   },
+  /** Carré (docs/objets/square.md): the same 1 × 2 column as the Inverseur. */
+  square: {
+    w: 1,
+    h: 2,
+    rotatable: true,
+    tiles: [
+      { x: 0, y: 0, role: 'A', faces: [N, W, E] },
+      { x: 0, y: 1, role: 'O', faces: [W, S, E] },
+    ],
+  },
   /**
    * Trieur (docs/objets/sorter.md), shaped like the divider: one input on the top row (both
    * tiles feed the `A` buffer), ✓ (`Q`) bottom left, ✗ (`R`) bottom right.
@@ -201,6 +211,7 @@ export const OPERATOR_BUILDINGS: Readonly<Record<BaseOperatorType, OperatorDef>>
   exponent: { op: 'pow' },
   reverse: { op: 'reverse' },
   reducer: { op: 'digitsum' },
+  square: { op: 'square' },
 };
 
 export interface SpecialDef extends OperatorDef {

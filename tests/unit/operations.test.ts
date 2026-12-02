@@ -25,7 +25,7 @@ const SAMPLES = [INT_MIN, -100_000, -17, -5, -2, -1, 0, 1, 2, 3, 5, 7, 17, 31, 1
 
 /** The ordinary operators as they were before the registry (phase 1): computation, symbol, track. */
 const LEGACY: Record<
-  Exclude<BaseOperatorType, 'reverse' | 'reducer'>,
+  Exclude<BaseOperatorType, 'reverse' | 'reducer' | 'square'>,
   { compute: (a: number, b: number) => OperationResult; symbol: string; track: Track }
 > = {
   adder: { compute: (a, b) => ({ O: add(a, b) }), symbol: '+', track: 'adder' },
@@ -53,10 +53,11 @@ describe('operations registry', () => {
       'concat',
       'reverse',
       'digitsum',
+      'square',
       'total',
       'copy',
     ]);
-    const unary = new Set(['reverse', 'digitsum', 'total']);
+    const unary = new Set(['reverse', 'digitsum', 'square', 'total']);
     for (const id of OPERATION_IDS) {
       const op = OPERATIONS[id];
       expect(op.id).toBe(id);
@@ -251,6 +252,54 @@ describe('digit sum (docs/objets/reducer.md)', () => {
     }
     expect(b.inB).toBeUndefined();
     expect(b.out).toEqual([18, 18]);
+  });
+});
+
+describe('square (docs/objets/square.md)', () => {
+  const sq = (a: number): number | undefined => OPERATIONS.square.compute(a, 0).O;
+
+  it('multiplies A by itself, never negative', () => {
+    expect(sq(7)).toBe(49);
+    expect(sq(18)).toBe(324);
+    expect(sq(-5)).toBe(25);
+    expect(sq(1)).toBe(1);
+    expect(sq(0)).toBe(0);
+    expect(Object.is(sq(0), -0)).toBe(false);
+    for (const a of SAMPLES) expect(sq(a)).toBe(mul(a, a));
+  });
+
+  it('saturates like the multiplier', () => {
+    expect(sq(46_340)).toBe(2_147_395_600);
+    expect(sq(46_341)).toBe(INT_MAX);
+    expect(sq(-46_341)).toBe(INT_MAX);
+    expect(sq(INT_MIN)).toBe(INT_MAX);
+  });
+
+  it('ignores B, on the multiplier track, in the same 1 × 2 column as the Inverseur', () => {
+    expect(OPERATIONS.square).toMatchObject({
+      symbol: 'x²',
+      inputs: ['A'],
+      outputs: ['O'],
+      track: 'multiplier',
+    });
+    expect(trackOf('square')).toBe('multiplier');
+    expect(compute('square', 12, 5)).toEqual(compute('square', 12, -9));
+    expect(BUILDINGS.square).toEqual(BUILDINGS.reverse);
+    // An ordinary operator (unlocked for good by its card), not a special building.
+    expect(OPERATOR_BUILDINGS.square).toEqual({ op: 'square' });
+    expect(Object.keys(SPECIAL_BUILDINGS)).not.toContain('square');
+  });
+
+  it('runs on its single input, never waiting for a B', () => {
+    const world = makeWorld();
+    const b = world.addBuilding('square', 50, 0, 0);
+    for (let i = 0; i < 60 * 10; i++) {
+      while ((b.inA?.length ?? 4) < 4) b.inA?.push(18);
+      stepOperators(world);
+      if ((b.out?.length ?? 0) >= 2) break;
+    }
+    expect(b.inB).toBeUndefined();
+    expect(b.out).toEqual([324, 324]);
   });
 });
 

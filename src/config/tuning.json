@@ -25,6 +25,9 @@
     "reducer": {
       "weightScale": 1
     },
+    "square": {
+      "weightScale": 1
+    },
     "sorter": {
       "weightScale": 1
     },

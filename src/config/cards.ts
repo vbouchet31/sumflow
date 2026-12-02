@@ -150,6 +150,7 @@ export const EDITION_EFFECTS: Partial<
   exponent: operatorEdition,
   reverse: operatorEdition,
   reducer: operatorEdition,
+  square: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
@@ -422,6 +423,21 @@ export const CARDS: readonly CardDef[] = [
     icon: 'building:reducer',
     title: 'card.reducer.title',
     text: 'card.reducer.text',
+  },
+  {
+    // Carré (docs/objets/square.md): unlocked for good, before the Exposant (level 21), on the
+    // multiplier's track: a square for one item, faster than A ^ 2.
+    id: 'square',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'square' },
+    requires: [{ building: 'multiplier' }],
+    minLevel: 12,
+    maxPicks: 1,
+    weight: flat(5),
+    tip: 'square',
+    icon: 'building:square',
+    title: 'card.square.title',
+    text: 'card.square.text',
   },
   {
     // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter.

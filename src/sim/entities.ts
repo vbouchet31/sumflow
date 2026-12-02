@@ -163,6 +163,7 @@ export const BASE_OPERATORS: readonly BaseOperatorType[] = [
   'exponent',
   'reverse',
   'reducer',
+  'square',
 ];
 
 export const OPERATOR_TYPES: readonly OperatorType[] = [...BASE_OPERATORS, ...SPECIAL_TYPES];

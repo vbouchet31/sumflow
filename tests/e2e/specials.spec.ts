@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { DebugSnapshot } from '../../src/debug/debugApi';
-import { gameUrl, tileCentre } from './helpers';
+import { gameUrl, pickTool, tileCentre } from './helpers';
 
 async function state(page: Page): Promise<DebugSnapshot> {
   const s = await page.evaluate(() => window.__sumflow?.getState() ?? null);
@@ -272,6 +272,29 @@ test('Reducer: key M, a 1 × 2 building that adds up the digits (docs/objets/red
   // Placed without limit, like the other operators.
   await page.mouse.click(...tileCentre(page, 8, -6));
   expect(await typeAt(page, 8, -6)).toBe('reducer');
+  expect(errors).toEqual([]);
+});
+
+test('Square: no key, a 1 × 2 building that squares its input (docs/objets/square.md)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(gameUrl());
+  const tool = page.locator('.build-btn[data-tool="square"]');
+  await expect(tool).toBeHidden();
+  await page.evaluate(() => window.__sumflow?.grant('square'));
+  await expect(tool).toBeVisible();
+
+  await pickTool(page, 'square');
+  expect((await state(page)).tool).toBe('square');
+  await page.mouse.click(...tileCentre(page, 6, -6));
+  expect(await typeAt(page, 6, -6)).toBe('square');
+  expect(await typeAt(page, 6, -5)).toBe('square');
+  expect(await typeAt(page, 7, -6)).toBeNull();
+  // Placed without limit, like the other operators.
+  await page.mouse.click(...tileCentre(page, 8, -6));
+  expect(await typeAt(page, 8, -6)).toBe('square');
   expect(errors).toEqual([]);
 });
 

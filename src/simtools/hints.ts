@@ -126,6 +126,15 @@ export const OPERATION_HINTS: Readonly<Record<OperationId, OperationHint>> = {
       if (n % 10 !== 0 && r > n && r <= ctx.upBound(n)) emit(r, 0);
     },
   },
+  square: {
+    // Unary: n = m² for a perfect square n (m ≥ 2: 1² = 1 and 0² = 0 gain nothing). A
+    // square is never below its root, so no `up` step.
+    down: (n, _ctx, emit) => {
+      if (n < 4) return;
+      const m = Math.round(Math.sqrt(n));
+      if (m * m === n) emit(m, 0);
+    },
+  },
   digitsum: {
     // Unary: n = Σ m only for some m above n (a digit sum never grows a number of two digits
     // or more), so an `up` last step within the bound. It almost never helps the model: the
