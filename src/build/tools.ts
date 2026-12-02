@@ -671,16 +671,60 @@ export class ToolController {
 
   /** Remove the selected clipboard entry (`Delete` in paste mode). */
   removeClip(): void {
+    this.removePlan(this.clipIndex);
+  }
+
+  /** Remove clipboard entry `index` (the plans window, docs/plans.md). */
+  removePlan(index: number): void {
     const list = this.world.state.clipboard;
-    if (list.length === 0) return;
-    list.splice(this.clipIndex, 1);
+    if (!list[index]) return;
+    list.splice(index, 1);
+    if (index < this.clipIndex) this.clipIndex--;
     this.clipIndex = Math.min(this.clipIndex, Math.max(0, list.length - 1));
-    if (list.length === 0) this.forceTool('none');
+    if (list.length === 0 && this.tool === 'paste') this.forceTool('none');
     else this.notify();
+  }
+
+  /** Put a plan in front of the clipboard (a copy, or a plan read from a code). */
+  addPlan(clip: Clip): void {
+    pushClip(this.world.state.clipboard, clip);
+    this.clipIndex = 0;
+    this.pasteRot = 0;
+    this.pasteMirror = false;
+    this.notify();
   }
 
   get clipboardSize(): number {
     return this.world.state.clipboard.length;
+  }
+
+  /** The selected clipboard entry, as copied (no rotation nor mirror), or null. */
+  get selectedClip(): Clip | null {
+    return this.world.state.clipboard[this.clipIndex] ?? null;
+  }
+
+  /**
+   * "Create a plan" (docs/plans.md): copy the selected zone or building into the clipboard
+   * without leaving the current tool. Returns the new plan, or null when nothing is selected.
+   */
+  savePlan(): Clip | null {
+    const rect = this.copyTarget;
+    const clip = rect ? copyArea(this.world, rect) : null;
+    if (!clip) {
+      this.events.onError?.();
+      return null;
+    }
+    this.addPlan(clip);
+    return clip;
+  }
+
+  /** Paste plan `index` of the clipboard: paste mode on it, unturned. */
+  usePlan(index: number): void {
+    if (!this.world.state.clipboard[index]) return;
+    this.clipIndex = index;
+    this.pasteRot = 0;
+    this.pasteMirror = false;
+    this.forceTool('paste');
   }
 
   /** The selected clip with the current rotation and mirror, or null. */

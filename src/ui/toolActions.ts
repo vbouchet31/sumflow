@@ -250,8 +250,12 @@ export class ToolActions {
         const at = tools.selectionTile;
         return at ? this.describe(at.x, at.y) : '';
       }
-      case 'paste':
-        return t('hint.paste', { i: tools.clipIndex + 1, n: tools.clipboardSize });
+      case 'paste': {
+        // The plan's name, when the player gave one (docs/plans.md).
+        const name = tools.selectedClip?.name;
+        const at = { i: tools.clipIndex + 1, n: tools.clipboardSize };
+        return name ? t('hint.pasteNamed', { ...at, name }) : t('hint.paste', at);
+      }
       case 'demolish':
       case 'clear':
       case 'copy':

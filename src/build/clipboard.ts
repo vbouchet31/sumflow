@@ -339,8 +339,21 @@ export function planPasteRow(
   return plans;
 }
 
-/** Add a clip at the front of the history (20 entries max, PLAN §8.2). */
+/**
+ * Add a clip at the front of the history (20 entries max, PLAN §8.2). When it is full, the
+ * oldest plan without a name goes first: a named plan is one the player wants to keep
+ * (docs/plans.md). Only when every older plan has a name does the oldest one go.
+ */
 export function pushClip(history: Clip[], clip: Clip): void {
   history.unshift(clip);
-  if (history.length > EDIT.clipboardSize) history.length = EDIT.clipboardSize;
+  while (history.length > EDIT.clipboardSize) {
+    let drop = history.length - 1;
+    for (let i = history.length - 1; i > 0; i--) {
+      if (history[i]?.name === undefined) {
+        drop = i;
+        break;
+      }
+    }
+    history.splice(drop, 1);
+  }
 }

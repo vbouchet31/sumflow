@@ -542,3 +542,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Rendu** : les tapis sous un objet ne sont pas dessinés avec les autres ; une bande sombre suit le tunnel (elle se voit là où l'objet laisse un jour). Sur chaque bouche, les rails se resserrent, la pente s'assombrit vers l'objet (les items y plongent) et des marches sont tracées à la craie. Rayons X : une fenêtre à travers l'objet montre rails, murs en pointillé et items, au survol de l'objet ou d'une bouche, sur la case sélectionnée au doigt, et pendant le tracé d'un tunnel.
 - **Déblocage** : `LEVEL_TABLE` gagne le niveau 9 (cible 41, quantité 380, récompense Tunnel) ; la suite glisse de 1. Les paliers passent de « dès 12 » et « dès 16 » à « dès 13 » et « dès 17 », le facteur × 0,75 de 16 à 17, pour garder le même contenu de niveau. Une partie en cours au-delà du niveau 9 reçoit le tunnel à la fin de son niveau (premier élément du fil rouge pas encore obtenu). Carte `tunnel` (socle, non tirable), fiche d'aide et démo animée (un tapis passe sous une règle).
 - **Équilibrage** (`npm run sim`, 60 graines) : rythme dans la cible (3 min de 11 à 20, 4 min de 21 à 30 sans objet) ; les 11 objets respectent tous les critères.
+
+## Plans partagés (docs/plans.md)
+
+- **Concept de la proposition 20 (PR 53), code réécrit** : chaque copie est un plan, partageable par un code texte. Ajouts : un nom, un aperçu zoomable, « Créer un plan » depuis la sélection.
+- **Le nom est un champ optionnel de `Clip`** (`name`), validé par le schéma (chaîne non vide, sans espaces autour, 40 caractères au plus, `EDIT.planNameMaxLength`). Version de sauvegarde inchangée. Sans nom, l'affichage calcule « taille · objets » dans la langue courante.
+- **Un plan nommé survit à un presse-papiers plein** (`pushClip`) : le plus ancien plan sans nom part d'abord.
+- **Code** : `SUMFLOW-PLAN:1:` + deflate-raw en base64 (format `0` sans compression). Décodage borné (taille du code, taille décompressée), schéma des sauvegardes, boîte et sélection maximale vérifiées.
+- **Aperçu et vignettes par le vrai moteur** (`Renderer` sur un `World` à part, `ui/planScene.ts`), le plan posé loin du Hub et sans gisements.
+- **Accès** : plateau de sélection (« Créer un plan », « Plans ») et Menu › « Plans partagés », inséré après « Importer » (les tests qui visent le menu par position sont décalés de 1).

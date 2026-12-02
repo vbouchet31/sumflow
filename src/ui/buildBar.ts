@@ -13,6 +13,7 @@ import { drawVeinShape } from '../render/layers/vein';
 import { formatFull } from '../core/format';
 import type { Rot } from '../core/grid';
 import { drawCardArt } from '../render/cardArt';
+import type { Clip } from '../sim/clip';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { veinGoalLabel } from './labels';
 import {
@@ -90,14 +91,19 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
 ];
 
-type TrayAction = 'copy' | 'cut' | 'paste';
+type TrayAction = 'copy' | 'cut' | 'savePlan' | 'paste' | 'plans';
 
 /** Copy, cut and paste: only in the selection tray, shown when they can act. */
-const TRAY: readonly (ToolButton & { tool: TrayAction })[] = [
+const TRAY: readonly (Omit<ToolButton, 'tool'> & { tool: TrayAction })[] = [
   { tool: 'copy', label: 'tool.copy', key: 'Ctrl+C', short: '^C', icon: '⧉' },
   { tool: 'cut', label: 'tool.cut', key: 'Ctrl+X', short: '^X', icon: '✂︎' },
+  { tool: 'savePlan', label: 'tool.savePlan', icon: '▦' },
   { tool: 'paste', label: 'tool.paste', key: 'Ctrl+V', short: '^V', icon: '⎘' },
+  { tool: 'plans', label: 'tool.plans', icon: '▤' },
 ];
+
+/** Tray buttons that show their name: the shared plans (docs/plans.md). */
+const LABELLED: readonly TrayAction[] = ['savePlan', 'plans'];
 
 /** Icon and name of a tool, as on its build bar button. */
 export function toolFace(tool: ToolId): { icon: string; label: MessageKey } | null {
@@ -184,7 +190,7 @@ function addBadge(btn: HTMLElement): HTMLElement {
   return badge;
 }
 
-function makeButton(def: ToolButton, onClick: () => void): HTMLButtonElement {
+function makeButton(def: Omit<ToolButton, 'tool'>, onClick: () => void): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'build-btn';
@@ -305,6 +311,8 @@ export class BuildBar {
   }[] = [];
   /** No turning or moving pictures (reduced motion setting). */
   reducedMotion = false;
+  /** "Create a plan" made `fresh`, or "Plans" (null): open the plans window (docs/plans.md). */
+  onPlans: ((fresh: Clip | null) => void) | null = null;
 
   constructor(
     private readonly root: HTMLElement,
@@ -389,6 +397,7 @@ export class BuildBar {
     for (const def of TRAY) {
       const btn = makeButton(def, () => this.runTray(def.tool));
       btn.dataset['action'] = def.tool;
+      if (LABELLED.includes(def.tool)) btn.classList.add('tray-labelled');
       const icon = document.createElement('span');
       icon.className = 'build-icon';
       icon.textContent = def.icon;
@@ -746,7 +755,11 @@ export class BuildBar {
 
   private runTray(action: TrayAction): void {
     if (action === 'paste') this.tools.setTool('paste');
-    else this.tools.copyTargetRect(action === 'cut');
+    else if (action === 'plans') this.onPlans?.(null);
+    else if (action === 'savePlan') {
+      const clip = this.tools.savePlan();
+      if (clip) this.onPlans?.(clip);
+    } else this.tools.copyTargetRect(action === 'cut');
   }
 
   private onResize(): void {
@@ -1016,12 +1029,16 @@ export class BuildBar {
   private updateTray(): void {
     const { tools } = this;
     const target = tools.copyTarget !== null;
+    const zone = tools.selectedZone !== null;
     const paste = tools.clipboardSize > 0;
-    const key = `${target}|${paste}|${tools.tool === 'paste'}`;
+    const key = `${target}|${zone}|${paste}|${tools.tool === 'paste'}`;
     if (key === this.trayKey) return;
     this.trayKey = key;
     this.trayButtons.get('copy')?.toggleAttribute('hidden', !target);
     this.trayButtons.get('cut')?.toggleAttribute('hidden', !target);
+    // A plan is a part of the factory: offered for a zone, not for one selected building.
+    this.trayButtons.get('savePlan')?.toggleAttribute('hidden', !zone);
+    this.trayButtons.get('plans')?.toggleAttribute('hidden', !paste);
     const pasteBtn = this.trayButtons.get('paste');
     if (pasteBtn) {
       pasteBtn.hidden = !paste;

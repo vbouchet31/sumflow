@@ -14,6 +14,7 @@ Version jouable en ligne : https://vbouchet31.github.io/sumflow/
 - **Livrer** : le Hub demande un nombre par niveau. 30 niveaux, puis des niveaux générés sans fin.
 - **Améliorer** : livrer certains nombres accélère les tapis, les extracteurs et les opérateurs.
 - **Éditer** : copier, coller, pivoter, miroir, annuler, marqueurs, stockages.
+- **Partager** : chaque copie devient un plan nommé, partageable par un code texte (voir [`docs/plans.md`](docs/plans.md)).
 
 La carte est infinie et générée à partir d'une graine : un nombre ou un mot (ton pseudo, ton prénom…), saisi dans « Nouvelle partie » ou passé dans l'URL (`?seed=42`, `?seed=Vincent`) pour une nouvelle partie. Les majuscules et les espaces en trop ne comptent pas, les accents si. La partie est sauvegardée dans le navigateur ; le menu permet de l'exporter ou d'en importer une. Interface en français et en anglais.
 
@@ -32,6 +33,7 @@ Spécification complète dans [`PLAN.md`](PLAN.md), avancement dans [`docs/PROGR
 | Démolir / vider                                  | `X` / `C` puis glisser une zone (clic = un objet) ; `Suppr` = démolir l'objet survolé                                              |
 | Copier / couper / coller                         | `Ctrl+C` / `Ctrl+X` puis glisser ; `Ctrl+V` : clic ou glisser, `R` pivoter, `F` miroir, `Shift+molette` historique                 |
 | Sélection d'une zone                             | outil Sélection puis glisser : Copier et Couper apparaissent au-dessus de la barre (ou `Ctrl+C` / `Ctrl+X`)                        |
+| Plans partagés                                   | outil Sélection, glisser, « Créer un plan » ; bouton « Plans » ou Menu › Plans partagés (nom, code à partager, aperçu zoomable)    |
 | Marqueur, pipette                                | `B` puis clic ; `E` sur un objet                                                                                                   |
 | Éditions                                         | `G` (dès la première carte Édition) puis clic sur un bâtiment ; `G` de nouveau : l'autre variante (Brillante, Légendaire)          |
 | Bâtiment sélectionné                             | clic sans outil : une bulle à côté propose Pivoter, Copier (même orientation), les éditions libres, Retirer l'édition et Supprimer |

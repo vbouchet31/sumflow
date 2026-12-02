@@ -1,5 +1,5 @@
 import type { Feature, PlaceableType, Track } from '../config/balance';
-import { FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
+import { EDIT, FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
 import { type BuildingType, isSpecial, isTeleporter, SPECIAL_TYPES } from '../config/buildings';
 import { MAX_TELEPORTERS, TELEPORTER_CARD } from '../config/teleporter';
 import { MAX_BEACONS } from '../config/beacon';
@@ -431,9 +431,11 @@ function building(v: unknown, path: string): SavedBuilding {
   return b;
 }
 
-function clip(v: unknown, path: string): Clip {
+/** A copied group of objects (saves, and shared plan codes: docs/plans.md). */
+export function validateClip(v: unknown, path: string): Clip {
   const o = obj(v, path);
   return {
+    ...(o['name'] === undefined ? {} : { name: planName(o['name'], `${path}.name`) }),
     w: int(o['w'], `${path}.w`, 1),
     h: int(o['h'], `${path}.h`, 1),
     belts: arr(o['belts'], `${path}.belts`).map((x, i) => {
@@ -492,6 +494,13 @@ function clip(v: unknown, path: string): Clip {
       };
     }),
   };
+}
+
+/** A plan name: a non-empty string, trimmed, not longer than the limit. */
+function planName(v: unknown, path: string): string {
+  const s = str(v, path);
+  if (s.trim() !== s || s.length === 0 || [...s].length > EDIT.planNameMaxLength) fail(path);
+  return s;
 }
 
 /** Native edition of a special building in a clip: refused on any other building. */
@@ -623,7 +632,9 @@ export function validateSave(raw: unknown): SaveData {
         text: str(m['text'], `${p}.text`),
       };
     }),
-    clipboard: arr(o['clipboard'], '$.clipboard').map((x, i) => clip(x, `$.clipboard[${i}]`)),
+    clipboard: arr(o['clipboard'], '$.clipboard').map((x, i) =>
+      validateClip(x, `$.clipboard[${i}]`),
+    ),
     helpSeen: arr(o['helpSeen'], '$.helpSeen').map((x, i) => str(x, `$.helpSeen[${i}]`)),
     picks: arr(o['picks'], '$.picks').map((x, i) => pick(x, `$.picks[${i}]`)),
     pendingOffers: arr(o['pendingOffers'], '$.pendingOffers').map((x, i) =>

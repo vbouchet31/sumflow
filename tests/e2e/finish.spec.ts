@@ -141,8 +141,8 @@ test('panels and the menu work with the keyboard alone (PLAN §9.5)', async ({ p
   await expect(buttons.last()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(buttons.first()).toBeFocused();
-  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
-  await expect(buttons.nth(5)).toBeFocused(); // Options
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+  await expect(buttons.nth(6)).toBeFocused(); // Options
   await page.keyboard.press('Enter');
   await expect(menu).toHaveAttribute('data-view', 'options');
   await expect(menu.locator(':focus')).toHaveCount(1); // focus moved into the new view

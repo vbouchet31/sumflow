@@ -8,6 +8,11 @@ import type { Dir, Rot } from '../core/grid';
  * (`0..w-1`, `0..h-1`). Only the layout is kept: never items, buffers or stock.
  */
 export interface Clip {
+  /**
+   * Name given by the player (docs/plans.md). Absent: the plan is shown with a name made of
+   * its size and its number of objects, in the current language.
+   */
+  name?: string;
   w: number;
   h: number;
   belts: ClipBelt[];

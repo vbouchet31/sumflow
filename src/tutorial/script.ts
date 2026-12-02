@@ -37,7 +37,7 @@ const DEMO_UPGRADES = { belt: 3, extractor: 2, adder: 8, multiplier: 8, subdiv: 
 const STILL_SECONDS = 6;
 
 /** Deposits and objects of a scene only: no generated map around them. */
-class SceneDeposits extends DepositMap {
+export class SceneDeposits extends DepositMap {
   constructor(
     private readonly list: readonly Deposit[],
     obstacles: readonly SceneObstacle[] = [],
