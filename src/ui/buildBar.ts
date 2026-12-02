@@ -8,9 +8,13 @@ import {
 } from '../config/buildings';
 import { type Edition, SPECIAL_EDITIONS } from '../config/cards';
 import { TOOL_CODES } from '../config/keymap';
+import { isVeinTool, VEIN_TOOLS, type VeinTool } from '../config/vein';
+import { drawVeinShape } from '../render/layers/vein';
+import { formatFull } from '../core/format';
 import type { Rot } from '../core/grid';
 import { drawCardArt } from '../render/cardArt';
-import { type MessageKey, t } from '../i18n';
+import { getLocale, type MessageKey, t } from '../i18n';
+import { veinGoalLabel } from './labels';
 import {
   FAMILIES,
   type Family,
@@ -75,6 +79,8 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'burner', label: 'tool.burner', key: 'V', icon: '△' },
   { tool: 'teleporter', label: 'tool.teleporter', key: 'K', icon: '◉' },
   { tool: 'beacon', label: 'tool.beacon', key: 'O', icon: '◎' },
+  // Filons éphémères held (docs/objets/ephemeral-vein.md): one button each.
+  ...VEIN_TOOLS.map((tool): ToolButton => ({ tool, label: 'tool.vein', icon: '✦' })),
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },
@@ -289,6 +295,14 @@ export class BuildBar {
   /** Edition tool: its chalk stick picture and its counter of free cards. */
   private edition: { canvas: HTMLCanvasElement; badge: HTMLElement; drawn: string } | null = null;
   private editionKey = '';
+  /** Filons éphémères held (docs/objets/ephemeral-vein.md): picture and label of each slot. */
+  private readonly veins: {
+    tool: VeinTool;
+    btn: HTMLButtonElement;
+    canvas: HTMLCanvasElement;
+    label: HTMLElement | null;
+    drawn: string;
+  }[] = [];
   /** No turning or moving pictures (reduced motion setting). */
   reducedMotion = false;
 
@@ -448,6 +462,14 @@ export class BuildBar {
         picture.beacon = { badge: addBadge(btn), key: '' };
       }
       this.pictures.push(picture);
+    } else if (isVeinTool(def.tool)) {
+      btn.classList.add('build-btn-piece');
+      const canvas = document.createElement('canvas');
+      canvas.className = 'build-piece';
+      canvas.setAttribute('aria-hidden', 'true');
+      btn.prepend(canvas);
+      const label = btn.querySelector<HTMLElement>('.build-label');
+      this.veins.push({ tool: def.tool, btn, canvas, label, drawn: '' });
     } else if (def.tool === 'edition') {
       btn.classList.add('build-btn-piece');
       const canvas = document.createElement('canvas');
@@ -665,13 +687,15 @@ export class BuildBar {
       if (tool !== head.shown) {
         head.shown = tool;
         head.drawn = '';
-        const pictured = tool !== null && (isIconTool(tool) || tool === 'edition');
+        const pictured =
+          tool !== null && (isIconTool(tool) || tool === 'edition' || isVeinTool(tool));
         head.canvas.hidden = !pictured;
         head.svg.style.display = tool === 'select' ? '' : 'none';
         head.glyph.hidden = pictured || tool === 'select';
         head.glyph.textContent = tool ? (toolFace(tool)?.icon ?? '') : '';
         head.btn.classList.toggle('build-btn-piece', pictured);
-        const name = tool ? t(toolFace(tool)?.label ?? 'tool.belt') : '';
+        const veinLabel = tool && isVeinTool(tool) ? this.buttons.get(tool)?.title : undefined;
+        const name = veinLabel ?? (tool ? t(toolFace(tool)?.label ?? 'tool.belt') : '');
         const title = t('family.title', { family: t(state.family.label), tool: name });
         head.btn.title = title;
         head.btn.setAttribute('aria-label', title);
@@ -696,6 +720,16 @@ export class BuildBar {
       head.drawn = key;
       const ctx = prepareCanvas(head.canvas, size);
       if (ctx) drawCardArt(ctx, { kind: 'edition', edition: this.tools.editionVariant }, size);
+      return;
+    }
+    if (isVeinTool(tool)) {
+      // Filon éphémère (docs/objets/ephemeral-vein.md): the vein of that slot, its number.
+      const value = this.tools.veinOfTool(tool)?.vein.value;
+      const key = `${size}|${tool}|${value}|${devicePixelRatio}`;
+      if (!force && key === head.drawn) return;
+      head.drawn = key;
+      const ctx = prepareCanvas(head.canvas, size);
+      if (ctx) drawVeinShape(ctx, 0, 0, size, { value });
       return;
     }
     if (!isIconTool(tool)) return;
@@ -740,6 +774,8 @@ export class BuildBar {
   /** Hide buildings that are still locked (PLAN §9.1). Call after a reward. */
   refresh(): void {
     for (const [tool, btn] of this.buttons) btn.hidden = !this.tools.isAvailable(tool);
+    for (const v of this.veins) v.drawn = '';
+    for (const { head } of this.families) head.drawn = '';
     for (const state of this.families) {
       const count = state.family.tools.filter((tool) => this.tools.isAvailable(tool)).length;
       state.group.hidden = count === 0;
@@ -782,6 +818,7 @@ export class BuildBar {
     this.updateSpecials();
     this.updateTeleporter();
     this.updateBeacon();
+    this.updateVeins();
     this.updateHeads();
     this.updateTray();
   }
@@ -845,6 +882,30 @@ export class BuildBar {
       tp.badge.textContent = `×${free}`;
       p.btn.title = `${t('tool.teleporter')} (K) · ${t('tool.teleporterFree', { n: free, total: owned })}`;
       p.btn.classList.toggle('build-btn-empty', free === 0);
+    }
+  }
+
+  /**
+   * Filons éphémères held: each slot shows its vein, its number on the picture and in the
+   * label ("Filon 622"), and what it serves in the title.
+   */
+  private updateVeins(): void {
+    for (const v of this.veins) {
+      if (v.btn.hidden) continue;
+      const held = this.tools.veinOfTool(v.tool);
+      if (!held) continue;
+      const size = v.canvas.clientWidth;
+      const drawn = `${held.vein.index}|${held.open}|${size}|${devicePixelRatio}|${getLocale()}`;
+      if (drawn === v.drawn) continue;
+      v.drawn = drawn;
+      const value = formatFull(held.vein.value, getLocale());
+      if (v.label) v.label.textContent = t('tool.veinValue', { value });
+      const goal = veinGoalLabel(held.vein.goal, held.open);
+      v.btn.title = t('tool.veinTitle', { value, goal });
+      v.btn.setAttribute('aria-label', t('tool.veinTitle', { value, goal }));
+      if (size === 0) continue;
+      const ctx = prepareCanvas(v.canvas, size);
+      if (ctx) drawVeinShape(ctx, 0, 0, size, { value: held.vein.value });
     }
   }
 

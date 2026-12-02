@@ -1,6 +1,6 @@
 import { stepBeacons } from './beacon';
 import { stepBelts } from './belts';
-import { stepExtractors } from './extractor';
+import { stepExtractors, stepVeins } from './extractor';
 import { stepOperators, stepOutputs } from './operators';
 import { stepSorters } from './sorter';
 import { stepStorages } from './storage';
@@ -15,6 +15,7 @@ export function tick(world: World): void {
   world.stats.advance(world.state.tick);
   stepBeacons(world);
   stepExtractors(world);
+  stepVeins(world);
   stepBelts(world);
   stepOutputs(world);
   stepOperators(world);

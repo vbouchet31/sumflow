@@ -6,6 +6,8 @@ import { isSpecial } from './config/buildings';
 import { ownedPairs } from './sim/teleporter';
 import { beaconCentre, ownedBeacons } from './sim/beacon';
 import { beaconChalk } from './render/layers/beacon';
+import { heldVeins } from './sim/vein';
+import { formatFull } from './core/format';
 import { FONT_NUM } from './config/colors';
 import { CAMERA } from './config/keymap';
 import { toSeed } from './core/rng';
@@ -534,6 +536,11 @@ async function bootstrap(): Promise<void> {
     sfx.upgradeReady();
     toasts.show(t('toast.upgradeReady', { track: t(`track.${track}`) }));
   });
+  // Filon éphémère (docs/objets/ephemeral-vein.md): wiped by the sponge at its time.
+  world.events.on('veinSpent', ({ value, x, y }) => {
+    renderer.effects.sponge([{ x, y, w: 3, h: 3, type: 'vein' }], null, performance.now());
+    toasts.show(t('toast.veinSpent', { value: formatFull(value, getLocale()) }));
+  });
   world.events.on('upgradeBought', ({ track, level }) => {
     toasts.show(t('toast.upgradeBought', { track: t(`track.${track}`), n: level }));
   });
@@ -723,7 +730,11 @@ async function bootstrap(): Promise<void> {
       TRACKS.some((tr) => isUpgradeReady(state, tr)),
     );
     topBar.setHint('upgrades', upgradesAvailable() && upgradesHint(state));
-    const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}|${ownedPairs(state)}|${ownedBeacons(state).length}`;
+    const barKey = `${state.unlockedBuildings.length}|${state.unlockedFeatures.length}|${state.clipboard.length}|${hasEditionCards(state)}|${Object.keys(state.specials).length}|${ownedPairs(state)}|${ownedBeacons(state).length}|${heldVeins(
+      state,
+    )
+      .map((v) => v.index)
+      .join()}`;
     if (barKey !== unlockedKey) {
       unlockedKey = barKey;
       buildBar.refresh();

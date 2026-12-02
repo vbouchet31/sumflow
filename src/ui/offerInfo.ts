@@ -10,7 +10,10 @@ import { paliersFor } from '../sim/levels';
 import type { OfferCard } from '../sim/offers';
 import { cardDef } from '../sim/rewards';
 import type { GameState, StoredOffer } from '../sim/state';
-import { cardLabel, cardParams } from './labels';
+import { cardLabel, cardParams, veinGoalLabel, veinRibbon } from './labels';
+import { goalOf } from '../sim/vein';
+import { EPHEMERAL_VEIN } from '../config/vein';
+import { formatFull } from '../core/format';
 
 /** `helpSeen` id of the line "You keep this choice for the whole game", shown once. */
 export const OFFER_INTRO_ID = 'offer-intro';
@@ -34,6 +37,8 @@ export interface OfferCardView {
   effects: string[];
   text: string;
   tags: OfferTag[];
+  /** Under the picture: the goal of a filon éphémère (docs/objets/ephemeral-vein.md). */
+  caption?: string;
 }
 
 export interface OfferView {
@@ -98,6 +103,10 @@ export function editionEffectLines(card: OfferCard): string[] {
   if (e?.kind === 'beacon') {
     // Balise (docs/objets/beacon.md): its acceleration, edition included.
     return [t('offer.effect.beacon', { x: factor(beaconFactor(editionOf(card))) })];
+  }
+  if (e?.kind === 'vein') {
+    // Filon éphémère (docs/objets/ephemeral-vein.md): only its time.
+    return [t('offer.effect.vein', { n: Math.round(EPHEMERAL_VEIN.seconds / 60) })];
   }
   if (e?.kind === 'special' && card.edition !== 'base') {
     const own = EDITION_EFFECTS[e.building]?.[card.edition] ?? {};
@@ -173,6 +182,23 @@ export function offerView(
   const cards = offer.cards.map((card): OfferCardView => {
     const def = cardDef(card.card);
     const params = def ? cardParams(def, card.value) : {};
+    if (def?.effect.kind === 'vein' && card.value !== undefined) {
+      // Filon éphémère (docs/objets/ephemeral-vein.md): the goal its number serves.
+      const goal = goalOf(state.seed, card.value, offer.level);
+      const value = formatFull(card.value, getLocale());
+      return {
+        card,
+        icon: def.icon,
+        name: t(def.title),
+        fullName: t(def.title),
+        genre: genreLabel(card),
+        gives: t('offer.gives.vein', { value, goal: veinGoalLabel(goal) }),
+        effects: editionEffectLines(card),
+        text: t(def.text),
+        tags: [],
+        caption: veinRibbon(goal),
+      };
+    }
     return {
       card,
       icon: def?.icon ?? '',

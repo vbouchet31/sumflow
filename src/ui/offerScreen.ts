@@ -244,6 +244,11 @@ export class OfferScreen {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawCardArt(ctx, cardArt(view.icon, view.card.edition, view.card.value), ART_W, ART_H);
+    drawCardArt(
+      ctx,
+      cardArt(view.icon, view.card.edition, view.card.value, view.caption),
+      ART_W,
+      ART_H,
+    );
   }
 }

@@ -16,6 +16,7 @@ import {
   type CriteriaThresholds,
   DEFAULT_BENCHMARK,
   INDEX_EPSILON,
+  USEFUL_ON_OBJECT_RUN,
 } from './config';
 import { type CardRole, isSocle, naturalLevelOf, unmodeledReason } from './roles';
 import type { RunResult, StrategyRun } from './run';
@@ -241,13 +242,16 @@ export function invasiveCriterion(
 
 /**
  * The criteria and the exposure of `card` in `result`: criteria 1, 3 and 4 on its
- * `object:<id>` run, criterion 2 on its `once:<id>` run (the `object:<id>` one if absent).
+ * `object:<id>` run, criterion 2 on its `once:<id>` run (the `object:<id>` one if absent, or
+ * for a consumable, `USEFUL_ON_OBJECT_RUN`).
  * Null for a socle card (not judged) or without an `object:<id>` run.
  */
 export function evaluateObject(result: RunResult, card: CardDef): ObjectEvaluation | null {
   const run = result.runs.get(`object:${card.id}`);
   if (!run || isSocle(card.id)) return null;
-  const once = result.runs.get(`once:${card.id}`) ?? run;
+  const once = USEFUL_ON_OBJECT_RUN.has(card.id)
+    ? run
+    : (result.runs.get(`once:${card.id}`) ?? run);
   const t = thresholdsOf(card.id);
   const benchmark = benchmarkOf(card.id);
   const unmodeled = unmodeledReason(card.id);

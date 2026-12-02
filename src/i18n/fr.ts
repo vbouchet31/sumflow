@@ -197,6 +197,30 @@ export const fr = {
   'offer.effect.beacon': 'Accélération × {x}',
   'help.beacon':
     'Balise : elle ne prend qu’un nombre, écrit dessus, que rien d’autre ne demande. Tant qu’elle en brûle, les opérateurs et extracteurs qui touchent son cercle vont plus vite (× 1,5, plus avec une édition). Deux balises ne se cumulent pas : la meilleure compte.',
+  'tool.vein': 'Filon éphémère',
+  'tool.veinValue': 'Filon {value}',
+  'tool.veinTitle': 'Filon éphémère de {value} · {goal}',
+  'vein.goalLevel': 'la cible du niveau {n}',
+  'vein.goalUpgrade': 'amélioration {track}',
+  'vein.goalNone': 'n’est plus demandé',
+  'vein.ribbonLevel': 'Cible du niveau {n}',
+  'vein.ribbonUpgrade': 'Amélioration {track}',
+  'hint.vein': 'Pose le filon de {value} ({goal}). Le sablier démarre à la pose.',
+  'hint.veinStale':
+    'Pose le filon de {value} : il n’est plus demandé. Le sablier démarre à la pose.',
+  'tip.vein': 'Filon éphémère de {value}',
+  'tip.veinStale': 'Ce nombre n’est plus demandé',
+  'tip.veinLeft': 'Temps restant : {time}',
+  'tip.veinMade': 'Nombres sortis : {n} sur {total}',
+  'tip.veinGone': 'Démoli, il ne revient pas',
+  'toast.veinSpent': 'Le filon de {value} s’est effacé',
+  'card.vein.title': 'Filon éphémère',
+  'card.vein.text': 'À poser quand tu veux. Le sablier démarre à la pose, puis le filon s’efface.',
+  'offer.gives.vein': 'Donne des {value}, {goal}',
+  'offer.genre.vein': 'Filon',
+  'offer.effect.vein': '{n} minutes',
+  'help.vein':
+    'Filon éphémère : un filon doré qui donne tout seul un nombre demandé, sans extracteur. Garde-le en main et pose-le quand tu veux, sur un terrain libre. Le tour du filon s’efface à mesure que le temps passe ; à la fin, il disparaît. Démoli, il ne revient pas.',
   'help.teleporter':
     'Téléporteur : pose le départ, puis l’arrivée, où tu veux sur la carte. Ce qui entre dans le départ sort aussitôt de l’arrivée. Clique sur un des ronds pour voir les pointillés vers l’autre. Démolir un rond retire la paire et te la rend.',
   'tool.storage': 'Stockage',
@@ -434,7 +458,7 @@ export const fr = {
   'help.concat':
     'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
   'help.totalizer':
-    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Choisis N de 2 à 9 dans sa bulle. L’entrée en haut, le total en bas.',
+    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Clique dessus, puis règle N de 2 à 9 avec − et + dans sa bulle. L’entrée en haut, le total en bas.',
   'help.copier':
     'Copieur : il copie le nombre reçu en A et brûle celui reçu en B, quel qu’il soit. Il sort deux copies de A, une par case du bas : un 1 brûlé, et ton 631 vaut double. Il attend tant que les deux sorties n’ont pas de place.',
   'help.reverse':
@@ -596,7 +620,11 @@ export const fr = {
   'filter.target': 'Cible du niveau',
   'filter.ok': 'OK',
   'act.totalSize': 'N = {n}',
-  'act.totalSizeTitle': 'Changer N, le nombre de valeurs additionnées (2 à 9)',
+  'act.totalSizeTitle':
+    'N : combien de nombres le Totaliseur additionne avant de sortir le total (2 à 9)',
+  'act.totalCaption': 'nombres',
+  'act.totalLess': 'Un nombre de moins par total',
+  'act.totalMore': 'Un nombre de plus par total',
   'act.filter': 'Filtre',
   'act.filterTitle': 'Régler le filtre de ce Trieur',
   'tool.specialFree': 'Exemplaires libres : {list}',

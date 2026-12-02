@@ -50,6 +50,7 @@ describe('card catalogue', () => {
       totalizer: [{ building: 'multiplier' }],
       copier: [{ building: 'divider' }],
       beacon: [{ building: 'subtractor' }],
+      'ephemeral-vein': [],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -121,6 +122,7 @@ describe('card catalogue', () => {
         'teleporter',
         'unlock',
         'value',
+        'vein',
       ].sort(),
     );
     for (const c of CARDS) {

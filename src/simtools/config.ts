@@ -170,6 +170,16 @@ export const CRITERIA_OVERRIDES: Readonly<
 > = {};
 
 /**
+ * Consumables, whose criterion 2 is measured on the `object:<id>` run instead of `once:<id>`:
+ * one copy helps a single level, so "a third of the levels after the first pick" could only
+ * fail. Argued in each sheet.
+ */
+export const USEFUL_ON_OBJECT_RUN: ReadonlySet<string> = new Set([
+  // Filon éphémère (docs/objets/ephemeral-vein.md): one vein gives 15 % of one level.
+  'ephemeral-vein',
+]);
+
+/**
  * Benchmark level of an object (criterion 3), from its sheet. Without one: the level whose
  * natural reward is the card (LEVEL_TABLE), else `DEFAULT_BENCHMARK`.
  */
@@ -186,6 +196,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   beacon: 20,
   // Réducteur (docs/objets/reducer.md): offered from level 16.
   reducer: 22,
+  // Filon éphémère (docs/objets/ephemeral-vein.md): offered from level 12.
+  'ephemeral-vein': 18,
   // Totaliseur (docs/objets/totalizer.md): offered from level 9.
   totalizer: 16,
   // Brûleur (docs/objets/burner.md): offered from level 18, with the ÷.

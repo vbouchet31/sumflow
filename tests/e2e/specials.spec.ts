@@ -293,14 +293,20 @@ test('Totalizer: key Y, a 1 × 2 special whose bubble sets N (docs/objets/totali
   expect(await typeAt(page, 6, -5)).toBe('totalizer');
   expect(await typeAt(page, 7, -6)).toBeNull();
 
-  // No tool: a click selects it, its bubble button cycles N from 3.
+  // No tool: a click selects it, − and + in its bubble set N (3 at first, 2 to 9).
   await page.keyboard.press('Escape');
   await page.mouse.click(...tileCentre(page, 6, -6));
-  const size = page.locator('.sel-bubble-btn[data-action="totalSize"]');
+  const size = page.locator('.sel-stepper[data-action="totalSize"]');
+  const less = size.locator('[data-action="totalLess"]');
+  const more = size.locator('[data-action="totalMore"]');
   await expect(size).toBeVisible();
   await expect(size).toContainText('N = 3');
-  await size.click();
+  await more.click();
   await expect(size).toContainText('N = 4');
+  await less.click();
+  await less.click();
+  await expect(size).toContainText('N = 2');
+  await expect(less).toBeDisabled();
   expect(errors).toEqual([]);
 });
 

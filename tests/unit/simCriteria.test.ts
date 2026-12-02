@@ -247,6 +247,7 @@ describe('criteria', () => {
       'burner',
       'teleporter',
       'beacon',
+      'ephemeral-vein',
       'eventail',
       'eventail-2',
     ]);

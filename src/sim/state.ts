@@ -116,6 +116,11 @@ export interface GameState {
    * have fallen on a factory built before they existed. Ids from `world/obstacles.ts`.
    */
   hiddenObstacles: number[];
+  /**
+   * Filons éphémères placed (docs/objets/ephemeral-vein.md), by index among the vein picks:
+   * spent for good, on the map or faded.
+   */
+  veinsPlaced: number[];
 }
 
 export const HUB_ID = 0;
@@ -176,6 +181,7 @@ export function createInitialState(seed: number): GameState {
     passives: [],
     pity: {},
     hiddenObstacles: [],
+    veinsPlaced: [],
   };
   state.levelRequirement = requirementFor(state, 1);
   return state;

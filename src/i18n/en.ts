@@ -199,6 +199,31 @@ export const en: Record<MessageKey, string> = {
   'offer.effect.beacon': 'Speed-up × {x}',
   'help.beacon':
     'Beacon: it takes a single number, written on it, that nothing else asks for. While it burns some, the operators and extractors touching its circle run faster (× 1.5, more with an edition). Two beacons do not stack: the best one counts.',
+  'tool.vein': 'Fleeting vein',
+  'tool.veinValue': 'Vein {value}',
+  'tool.veinTitle': 'Fleeting vein of {value} · {goal}',
+  'vein.goalLevel': 'the target of level {n}',
+  'vein.goalUpgrade': '{track} upgrade',
+  'vein.goalNone': 'no longer asked for',
+  'vein.ribbonLevel': 'Target of level {n}',
+  'vein.ribbonUpgrade': '{track} upgrade',
+  'hint.vein': 'Place the vein of {value} ({goal}). The hourglass starts when it is placed.',
+  'hint.veinStale':
+    'Place the vein of {value}: it is no longer asked for. The hourglass starts when it is placed.',
+  'tip.vein': 'Fleeting vein of {value}',
+  'tip.veinStale': 'This number is no longer asked for',
+  'tip.veinLeft': 'Time left: {time}',
+  'tip.veinMade': 'Numbers given: {n} of {total}',
+  'tip.veinGone': 'Demolished, it does not come back',
+  'toast.veinSpent': 'The vein of {value} faded away',
+  'card.vein.title': 'Fleeting vein',
+  'card.vein.text':
+    'Place it whenever you like. The hourglass starts when it is placed, then the vein fades.',
+  'offer.gives.vein': 'Gives {value}, {goal}',
+  'offer.genre.vein': 'Vein',
+  'offer.effect.vein': '{n} minutes',
+  'help.vein':
+    'Fleeting vein: a golden vein that gives a number something asks for by itself, without an extractor. Keep it in hand and place it whenever you like, on free ground. Its outline wears away as time passes; at the end, it disappears. Demolished, it does not come back.',
   'help.teleporter':
     'Teleporter: place the start, then the arrival, anywhere on the map. What enters the start leaves the arrival at once. Click one of the circles to see the dotted line to the other. Demolishing one removes the pair and gives it back.',
   'tool.storage': 'Storage',
@@ -433,7 +458,7 @@ export const en: Record<MessageKey, string> = {
   'help.concat':
     'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
   'help.totalizer':
-    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Pick N from 2 to 9 in its bubble. The input on top, the total below.',
+    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Click it, then set N from 2 to 9 with − and + in its bubble. The input on top, the total below.',
   'help.copier':
     'Copier: it copies the number on A and burns the one on B, whatever it is. It outputs two copies of A, one per bottom tile: burn a 1 and your 631 counts twice. It waits until both outputs have room.',
   'help.reverse':
@@ -597,7 +622,11 @@ export const en: Record<MessageKey, string> = {
   'filter.target': 'Level target',
   'filter.ok': 'OK',
   'act.totalSize': 'N = {n}',
-  'act.totalSizeTitle': 'Change N, how many values are added up (2 to 9)',
+  'act.totalSizeTitle':
+    'N: how many numbers the Totalizer adds up before it outputs the total (2 to 9)',
+  'act.totalCaption': 'numbers',
+  'act.totalLess': 'One number less per total',
+  'act.totalMore': 'One number more per total',
   'act.filter': 'Filter',
   'act.filterTitle': 'Set the filter of this sorter',
   'tool.specialFree': 'Free copies: {list}',

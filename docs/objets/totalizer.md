@@ -1,6 +1,6 @@
 # Totaliseur (`totalizer`)
 
-> **État** : proposé (codé et simulé ; réglage et partie de test à faire)
+> **État** : réglé (le régleur garde les valeurs de départ ; partie de test à faire)
 > Reprise de la PR 47 (« Proposition 16 : Totaliseur »), écrite avant les cartes et les paliers. Aucun bâtiment existant n'additionne plusieurs nombres d'une même entrée : le plus proche, le Réducteur `Σ` ([`reducer.md`](reducer.md)), additionne les **chiffres d'un seul** nombre. L'auteur a laissé à l'agent le choix du déblocage et de l'intégration aux offres (2026-12-01).
 
 ## 1. Idée et effet
@@ -33,7 +33,7 @@
 | Empreinte et ports   | 1×2 pivotable, la colonne de l'Inverseur : A en haut (faces N, O, E), le total en bas (faces O, S, E).                                                                                                                                                                                   |
 | Piste d'amélioration | **tapis** : un nombre absorbé par « pas » de tapis, il n'est jamais le goulot de sa ligne. Sortie = vitesse du tapis ÷ N.                                                                                                                                                                |
 | Vitesse de base      | × 1 (bouton `speed` du régleur)                                                                                                                                                                                                                                                          |
-| Réglage de N         | bulle de sélection, bouton « N = 3 » : chaque appui passe au suivant (2 → … → 9 → 2), annulable. Un nouveau Totaliseur prend le dernier N choisi (3 au départ). N est copié, collé et sauvegardé.                                                                                        |
+| Réglage de N         | clic sur le Totaliseur, puis **− et +** dans sa bulle de sélection (« − N = 5 + », de 2 à 9, boutons grisés aux bornes), annulable. Un nouveau Totaliseur prend le dernier N choisi (3 au départ). N est copié, collé et sauvegardé.                                                     |
 | Dessin               | craie vert mousse (`#6f8f3a`, cousin de l'additionneur), symbole ⊞, ornement des bâtiments spéciaux ; pastille `n/N` sur la case de sortie. Touche **Y**.                                                                                                                                |
 
 ## 4. Éditions
@@ -56,10 +56,11 @@ Aucun seuil adapté. **Critère 2 n/a** : le Totaliseur est listé dans `UNMODEL
 
 ## 7. Historique des simulations
 
-| Date       | Commande                            | Verdict (1 / 2 / 3 / 4)      | Valeurs                                   | Remarque                                                     |
-| ---------- | ----------------------------------- | ---------------------------- | ----------------------------------------- | ------------------------------------------------------------ |
-| 2026-12-01 | `npm run sim -- --object totalizer` | ✓ 100 % / n/a / ✓ 93 % / n/a | `weightScale` = 1, `speed` = 1, repère 16 | 1re offre au niveau 11 en médiane                            |
-| 2026-12-01 | `npm run sim` (tout le catalogue)   | 15 objets sur 15 OK          | inchangées                                | Concaténateur (même genre) toujours visible : 92 % au repère |
+| Date       | Commande                            | Verdict (1 / 2 / 3 / 4)               | Valeurs                                    | Remarque                                                                                                                 |
+| ---------- | ----------------------------------- | ------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-01 | `npm run sim -- --object totalizer` | ✓ 100 % / n/a / ✓ 93 % / n/a          | `weightScale` = 1, `speed` = 1, repère 16  | 1re offre au niveau 11 en médiane                                                                                        |
+| 2026-12-01 | `npm run sim` (tout le catalogue)   | 15 objets sur 15 OK                   | inchangées                                 | Concaténateur (même genre) toujours visible : 92 % au repère                                                             |
+| 2026-12-01 | `npm run tune -- totalizer`         | contrôle ✓ 100 % / n/a / ✓ 93 % / n/a | `weightScale` = 1, `speed` = 1 (inchangés) | rien à appliquer ; 15 objets OK au contrôle. Le modèle ne voit pas le Totaliseur (indice 1,00) : `speed` n'y change rien |
 
 ## 8. Décisions
 
@@ -67,10 +68,11 @@ Aucun seuil adapté. **Critère 2 n/a** : le Totaliseur est listé dans `UNMODEL
 - 2026-12-01, **après la ×, niveau 9** : avant la ×, ce serait la multiplication elle-même. Entre les niveaux 9 et 16, l'extraction plafonne à 5 ou 6 alors que les cibles montent de 47 à 466 : c'est là qu'un N jusqu'à 9 aide le plus.
 - 2026-12-01, **vitesse du tapis** (piste `belt`) plutôt que celle de l'additionneur : à 0,25 op/s, un total de 5 nombres sortirait toutes les 20 s et l'objet serait inutile. Son coût est déjà payé en matière (N nombres pour un total).
 - 2026-12-01, **symbole ⊞** plutôt que ∑ (PR 47) : ∑ se confond avec le Σ du Réducteur.
+- 2026-12-01, **− et + plutôt qu'un bouton qui fait défiler N** (retour de l'auteur) : un bouton « N = 5 » ne se lisait pas comme un réglage.
 - 2026-12-01, **non modélisé** (`UNMODELED`) : voir §6.
 
 ## 9. Retours de parties de test
 
 -
 
-Captures : [`totalizer/01-offre-recto.jpg`](totalizer/01-offre-recto.jpg), [`totalizer/02-offre-verso.jpg`](totalizer/02-offre-verso.jpg) (la carte dans une offre de palier, niveau 12), [`totalizer/03-scene.jpg`](totalizer/03-scene.jpg) (cinq 2 → 10 et trois 3 → 9 jusqu'au Hub), [`totalizer/04-bulle.jpg`](totalizer/04-bulle.jpg) (bulle « N = 5 »), [`totalizer/05-infobulle.jpg`](totalizer/05-infobulle.jpg).
+Captures : [`totalizer/01-offre-recto.jpg`](totalizer/01-offre-recto.jpg), [`totalizer/02-offre-verso.jpg`](totalizer/02-offre-verso.jpg) (la carte dans une offre de palier, niveau 12), [`totalizer/03-scene.jpg`](totalizer/03-scene.jpg) (cinq 2 → 10 et trois 3 → 9 jusqu'au Hub), [`totalizer/04-bulle.jpg`](totalizer/04-bulle.jpg) (bulle « − N = 5 + »), [`totalizer/06-regler-N.jpg`](totalizer/06-regler-N.jpg) (régler N en 3 étapes), [`totalizer/05-infobulle.jpg`](totalizer/05-infobulle.jpg).
