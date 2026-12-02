@@ -1,6 +1,6 @@
 # Carré (`square`)
 
-> **État** : proposé
+> **État** : codé (réglage : le régleur garde les valeurs de départ ; partie de test à faire)
 > Proposition de l'auteur (2026-12-02) : un « au carré » n'a d'intérêt face à l'Exposant (qui fait déjà A ^ 2) que s'il est **plus rapide**. Il suit donc la **piste du Multiplicateur** (choix de l'auteur), bien plus tôt améliorée que celle de l'Exposant. Troisième opérateur à une seule entrée, après l'Inverseur ([`reverse.md`](reverse.md)) et le Réducteur ([`reducer.md`](reducer.md)).
 
 ## 1. Idée et effet
@@ -14,26 +14,26 @@
 
 ## 2. Carte
 
-| Champ                     | Valeur                                                                           |
-| ------------------------- | -------------------------------------------------------------------------------- |
-| Genre                     | `unlock` tirable (débloque pour de bon, comme l'Inverseur et le Réducteur)       |
-| Filet de sécurité         | aucun                                                                            |
-| Exemplaires par carte     | sans objet : posé sans limite une fois débloqué                                  |
-| Carte unique (`maxPicks`) | oui (1)                                                                          |
-| Prérequis                 | × débloquée (`requires: [{ building: 'multiplier' }]`)                           |
-| Niveau minimum            | 12                                                                               |
-| Courbe de poids de départ | `flat(5)` (comme l'Inverseur et le satellite ; Réducteur 4, Trieur 6)            |
-| **Niveau repère**         | 18 (`BENCHMARK_LEVELS`)                                                          |
+| Champ                     | Valeur                                                                     |
+| ------------------------- | -------------------------------------------------------------------------- |
+| Genre                     | `unlock` tirable (débloque pour de bon, comme l'Inverseur et le Réducteur) |
+| Filet de sécurité         | aucun                                                                      |
+| Exemplaires par carte     | sans objet : posé sans limite une fois débloqué                            |
+| Carte unique (`maxPicks`) | oui (1)                                                                    |
+| Prérequis                 | × débloquée (`requires: [{ building: 'multiplier' }]`)                     |
+| Niveau minimum            | 12                                                                         |
+| Courbe de poids de départ | `flat(5)` (comme l'Inverseur et le satellite ; Réducteur 4, Trieur 6)      |
+| **Niveau repère**         | 18 (`BENCHMARK_LEVELS`)                                                    |
 
 ## 3. Bâtiment
 
-| Champ                | Valeur                                                                                                                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Champ                | Valeur                                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Opération            | `square` (registre, `inputs: ['A']`) : `mul(a, a)` de `core/intmath.ts`. Toujours positif ou nul ((−5)² = 25), 0 → 0, 1 → 1. \|A\| > 46 340 sature à INT_MAX (INT_MIN compris), comme ×. Une sortie `O`, non commutatif. |
 | Empreinte et ports   | 1×2 pivotable, la même colonne que l'Inverseur : A en haut (faces N, O, E), O en bas (faces O, S, E). Pas de port B, donc pas de tampon B.                                                                               |
-| Piste d'amélioration | **multiplicateur** (choix de l'auteur) : `x²` est un `x × x`, et cette piste est améliorée bien avant celle de l'Exposant                                                                                                 |
-| Vitesse de base      | celle de la piste (× 1)                                                                                                                                                                                                   |
-| Dessin               | craie terre d'ombre (`#7a5236`, cousine sombre du ×), symbole `x²` ; pas de touche (toutes les lettres stables en QWERTY et AZERTY sont prises)                                                                           |
+| Piste d'amélioration | **multiplicateur** (choix de l'auteur) : `x²` est un `x × x`, et cette piste est améliorée bien avant celle de l'Exposant                                                                                                |
+| Vitesse de base      | celle de la piste (× 1)                                                                                                                                                                                                  |
+| Dessin               | craie terre d'ombre (`#7a5236`, cousine sombre du ×), symbole `x²` ; pas de touche (toutes les lettres stables en QWERTY et AZERTY sont prises)                                                                          |
 
 ## 4. Éditions
 
@@ -58,8 +58,11 @@ Aucun (les 4 critères standard, niveau repère 18).
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                          | Verdict (1 / 2 / 3 / 4)                  | Valeurs                      | Remarque                                                                                                                           |
+| ---------- | --------------------------------- | ---------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-02 | `npm run sim -- --object square`  | ✓ 100 % / ✓ 74 % / ✓ 80 % / n/a          | `weightScale` = 1            | 1re offre au niveau 14 en médiane. Gain faible à chaque fois (indice médian 1,00), mais sous 1 sur 74 % des niveaux après la prise |
+| 2026-12-02 | `npm run sim` (tout le catalogue) | 18 objets sur 18 OK                      | inchangées                   | Réducteur visible 67 % → 58 % (une carte de plus au tirage) : dans la marge de bruit, à surveiller                                 |
+| 2026-12-02 | `npm run tune -- square`          | contrôle ✓ 100 % / ✓ 75 % / ✓ 83 % / n/a | `weightScale` = 1 (inchangé) | les valeurs de départ respectent déjà les critères : rien à appliquer                                                              |
 
 ## 8. Décisions
 
@@ -71,3 +74,5 @@ Aucun (les 4 critères standard, niveau repère 18).
 ## 9. Retours de parties de test
 
 -
+
+Capture : [`square/offre.jpg`](square/offre.jpg) (la carte dans une offre de palier, à côté de l'Inverseur).

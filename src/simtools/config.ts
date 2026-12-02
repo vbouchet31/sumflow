@@ -196,6 +196,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   beacon: 20,
   // Réducteur (docs/objets/reducer.md): offered from level 16.
   reducer: 22,
+  // Carré (docs/objets/square.md): offered from level 12.
+  square: 18,
   // Filon éphémère (docs/objets/ephemeral-vein.md): offered from level 12.
   'ephemeral-vein': 18,
   // Totaliseur (docs/objets/totalizer.md): offered from level 9.

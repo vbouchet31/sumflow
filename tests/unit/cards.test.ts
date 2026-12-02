@@ -41,6 +41,7 @@ describe('card catalogue', () => {
       concat: [{ building: 'multiplier' }],
       reverse: [{ building: 'multiplier' }],
       reducer: [{ building: 'multiplier' }],
+      square: [{ building: 'multiplier' }],
       sorter: [{ building: 'multiplier' }],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
@@ -87,6 +88,11 @@ describe('card catalogue', () => {
     expect(card('reducer').effect).toEqual({ kind: 'unlock', building: 'reducer' });
     expect(card('reducer').pity).toBeUndefined();
     expect(at('reducer', 30)).toBe(4);
+    // Carré (docs/objets/square.md): unlocked for good from level 12, weight 5.
+    expect(card('square')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1 });
+    expect(card('square').effect).toEqual({ kind: 'unlock', building: 'square' });
+    expect(card('square').pity).toBeUndefined();
+    expect(at('square', 30)).toBe(5);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
     expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });

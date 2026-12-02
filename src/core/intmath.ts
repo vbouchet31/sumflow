@@ -110,3 +110,11 @@ export function digitSum(a: number): number {
   }
   return a < 0 ? -s : s;
 }
+
+/**
+ * `a × a` (Carré, docs/objets/square.md): never negative, saturating like `mul`
+ * (|a| > 46 340 gives INT_MAX, INT_MIN included).
+ */
+export function square(a: number): number {
+  return mul(a, a);
+}

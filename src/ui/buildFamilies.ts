@@ -33,6 +33,7 @@ export const FAMILIES: readonly Family[] = [
       'subtractor',
       'divider',
       'exponent',
+      'square',
       'reverse',
       'reducer',
       // Special buildings compute too (PLAN-recompenses §4.5).

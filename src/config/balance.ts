@@ -20,6 +20,7 @@ export const PLACEABLE_TYPES = [
   'satellite',
   'reverse',
   'reducer',
+  'square',
   'burner',
 ] as const;
 

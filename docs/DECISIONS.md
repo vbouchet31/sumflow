@@ -505,6 +505,13 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Déblocage permanent** par une carte tirable (choix délégué par l'auteur) : × débloquée, niveau 16, `flat(4)`, `maxPicks: 1`, sans filet, repère 22. Les 13 objets respectent les critères ; le régleur garde `weightScale` = 1.
 - **Non modélisé** (`UNMODELED`) : Σ m = n demande un m bien plus grand que n, hors de la borne du modèle, et son usage (recycler des sorties perdues) n'existe pas sans usine simulée. Son indice `up` reste exact mais ne sert presque jamais.
 
+## Carré (docs/objets/square.md)
+
+- **Troisième opérateur unaire** (`square`, symbole `x²`) : A × A, saturé comme × (\|A\| > 46 340 donne INT_MAX). Même colonne 1×2 que l'Inverseur, **piste du Multiplicateur** (choix de l'auteur : c'est ce qui le rend plus rapide que l'Exposant, dont la piste est améliorée bien plus tard), éditions communes, craie terre d'ombre, pas de touche.
+- **Déblocage permanent** par une carte tirable : × débloquée, **niveau 12** (avant l'Exposant, niveau 21), `flat(5)`, `maxPicks: 1`, sans filet, repère 18. Les 18 objets respectent les critères ; le régleur garde `weightScale` = 1.
+- **Modèle de coût** : indice `down` `(√n, 0)` pour un carré parfait n ≥ 4, pas d'indice `up`. Monotonie vérifiée par un test.
+- **Barre** : `operatorButton` accepte un outil sans touche ; le Carré se range juste après l'Exposant (barre et famille « Calcul », qui passe à 9 outils).
+
 ## Filon éphémère (docs/objets/ephemeral-vein.md)
 
 - **Un filon d'un nombre demandé, à durée limitée** (proposition de l'auteur, à la place des filons riches de la PR 35) : une carte de palier donne un filon doré 3×3 qui sort tout seul un nombre (pas d'extracteur), pendant 2 min de jeu après sa pose. Genre `vein`, à part (règle de diversité), niveau 12, sans limite de prises, sans filet, poids `[(12,3), (17,4), (30,4)]`, repère 18, **pas d'édition**.

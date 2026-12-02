@@ -240,6 +240,7 @@ describe('criteria', () => {
       'copier',
       'reverse',
       'reducer',
+      'square',
       'sorter',
       'sorter-compare',
       'sorter-multiple',

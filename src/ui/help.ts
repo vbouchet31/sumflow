@@ -164,6 +164,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'reducer'),
   },
   {
+    // Carré (docs/objets/square.md).
+    id: 'square',
+    title: 'tool.square',
+    text: 'help.square',
+    icon: 'x²',
+    art: () => cardArt('building:square', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'square'),
+  },
+  {
     id: 'storage',
     title: 'tool.storage',
     text: 'help.storage',

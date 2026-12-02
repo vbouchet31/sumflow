@@ -466,6 +466,8 @@ export const fr = {
     'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
   'help.reducer':
     'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. L’entrée en haut, le résultat en bas.',
+  'help.square':
+    'Carré : une seule entrée, il multiplie le nombre par lui-même (7 donne 49, −5 donne 25). Plus rapide que l’Exposant : il suit les améliorations du Multiplicateur, et il n’a pas besoin d’une ligne de 2. L’entrée en haut, le résultat en bas.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
     'Un bâtiment spécial se compte à l’unité : son outil montre combien il t’en reste. Le démolir te le rend, avec son édition.',
@@ -533,6 +535,9 @@ export const fr = {
   'card.reducer.title': 'Réducteur',
   'card.reducer.text':
     'Un opérateur à poser sans limite, à une seule entrée : il additionne les chiffres (1 234 → 10).',
+  'card.square.title': 'Carré',
+  'card.square.text':
+    'Un opérateur à poser sans limite, à une seule entrée : il élève au carré (18 → 324), à la vitesse du Multiplicateur.',
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
@@ -610,6 +615,7 @@ export const fr = {
   'tool.copier': 'Copieur',
   'tool.reverse': 'Inverseur',
   'tool.reducer': 'Réducteur',
+  'tool.square': 'Carré',
   'filter.title': 'Filtre du Trieur',
   'filter.mode.eq': 'Égal à',
   'filter.mode.gt': 'Plus grand que',

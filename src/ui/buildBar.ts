@@ -51,8 +51,10 @@ function digitOf(tool: ToolId): string | undefined {
 }
 
 /** An ordinary operator's tool, with the symbol of its operation as glyph. */
-function operatorButton(tool: BaseOperatorType, label: MessageKey, key: string): ToolButton {
-  return { tool, label, key, icon: operationOf(tool).symbol };
+function operatorButton(tool: BaseOperatorType, label: MessageKey, key?: string): ToolButton {
+  const def: ToolButton = { tool, label, icon: operationOf(tool).symbol };
+  if (key !== undefined) def.key = key;
+  return def;
 }
 
 /** One tool per special building type, after the ordinary buildings (PLAN-recompenses §4.5). */
@@ -71,6 +73,7 @@ const BUTTONS: readonly ToolButton[] = [
   operatorButton('subtractor', 'tool.subtractor', '5'),
   operatorButton('divider', 'tool.divider', '6'),
   operatorButton('exponent', 'tool.exponent', '7'),
+  operatorButton('square', 'tool.square'),
   operatorButton('reverse', 'tool.reverse', 'I'),
   operatorButton('reducer', 'tool.reducer', 'M'),
   { tool: 'storage', label: 'tool.storage', key: '8', icon: '▦' },

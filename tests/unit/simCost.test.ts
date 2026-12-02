@@ -218,6 +218,25 @@ describe('cost search: a unary operation (docs/objets/reverse.md)', () => {
   });
 });
 
+describe('cost search: a square (docs/objets/square.md)', () => {
+  it('squares the root of a perfect square, with no B operand', () => {
+    // 324 = 18²: one squaring instead of 18 × 18 (two items of 18).
+    const t = tools(20, { mul: 1, square: 1 }, 0.5);
+    expect(explain(t, 324)).toMatchObject({ ops: { square: 1 }, raw: { 18: 1 } });
+    const sq = t.ops.findIndex((o) => o.op === 'square');
+    expect(computeCosts(t, 324, true).choices?.[324]).toEqual({ op: sq, a: 18, b: 0 });
+    // Not a perfect square: never the last step.
+    expect(computeCosts(t, 325, true).choices?.[325]?.op).not.toBe(sq);
+  });
+
+  it('adding the square never costs more', () => {
+    const without = costs(tools(9, { add: 1, mul: 1 }, 0.05, 0.02), 2000);
+    const withSq = costs(tools(9, { add: 1, mul: 1, square: 1 }, 0.05, 0.02), 2000);
+    withSq.forEach((c, i) => expect(c, `target ${i + 1}`).toBeLessThanOrEqual(without[i] ?? 0));
+    expect(withSq.some((c, i) => c < (without[i] ?? 0))).toBe(true);
+  });
+});
+
 describe('cost search: mixing a limited line (docs/objets/concat.md)', () => {
   it('runs the limited line at full speed and fills the rest with the ordinary recipe', () => {
     // Level 8 example: × then + costs 2, 4 ‖ 7 is all on a line 14 times slower.

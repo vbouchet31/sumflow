@@ -142,7 +142,7 @@ test('a phone held upright folds the editing tools too; the panel stays on scree
   if (!panel) throw new Error('no panel');
   expect(panel.x).toBeGreaterThanOrEqual(0);
   expect(panel.x + panel.width).toBeLessThanOrEqual(390);
-  // Eight tools in two even rows of four (offsets: the chosen tool is drawn a bit turned).
+  // Nine tools in two rows, five then four (offsets: the chosen tool is drawn a bit turned).
   const tops = await page
     .locator('.build-fly .build-btn:visible')
     .evaluateAll((buttons) =>
@@ -150,5 +150,5 @@ test('a phone held upright folds the editing tools too; the panel stays on scree
     );
   const rows = new Map<number, number>();
   for (const top of tops) rows.set(top, (rows.get(top) ?? 0) + 1);
-  expect([...rows.values()]).toEqual([4, 4]);
+  expect([...rows.values()]).toEqual([5, 4]);
 });
