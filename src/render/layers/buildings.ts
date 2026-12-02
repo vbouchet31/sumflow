@@ -19,6 +19,8 @@ import { drawTeleporterTile } from './teleporter';
 import { drawBeaconBuilding } from './beacon';
 import { BURN_TICKS, drawBurner } from './burner';
 import { fuelOf } from '../../sim/beacon';
+import { secondsLeft, veinOf } from '../../sim/vein';
+import { drawVeinBuilding } from './vein';
 
 /**
  * Chalk colours of an extractor: the colour of its items, a little darker for the hatching.
@@ -172,6 +174,11 @@ export function drawBuildings(
         fuelOf(state, b),
         reducedMotion ? undefined : state.tick / TICK_RATE,
       );
+      continue;
+    }
+    if (b.type === 'vein') {
+      // Filon éphémère (docs/objets/ephemeral-vein.md): golden, its ring wearing away.
+      drawVeinBuilding(ctx, cam, b.x, b.y, veinOf(state, b)?.value, secondsLeft(state, b));
       continue;
     }
     const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;

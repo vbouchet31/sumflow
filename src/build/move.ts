@@ -66,9 +66,12 @@ export interface MovePlan {
   lines: { line: number; tiles: { x: number; y: number }[] }[];
 }
 
-/** Buildings that can be moved: not the hub, not an extractor (tied to its deposit). */
+/**
+ * Buildings that can be moved: not the hub, not an extractor (tied to its deposit), not a
+ * filon éphémère (it stays where it was placed, docs/objets/ephemeral-vein.md).
+ */
 export function isMovable(b: Building): boolean {
-  return b.type !== 'hub' && b.type !== 'extractor';
+  return b.type !== 'hub' && b.type !== 'extractor' && b.type !== 'vein';
 }
 
 /** Can the player rotate it in place? */
