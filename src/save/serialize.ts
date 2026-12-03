@@ -184,6 +184,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
     pity: Object.fromEntries(Object.entries(s.pity).sort(([a], [b]) => (a < b ? -1 : 1))),
     hiddenObstacles: [...s.hiddenObstacles].sort((a, b) => a - b),
     veinsPlaced: [...s.veinsPlaced].sort((a, b) => a - b),
+    piPos: s.piPos,
     camera: { x: camera.x, y: camera.y, zoom: camera.zoom },
   };
 }
@@ -225,6 +226,7 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
   state.passives = [...data.passives];
   state.pity = { ...data.pity };
   state.veinsPlaced = [...(data.veinsPlaced ?? [])];
+  state.piPos = data.piPos ?? 0;
 
   const occupied = new Set<number>();
   const claim = (x: number, y: number, path: string): void => {

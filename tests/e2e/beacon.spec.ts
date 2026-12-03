@@ -5,6 +5,8 @@ import { gameUrl, tileCentre } from './helpers';
 test('Beacon: place it, feed it, it speeds up an adder in its circle', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
+  // Every building unlocked: the bar needs more than 1 280 px to show each tool in line.
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(gameUrl());
   const tool = page.locator('.build-btn[data-tool="beacon"]');
   await expect(tool).toBeHidden();

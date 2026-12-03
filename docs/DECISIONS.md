@@ -529,6 +529,15 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Ni piste, ni édition** (absent de `EDITION_EFFECTS`). Non modélisé par le simulateur (ni tapis, ni sorties bloquées) ; les 14 objets respectent les critères, le régleur garde `weightScale` = 1.
 - **Dessin** : la flamme (proposition B de `docs/objets/burner-visuels.html`, choix de l'auteur), qui grandit avec une petite fumée à chaque item. Touche V. Événement `burned` pour l'affichage.
 
+## Filon π (docs/objets/pi-vein.md)
+
+- **Un bâtiment débloqué, un seul sur la carte** : carte `{ kind: 'unlock', building: 'pi-vein' }`, Trieur pris, niveau 6, poids `[(6, 6), (13, 6), (16, 2), (19, 0)]`, `maxPicks: 1`, `pity: 3`, repère 10. `canPlaceType` et `canRestore` refusent un second exemplaire ; démolir le remet en main (rien n'est stocké).
+- **Il extrait lui-même** les 100 premiers chiffres de π (`PI_DIGITS`), en boucle, au débit d'un extracteur (`extractorRate` × `PI_VEIN.rateFactor` = 1 : améliorations, édition et Balise compris). Bloqué, il attend : aucun chiffre n'est sauté.
+- **État** : la position du prochain chiffre (`GameState.piPos`, 0 à 99), sauvegardée (champ facultatif, 0 par défaut), gardée quand on le déplace ou le démolit.
+- **Jamais copié**, un couper le laisse en place (`isUncopied`, avec téléporteurs, balises et filons éphémères).
+- **Filet de sécurité hors saison** (tout le catalogue) : une carte dont la courbe vaut 0 au niveau de l'offre n'est ni comptée ni forcée (`inSeason` dans `sim/offers.ts`).
+- Non modélisé (`UNMODELED`) : les 19 objets respectent les critères, le régleur garde `weightScale` = 1.
+
 ## Copieur (docs/objets/copier.md)
 
 - **Deux copies de A, B brûlé** : opération `copy` du registre, sorties `Q` et `R` (empreinte du ÷), aucun changement moteur (la PR 40 ajoutait une sortie `o2`). Un cycle attend la place sur les deux sorties : aucune copie perdue.

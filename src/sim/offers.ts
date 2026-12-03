@@ -284,12 +284,21 @@ export function genreOf(card: CardDef): CardDef['effect']['kind'] {
   return card.effect.kind;
 }
 
+/**
+ * The weight curve of `card` is above 0 at this level. Past its season (a curve that falls to
+ * 0, like the Filon π's once it has no new digit to give), the safety net neither counts nor
+ * forces it.
+ */
+function inSeason(card: CardDef, ctx: OfferContext): boolean {
+  return curveAt(card.weight, ctx.level) > 0;
+}
+
 /** The card the safety net forces among `cards`: the longest overdue, or undefined. */
 function overdue(cards: readonly CardDef[], ctx: OfferContext): CardDef | undefined {
   let best: CardDef | undefined;
   let bestWait = -1;
   for (const c of cards) {
-    if (c.pity === undefined) continue;
+    if (c.pity === undefined || !inSeason(c, ctx)) continue;
     const wait = ctx.pity[c.id] ?? 0;
     if (wait >= c.pity && wait > bestWait) {
       best = c;
@@ -311,7 +320,7 @@ export function nextPity(
 ): Record<string, number> {
   const out: Record<string, number> = { ...ctx.pity };
   for (const c of cat.cards) {
-    if (c.pity === undefined || !isAvailable(c, ctx)) continue;
+    if (c.pity === undefined || !isAvailable(c, ctx) || !inSeason(c, ctx)) continue;
     out[c.id] = cards.some((o) => o.card === c.id) ? 0 : (out[c.id] ?? 0) + 1;
   }
   return out;

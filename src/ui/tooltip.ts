@@ -22,6 +22,8 @@ import type { World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
 import { TUNNEL } from '../config/obstacles';
 import { isBuildingUnlocked } from '../sim/state';
+import { PI_DIGITS, PI_VEIN } from '../config/piVein';
+import { nextPiDigits, piVeinRate } from '../sim/piVein';
 
 /** Tooltip line of each output buffer of an operator. */
 const OUTPUT_TIP: Readonly<Record<OutputPort, MessageKey>> = {
@@ -151,6 +153,21 @@ function describeObject(world: World, x: number, y: number): string[] {
       t('tip.veinMade', { n: num(b.veinMade ?? 0), total: num(vein.amount) }),
       outs > 0 ? t('tip.outputs', { n: outs }) : t('tip.noOutput'),
       t('tip.veinGone'),
+    ];
+  }
+  if (b?.type === 'pi-vein') {
+    // Filon π (docs/objets/pi-vein.md): the next digits, where it is in the loop, its rate.
+    const outs = connectedOutputs(world, b);
+    return [
+      t('tool.pi-vein'),
+      t('tip.piVein', { digits: nextPiDigits(world.state, PI_VEIN.details).join(' ') }),
+      t('tip.piVeinPos', { n: world.state.piPos + 1, total: PI_DIGITS.length }),
+      t('tip.rate', {
+        rate: piVeinRate(world, b).toLocaleString(getLocale(), { maximumFractionDigits: 3 }),
+      }),
+      outs > 0 ? t('tip.outputs', { n: outs }) : t('tip.noOutput'),
+      ...beaconLines(world, b),
+      ...editionLines(world, b),
     ];
   }
   if (b?.type === 'extractor') {

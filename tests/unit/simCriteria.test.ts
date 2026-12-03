@@ -244,6 +244,7 @@ describe('criteria', () => {
       'sorter',
       'sorter-compare',
       'sorter-multiple',
+      'pi-vein',
       'satellite',
       'burner',
       'teleporter',

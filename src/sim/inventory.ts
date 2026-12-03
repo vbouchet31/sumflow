@@ -142,7 +142,15 @@ export function canPlaceType(
   if (type === 'beacon') return freeBeacon(state) !== null;
   // A filon éphémère is placed by its own tool only (docs/objets/ephemeral-vein.md).
   if (type === 'vein') return false;
+  // Filon π (docs/objets/pi-vein.md): unlocked for good, one on the map at a time.
+  if (type === 'pi-vein') return isBuildingUnlocked(state, type) && !hasPiVein(state);
   return isBuildingUnlocked(state, type satisfies PlaceableType);
+}
+
+/** A Filon π is on the map (docs/objets/pi-vein.md). */
+function hasPiVein(state: GameState): boolean {
+  for (const b of state.buildings.values()) if (b.type === 'pi-vein') return true;
+  return false;
 }
 
 /** Building types an edition card can go on: those with edition effects (the hub has none). */

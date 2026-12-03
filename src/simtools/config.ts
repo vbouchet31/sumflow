@@ -143,6 +143,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
   sorter: 'le modèle ne simule ni tapis mélangés ni boucles : un Trieur ne change aucun coût',
   'sorter-compare': 'un filtre de Trieur ne change aucun coût dans le modèle',
   'sorter-multiple': 'un filtre de Trieur ne change aucun coût dans le modèle',
+  'pi-vein':
+    'le modèle ne simule ni tapis mélangés ni tri : un flux de chiffres en vrac (Filon π) ne change aucun coût',
   satellite: 'le modèle ne simule ni tapis ni distances : un hub satellite ne change aucun coût',
   teleporter: 'le modèle ne simule ni tapis ni distances : un téléporteur ne change aucun coût',
   burner:
@@ -188,6 +190,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   sorter: 12,
   'sorter-compare': 18,
   'sorter-multiple': 22,
+  // Filon π (docs/objets/pi-vein.md): with the Trieur, offered from level 6.
+  'pi-vein': 10,
   // Hub satellite (docs/objets/satellite.md).
   satellite: 18,
   // Téléporteur (docs/objets/teleporter.md).

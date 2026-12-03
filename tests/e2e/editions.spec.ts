@@ -36,6 +36,8 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
+  // Every building unlocked: the bar needs more than 1 280 px to show each tool in line.
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(gameUrl());
   const button = page.locator('.build-btn[data-tool="edition"]');
   await page.evaluate(() => {

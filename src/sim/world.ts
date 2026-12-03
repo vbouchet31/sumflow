@@ -50,6 +50,7 @@ import { type BuildingSnap, type Change, sameSnap, type TileSnap } from './journ
 import { DEFAULT_SORTER_FILTER } from './sorter';
 import { canRestorePiece, partnerOf } from './teleporter';
 import { canRestoreBeacon } from './beacon';
+import { canPlacePiVein } from './piVein';
 import {
   appliedEdition,
   freeEditionCards,
@@ -527,6 +528,8 @@ export class World {
       return s.beacon !== undefined && canRestoreBeacon(this.state, s.beacon);
     // A filon éphémère is spent once placed: no undo or redo brings one back.
     if (s.type === 'vein') return false;
+    // Filon π (docs/objets/pi-vein.md): one on the map at a time.
+    if (s.type === 'pi-vein') return canPlacePiVein(this.state);
     if (!isSpecial(s.type)) return true;
     return (
       freeSpecials(this.state, specialKey(s.type, snapNative(s.edition, s.editionApplied))) > 0

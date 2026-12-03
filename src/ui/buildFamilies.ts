@@ -22,7 +22,7 @@ export const FAMILIES: readonly Family[] = [
     id: 'production',
     label: 'family.production',
     // Filons éphémères held (docs/objets/ephemeral-vein.md) close the family.
-    tools: ['extractor', 'storage', 'satellite', 'burner', 'beacon', ...VEIN_TOOLS],
+    tools: ['extractor', 'pi-vein', 'storage', 'satellite', 'burner', 'beacon', ...VEIN_TOOLS],
   },
   {
     id: 'calc',

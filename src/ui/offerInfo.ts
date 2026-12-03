@@ -123,7 +123,8 @@ export function givesLabel(card: OfferCard): string {
   const e = cardDef(card.card)?.effect;
   switch (e?.kind) {
     case 'unlock':
-      return t('offer.gives.unlock');
+      // Filon π (docs/objets/pi-vein.md): one on the map at a time.
+      return e.building === 'pi-vein' ? t('offer.gives.piVein') : t('offer.gives.unlock');
     case 'feature':
       return t('offer.gives.feature');
     case 'value':

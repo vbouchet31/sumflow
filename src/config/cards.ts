@@ -152,6 +152,8 @@ export const EDITION_EFFECTS: Partial<
   reducer: operatorEdition,
   square: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
+  // Filon π (docs/objets/pi-vein.md): the extractor's common effect, on its output.
+  'pi-vein': { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
   concat: operatorEdition,
@@ -478,6 +480,27 @@ export const CARDS: readonly CardDef[] = [
     icon: 'filter:mul',
     title: 'card.sorterMultiple.title',
     text: 'card.sorterMultiple.text',
+  },
+  {
+    // Filon π (docs/objets/pi-vein.md): one vein giving the digits of π, with the Trieur. Its
+    // weight fades once every digit is extractable (level 15): no new digit to give.
+    id: 'pi-vein',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'pi-vein' },
+    requires: [{ card: 'sorter' }],
+    minLevel: 6,
+    maxPicks: 1,
+    weight: [
+      { level: 6, w: 6 },
+      { level: 13, w: 6 },
+      { level: 16, w: 2 },
+      { level: 19, w: 0 },
+    ],
+    pity: 3,
+    tip: 'pi-vein',
+    icon: 'building:pi-vein',
+    title: 'card.piVein.title',
+    text: 'card.piVein.text',
   },
   {
     // Hub satellite (docs/objets/satellite.md): unlocked for good, placed without limit.

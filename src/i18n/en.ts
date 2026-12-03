@@ -231,6 +231,11 @@ export const en: Record<MessageKey, string> = {
   'tool.satellite': 'Satellite hub',
   'tool.burner': 'Burner',
   'tip.burner': 'Destroys everything that comes in. Nothing is counted.',
+  'tool.pi-vein': 'π vein',
+  'tip.piVein': 'Next digits: {digits}',
+  'tip.piVeinPos': 'Digit {n} of {total}, then the sequence starts again',
+  'hint.piVeinPlaced':
+    'Your π vein is already placed: drag it to move it, or demolish it to take it back.',
   'tip.satellite': 'Delivers like the Hub: every number counts for the goal and the upgrades.',
   'tip.storeValue': 'Holds: {value}',
   'tip.storeEmpty': 'Empty (takes the first value received)',
@@ -448,6 +453,8 @@ export const en: Record<MessageKey, string> = {
   'help.sorter.multiple': 'Your sorters can now keep multiples: “÷ 3” lets 3, 6, 9… and 0 through.',
   'help.burner':
     'Burner: one tile that destroys every number coming in. Put it on the output you do not need (the remainder of a ÷, the ✗ of a Sorter): it no longer blocks the building. Nothing is counted. Place as many as you like.',
+  'help.pi-vein':
+    'π vein: it gives out the digits of π in order (3, 1, 4, 1, 5, 9…) at an extractor’s rate. It holds digits you cannot extract yet, and even 0s. Feed it into a Sorter “= 7” to keep the 7s; send the ✗ to the Hub, which takes anything, or into another Sorter. One vein only: drag it to move it, demolish it to take it back.',
   'help.satellite':
     'Satellite hub: a small Hub to place next to your distant modules. What it receives counts exactly as at the Hub (goal, milestones, upgrades). Place as many as you like.',
   'help.title.value': 'New value',
@@ -542,6 +549,9 @@ export const en: Record<MessageKey, string> = {
   'card.sorter.title': 'Sorter',
   'card.sorter.text':
     'A building placed without limit: ✓ for the numbers passing its filter (= n), ✗ for the rest.',
+  'card.piVein.title': 'π vein',
+  'card.piVein.text':
+    'A vein to place anywhere: it gives out the digits of π (3, 1, 4, 1, 5, 9…), even those you cannot extract yet. Sort them with the Sorter.',
   'card.burner.title': 'Burner',
   'card.burner.text':
     'One tile to place without limit: it destroys useless numbers (remainder, quotient), no belt to the Hub.',
@@ -568,6 +578,7 @@ export const en: Record<MessageKey, string> = {
   'offer.chooseNamed': 'Choose {name}',
   'offer.later': 'See the map',
   'offer.flipHint': 'Turn the card over',
+  'offer.gives.piVein': 'One vein, placed anywhere',
   'offer.gives.unlock': 'Unlocked, no limit',
   'offer.gives.feature': 'Unlocked for the whole game',
   'offer.gives.value': 'New extractable value',

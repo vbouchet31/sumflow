@@ -81,6 +81,8 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'sorter', label: 'tool.sorter', key: 'T', icon: '⑂' },
   { tool: 'satellite', label: 'tool.satellite', key: 'J', icon: '◎' },
   { tool: 'burner', label: 'tool.burner', key: 'V', icon: '△' },
+  // Filon π (docs/objets/pi-vein.md): no key, every free letter is kept for later.
+  { tool: 'pi-vein', label: 'tool.pi-vein', icon: 'π' },
   { tool: 'teleporter', label: 'tool.teleporter', key: 'K', icon: '◉' },
   { tool: 'beacon', label: 'tool.beacon', key: 'O', icon: '◎' },
   // Filons éphémères held (docs/objets/ephemeral-vein.md): one button each.

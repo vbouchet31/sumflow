@@ -12,6 +12,7 @@ import type { GameState } from '../../sim/state';
 import { beaconCentre } from '../../sim/beacon';
 import { beaconChalk, drawBeaconZone, drawPulsar } from './beacon';
 import { drawVeinShape } from './vein';
+import { drawPiVeinShape } from './piVein';
 import { drawBurnerTile } from './burner';
 
 /** Construction ghosts (PLAN §10.2 layer 7): green new, orange replace, red impossible. */
@@ -110,6 +111,16 @@ export function drawGhosts(
       const p = cam.worldToScreen(g.x, g.y);
       drawVeinShape(ctx, p.x, p.y, 3 * s, {
         value: g.value,
+        alpha: g.ok ? 0.8 : 0.5,
+        ...(g.ok ? {} : { tint: GHOST_COLORS.blocked }),
+      });
+      continue;
+    }
+    if (g.type === 'pi-vein') {
+      // Filon π (docs/objets/pi-vein.md): the vein and its π, translucent.
+      const p = cam.worldToScreen(g.x, g.y);
+      drawPiVeinShape(ctx, p.x, p.y, 3 * s, {
+        edition: g.edition,
         alpha: g.ok ? 0.8 : 0.5,
         ...(g.ok ? {} : { tint: GHOST_COLORS.blocked }),
       });

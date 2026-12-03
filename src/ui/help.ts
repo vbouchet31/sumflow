@@ -208,6 +208,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'burner'),
   },
   {
+    // Filon π (docs/objets/pi-vein.md).
+    id: 'pi-vein',
+    title: 'tool.pi-vein',
+    text: 'help.pi-vein',
+    icon: 'π',
+    art: () => cardArt('building:pi-vein', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'pi-vein'),
+  },
+  {
     // Téléporteur (docs/objets/teleporter.md).
     id: 'teleporter',
     title: 'tool.teleporter',

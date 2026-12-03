@@ -21,6 +21,7 @@ import { teleporterColor } from '../config/teleporter';
 import { drawTeleporterPiece } from './layers/teleporter';
 import { drawPulsar } from './layers/beacon';
 import { drawBurnerTile } from './layers/burner';
+import { drawPiVeinShape } from './layers/piVein';
 import { centreSymbol, type DrawnOperator, drawOperator, portLetter } from './layers/operators';
 
 /** Tools drawn as a picture of what they build in the build bar (special buildings too). */
@@ -35,6 +36,7 @@ export type IconTool =
   | 'sorter'
   | 'satellite'
   | 'burner'
+  | 'pi-vein'
   | 'teleporter'
   | 'beacon';
 
@@ -49,6 +51,7 @@ export function isIconTool(tool: string): tool is IconTool {
     tool === 'storage' ||
     tool === 'satellite' ||
     tool === 'burner' ||
+    tool === 'pi-vein' ||
     tool === 'teleporter' ||
     tool === 'beacon' ||
     tool === 'bridge' ||
@@ -95,6 +98,8 @@ export function drawToolIcon(
   else if (tool === 'satellite') drawSatellite(ctx, size);
   // Brûleur (docs/objets/burner.md): its flame, still.
   else if (tool === 'burner') drawBurnerTile(ctx, 1, 1, size - 2);
+  // Filon π (docs/objets/pi-vein.md): its square and its π.
+  else if (tool === 'pi-vein') drawPiVeinShape(ctx, 1, 1, size - 2, { edition });
   else if (tool === 'teleporter') drawTeleporterIcon(ctx, size);
   // Balise (docs/objets/beacon.md): its pulsar, lit, with fixed rings.
   else if (tool === 'beacon') drawPulsar(ctx, 1, 1, size - 2, { lit: true, edition, text: false });

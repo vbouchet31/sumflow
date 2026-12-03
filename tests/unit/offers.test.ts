@@ -353,8 +353,9 @@ describe('safety net (PLAN-paliers §3.5)', () => {
   });
 
   it('counts offers where the card was available but not offered, back to 0 when offered', () => {
-    // The Trieur (pity 4, no prerequisite) is already taken: only Éventail counts here.
-    const taken = { sorter: 1 };
+    // The Trieur (pity 4, no prerequisite) and the Filon π it opens (pity 3) are already
+    // taken: only Éventail counts here.
+    const taken = { sorter: 1, 'pi-vein': 1 };
     const ctx = ctxAt(9, { pity: { eventail: 2 }, picks: taken });
     expect(nextPity(ctx, [{ card: 'edition-brillante', edition: 'brillante' }])).toEqual({
       eventail: 3,

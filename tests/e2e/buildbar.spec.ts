@@ -37,8 +37,9 @@ test('names of the tools while they fit, icons only when they no longer do', asy
   expect(await toolsInView(page)).toBe(all);
 
   // Too narrow for the names, wide enough for the icons: still every tool in view. (Since the
-  // Brûleur, the full bar of icons needs about 1 380 px: narrower, it folds into families.)
-  await page.setViewportSize({ width: 1440, height: 768 });
+  // Filon π, the full bar of icons needs about 1 500 px, and 1 840 px with the names: narrower,
+  // it folds into families.)
+  await page.setViewportSize({ width: 1600, height: 768 });
   await expect(bar).toHaveAttribute('data-labels', 'off');
   expect(await toolsInView(page)).toBe(all);
 });

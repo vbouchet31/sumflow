@@ -1,4 +1,4 @@
-import { BUILDINGS, isSpecial, isTeleporter } from '../config/buildings';
+import { BUILDINGS, isSpecial } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
 import type { SorterFilter } from '../config/sorter';
 import { EDIT } from '../config/balance';
@@ -19,7 +19,7 @@ import { canPlaceType, freeSpecials, nativeEdition, specialKey } from '../sim/in
 import { isBuildingUnlocked } from '../sim/state';
 import { type PlaceExtra, singleOutput, type World } from '../sim/world';
 import { isExtractable } from '../world/deposits';
-import { buildingsInArea, type Rect, tilesInArea } from './area';
+import { buildingsInArea, isUncopied, type Rect, tilesInArea } from './area';
 
 /**
  * Copy the layout of a zone (PLAN §8.2): belts, bridges and every building touching it,
@@ -27,10 +27,8 @@ import { buildingsInArea, type Rect, tilesInArea } from './area';
  * copied. Returns null when the zone holds nothing.
  */
 export function copyArea(world: World, r: Rect): Clip | null {
-  // A téléporteur piece or a balise is one of a few: it is never copied.
-  const buildings = buildingsInArea(world, r).filter(
-    (b) => !isTeleporter(b.type) && b.type !== 'beacon' && b.type !== 'vein',
-  );
+  // A téléporteur piece, a balise or a filon is one of a few: it is never copied.
+  const buildings = buildingsInArea(world, r).filter((b) => !isUncopied(b.type));
   const { belts, bridges } = tilesInArea(world, r);
   if (buildings.length + belts.length + bridges.length === 0) return null;
   let minX = Infinity;

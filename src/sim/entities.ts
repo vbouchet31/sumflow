@@ -173,7 +173,8 @@ export function isOperator(type: string): type is OperatorType {
 }
 
 /** Buildings placed freely with the generic tool (centred ghost, rows by dragging). */
-export type FreeBuildingType = OperatorType | 'storage' | 'sorter' | 'satellite' | 'burner';
+export type FreeBuildingType =
+  OperatorType | 'storage' | 'sorter' | 'satellite' | 'burner' | 'pi-vein';
 
 export function isFreeBuilding(type: string): type is FreeBuildingType {
   return (
@@ -181,6 +182,7 @@ export function isFreeBuilding(type: string): type is FreeBuildingType {
     type === 'sorter' ||
     type === 'satellite' ||
     type === 'burner' ||
+    type === 'pi-vein' ||
     isOperator(type)
   );
 }

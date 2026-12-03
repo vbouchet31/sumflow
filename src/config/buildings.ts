@@ -27,6 +27,7 @@ export type BuildingType =
   | TeleporterType
   | 'beacon'
   | 'vein'
+  | 'pi-vein'
   | SpecialType;
 
 /**
@@ -90,6 +91,8 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
   beacon: { w: 2, h: 2, tiles: block(2), anyRole: 'input', rotatable: false },
   /** Filon éphémère (docs/objets/ephemeral-vein.md): 3×3, gives out on every outer face. */
   vein: { w: 3, h: 3, tiles: block(3), anyRole: 'output', rotatable: false },
+  /** Filon π (docs/objets/pi-vein.md): 3×3, gives out on every outer face. */
+  'pi-vein': { w: 3, h: 3, tiles: block(3), anyRole: 'output', rotatable: false },
   adder: {
     w: 2,
     h: 2,

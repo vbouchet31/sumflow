@@ -121,6 +121,11 @@ export interface GameState {
    * spent for good, on the map or faded.
    */
   veinsPlaced: number[];
+  /**
+   * Filon π (docs/objets/pi-vein.md): position in `PI_DIGITS` of the next digit it gives. Kept
+   * when the vein is moved or demolished: put back, it goes on where it stopped.
+   */
+  piPos: number;
 }
 
 export const HUB_ID = 0;
@@ -182,6 +187,7 @@ export function createInitialState(seed: number): GameState {
     pity: {},
     hiddenObstacles: [],
     veinsPlaced: [],
+    piPos: 0,
   };
   state.levelRequirement = requirementFor(state, 1);
   return state;

@@ -71,6 +71,8 @@ export const BUILDING_COLORS = {
   square: '#7a5236',
   /** Brûleur (docs/objets/burner.md): orange chalk of its flame. */
   burner: '#ee8a4a',
+  /** Filon π (docs/objets/pi-vein.md): turquoise chalk, far from the extractors' colours. */
+  'pi-vein': '#5cc4bc',
 } as const;
 
 /** Objects of the board (docs/obstacles): yellow paint, bare wood under it, ink marks. */

@@ -21,6 +21,7 @@ import { BURN_TICKS, drawBurner } from './burner';
 import { fuelOf } from '../../sim/beacon';
 import { secondsLeft, veinOf } from '../../sim/vein';
 import { drawVeinBuilding } from './vein';
+import { drawPiVeinBuilding } from './piVein';
 
 /**
  * Chalk colours of an extractor: the colour of its items, a little darker for the hatching.
@@ -110,6 +111,7 @@ export function drawBuilding(
   state?: GameState,
 ): void {
   if (b.type === 'extractor') drawExtractor(ctx, cam, b);
+  else if (b.type === 'pi-vein') drawPiVeinBuilding(ctx, cam, b, state);
   else if (b.type === 'beacon') drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
   else if (b.type === 'burner') drawBurner(ctx, cam, b.x, b.y, 0, time);
   else if (isTeleporter(b.type)) {
@@ -190,6 +192,11 @@ export function drawBuildings(
         fuelOf(state, b),
         reducedMotion ? undefined : state.tick / TICK_RATE,
       );
+      continue;
+    }
+    if (b.type === 'pi-vein') {
+      // Filon π (docs/objets/pi-vein.md): its π and the next digits it gives.
+      drawPiVeinBuilding(ctx, cam, b, state);
       continue;
     }
     if (b.type === 'vein') {

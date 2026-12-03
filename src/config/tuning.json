@@ -37,6 +37,9 @@
     "sorter-multiple": {
       "weightScale": 1
     },
+    "pi-vein": {
+      "weightScale": 1
+    },
     "satellite": {
       "weightScale": 1
     },

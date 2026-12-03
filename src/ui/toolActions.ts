@@ -287,6 +287,9 @@ export class ToolActions {
           ? t('hint.vein', { value, goal: veinGoalLabel(held.vein.goal) })
           : t('hint.veinStale', { value });
       }
+      case 'pi-vein':
+        // Filon π (docs/objets/pi-vein.md): one on the map at a time.
+        return tools.piVeinPlaced ? t('hint.piVeinPlaced') : t('tool.pi-vein');
       case 'teleporter':
         return tools.teleporterPair === null
           ? t('hint.teleporterNone')

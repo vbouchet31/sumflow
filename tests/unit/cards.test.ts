@@ -45,6 +45,7 @@ describe('card catalogue', () => {
       sorter: [],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
+      'pi-vein': [{ card: 'sorter' }],
       satellite: [{ building: 'multiplier' }],
       burner: [{ building: 'divider' }],
       teleporter: [],
@@ -103,6 +104,14 @@ describe('card catalogue', () => {
     expect(card('sorter-multiple')).toMatchObject({ minLevel: 16, maxPicks: 1 });
     expect(card('sorter-multiple').effect).toEqual({ kind: 'filter', modes: ['mul'] });
     expect(at('sorter-multiple', 30)).toBe(4);
+    // Filon π (docs/objets/pi-vein.md): with the Trieur, from level 6, gone after level 19.
+    expect(card('pi-vein')).toMatchObject({ drawable: true, minLevel: 6, maxPicks: 1, pity: 3 });
+    expect(card('pi-vein').effect).toEqual({ kind: 'unlock', building: 'pi-vein' });
+    expect(at('pi-vein', 6)).toBe(6);
+    expect(at('pi-vein', 13)).toBe(6);
+    expect(at('pi-vein', 16)).toBe(2);
+    expect(at('pi-vein', 19)).toBe(0);
+    expect(at('pi-vein', 40)).toBe(0);
     // Hub satellite (docs/objets/satellite.md): unlocked for good, placed without limit.
     expect(card('satellite')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1, pity: 4 });
     expect(card('satellite').effect).toEqual({ kind: 'unlock', building: 'satellite' });

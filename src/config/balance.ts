@@ -22,6 +22,7 @@ export const PLACEABLE_TYPES = [
   'reducer',
   'square',
   'burner',
+  'pi-vein',
 ] as const;
 
 export type PlaceableType = (typeof PLACEABLE_TYPES)[number];

@@ -1,6 +1,6 @@
 # Filon π (`pi-vein`)
 
-> **État** : proposé (plan du 2026-12-02, en attente de l'accord de l'auteur)
+> **État** : codé (2026-12-03 ; le régleur garde les valeurs de départ ; partie de test à faire)
 > Proposition de l'auteur (2026-12-02) : un filon qui sort les chiffres de π dans l'ordre. Pour être intéressant, il faut avoir le Trieur, et il doit arriver assez tôt pour que certains chiffres ne soient pas encore extractibles. Préparé par le commit « offres dès le niveau 5, Trieur dès le niveau 5 sans le × » (`docs/objets/sorter.md` §8).
 
 ## 1. Idée et effet
@@ -31,7 +31,7 @@
 
 | Champ                     | Valeur                                                                                                                        |
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Genre                     | nouveau genre `pi` (étiquette « Filon ») : un seul bâtiment, en main jusqu'à sa pose                                          |
+| Genre                     | `unlock` tirable (débloque le bâtiment `pi-vein`), comme le Trieur et le Brûleur ; un seul sur la carte à la fois             |
 | Filet de sécurité         | `pity: 3` : forcé après 3 offres sans lui pendant qu'il est disponible (il doit tomber dans sa fenêtre utile, niveaux 6 à 14) |
 | Exemplaires par carte     | 1 filon                                                                                                                       |
 | Carte unique (`maxPicks`) | oui (1)                                                                                                                       |
@@ -48,8 +48,8 @@
 | Suite                | 3141592653 5897932384 6264338327 9502884197 1693993751 0582097494 4592307816 4062862089 9862803482 5342117067 (un cycle : 0 ×8, 1 ×8, 2 ×12, 3 ×12, 4 ×10, 5 ×8, 6 ×9, 7 ×8, 8 ×12, 9 ×14 ; premier 0 au 33e chiffre)                                                                          |
 | Blocage              | Si toutes les sorties sont pleines, il attend : le chiffre suivant n'est pas perdu, la suite reprend là où elle s'est arrêtée.                                                                                                                                                                 |
 | État sauvegardé      | la position dans la suite (0 à 99), la carte en main ou posée.                                                                                                                                                                                                                                 |
-| Pose                 | Sur une zone libre 3×3 (sol nu, comme le Filon éphémère), pas sur un gisement ni un obstacle. Bouton « Filon π » dans la famille Production, avec une pastille quand il est en main.                                                                                                           |
-| Manipulation         | **Permanent** : se déplace comme un bâtiment (glisser sans outil), démolir le **remet en main** (comme un bâtiment spécial), pose et démolition s'annulent. Copier ne le duplique pas.                                                                                                         |
+| Pose                 | Sur toute zone libre 3×3, comme un bâtiment ordinaire (outil générique, fantôme centré). Bouton « Filon π » (sans touche) dans la famille Production. Déjà posé : le fantôme est rouge et l'indication dit « glisse-le pour le déplacer, ou démolis-le pour le reprendre ».                    |
+| Manipulation         | **Permanent** : se déplace comme un bâtiment (glisser sans outil), démolir le **remet en main** (rien n'est stocké : la carte dit s'il est posé), pose et démolition s'annulent. Jamais copié, et un couper le laisse en place (comme la Balise).                                              |
 | Empreinte et ports   | 3×3, non pivotable, sorties sur toutes les faces (comme l'extracteur).                                                                                                                                                                                                                         |
 | Piste d'amélioration | celle de l'**extracteur** : même débit qu'un extracteur (`extractorRate` : améliorations, édition, Balise).                                                                                                                                                                                    |
 | Vitesse de base      | × 1 du débit d'un extracteur (constante `PI_VEIN.rateFactor`, réglée à la main après la partie de test).                                                                                                                                                                                       |
@@ -81,8 +81,11 @@ Pas de bouton de vitesse : le modèle de coût ne voit pas l'effet (voir §6). L
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                          | Verdict (1 / 2 / 3 / 4)         | Valeurs           | Remarque                                                                                                                                                  |
+| ---------- | --------------------------------- | ------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-03 | `npm run sim -- --object pi-vein` | ✓ 100 % / n/a / ✓ 100 % / n/a   | `weightScale` = 1 | 1re offre au niveau 6 en médiane (dès qu'il est disponible) ; pris dans 85 % des parties `random`                                                         |
+| 2026-12-03 | `npm run sim` (tout le catalogue) | `pi-vein` OK ; 19 objets sur 19 | inchangées        | Filtres du Trieur : 1re offre un niveau plus tard (13 → 14, 17 → 18), visibles 93 % et 90 %. Rythme et temps total inchangés                              |
+| 2026-12-03 | `npm run tune -- pi-vein`         | réglage et contrôle ✓           | 1 → 1             | rien à appliquer ; aucune régression. Sur les graines de contrôle, le Filon éphémère reste « à revoir » (critère 2 : 29 %), avant comme après : sans lien |
 
 ## 8. Décisions
 
@@ -93,6 +96,16 @@ Pas de bouton de vitesse : le modèle de coût ne voit pas l'effet (voir §6). L
   - **permanent et déplaçable** (démolir le remet en main) : un objet de début de partie, qu'on doit pouvoir réorganiser ;
   - **suite des 100 premiers chiffres, en boucle** : assez longue pour contenir chaque chiffre au moins 8 fois, dont le 0 ;
   - **courbe qui s'éteint au niveau 19** : après le 15, il n'apporte plus aucun chiffre neuf.
+
+- 2026-12-02, **plan validé par l'auteur** (« Go »).
+- 2026-12-03, **code** :
+  - **carte `unlock`** plutôt qu'un nouveau genre `pi` : le chemin du Trieur et du Brûleur (outil générique, pose, déplacement, annulation, sauvegarde) suffit, avec une seule règle en plus dans `canPlaceType` et `canRestore` : **un seul sur la carte** ;
+  - **position dans la suite dans l'état de la partie** (`GameState.piPos`, sauvegardée, absente des anciennes sauvegardes = 0), pas sur le bâtiment : déplacé ou démoli puis reposé, il reprend où il s'était arrêté, sans rien ajouter au journal d'annulation ni au presse-papiers ;
+  - **sol** : comme tout bâtiment (gisement compris), pas de règle « sol nu » propre ;
+  - **filet de sécurité hors saison** (pour tout le catalogue) : une carte dont la courbe de poids vaut 0 à ce niveau n'est ni comptée ni forcée. Sans cette règle, un Filon π refusé serait revenu de force toutes les 3 offres après le niveau 19 ;
+  - **Balise** : elle accélère aussi le Filon π (`isAccelerable`), comme un extracteur ;
+  - **pas de touche** : les lettres libres restent pour plus tard (comme le Carré) ;
+  - **barre de construction** : un outil de plus ; tout débloqué, la barre en icônes demande environ 1 500 px (1 840 px avec les noms), sinon elle se replie en familles. Les tests e2e qui supposaient 1 280 px sont recalés.
 
 ## 9. Retours de parties de test
 

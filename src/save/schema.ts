@@ -3,6 +3,7 @@ import { EDIT, FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
 import { type BuildingType, isSpecial, isTeleporter, SPECIAL_TYPES } from '../config/buildings';
 import { MAX_TELEPORTERS, TELEPORTER_CARD } from '../config/teleporter';
 import { MAX_BEACONS } from '../config/beacon';
+import { PI_DIGITS } from '../config/piVein';
 import { VEIN_CARD } from '../config/vein';
 import { MAX_LIGHT, ownedBeacons } from '../sim/beacon';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
@@ -166,6 +167,11 @@ export interface SaveData {
    * Absent in saves made before the veins existed: none.
    */
   veinsPlaced?: number[];
+  /**
+   * Filon π (docs/objets/pi-vein.md): position of the next digit in `PI_DIGITS`. Absent in
+   * saves made before it existed: 0.
+   */
+  piPos?: number;
   camera: { x: number; y: number; zoom: number };
 }
 
@@ -255,6 +261,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'tele-out',
   'beacon',
   'vein',
+  'pi-vein',
   ...SPECIAL_TYPES,
 ];
 
@@ -467,7 +474,8 @@ export function validateClip(v: unknown, path: string): Clip {
         type: oneOf(
           b['type'],
           BUILDING_TYPES.filter(
-            (t) => t !== 'hub' && !isTeleporter(t) && t !== 'beacon' && t !== 'vein',
+            (t) =>
+              t !== 'hub' && !isTeleporter(t) && t !== 'beacon' && t !== 'vein' && t !== 'pi-vein',
           ) as Exclude<BuildingType, 'hub'>[],
           `${p}.type`,
         ),
@@ -668,6 +676,9 @@ export function validateSave(raw: unknown): SaveData {
             int(x, `$.veinsPlaced[${i}]`, 0),
           ),
         }),
+    ...(o['piPos'] === undefined
+      ? {}
+      : { piPos: int(o['piPos'], '$.piPos', 0, PI_DIGITS.length - 1) }),
     camera: {
       x: num(cam['x'], '$.camera.x'),
       y: num(cam['y'], '$.camera.y'),
@@ -734,6 +745,10 @@ export function validateSave(raw: unknown): SaveData {
     if (!spent.has(b.vein) || onMap.has(b.vein)) fail(`$.buildings.vein.${b.vein}`);
     onMap.add(b.vein);
   }
+  // Filon π (docs/objets/pi-vein.md): one on the map at most, and only once unlocked.
+  const piVeins = data.buildings.filter((b) => b.type === 'pi-vein').length;
+  if (piVeins > 1 || (piVeins === 1 && !data.unlockedBuildings.includes('pi-vein')))
+    fail('$.buildings.pi-vein');
   // Balises: each index once at most, owned, with the native edition of its pick.
   const beacons = ownedBeacons(data);
   const seen = new Set<number>();

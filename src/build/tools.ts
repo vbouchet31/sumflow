@@ -34,6 +34,7 @@ import { totalSizeOf } from '../sim/totalizer';
 import { clampTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
 import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
 import { freeBeacon, freeBeacons, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
+import { placedPiVein } from '../sim/piVein';
 import { heldVein, isGoalOpen, type OwnedVein } from '../sim/vein';
 import { isVeinTool, type VeinTool, VEIN_TOOLS } from '../config/vein';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
@@ -1015,6 +1016,13 @@ export class ToolController {
   veinOfTool(tool: ToolId): { vein: OwnedVein; open: boolean } | null {
     const vein = isVeinTool(tool) ? heldVein(this.world.state, VEIN_TOOLS.indexOf(tool)) : null;
     return vein ? { vein, open: isGoalOpen(this.world.state, vein) } : null;
+  }
+
+  // ---- Filon π ------------------------------------------------------------
+
+  /** The Filon π is on the map: its tool places nothing (docs/objets/pi-vein.md). */
+  get piVeinPlaced(): boolean {
+    return placedPiVein(this.world.state) !== undefined;
   }
 
   // ---- balise --------------------------------------------------------------

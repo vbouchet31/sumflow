@@ -158,9 +158,12 @@ export function beaconFactor(b: Pick<Building, 'edition'>, tuning = TUNED): numb
   return beaconBoost(tuning) + step;
 }
 
-/** Buildings a balise speeds up: the operators (special ones too) and the extractors. */
+/**
+ * Buildings a balise speeds up: the operators (special ones too), the extractors and the
+ * Filon π (docs/objets/pi-vein.md), which gives out at an extractor's rate.
+ */
 export function isAccelerable(type: Building['type']): boolean {
-  return type === 'extractor' || isOperator(type);
+  return type === 'extractor' || type === 'pi-vein' || isOperator(type);
 }
 
 /** Centre of a placed balise, in tile coordinates (a 2×2: the corner between its tiles). */

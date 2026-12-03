@@ -71,9 +71,8 @@ export function demolishArea(
 ): number {
   let n = 0;
   for (const b of buildingsInArea(world, r)) {
-    // A cut copies neither téléporteurs, balises nor filons éphémères: it leaves them in place.
-    if (opts.keepTeleporters && (isTeleporter(b.type) || b.type === 'beacon' || b.type === 'vein'))
-      continue;
+    // A cut copies neither téléporteurs, balises nor filons (éphémère, π): it leaves them in place.
+    if (opts.keepTeleporters && isUncopied(b.type)) continue;
     if (world.removeBuilding(b.id)) n++;
   }
   const { belts, bridges } = tilesInArea(world, r);
@@ -131,4 +130,12 @@ export function clearArea(world: World, r: Rect): number {
     }
   }
   return n;
+}
+
+/**
+ * Buildings that are one of a few and never copied (a cut leaves them in place): téléporteur
+ * pieces, balises, filons éphémères and the Filon π (docs/objets/pi-vein.md).
+ */
+export function isUncopied(type: string): boolean {
+  return isTeleporter(type) || type === 'beacon' || type === 'vein' || type === 'pi-vein';
 }

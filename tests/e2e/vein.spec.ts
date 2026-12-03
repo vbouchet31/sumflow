@@ -10,6 +10,8 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
+  // Every building unlocked: the bar needs more than 1 280 px to show each tool in line.
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => {
     const s = window.__sumflow;

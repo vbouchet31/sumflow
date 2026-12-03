@@ -228,6 +228,11 @@ export const fr = {
   'tool.satellite': 'Hub satellite',
   'tool.burner': 'Brûleur',
   'tip.burner': 'Fait disparaître tout ce qui entre. Rien n’est compté.',
+  'tool.pi-vein': 'Filon π',
+  'tip.piVein': 'Prochains chiffres : {digits}',
+  'tip.piVeinPos': 'Chiffre {n} sur {total}, puis la suite recommence',
+  'hint.piVeinPlaced':
+    'Ton Filon π est déjà posé : glisse-le pour le déplacer, ou démolis-le pour le reprendre.',
   'tip.satellite':
     'Livre comme le Hub : chaque nombre compte pour l’objectif et les améliorations.',
   'tip.storeValue': 'Contient : {value}',
@@ -447,6 +452,8 @@ export const fr = {
     'Ton Trieur sait maintenant garder les multiples : « ÷ 3 » laisse passer 3, 6, 9… et 0.',
   'help.burner':
     'Brûleur : une case qui fait disparaître tous les nombres qui y entrent. Colle-le sur la sortie dont tu n’as pas besoin (le reste d’un ÷, le ✗ d’un Trieur) : elle ne bloque plus le bâtiment. Rien n’est compté. Pose-en autant que tu veux.',
+  'help.pi-vein':
+    'Filon π : il sort les chiffres de π dans l’ordre (3, 1, 4, 1, 5, 9…), au débit d’un extracteur. Tu y trouves des chiffres que tu n’extrais pas encore, et même des 0. Branche-le sur un Trieur « = 7 » pour garder les 7 ; envoie le ✗ au Hub, qui avale tout, ou vers un autre Trieur. Un seul filon : glisse-le pour le déplacer, démolis-le pour le reprendre en main.',
   'help.satellite':
     'Hub satellite : un petit Hub à poser près de tes modules lointains. Ce qu’il reçoit compte exactement comme au Hub (objectif, paliers, améliorations). Pose-en autant que tu veux.',
   'help.title.value': 'Nouvelle valeur',
@@ -541,6 +548,9 @@ export const fr = {
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
     'Un bâtiment à poser sans limite : ✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
+  'card.piVein.title': 'Filon π',
+  'card.piVein.text':
+    'Un filon à poser où tu veux : il sort les chiffres de π (3, 1, 4, 1, 5, 9…), même ceux que tu n’extrais pas encore. Trie-les avec le Trieur.',
   'card.burner.title': 'Brûleur',
   'card.burner.text':
     'Une case à poser sans limite : elle fait disparaître les nombres inutiles (reste, quotient), sans tapis jusqu’au Hub.',
@@ -568,6 +578,7 @@ export const fr = {
   'offer.later': 'Voir la carte',
   'offer.flipHint': 'Retourner la carte',
   'offer.gives.unlock': 'Débloqué sans limite',
+  'offer.gives.piVein': 'Un seul filon, à poser où tu veux',
   'offer.gives.feature': 'Débloqué pour toute la partie',
   'offer.gives.value': 'Nouvelle valeur extractible',
   'offer.gives.special': 'Exemplaire × {n}',
