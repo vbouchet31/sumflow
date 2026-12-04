@@ -267,18 +267,23 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     target: 2,
     view: { x0: -3, y0: -7, x1: 10, y1: 2 },
   },
-  // A belt drawn across a ruler goes under it (docs/obstacles/tunnel-visuels.html).
+  // A belt drawn across a ruler goes under it, then one drawn across an extractor goes
+  // under the extractor too (docs/obstacles/tunnel-visuels.html).
   tunnel: {
-    deposits: [{ x: 12, y: 0, value: 1 }],
+    deposits: [
+      { x: 10, y: 0, value: 1 },
+      { x: 14, y: 1, value: 1 },
+    ],
     obstacles: [{ kind: 'ruler', x: 6.5, y: -0.6, angle: 86 }],
     unlock: ['tunnel'],
-    prebuilt: [extractor(12, 0)],
+    prebuilt: [extractor(10, 0), extractor(14, 1)],
     steps: [
-      { caption: 'tut.step.under', actions: [tool('belt'), drag(10, 0, 3, 0)] },
+      { caption: 'tut.step.under', actions: [tool('belt'), drag(8, 0, 3, 0)] },
+      { caption: 'tut.step.underBuilding', actions: [drag(12, 1, 3, 1)] },
       { caption: 'tut.step.tunnel', actions: [tool('none'), wait(4000)] },
     ],
     target: 1,
-    view: { x0: -3, y0: -5, x1: 13, y1: 4 },
+    view: { x0: -3, y0: -5, x1: 16, y1: 4 },
   },
   // The factory on the left of the hub, slow belts: click ⇧, upgrade the belts, they run
   // twice as fast (the real simulation: the belt level goes from 1 to 2).

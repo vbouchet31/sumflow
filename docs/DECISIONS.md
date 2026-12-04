@@ -559,6 +559,18 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Déblocage** : `LEVEL_TABLE` gagne le niveau 9 (cible 41, quantité 380, récompense Tunnel) ; la suite glisse de 1. Les paliers passent de « dès 12 » et « dès 16 » à « dès 13 » et « dès 17 », le facteur × 0,75 de 16 à 17, pour garder le même contenu de niveau. Une partie en cours au-delà du niveau 9 reçoit le tunnel à la fin de son niveau (premier élément du fil rouge pas encore obtenu). Carte `tunnel` (socle, non tirable), fiche d'aide et démo animée (un tapis passe sous une règle).
 - **Équilibrage** (`npm run sim`, 60 graines) : rythme dans la cible (3 min de 11 à 20, 4 min de 21 à 30 sans objet) ; les 11 objets respectent tous les critères.
 
+## Tunnel sous les bâtiments (docs/obstacles/tunnel-visuels.html)
+
+- **Choix de l'auteur** : un tracé qui traverse un bâtiment devient un tunnel, automatiquement, comme sous un objet du tableau (option « le tunnel prime »). Pour alimenter un bâtiment, on arrête le tapis contre lui : un tracé qui finit sur le bâtiment ou juste avant ne creuse rien. Les filons éphémères sont des bâtiments : la règle vaut pour eux.
+- **Équilibre** : rien ne change dans les chiffres (le simulateur ne modélise ni tapis ni distances). La portée reste de 4 cases : on passe sous un opérateur, un extracteur, un filon ou deux opérateurs collés, jamais sous le Hub (6 cases).
+- **Une case couverte** (`World.isCovered`) : un bâtiment ou un objet du tableau. Les tapis dessus sont souterrains ; la recherche du tracé (`pathTunnels`), la vérification (`tunnelRun`, `pruneTunnels`) et le rendu traitent les deux de la même façon. Un tracé qui finit dans une suite de cases couvertes s'arrête au premier bâtiment (l'objet du tableau avant lui reste traversable, le bâtiment servant de sortie, comme avant).
+- **Faces coupées** (`World.isPortCut`) : une face d'un bâtiment dans l'axe d'un tunnel qui passe sous sa case ne donne ni ne prend rien. Un extracteur ou un filon ne pousse donc jamais ses nombres dans la rampe de sortie, et la rampe d'entrée n'alimente que le tunnel. `portAt` et les sorties des bâtiments (`outputGroup`, `connectedOutputs`) en tiennent compte ; le déplacement d'un bâtiment n'entraîne pas la ligne du tunnel.
+- **Pas d'entrée par le côté** : `laneAt` ne rend un tapis souterrain que dans son axe. Un tapis qui pousse sur le côté d'un bâtiment atteint sa face, jamais le tunnel dessous (même règle sous un objet du tableau).
+- **Édition** : poser ou déplacer un bâtiment sur des tapis les retire toujours. Démolir un bâtiment laisse le tunnel, qui redevient un tapis visible ; l'annulation et le rétablissement remettent le bâtiment par-dessus sans retirer les tapis. Un copier-coller garde le tunnel sous le bâtiment collé. Annuler sous un filon éphémère ne remet que des tapis, gardés seulement s'ils forment un tunnel complet.
+- **Sauvegarde** : un tapis peut être sur une case de bâtiment s'il est droit et que ce n'est pas le Hub ; un pont, jamais. Version inchangée.
+- **Rendu** : rampes et bande sombre comme sous un objet. Rayons X au survol du bâtiment ou d'une rampe et pendant le tracé ; l'info-bulle du bâtiment ajoute « Un tunnel passe dessous. Dedans : … ».
+- **Tutoriel** : la démo du tunnel trace d'abord un tapis à travers la règle, puis un second à travers un extracteur (« Puis à travers un bâtiment »). Carte et aide mentionnent les bâtiments.
+
 ## Plans partagés (docs/plans.md)
 
 - **Concept de la proposition 20 (PR 53), code réécrit** : chaque copie est un plan, partageable par un code texte. Ajouts : un nom, un aperçu zoomable, « Créer un plan » depuis la sélection.

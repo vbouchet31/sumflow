@@ -111,6 +111,7 @@ export const en: Record<MessageKey, string> = {
   'tip.bridge': 'Bridge',
   'tip.tunnel': 'Tunnel under {object}',
   'tip.tunnelItems': 'Inside: {items}',
+  'tip.tunnelBelow': 'A tunnel runs under it. Inside: {items}',
   'tip.obstacle.ruler': 'A ruler left on the board.',
   'tip.obstacle.square': 'A set square left on the board.',
   'tip.obstacle.protractor': 'A protractor left on the board.',
@@ -418,6 +419,7 @@ export const en: Record<MessageKey, string> = {
   'tut.step.cross': 'Draw a belt across the other one',
   'tut.step.bridge': 'A bridge is placed by itself',
   'tut.step.under': 'Draw a belt across the ruler',
+  'tut.step.underBuilding': 'Then across a building',
   'tut.step.tunnel': 'The tunnel digs itself',
   'tut.up.badge': 'A green dot means an upgrade is ready',
   'tut.up.open': 'Open the Upgrades panel',
@@ -432,7 +434,7 @@ export const en: Record<MessageKey, string> = {
     'Deliver the numbers asked to fill a bar, then click “Upgrade”: your factory runs faster. A green dot on ⇧ tells you.',
   'help.bridge': 'Cross a perpendicular belt to place a bridge automatically.',
   'help.tunnel':
-    'Draw a belt across an object of the board: a tunnel passes under it, {n} tiles at most. Hover the object to see inside.',
+    'Draw a belt across an object of the board or a building: a tunnel passes under it, {n} tiles at most. Hover it to see inside. To feed a building, stop the belt against it.',
   'help.priorities':
     'Priorities: with the Priority tool, choose an output of a junction or building so it is served first.',
   'help.subtractor': 'Subtractor: the result is A − B, so the order of the inputs matters.',
@@ -509,7 +511,8 @@ export const en: Record<MessageKey, string> = {
   'card.bridge.title': 'Bridge',
   'card.bridge.text': 'A belt can cross another one with a bridge.',
   'card.tunnel.title': 'Tunnel',
-  'card.tunnel.text': 'A belt can pass under an object of the board, 4 tiles at most.',
+  'card.tunnel.text':
+    'A belt can pass under an object of the board or a building, 4 tiles at most.',
   'card.priorities.title': 'Belt priorities',
   'card.priorities.text': 'Choose which output is served first.',
   'card.storage.title': 'Storage',

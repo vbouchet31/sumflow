@@ -127,6 +127,8 @@ function findLinks(world: World, b: Building): Link[] {
   const links: Link[] = [];
   const mine = (x: number, y: number): boolean => world.occupancy.get(key(x, y)) === b.id;
   for (const port of localPortFaces(b.type, b.x, b.y, b.rot, b.mirror === true)) {
+    // A face cut by a tunnel under the building: the belt there is the tunnel's ramp.
+    if (world.isPortCut(port.x, port.y, port.face)) continue;
     const nx = port.x + DX[port.face];
     const ny = port.y + DY[port.face];
     const first = world.beltAt(nx, ny);

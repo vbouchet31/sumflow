@@ -25,7 +25,13 @@ import { drawMarkers } from './layers/markers';
 import { drawWave } from './layers/wave';
 import { drawSourceMark, type SourceMark } from './layers/sourceMark';
 import { drawObstacles, drawObstacleTraces } from './layers/obstacles';
-import { drawTunnelGround, drawTunnelShade, drawTunnelXray, tunnelEnds } from './layers/tunnels';
+import {
+  coverKey,
+  drawTunnelGround,
+  drawTunnelShade,
+  drawTunnelXray,
+  tunnelEnds,
+} from './layers/tunnels';
 
 /** Maximum device pixel ratio honoured by the canvas (PLAN §10.4). */
 const MAX_DPR = 2;
@@ -53,10 +59,10 @@ export class Renderer {
     pair: number;
   } | null = null;
   /**
-   * Objects of the board seen through (docs/obstacles/tunnel-visuels.html): the hovered one.
-   * Objects a tunnel being drawn goes under are added at each frame.
+   * Objects of the board and buildings seen through (docs/obstacles/tunnel-visuels.html), as
+   * `coverKey`s: the hovered one. Those a tunnel being drawn goes under are added each frame.
    */
-  xray: ReadonlySet<number> = new Set();
+  xray: ReadonlySet<string> = new Set();
   /** The selected balise, to draw its exact zone (docs/objets/beacon.md). */
   beaconZone: { x: number; y: number; chalk: string } | null = null;
   /** Building pointed out by the delivered panel: where a number comes from. */
@@ -158,9 +164,10 @@ export class Renderer {
     const liveChevrons = camera.zoom >= LOD.full;
     // Below zoom 0.12 items and priorities are hidden: cached belts need no belt list at all.
     const needBelts = !cached || camera.zoom >= LOD.depositText;
-    // Belts under an object (tunnels) are hidden by it: drawn apart, through an X-ray.
+    // Belts under an object or a building (tunnels) are hidden by it: drawn apart, through
+    // an X-ray.
     const all = needBelts ? [...world.beltsInRect(v.x0, v.y0, v.x1, v.y1)] : [];
-    const under = obstacles.length > 0 ? all.filter(isUnder) : [];
+    const under = all.filter(isUnder);
     const belts = under.length > 0 ? all.filter((b) => !isUnder(b)) : all;
     // Chevrons follow simulation time, so they stop when the game is paused.
     const phase = (state.tick * TICK_DT * currentBeltSpeed(state)) % 1;
@@ -208,7 +215,7 @@ export class Renderer {
       drawTunnelXray(
         ctx,
         camera,
-        under.filter((b) => seen.has(world.obstacleAt(b.x, b.y)?.id ?? -1)),
+        under.filter((b) => seen.has(coverKey(world, b.x, b.y) ?? '')),
         phase,
         this.inputsOf,
         this.links,
@@ -246,13 +253,13 @@ export class Renderer {
   }
 
   /** Objects to see through: the hovered one, and those a tunnel being drawn goes under. */
-  private seenThrough(world: World, ghost: Ghost): ReadonlySet<number> {
+  private seenThrough(world: World, ghost: Ghost): ReadonlySet<string> {
     const tunnelling = ghost.belts.filter((b) => b.status === 'tunnel');
     if (tunnelling.length === 0) return this.xray;
     const ids = new Set(this.xray);
     for (const b of tunnelling) {
-      const o = world.obstacleAt(b.x, b.y);
-      if (o) ids.add(o.id);
+      const k = coverKey(world, b.x, b.y);
+      if (k) ids.add(k);
     }
     return ids;
   }

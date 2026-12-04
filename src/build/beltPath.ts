@@ -157,21 +157,22 @@ export function isDeadEnd(world: World, b: Belt): boolean {
 
 /**
  * Tunnels of a path (docs/obstacles/tunnel-visuels.html): each run of path tiles under an
- * object, and whether the line can pass under it. It can once tunnels are unlocked, if the
- * run is at most `TUNNEL.maxLength` tiles, goes straight on from the tile before it (the way
- * in) and has a tile after it on the path (the way out), and crosses no other tunnel.
+ * object of the board or a building, and whether the line can pass under it. It can once
+ * tunnels are unlocked, if the run is at most `TUNNEL.maxLength` tiles, goes straight on from
+ * the tile before it (the way in) and has a tile after it on the path (the way out), and
+ * crosses no other tunnel. A path that ends on a building stops there, as it always did: it
+ * feeds the building (only the objects of the board before it are passed under).
  */
 function pathTunnels(
   world: World,
   path: readonly PathTile[],
 ): { from: number; to: number; ok: boolean }[] {
   const unlocked = isBuildingUnlocked(world.state, 'tunnel');
-  const runs: { from: number; to: number; ok: boolean }[] = [];
-  for (let i = 0; i < path.length; i++) {
+  const covered = (i: number): boolean => {
     const t = path[i];
-    if (!t || !world.isObstacle(t.x, t.y)) continue;
-    let j = i;
-    while (j + 1 < path.length && world.isObstacle(path[j + 1]?.x ?? 0, path[j + 1]?.y ?? 0)) j++;
+    return t !== undefined && world.isCovered(t.x, t.y);
+  };
+  const check = (i: number, j: number): boolean => {
     const before = path[i - 1];
     const after = path[j + 1];
     let ok = unlocked && before !== undefined && after !== undefined;
@@ -183,7 +184,23 @@ function pathTunnels(
       const there = u ? world.beltAt(u.x, u.y) : null;
       if (u && there && there.outputs !== dirMask(u.dir)) ok = false;
     }
-    runs.push({ from: i, to: j, ok });
+    return ok;
+  };
+  const runs: { from: number; to: number; ok: boolean }[] = [];
+  for (let i = 0; i < path.length; i++) {
+    if (!covered(i)) continue;
+    let j = i;
+    while (covered(j + 1)) j++;
+    if (j === path.length - 1) {
+      // No way out: the line ends against what it meets. Up to the first building, an object
+      // of the board may still be passed under, the building being the way out.
+      let k = i;
+      while (k <= j && !world.occupancy.has(key(path[k]?.x ?? 0, path[k]?.y ?? 0))) k++;
+      if (k > i && k <= j) runs.push({ from: i, to: k - 1, ok: check(i, k - 1) });
+      runs.push({ from: k > j ? i : k, to: j, ok: false });
+    } else {
+      runs.push({ from: i, to: j, ok: check(i, j) });
+    }
     i = j;
   }
   return runs;

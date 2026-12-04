@@ -1,5 +1,5 @@
 import { BELT_COLORS, BELT_SHAPE, COLORS } from '../../config/colors';
-import { type Dir, DX, DY, opposite } from '../../core/grid';
+import { type Dir, DX, DY, key, opposite } from '../../core/grid';
 import type { Belt } from '../../sim/entities';
 import { singleOutput, type World } from '../../sim/world';
 import type { BeltLinks } from '../beltLinks';
@@ -11,8 +11,8 @@ import { drawItems } from './items';
 
 /**
  * Tunnels (docs/obstacles/tunnel-visuels.html, style B "rampe"): the belt tile before an
- * object goes down a ramp, the one after it comes up. Under the object nothing shows, except
- * when the player looks through it (X-ray: hovering the object or a tunnel being drawn).
+ * object or a building goes down a ramp, the one after it comes up. Under it nothing shows,
+ * except when the player looks through (X-ray: hovering it, a ramp, or a tunnel being drawn).
  */
 
 /** A ramp: the belt tile `(x, y)`, sloping down toward the object on side `d`. */
@@ -34,32 +34,42 @@ export function tunnelEnds(world: World, under: readonly Belt[]): TunnelEnd[] {
     const back = opposite(d);
     const ix = u.x + DX[back];
     const iy = u.y + DY[back];
-    if (!world.isObstacle(ix, iy) && world.laneAt(ix, iy, d % 2 === 1 ? 0 : 1))
+    if (!world.isCovered(ix, iy) && world.laneAt(ix, iy, d % 2 === 1 ? 0 : 1))
       ends.set(`${ix},${iy}`, { x: ix, y: iy, d });
     const ox = u.x + DX[d];
     const oy = u.y + DY[d];
-    if (!world.isObstacle(ox, oy) && world.laneAt(ox, oy, d % 2 === 1 ? 0 : 1))
+    if (!world.isCovered(ox, oy) && world.laneAt(ox, oy, d % 2 === 1 ? 0 : 1))
       ends.set(`${ox},${oy}`, { x: ox, y: oy, d: back });
   }
   return [...ends.values()];
 }
 
 /**
- * The object looked through from tile `(x, y)`: the one lying there, or, from a ramp, the one
- * its tunnel goes under. Null for anything else.
+ * What covers tile `(x, y)`, as a key of `Renderer.xray`: the object of the board lying
+ * there (`o12`) or the building standing there (`b7`). Null on bare ground.
  */
-export function objectSeenFrom(world: World, x: number, y: number): number | null {
-  const here = world.obstacleAt(x, y);
-  if (here) return here.id;
+export function coverKey(world: World, x: number, y: number): string | null {
+  const o = world.obstacleAt(x, y);
+  if (o) return `o${o.id}`;
+  const id = world.occupancy.get(key(x, y));
+  return id === undefined ? null : `b${id}`;
+}
+
+/**
+ * What is looked through from tile `(x, y)` (a `coverKey`): the object or building there,
+ * or, from a ramp, the one its tunnel goes under. Null for anything else.
+ */
+export function objectSeenFrom(world: World, x: number, y: number): string | null {
+  const here = coverKey(world, x, y);
+  if (here) return here;
   for (let d = 0; d < 4; d++) {
     const nx = x + DX[d as Dir];
     const ny = y + DY[d as Dir];
-    const o = world.obstacleAt(nx, ny);
-    const b = o ? world.beltAt(nx, ny) : null;
-    if (!o || !b) continue;
+    const b = world.beltAt(nx, ny);
+    if (!b || !world.isUnderground(b)) continue;
     const out = singleOutput(b);
     // The tunnel comes from this tile, or leads to it.
-    if (out === d || out === opposite(d as Dir)) return o.id;
+    if (out === d || out === opposite(d as Dir)) return coverKey(world, nx, ny);
   }
   return null;
 }
