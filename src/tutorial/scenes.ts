@@ -125,26 +125,28 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     target: 1,
     view: { x0: -3, y0: -3, x1: 9, y1: 2 },
   },
-  // A from the top, B from the right, the sum leaves from the bottom row.
+  // Only 1s when the adder arrives (level 1): one deposit of 1 feeds two adders in a chain.
+  // The first makes 1 + 1, its sum goes into A of the second, which adds another 1.
   adder: {
-    deposits: [
-      { x: 5, y: -4, value: 1 },
-      { x: 10, y: 0, value: 2 },
-    ],
+    deposits: [{ x: 10, y: -4, value: 1 }],
     unlock: ['adder'],
-    prebuilt: [extractor(5, -4), extractor(10, 0)],
+    prebuilt: [extractor(10, -4)],
     steps: [
-      { caption: 'tut.step.place', actions: [tool('adder'), tap(5, 0)] },
-      { caption: 'tut.step.inputs', actions: [tool('belt'), drag(5, -2, 5, -1), drag(8, 0, 7, 0)] },
+      { caption: 'tut.step.placeTwo', actions: [tool('adder'), tap(5, -4), tap(5, 0)] },
+      {
+        caption: 'tut.step.inputs',
+        actions: [tool('belt'), drag(9, -6, 5, -5), drag(8, -4, 7, -4)],
+      },
+      { caption: 'tut.step.chain', actions: [drag(5, -2, 5, -1), drag(8, -3, 7, 0)] },
       { caption: 'tut.step.output', actions: [drag(4, 1, 3, 1)] },
       {
         caption: 'tut.step.formula',
-        params: { formula: '1 + 2 = 3' },
-        actions: [tool('none'), wait(3000)],
+        params: { formula: '1 + 1 = 2, 2 + 1 = 3' },
+        actions: [tool('none'), wait(3500)],
       },
     ],
     target: 3,
-    view: { x0: -3, y0: -5, x1: 11, y1: 2 },
+    view: { x0: -3, y0: -7, x1: 11, y1: 2 },
   },
   // Inputs at both ends, the product leaves from the middle.
   multiplier: {
