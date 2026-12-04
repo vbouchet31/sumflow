@@ -43,6 +43,25 @@ test('names of the tools while they fit, icons only when they no longer do', asy
   expect(await toolsInView(page)).toBe(all);
 });
 
+test('selecting a tool never changes the size of the bar', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await fullBar(page);
+  const bar = page.locator('.build-bar');
+  const btn = page.locator('.build-bar .build-btn[data-tool="adder"]');
+  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  const before = await bar.boundingBox();
+  const btnBefore = await btn.evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight]);
+  await btn.click();
+  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  const after = await bar.boundingBox();
+  if (!before || !after) throw new Error('no bar');
+  expect(after.height).toBe(before.height);
+  expect(after.width).toBe(before.width);
+  expect(await btn.evaluate((e: HTMLElement) => [e.offsetWidth, e.offsetHeight])).toEqual(
+    btnBefore,
+  );
+});
+
 test('the status chips never sit under a wide bar', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1000 });
   await fullBar(page);

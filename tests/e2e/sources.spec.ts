@@ -33,8 +33,10 @@ test('Delivered numbers: the view goes to their sources, ‹ › go through them
   await page.evaluate(() => window.__sumflow?.step(20));
 
   await page.keyboard.press('n');
-  const row = page.locator('.deliv-locate').filter({ hasText: /^1◎2$/ });
+  // No count beside the value: its tooltip still says how many sources feed it.
+  const row = page.locator('.deliv-locate').filter({ hasText: /^1$/ });
   await expect(row).toBeEnabled();
+  await expect(row).toHaveAttribute('title', /\(2 /);
   await row.click();
   const nav = page.locator('.source-nav');
   await expect(nav).toBeVisible();

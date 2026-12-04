@@ -442,12 +442,17 @@ body::before {
   outline-offset: 1px;
 }
 
-/* The selected tool is framed in yellow chalk (the piece stays whole inside). */
+/*
+ * The selected tool is framed in yellow chalk (the piece stays whole inside). The border
+ * keeps its width and an inner shadow thickens the frame: the bar never changes size.
+ */
 .build-btn[aria-pressed='true'] {
-  border: 3px solid var(--chalk-yellow);
+  border-color: var(--chalk-yellow);
   background: var(--board-pressed);
   color: var(--chalk-yellow);
-  box-shadow: 0 0 0 3px rgb(243 224 138 / 22%);
+  box-shadow:
+    inset 0 0 0 1px var(--chalk-yellow),
+    0 0 0 3px rgb(243 224 138 / 22%);
   transform: rotate(-2deg);
 }
 
@@ -609,14 +614,9 @@ body::before {
 }
 
 .hud-count,
-.hud-rate,
-.hud-reward {
+.hud-rate {
   color: var(--muted);
   font: 15px/1.4 var(--font-num);
-}
-
-.hud-reward {
-  font-family: var(--font-ui);
 }
 
 .hud-bar {
@@ -647,11 +647,6 @@ body::before {
 .hud-tick.is-reached {
   background: var(--board-deep);
   opacity: 0.7;
-}
-
-.hud-palier {
-  font-size: 12px;
-  color: var(--chalk-pink);
 }
 
 .hud-bar-fill {
@@ -1166,12 +1161,6 @@ body::before {
   cursor: default;
 }
 
-.deliv-pin {
-  color: var(--chalk-yellow);
-  font-size: 11px;
-  font-weight: 400;
-}
-
 /* Sources of a delivered number: a pill above the action bar. */
 .source-nav {
   position: absolute;
@@ -1241,25 +1230,6 @@ body::before {
 .source-nav-btn:focus-visible {
   border-color: var(--chalk-yellow);
   outline: none;
-}
-
-.next-targets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chip {
-  padding: 1px 8px;
-  border: 1px solid var(--chalk-line);
-  border-radius: var(--hand-drawn);
-  font: 14px var(--font-num);
-}
-
-.chip.current {
-  border-color: var(--chalk-yellow);
-  background: var(--chalk-yellow-bg);
-  color: var(--chalk-yellow);
 }
 
 .build-group {
@@ -2627,15 +2597,11 @@ body::before {
   margin: 2px 0 0;
 }
 
-.ui-compact .hud-palier,
-.ui-compact .hud-rate,
-.ui-compact .hud-reward {
+.ui-compact .hud-rate {
   grid-column: 1 / -1;
 }
 
-.ui-compact .hud:not(.is-open) .hud-palier,
-.ui-compact .hud:not(.is-open) .hud-rate,
-.ui-compact .hud:not(.is-open) .hud-reward {
+.ui-compact .hud:not(.is-open) .hud-rate {
   display: none;
 }
 

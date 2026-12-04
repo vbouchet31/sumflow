@@ -1,7 +1,6 @@
-import { LEVELS, type Track, TRACKS } from '../../config/balance';
+import { type Track, TRACKS } from '../../config/balance';
 import { formatFull } from '../../core/format';
 import { getLocale, t } from '../../i18n';
-import { ensureLevels } from '../../sim/levels';
 import type { World } from '../../sim/world';
 import { el } from '../dom';
 import { Panel } from './panel';
@@ -19,7 +18,6 @@ interface Row {
   tr: HTMLTableRowElement;
   btn: HTMLButtonElement;
   value: HTMLElement;
-  pin: HTMLElement;
   use: HTMLTableCellElement;
   rate: HTMLTableCellElement;
 }
@@ -27,14 +25,13 @@ interface Row {
 /**
  * Delivered numbers panel (PLAN §9.2): values delivered over the last minute with their
  * rate; level target first (highlighted), then upgrade numbers (with their track), then
- * the others (greyed). Unit toggle /s, /min, /h. Next 12 level targets below. A value that
- * reached the hub is a button: it shows the buildings it comes from (`SourceNavigator`).
+ * the others (greyed). Unit toggle /s, /min, /h. A value that reached the hub is a button:
+ * it shows the buildings it comes from (`SourceNavigator`).
  */
 export class DeliveredPanel extends Panel {
   private unit: Unit = 's';
   private readonly unitBtn: HTMLButtonElement;
   private readonly body = el('tbody');
-  private readonly next = el('div', 'next-targets');
   private lastRender = 0;
   private readonly rows = new Map<number, Row>();
   private order: number[] = [];
@@ -68,12 +65,7 @@ export class DeliveredPanel extends Panel {
       ),
       this.body,
     );
-    this.content.append(
-      el('div', 'deliv-tools', this.unitBtn),
-      table,
-      el('h3', undefined, t('deliv.nextTargets')),
-      this.next,
-    );
+    this.content.append(el('div', 'deliv-tools', this.unitBtn), table);
   }
 
   update(force = false): void {
@@ -113,7 +105,6 @@ export class DeliveredPanel extends Panel {
       row.value.textContent = formatFull(v, loc);
       const n = stats.sources(v).length;
       row.btn.disabled = n === 0;
-      row.pin.textContent = n > 1 ? `◎${n}` : n === 1 ? '◎' : '';
       row.btn.title = n > 0 ? t('src.locate', { n }) : t('src.none');
       row.use.textContent =
         r === 0
@@ -129,29 +120,13 @@ export class DeliveredPanel extends Panel {
       this.body.replaceChildren(...sorted.map((v) => this.row(v).tr));
       this.order = sorted;
     }
-
-    ensureLevels(state.seed, state.levels, state.level + LEVELS.lookahead);
-    const items: HTMLElement[] = [];
-    if (state.levelRequirement) {
-      for (let n = state.level; n < state.level + LEVELS.preview; n++) {
-        const def = state.levels[n - 1];
-        if (!def) break;
-        items.push(
-          el('span', n === state.level ? 'chip current' : 'chip', formatFull(def.target, loc)),
-        );
-        if (def.final) break;
-      }
-    }
-    this.next.replaceChildren(...items);
   }
 
   private row(v: number): Row {
     let row = this.rows.get(v);
     if (row) return row;
     const value = el('span', 'deliv-value');
-    const pin = el('span', 'deliv-pin');
-    pin.setAttribute('aria-hidden', 'true');
-    const btn = el('button', 'deliv-locate', value, pin);
+    const btn = el('button', 'deliv-locate', value);
     btn.type = 'button';
     btn.addEventListener('click', (e) => {
       this.onLocate?.(v, e.detail === 0);
@@ -159,7 +134,7 @@ export class DeliveredPanel extends Panel {
     });
     const use = el('td');
     const rate = el('td', 'num');
-    row = { tr: el('tr', undefined, el('td', 'num', btn), use, rate), btn, value, pin, use, rate };
+    row = { tr: el('tr', undefined, el('td', 'num', btn), use, rate), btn, value, use, rate };
     this.rows.set(v, row);
     return row;
   }
