@@ -32,7 +32,10 @@ export function outputGroup(world: World, b: Building, kind: PortKind): OutputGr
   const id = b.id * 8 + KIND_INDEX[kind];
   let g = world.outputGroups.get(id);
   if (!g) {
-    const ports = (world.buildingPorts.get(b.id) ?? []).filter((p) => p.kind === kind);
+    // A face cut by a tunnel under the building gives nothing (docs/obstacles).
+    const ports = (world.buildingPorts.get(b.id) ?? []).filter(
+      (p) => p.kind === kind && !world.isPortCut(p.x, p.y, p.face),
+    );
     g = {
       ports,
       keys: ports.map((p) => key(p.x, p.y) * 4 + p.face),
@@ -89,7 +92,7 @@ export function pushOut(
 export function connectedOutputs(world: World, b: Building, kind: PortKind = 'out'): number {
   let n = 0;
   for (const p of world.buildingPorts.get(b.id) ?? []) {
-    if (p.kind !== kind) continue;
+    if (p.kind !== kind || world.isPortCut(p.x, p.y, p.face)) continue;
     const t = resolveTarget(world, p.x, p.y, p.face).kind;
     if (t !== 'none' && t !== 'blocked') n++;
   }

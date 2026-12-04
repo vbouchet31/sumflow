@@ -97,6 +97,11 @@ function newBelt(x: number, y: number, outputs: number): Belt {
   };
 }
 
+/** Direction mask of both directions of an axis (0: east and west, 1: north and south). */
+function axisDirs(axis: Axis): number {
+  return axis === 0 ? 0b1010 : 0b0101;
+}
+
 /** The only output direction of a belt, or null if it has zero or several. */
 export function singleOutput(b: Belt): Dir | null {
   for (let d = 0; d < 4; d++) if (b.outputs === 1 << d) return d as Dir;
@@ -159,6 +164,11 @@ export class World {
   private journalDepth = 0;
   /** Undo / redo is putting slots back: removals are not demolitions (no card is lost). */
   private replaying = false;
+  /**
+   * Undo / redo is putting buildings back: the belts under them stay (tunnels), the change
+   * itself puts every tile it touched back.
+   */
+  private restoring = false;
   /** A téléporteur is handing an item over: another one cannot chain (runtime only). */
   teleporting = false;
   /**
@@ -213,6 +223,25 @@ export class World {
     return this.obstacleAt(x, y) !== null;
   }
 
+  /**
+   * A tunnel can pass under this tile (docs/obstacles/tunnel-visuels.html): a building or an
+   * object of the board covers it. A belt on such a tile is underground.
+   */
+  isCovered(x: number, y: number): boolean {
+    return this.occupancy.has(key(x, y)) || this.isObstacle(x, y);
+  }
+
+  /**
+   * The port face `face` of building tile `(x, y)` is cut by a tunnel passing under it along
+   * the same axis: the building neither gives to nor takes from the tunnel's ramps.
+   */
+  isPortCut(x: number, y: number, face: Dir): boolean {
+    const k = key(x, y);
+    if (!this.occupancy.has(k)) return false;
+    const belt = this.state.belts.get(k);
+    return belt !== undefined && (belt.outputs & axisDirs(axisOf(face))) !== 0;
+  }
+
   /** Objects whose chunk overlaps the tile rectangle (inclusive). */
   obstaclesInRect(x0: number, y0: number, x1: number, y1: number): Obstacle[] {
     const hidden = this.state.hiddenObstacles;
@@ -221,9 +250,12 @@ export class World {
       .filter((o) => hidden.length === 0 || !hidden.includes(o.id));
   }
 
-  /** A belt under an object: a stretch of tunnel (docs/obstacles/tunnel-visuels.html). */
+  /**
+   * A belt under an object of the board or a building: a stretch of tunnel
+   * (docs/obstacles/tunnel-visuels.html).
+   */
   isUnderground(belt: Belt): boolean {
-    return this.isObstacle(belt.x, belt.y);
+    return this.isCovered(belt.x, belt.y);
   }
 
   /**
@@ -250,8 +282,13 @@ export class World {
         for (const t of footprintTiles(s.type, s.x, s.y, s.rot, s.mirror)) near(t.x, t.y);
       }
     }
+    this.pruneTunnelsAt(around);
+  }
+
+  /** Remove the tunnels without a way in or out among the belts at tiles `keys`. */
+  private pruneTunnelsAt(keys: Iterable<number>): void {
     const seen = new Set<number>();
-    for (const k of around) {
+    for (const k of keys) {
       if (seen.has(k)) continue;
       const belt = this.state.belts.get(k);
       if (!belt || !this.isUnderground(belt)) continue;
@@ -270,7 +307,7 @@ export class World {
     if (d === null) return { belts: [belt], ok: false, dir: null };
     const under = (x: number, y: number): Belt | null => {
       const b = this.state.belts.get(key(x, y));
-      return b && b.outputs === dirMask(d) && this.isObstacle(x, y) ? b : null;
+      return b && b.outputs === dirMask(d) && this.isCovered(x, y) ? b : null;
     };
     let first = belt;
     for (let b = under(first.x - DX[d], first.y - DY[d]); b; b = under(b.x - DX[d], b.y - DY[d]))
@@ -313,7 +350,12 @@ export class World {
   laneAt(x: number, y: number, axis: Axis): { belt: Belt; node: number } | null {
     const k = key(x, y);
     const belt = this.state.belts.get(k);
-    if (belt) return { belt, node: k };
+    if (belt) {
+      // A tunnel is only entered along its axis: from the side, what is there is the
+      // building's face (or nothing, under an object of the board).
+      if ((belt.outputs & axisDirs(axis)) !== 0 || !this.isCovered(x, y)) return { belt, node: k };
+      return null;
+    }
     const br = this.state.bridges.get(k);
     const lane = br ? (axis === 0 ? br.h : br.v) : null;
     return lane ? { belt: lane, node: laneNode(k, axis) } : null;
@@ -337,8 +379,10 @@ export class World {
     }
   }
 
+  /** The port face of a building at `(x, y)`, unless a tunnel under it cuts that face. */
   portAt(x: number, y: number, face: Dir): PortRef | null {
-    return this.ports.get(portKey(key(x, y), face)) ?? null;
+    const ref = this.ports.get(portKey(key(x, y), face));
+    return ref && !this.isPortCut(x, y, face) ? ref : null;
   }
 
   // ---- undo journal ------------------------------------------------------
@@ -468,21 +512,26 @@ export class World {
     } finally {
       this.replaying = false;
     }
-    for (const [id, c] of change.buildings) {
-      const target = c[side];
-      if (!target) continue;
-      const cur = this.state.buildings.get(id);
-      // A filon éphémère is never undone (docs/objets/ephemeral-vein.md): nothing goes under it.
-      if (cur && moved(cur, target) && !this.overlapsVein(target, id))
-        this.moveBuilding(id, target.x, target.y, target.rot);
-      if (cur) {
-        cur.priority = target.priority;
-        if (target.extractValue !== null) cur.extractValue = target.extractValue;
-        if (target.filter) cur.filter = { ...target.filter };
-        if (target.totalSize !== undefined) cur.totalSize = target.totalSize;
-      } else if (this.canRestore(target) && !this.overlapsVein(target, id)) {
-        this.insertBuilding(this.makeBuilding(id, target), target.priority);
+    this.restoring = true;
+    try {
+      for (const [id, c] of change.buildings) {
+        const target = c[side];
+        if (!target) continue;
+        const cur = this.state.buildings.get(id);
+        // A filon éphémère is never undone (docs/objets/ephemeral-vein.md): nothing goes under it.
+        if (cur && moved(cur, target) && !this.overlapsVein(target, id))
+          this.moveBuilding(id, target.x, target.y, target.rot);
+        if (cur) {
+          cur.priority = target.priority;
+          if (target.extractValue !== null) cur.extractValue = target.extractValue;
+          if (target.filter) cur.filter = { ...target.filter };
+          if (target.totalSize !== undefined) cur.totalSize = target.totalSize;
+        } else if (this.canRestore(target) && !this.overlapsVein(target, id)) {
+          this.insertBuilding(this.makeBuilding(id, target), target.priority);
+        }
       }
+    } finally {
+      this.restoring = false;
     }
     if (change.lost) {
       const sign = side === 'after' ? 1 : -1;
@@ -494,10 +543,17 @@ export class World {
       }
     }
     this.restoreEditions(change, side);
+    /** Belts put back under a filon éphémère: kept only as working tunnels. */
+    const underVein: number[] = [];
     for (const [k, c] of change.tiles) {
       const target = c[side];
       const { x, y } = unkey(k);
-      if (target && this.buildingAt(x, y)?.type === 'vein') continue;
+      if (target && this.buildingAt(x, y)?.type === 'vein') {
+        // The vein came after this change (it is outside the journal): a tunnel under it may
+        // come back, nothing else.
+        if (target.kind !== 'belt') continue;
+        underVein.push(k);
+      }
       if (!target) {
         this.removeBelt(x, y);
         this.removeBridge(x, y);
@@ -512,6 +568,7 @@ export class World {
       const { x, y } = unkey(k);
       this.setMarker(x, y, c[side]);
     }
+    this.pruneTunnelsAt(underVein);
     this.invalidate();
   }
 
@@ -827,10 +884,7 @@ export class World {
   }
 
   private insertBuilding(b: Building, priority: number | null): Building {
-    for (const t of footprintTiles(b.type, b.x, b.y, b.rot, b.mirror)) {
-      this.removeBelt(t.x, t.y);
-      this.removeBridge(t.x, t.y);
-    }
+    if (!this.restoring) this.clearFootprint(b.type, b.x, b.y, b.rot, b.mirror);
     this.noteBuilding(b.id);
     b.priority = priority;
     this.state.buildings.set(b.id, b);
@@ -890,14 +944,25 @@ export class World {
     b.y = y;
     b.rot = newRot;
     b.priority = priority;
-    for (const t of footprintTiles(b.type, x, y, newRot, mirror)) {
-      this.removeBelt(t.x, t.y);
-      this.removeBridge(t.x, t.y);
-    }
+    if (!this.restoring) this.clearFootprint(b.type, x, y, newRot, mirror);
     this.indexBuilding(b);
     this.emitFootprint(b);
     this.invalidate();
     return b;
+  }
+
+  /** Remove the belts and bridges under a footprint (a building placed over them). */
+  private clearFootprint(
+    type: BuildingType,
+    x: number,
+    y: number,
+    rot: Rot,
+    mirror?: boolean,
+  ): void {
+    for (const t of footprintTiles(type, x, y, rot, mirror)) {
+      this.removeBelt(t.x, t.y);
+      this.removeBridge(t.x, t.y);
+    }
   }
 
   private unindexBuilding(b: Building): void {

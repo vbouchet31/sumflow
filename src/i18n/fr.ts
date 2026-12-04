@@ -109,6 +109,7 @@ export const fr = {
   'tip.bridge': 'Pont',
   'tip.tunnel': 'Tunnel sous {object}',
   'tip.tunnelItems': 'Dedans : {items}',
+  'tip.tunnelBelow': 'Un tunnel passe dessous. Dedans : {items}',
   'tip.obstacle.ruler': 'Règle oubliée sur le tableau.',
   'tip.obstacle.square': 'Équerre oubliée sur le tableau.',
   'tip.obstacle.protractor': 'Rapporteur oublié sur le tableau.',
@@ -416,6 +417,7 @@ export const fr = {
   'tut.step.cross': 'Trace un tapis qui croise l’autre',
   'tut.step.bridge': 'Un pont se pose tout seul',
   'tut.step.under': 'Trace un tapis à travers la règle',
+  'tut.step.underBuilding': 'Puis à travers un bâtiment',
   'tut.step.tunnel': 'Le tunnel se creuse tout seul',
   'tut.up.badge': 'Un point vert signale une amélioration prête',
   'tut.up.open': 'Ouvre le panneau Améliorations',
@@ -430,7 +432,7 @@ export const fr = {
     'Livre les nombres demandés pour remplir une barre, puis clique sur « Améliorer » : ton usine va plus vite. Un point vert sur ⇧ te prévient.',
   'help.bridge': 'Croise un tapis perpendiculaire pour poser un pont automatiquement.',
   'help.tunnel':
-    'Trace un tapis à travers un objet du tableau : un tunnel passe dessous, {n} cases au plus. Survole l’objet pour voir dedans.',
+    'Trace un tapis à travers un objet du tableau ou un bâtiment : un tunnel passe dessous, {n} cases au plus. Survole-le pour voir dedans. Pour alimenter un bâtiment, arrête le tapis contre lui.',
   'help.priorities':
     'Priorités : avec l’outil Priorité, choisis la sortie d’une jonction ou d’un bâtiment pour qu’elle soit servie en premier.',
   'help.subtractor': 'Soustracteur : le résultat est A − B, l’ordre des entrées compte.',
@@ -511,7 +513,8 @@ export const fr = {
   'card.bridge.title': 'Pont',
   'card.bridge.text': 'Un tapis peut en croiser un autre par un pont.',
   'card.tunnel.title': 'Tunnel',
-  'card.tunnel.text': 'Un tapis peut passer sous un objet du tableau, 4 cases au plus.',
+  'card.tunnel.text':
+    'Un tapis peut passer sous un objet du tableau ou un bâtiment, 4 cases au plus.',
   'card.priorities.title': 'Priorités de tapis',
   'card.priorities.text': 'Choisis la sortie servie en premier.',
   'card.storage.title': 'Stockage',

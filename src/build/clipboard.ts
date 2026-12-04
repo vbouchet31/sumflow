@@ -247,10 +247,16 @@ export function planPaste(
     if (b.totalSize !== undefined) entry.totalSize = b.totalSize;
     plan.buildings.push(entry);
   }
+  // Belts under a pasted building are its tunnels (docs/obstacles): they come with it.
+  const under = new Set<number>();
+  for (const b of plan.buildings)
+    if (b.ok)
+      for (const t of footprintTiles(b.type, b.x, b.y, b.rot, b.mirror)) under.add(key(t.x, t.y));
   for (const b of clip.belts) {
     const x = ox + b.x;
     const y = oy + b.y;
-    plan.belts.push({ x, y, outputs: b.outputs, priority: b.priority, status: tileStatus(x, y) });
+    const status = under.has(key(x, y)) ? 'new' : tileStatus(x, y);
+    plan.belts.push({ x, y, outputs: b.outputs, priority: b.priority, status });
   }
   const bridgesOk = isBuildingUnlocked(state, 'bridge');
   for (const b of clip.bridges) {
@@ -264,6 +270,8 @@ export function planPaste(
 /** Apply a paste plan (non-blocked objects only). Returns the number of objects placed. */
 export function applyPaste(world: World, plan: PastePlan): number {
   let n = 0;
+  /** Tiles of the buildings placed by this paste: belts may go under them (tunnels). */
+  const placedTiles = new Set<number>();
   for (const b of plan.buildings) {
     // Re-check: an earlier copy of a row may now be in the way.
     if (!b.ok || !world.isFootprintFree(b.type, b.x, b.y, b.rot, b.mirror)) continue;
@@ -279,6 +287,8 @@ export function applyPaste(world: World, plan: PastePlan): number {
       if (b.edition) extra.native = b.edition;
     }
     const placed = world.addBuilding(b.type, b.x, b.y, b.rot, extra);
+    for (const t of footprintTiles(b.type, b.x, b.y, b.rot, b.mirror))
+      placedTiles.add(key(t.x, t.y));
     if (
       b.priority !== null &&
       world.buildingPorts.get(placed.id)?.some((p) => key(p.x, p.y) * 4 + p.face === b.priority)
@@ -288,7 +298,8 @@ export function applyPaste(world: World, plan: PastePlan): number {
     n++;
   }
   for (const b of plan.belts) {
-    if (b.status === 'blocked' || world.occupancy.has(key(b.x, b.y))) continue;
+    const k = key(b.x, b.y);
+    if (b.status === 'blocked' || (world.occupancy.has(k) && !placedTiles.has(k))) continue;
     if (world.isObstacle(b.x, b.y)) continue;
     const belt = world.setBelt(b.x, b.y, b.outputs);
     world.setBeltPriority(belt, b.priority);

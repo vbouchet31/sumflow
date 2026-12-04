@@ -190,7 +190,8 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
 
 /**
  * Rebuild a game state from a validated save. Throws `SaveError` when objects overlap
- * (two buildings, or a belt / bridge on a building or on each other).
+ * (two buildings, a bridge on a building, or belts and bridges on each other). A belt may lie
+ * under a building: a tunnel (docs/obstacles/tunnel-visuels.html).
  */
 export function deserialize(data: SaveData): { state: GameState; camera: CameraState } {
   const state = createInitialState(data.seed);
@@ -226,21 +227,30 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
   state.pity = { ...data.pity };
   state.veinsPlaced = [...(data.veinsPlaced ?? [])];
 
+  /** Tiles of the buildings (with their type), and tiles of the belts and bridges. */
   const occupied = new Set<number>();
-  const claim = (x: number, y: number, path: string): void => {
+  const hubTiles = new Set<number>();
+  const tiles = new Set<number>();
+  const claim = (set: Set<number>, x: number, y: number, path: string): void => {
     const k = key(x, y);
-    if (occupied.has(k)) throw new SaveError(path);
-    occupied.add(k);
+    if (set.has(k)) throw new SaveError(path);
+    set.add(k);
   };
   state.buildings.clear();
   for (const [i, sb] of data.buildings.entries()) {
     const b = loadBuilding(sb);
-    for (const t of footprintTiles(b.type, b.x, b.y, b.rot, b.mirror))
-      claim(t.x, t.y, `$.buildings[${i}]`);
+    for (const t of footprintTiles(b.type, b.x, b.y, b.rot, b.mirror)) {
+      claim(occupied, t.x, t.y, `$.buildings[${i}]`);
+      if (b.type === 'hub') hubTiles.add(key(t.x, t.y));
+    }
     state.buildings.set(b.id, b);
   }
   for (const [i, sb] of data.belts.entries()) {
-    claim(sb.x, sb.y, `$.belts[${i}]`);
+    claim(tiles, sb.x, sb.y, `$.belts[${i}]`);
+    // Under a building, only a straight stretch of tunnel; never under the hub (too wide).
+    const k = key(sb.x, sb.y);
+    const straight = sb.outputs !== 0 && (sb.outputs & (sb.outputs - 1)) === 0;
+    if (hubTiles.has(k) || (occupied.has(k) && !straight)) throw new SaveError(`$.belts[${i}]`);
     const b = makeBelt(sb.x, sb.y, sb.outputs);
     b.rr = sb.rr;
     b.rrIn = sb.rrIn;
@@ -249,7 +259,8 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
     state.belts.set(key(sb.x, sb.y), b);
   }
   for (const [i, sb] of data.bridges.entries()) {
-    claim(sb.x, sb.y, `$.bridges[${i}]`);
+    if (occupied.has(key(sb.x, sb.y))) throw new SaveError(`$.bridges[${i}]`);
+    claim(tiles, sb.x, sb.y, `$.bridges[${i}]`);
     const lane = (l: SavedLane | null, axisOk: (d: Dir) => boolean): Belt | null => {
       if (!l || !axisOk(l.dir)) return null;
       const b = makeBelt(sb.x, sb.y, 1 << l.dir);
@@ -268,7 +279,7 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
   for (const m of data.markers) state.markers.set(key(m.x, m.y), { ...m });
   state.hiddenObstacles = data.hiddenObstacles
     ? [...data.hiddenObstacles]
-    : coveredObstacles(state.seed, occupied);
+    : coveredObstacles(state.seed, new Set([...occupied, ...tiles]));
   return { state, camera: { ...data.camera } };
 }
 

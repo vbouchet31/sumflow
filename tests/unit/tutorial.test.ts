@@ -53,6 +53,20 @@ describe('tutorial demos', () => {
     expect(script.delivered.get(1) ?? 0).toBeGreaterThan(0);
   });
 
+  it('the tunnel demo passes under the ruler, then under an extractor', () => {
+    const script = play('tunnel', false, 2);
+    const { world } = script;
+    const under = [...world.state.belts.values()].filter((b) => world.isUnderground(b));
+    const below = under.filter((b) => world.buildingAt(b.x, b.y)?.type === 'extractor');
+    expect(under.length).toBeGreaterThan(below.length);
+    expect(below.map((b) => b.x).sort((a, b) => a - b)).toEqual([9, 10, 11]);
+    for (const b of under) expect(world.tunnelRun(b).ok).toBe(true);
+    // Both lines reach the hub, with ones only.
+    expect([...script.delivered.keys()]).toEqual([1]);
+    expect(world.beltAt(3, 0)).not.toBeNull();
+    expect(world.beltAt(3, 1)).not.toBeNull();
+  });
+
   it('nothing but the scene result reaches the hub in the operator demos', () => {
     for (const id of ['adder', 'multiplier', 'subtractor', 'exponent'] as const) {
       const script = play(id, false, 2);

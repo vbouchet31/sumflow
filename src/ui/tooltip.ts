@@ -33,6 +33,16 @@ const OUTPUT_TIP: Readonly<Record<OutputPort, MessageKey>> = {
 /** Lines describing what is at tile `(x, y)` (PLAN §9.1, bottom left). Empty if nothing. */
 export function describeTile(world: World, x: number, y: number): string[] {
   const lines = describeObject(world, x, y);
+  // A tunnel under a building (docs/obstacles/tunnel-visuels.html): what goes through it.
+  const under = world.buildingAt(x, y) ? world.beltAt(x, y) : null;
+  if (under) {
+    const items = world
+      .tunnelRun(under)
+      .belts.flatMap((b) => (b.item ? [formatFull(b.item.value, getLocale())] : []));
+    lines.push(
+      t('tip.tunnelBelow', { items: items.length > 0 ? items.join(', ') : t('tip.none') }),
+    );
+  }
   const marker = world.state.markers.get(key(x, y));
   if (marker) lines.push(t('tip.marker', { text: marker.text }));
   return lines;

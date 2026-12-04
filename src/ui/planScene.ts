@@ -36,8 +36,8 @@ export function planWorld(clip: Clip): World {
       );
     }
   }
+  // A belt on a building's tile is a tunnel under it (docs/obstacles): it stays.
   for (const b of clip.belts) {
-    if (world.occupancy.has(key(ox + b.x, oy + b.y))) continue;
     world.setBeltPriority(world.setBelt(ox + b.x, oy + b.y, b.outputs), b.priority);
   }
   for (const b of clip.bridges) {
