@@ -3,11 +3,10 @@ import { getLocale, t } from '../i18n';
 import { levelPaliers } from '../sim/progression';
 import type { World } from '../sim/world';
 import { el } from './dom';
-import { nextRewardLabel } from './labels';
 
 /**
- * Top-left HUD (PLAN §9.1): level, target, progress with the paliers (PLAN-paliers §4.3), the
- * next palier, the current target rate and the next reward.
+ * Top-left HUD (PLAN §9.1): level, target, progress with the paliers (PLAN-paliers §4.3) and
+ * the current target rate.
  */
 export class Hud {
   private readonly level = el('div', 'hud-level');
@@ -15,13 +14,10 @@ export class Hud {
   private readonly count = el('div', 'hud-count');
   private readonly bar = el('div', 'hud-bar-fill');
   private readonly rate = el('div', 'hud-rate');
-  private readonly reward = el('div', 'hud-reward');
-  /** Next palier of the level (PLAN-paliers §4.3), hidden when none is left. */
-  private readonly palier = el('div', 'hud-palier');
   /** One mark per palier on the bar, `is-reached` once passed. */
   private readonly ticks = el('div', 'hud-ticks');
   private readonly barTrack = el('div', 'hud-bar', this.bar, this.ticks);
-  /** Covers the compact HUD: a press shows or hides the rate and the next reward. */
+  /** Covers the compact HUD: a press shows or hides the rate. */
   private readonly toggle = el('button', 'hud-toggle');
   private readonly box: HTMLElement;
   private last = '';
@@ -34,9 +30,7 @@ export class Hud {
       this.target,
       this.count,
       this.barTrack,
-      this.palier,
       this.rate,
-      this.reward,
       this.toggle,
     );
     this.barTrack.setAttribute('role', 'progressbar');
@@ -66,7 +60,7 @@ export class Hud {
     const req = state.levelRequirement;
     const loc = getLocale();
     const rate = req ? world.stats.rate(req.value) : 0;
-    const key = `${state.level}|${state.picks.length}|${req?.value}|${req?.delivered}|${req?.required}|${rate.toFixed(2)}|${loc}`;
+    const key = `${state.level}|${req?.value}|${req?.delivered}|${req?.required}|${rate.toFixed(2)}|${loc}`;
     const paliers = levelPaliers(state);
     if (key === this.last) return;
     this.last = key;
@@ -76,8 +70,6 @@ export class Hud {
       this.count.textContent = t('hud.finished');
       this.barTrack.hidden = true;
       this.rate.textContent = '';
-      this.reward.textContent = '';
-      this.palier.hidden = true;
       this.ticks.replaceChildren();
       return;
     }
@@ -95,19 +87,8 @@ export class Hud {
         return tick;
       }),
     );
-    const next = paliers.findIndex((at) => at > req.delivered);
-    this.palier.hidden = next < 0;
-    this.palier.textContent =
-      next < 0
-        ? ''
-        : t('hud.palier', {
-            n: formatFull(paliers[next] ?? 0, loc),
-            i: next + 1,
-            m: paliers.length,
-          });
     this.rate.textContent = t('hud.rate', {
       rate: rate.toLocaleString(loc, { maximumFractionDigits: 2 }),
     });
-    this.reward.textContent = t('hud.nextReward', { reward: nextRewardLabel(state, state.level) });
   }
 }

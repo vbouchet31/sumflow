@@ -150,10 +150,10 @@ test('new game: the tutorial card fits, then nothing overlaps and every control 
   const toggle = page.locator('.hud-toggle');
   if (await toggle.isVisible()) {
     await toggle.tap();
-    await expect(page.locator('.hud-reward')).toBeVisible();
+    await expect(page.locator('.hud-rate')).toBeVisible();
     expect(await layoutIssues(page)).toEqual([]);
     await toggle.tap();
-    await expect(page.locator('.hud-reward')).toBeHidden();
+    await expect(page.locator('.hud-rate')).toBeHidden();
   }
 });
 

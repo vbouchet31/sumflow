@@ -39,7 +39,8 @@ test('upgrades panel: badge, purchase and effect; delivered panel with units', a
   await unit.click();
   await expect(unit).toHaveText('/min');
   await expect(page.locator('.delivered-panel tr.is-target')).toHaveCount(1);
-  await expect(page.locator('.delivered-panel .chip')).toHaveCount(12);
+  // The targets of the next levels stay a surprise.
+  await expect(page.locator('.delivered-panel .chip')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
