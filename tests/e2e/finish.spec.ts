@@ -124,8 +124,8 @@ test('time spent in a hidden tab is caught up when it comes back', async ({ page
 test('panels and the menu work with the keyboard alone (PLAN §9.5)', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   // Panel: opens focused, Escape closes it.
-  await page.keyboard.press('l');
-  const panel = page.locator('.levels-panel');
+  await page.keyboard.press('n');
+  const panel = page.locator('.delivered-panel');
   await expect(panel).toBeVisible();
   await expect(panel.locator('.panel-close')).toBeFocused();
   await page.keyboard.press('Escape');

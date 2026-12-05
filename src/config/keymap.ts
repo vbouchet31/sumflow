@@ -13,7 +13,6 @@ export const ACTION_KEYS = {
   home: 'h',
   rotate: 'r',
   demolish: 'x',
-  levels: 'l',
   upgrades: 'u',
   delivered: 'n',
   priority: 'p',
@@ -61,7 +60,7 @@ export const TOOL_CODES = {
   KeyJ: 'satellite',
   /** Téléporteur (docs/objets/teleporter.md). */
   KeyK: 'teleporter',
-  /** Balise (docs/objets/beacon.md): O like its round pulsar (L is the Levels panel). */
+  /** Balise (docs/objets/beacon.md): O like its round pulsar. */
   KeyO: 'beacon',
   /** Brûleur (docs/objets/burner.md): V, a free letter (B and F are taken). */
   KeyV: 'burner',

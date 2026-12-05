@@ -361,7 +361,7 @@ Voir 6.5.
   - Récompense : `Extraction (n - 7)`.
   - **Fin** : le premier niveau dont la cible dépasserait 2 000 000 000 devient le dernier. Après lui : écran « Partie terminée » (statistiques : temps de jeu, items livrés), puis jeu libre sans objectif de niveau (les améliorations restent disponibles).
 - Les cibles sont générées **paresseusement** mais de manière déterministe (stocker le tableau généré jusqu'au niveau courant + 15 dans la sauvegarde).
-- **Aperçu** : panneau Niveaux qui liste les 12 prochains niveaux (cible, quantité, récompense).
+- **Aperçu** : aucun. Les niveaux suivants et leurs récompenses restent une surprise (le panneau Niveaux a été retiré, voir `docs/DECISIONS.md`, « Hub sans récompense, plus de panneau Niveaux »).
 
 ### 7.3 Améliorations
 

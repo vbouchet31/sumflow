@@ -179,9 +179,9 @@ export const OFFERS = {
 
 ### 4.3 Hub, panneaux, écran de fin
 
-- **Hub** (`render/layers/hub.ts`) : la jauge de progression du niveau porte des **repères** à chaque palier ; un repère franchi change d'aspect. Le hub ne montre pas la récompense du niveau, pour garder la surprise (elle reste lisible dans le panneau Niveaux).
+- **Hub** (`render/layers/hub.ts`) : la jauge de progression du niveau porte des **repères** à chaque palier ; un repère franchi change d'aspect. Le hub ne montre pas la récompense du niveau, pour garder la surprise.
 - **Barre du haut / HUD** (`hud.ts`) : la progression affiche le prochain palier (« 1 200 / 2 500 · palier à 1 875 »), à préciser au jalon interface.
-- **Panneau Niveaux** (`panels/levels.ts`) : la colonne récompense montre l'élément du fil rouge et le nombre de paliers (« × · 3 choix »).
+- **Panneau Niveaux** : retiré, pour ne pas dévoiler la suite (niveaux, récompenses, nombre de choix).
 - **Écran de fin** (`endScreen.ts`) : le récapitulatif « Tes choix » regroupe les choix par niveau et par palier.
 - **Panneau debug** (`debugPanel.ts`) : table des poids d'une offre de palier (sans colonne fil rouge), compteurs du filet de sécurité, bouton « Franchir le palier suivant ».
 

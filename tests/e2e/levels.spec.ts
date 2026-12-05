@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { gameUrl } from './helpers';
 
-test('HUD, levels panel and level-complete toast', async ({ page }) => {
+test('HUD, no levels panel, and level-complete toast', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(gameUrl());
@@ -9,13 +9,10 @@ test('HUD, levels panel and level-complete toast', async ({ page }) => {
   await expect(page.locator('.hud-target')).toHaveText('1');
   await expect(page.locator('.hud-count')).toHaveText('0 / 10');
 
-  // L opens the panel with 12 levels, the current one first.
+  // The next levels and their rewards stay a surprise: no Levels button, L opens nothing.
+  await expect(page.locator('.top-btn[data-action="levels"]')).toHaveCount(0);
   await page.keyboard.press('l');
-  const rows = page.locator('.levels-panel tbody tr');
-  await expect(rows).toHaveCount(12);
-  await expect(rows.first()).toHaveClass(/current/);
-  await page.keyboard.press('Escape');
-  await expect(page.locator('.levels-panel')).toBeHidden();
+  await expect(page.locator('.panel:visible')).toHaveCount(0);
 
   // Completing level 1 shows a toast and unlocks the adder.
   await page.evaluate(() => window.__sumflow?.deliver(1, 10));
@@ -30,7 +27,7 @@ test('HUD, levels panel and level-complete toast', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('the paliers of a level: marks on the HUD bar, the Levels panel', async ({ page }) => {
+test('the paliers of a level: marks on the HUD bar, an offer at the first', async ({ page }) => {
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => window.__sumflow?.setLevel(17));
   // Level 17: 3 000 items, paliers at 750, 1 500 and 2 250.
@@ -45,10 +42,6 @@ test('the paliers of a level: marks on the HUD bar, the Levels panel', async ({ 
   await expect(page.locator('.toast', { hasText: /1 \/ 3/ })).toBeVisible();
 
   await expect(page.locator('.offer-overlay')).toBeVisible();
-  await page.keyboard.press('Escape'); // See the map
-  await page.keyboard.press('l');
-  const first = page.locator('.levels-panel tbody tr').first();
-  await expect(first).toContainText('3 choi');
 });
 
 test('from the first palier an offer waits across a reload; a debug choice takes it and the screen follows', async ({

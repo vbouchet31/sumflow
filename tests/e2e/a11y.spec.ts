@@ -21,7 +21,7 @@ test('DOM text keeps a contrast of at least 4.5:1 in every screen (PLAN §9.5)',
   await expect(page.locator('.tooltip')).toBeVisible();
   expect(await contrastIssues(page), 'main screen').toEqual([]);
 
-  for (const key of ['u', 'l', 'n']) {
+  for (const key of ['u', 'n']) {
     await page.keyboard.press(key);
     await expect(page.locator('.panel:visible')).toHaveCount(1);
     expect(await contrastIssues(page), `panel ${key}`).toEqual([]);

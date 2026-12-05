@@ -32,7 +32,6 @@ export interface KeyboardHandlers {
   onCancel: () => void;
   onQuickDemolish: () => void;
   onTogglePause: () => void;
-  onLevels: () => void;
   onUpgrades: () => void;
   onDelivered: () => void;
   onTogglePerf: () => void;
@@ -108,9 +107,6 @@ export class Keyboard {
         break;
       case ACTION_KEYS.priority:
         this.handlers.onTool('priority');
-        break;
-      case ACTION_KEYS.levels:
-        this.handlers.onLevels();
         break;
       case ACTION_KEYS.upgrades:
         this.handlers.onUpgrades();
