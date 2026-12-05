@@ -579,3 +579,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Code** : `SUMFLOW-PLAN:1:` + deflate-raw en base64 (format `0` sans compression). Décodage borné (taille du code, taille décompressée), schéma des sauvegardes, boîte et sélection maximale vérifiées.
 - **Aperçu et vignettes par le vrai moteur** (`Renderer` sur un `World` à part, `ui/planScene.ts`), le plan posé loin du Hub et sans gisements.
 - **Accès** : plateau de sélection (« Créer un plan », « Plans ») et Menu › « Plans partagés », inséré après « Importer » (les tests qui visent le menu par position sont décalés de 1).
+
+## Hub sans récompense
+
+- **Choix de l'auteur** : le Hub ne montre plus la récompense du niveau en cours (ligne « Récompense » et son icône), pour garder un peu de mystère. Il affiche « Niveau n », la cible, `livrés / requis` et la barre, recentrés dans le cadre. Le panneau Niveaux garde sa colonne « Récompense ».
