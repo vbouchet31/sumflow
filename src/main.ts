@@ -206,7 +206,6 @@ async function bootstrap(): Promise<void> {
   let compactLayout = false;
   watchLayout(document.documentElement, (layout) => {
     compactLayout = layout.compact;
-    hud.setCompact(layout.compact);
   });
   const goHome = (): void => camera.centerOn(0, 0);
   const levelsPanel = new LevelsPanel(uiRoot, world);

@@ -7,7 +7,7 @@ test('HUD, levels panel and level-complete toast', async ({ page }) => {
   await page.goto(gameUrl());
 
   await expect(page.locator('.hud-target')).toHaveText('1');
-  await expect(page.locator('.hud-count')).toHaveText('0 / 10');
+  await expect(page.locator('.hud-bar')).toHaveAttribute('aria-valuetext', '0 / 10');
 
   // L opens the panel with 12 levels, the current one first.
   await page.keyboard.press('l');

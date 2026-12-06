@@ -146,15 +146,6 @@ test('new game: the tutorial card fits, then nothing overlaps and every control 
   await expect(card).toBeHidden();
 
   expect(await layoutIssues(page)).toEqual([]);
-  // The compact HUD unfolds and folds back.
-  const toggle = page.locator('.hud-toggle');
-  if (await toggle.isVisible()) {
-    await toggle.tap();
-    await expect(page.locator('.hud-rate')).toBeVisible();
-    expect(await layoutIssues(page)).toEqual([]);
-    await toggle.tap();
-    await expect(page.locator('.hud-rate')).toBeHidden();
-  }
 });
 
 test('everything unlocked: tools, action bar, tooltip and pause chip all fit', async ({ page }) => {

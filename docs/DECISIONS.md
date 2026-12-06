@@ -579,3 +579,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Code** : `SUMFLOW-PLAN:1:` + deflate-raw en base64 (format `0` sans compression). Décodage borné (taille du code, taille décompressée), schéma des sauvegardes, boîte et sélection maximale vérifiées.
 - **Aperçu et vignettes par le vrai moteur** (`Renderer` sur un `World` à part, `ui/planScene.ts`), le plan posé loin du Hub et sans gisements.
 - **Accès** : plateau de sélection (« Créer un plan », « Plans ») et Menu › « Plans partagés », inséré après « Importer » (les tests qui visent le menu par position sont décalés de 1).
+
+## HUD simplifié (docs/hud-simplifie.png)
+
+- **Le HUD ne montre plus que la cible et sa barre**, avec les repères de paliers. « Niveau n », le compte `livrés / requis` et le débit sont retirés (le Hub et le panneau Niveaux les gardent). Plus de mode plié ou déplié sur téléphone : le HUD compact est le même, en plus petit.
+- **Accessibilité** : le niveau reste le nom de la section (`aria-label`) et le compte la valeur lue de la barre (`aria-valuetext`).
+- **Rail de la barre cerné d'un trait de craie** : à 0 livré, la barre vide reste visible, seul signe de progression.
+- **Jeu libre** : la phrase « Partie terminée : jeu libre » prend la place de la cible, sans barre.
