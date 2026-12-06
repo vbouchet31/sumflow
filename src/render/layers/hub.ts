@@ -1,36 +1,12 @@
 import { HUB } from '../../config/balance';
-import { operationOf } from '../../config/buildings';
-import { BUILDING_COLORS, COLORS, FONT_NUM, FONT_UI, HUB_COLORS } from '../../config/colors';
+import { COLORS, FONT_NUM, FONT_UI, HUB_COLORS } from '../../config/colors';
 import { formatCompact } from '../../core/format';
 import { t } from '../../i18n';
-import { naturalAt, type NaturalStep } from '../../sim/offers';
 import { levelPaliers } from '../../sim/progression';
-import { isOperator } from '../../sim/entities';
-import { cardDef, offerContext } from '../../sim/rewards';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
 import { LOD } from '../lod';
 import { roundRect } from '../shapes';
-
-/** Glyph and colour of the icon of a fixed reward (levels 1 and 2) drawn on the hub. */
-export function rewardIcon(step: NaturalStep): { glyph: string; color: string } {
-  const e = cardDef(step.card)?.effect;
-  switch (e?.kind) {
-    case 'unlock':
-      return {
-        glyph: isOperator(e.building)
-          ? operationOf(e.building).symbol
-          : e.building.charAt(0).toUpperCase(),
-        color: BUILDING_COLORS[e.building],
-      };
-    case 'value':
-      return { glyph: String(step.value ?? ''), color: HUB_COLORS.rewardExtraction };
-    case 'feature':
-      return { glyph: e.feature === 'upgrades' ? '↑' : '◆', color: HUB_COLORS.rewardFeature };
-    default:
-      return { glyph: '?', color: HUB_COLORS.rewardFeature };
-  }
-}
 
 /**
  * Tag on the top edge of the frame while offers wait to be chosen ("Récompense à choisir",
@@ -199,42 +175,29 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
     return;
   }
 
-  // Level number.
+  // Level number. No reward shown: it stays a surprise until the level is complete.
   ctx.fillStyle = HUB_COLORS.textMuted;
   ctx.font = `600 ${0.55 * s}px ${FONT_UI}`;
-  ctx.fillText(t('hub.level', { n: state.level }), cx, y + 0.75 * s);
+  ctx.fillText(t('hub.level', { n: state.level }), cx, y + 1.2 * s);
 
   // Target, large.
   ctx.fillStyle = COLORS.text;
   ctx.font = `700 ${1.9 * s}px ${FONT_NUM}`;
-  ctx.fillText(formatCompact(req.value), cx, y + 2.35 * s);
+  ctx.fillText(formatCompact(req.value), cx, y + 2.8 * s);
 
   // Quantity.
   ctx.fillStyle = HUB_COLORS.textMuted;
   ctx.font = `600 ${0.5 * s}px ${FONT_NUM}`;
-  ctx.fillText(`${formatCompact(req.delivered)} / ${formatCompact(req.required)}`, cx, y + 3.7 * s);
+  ctx.fillText(
+    `${formatCompact(req.delivered)} / ${formatCompact(req.required)}`,
+    cx,
+    y + 4.15 * s,
+  );
 
   // Progress bar.
   const barX = x + 0.6 * s;
   const barW = w - 1.2 * s;
-  const barY = y + 4.15 * s;
+  const barY = y + 4.6 * s;
   const barH = 0.28 * s;
   drawProgressBar(ctx, state, barX, barY, barW, barH, s);
-
-  // Next reward icon: the fil rouge card the level gives (PLAN-paliers §3.1).
-  const r = 0.38 * s;
-  const iy = y + w - 0.7 * s;
-  ctx.fillStyle = HUB_COLORS.textMuted;
-  ctx.font = `500 ${0.36 * s}px ${FONT_UI}`;
-  ctx.textAlign = 'right';
-  ctx.fillText(t('hub.nextReward'), cx + 0.15 * s, iy);
-  const ix = cx + 0.25 * s + r;
-  const icon = rewardIcon(naturalAt(offerContext(state, state.level)));
-  ctx.fillStyle = icon.color;
-  roundRect(ctx, ix - r, iy - r, 2 * r, 2 * r, 0.25 * r);
-  ctx.fill();
-  ctx.fillStyle = COLORS.text;
-  ctx.textAlign = 'center';
-  ctx.font = `700 ${0.55 * s}px ${FONT_NUM}`;
-  ctx.fillText(icon.glyph, ix, iy + 0.03 * s);
 }

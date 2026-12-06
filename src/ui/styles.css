@@ -741,33 +741,15 @@ body::before {
   cursor: pointer;
 }
 
-.levels-table {
+.controls-table {
   width: 100%;
   border-collapse: collapse;
   font: 13px var(--font-ui);
 }
 
-.levels-table th {
-  color: var(--muted);
-  font-weight: 600;
-  text-align: left;
-  padding: 4px 6px;
-  border-bottom: 1px solid var(--chalk-line);
-}
-
-.levels-table td {
+.controls-table td {
   padding: 5px 6px;
   border-bottom: 1px solid var(--board-raised);
-}
-
-.levels-table td.num {
-  font-family: var(--font-num);
-  text-align: right;
-}
-
-.levels-table tr.current td {
-  color: var(--chalk-yellow);
-  font-weight: 700;
 }
 
 .toasts {

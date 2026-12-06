@@ -35,7 +35,6 @@ import { EndScreen } from './ui/endScreen';
 import { Hud } from './ui/hud';
 import { cardLabel } from './ui/labels';
 import { watchLayout } from './ui/layout';
-import { LevelsPanel } from './ui/panels/levels';
 import { Toasts } from './ui/toasts';
 import { TopBar } from './ui/topBar';
 import { UpgradesPanel } from './ui/panels/upgrades';
@@ -209,10 +208,9 @@ async function bootstrap(): Promise<void> {
     hud.setCompact(layout.compact);
   });
   const goHome = (): void => camera.centerOn(0, 0);
-  const levelsPanel = new LevelsPanel(uiRoot, world);
   const upgradesPanel = new UpgradesPanel(uiRoot, world);
   const deliveredPanel = new DeliveredPanel(uiRoot, world);
-  const panels = [levelsPanel, upgradesPanel, deliveredPanel];
+  const panels = [upgradesPanel, deliveredPanel];
   for (const p of panels) p.onOpen = () => panels.forEach((o) => o !== p && o.close());
   // Where a delivered number comes from: the view goes to its sources one by one.
   const sourceNav = new SourceNavigator(uiRoot, world, camera);
@@ -250,7 +248,6 @@ async function bootstrap(): Promise<void> {
     marker: () => tools.setTool('marker'),
     home: goHome,
     delivered: () => deliveredPanel.toggle(),
-    levels: () => levelsPanel.toggle(),
     upgrades: toggleUpgrades,
     menu: () => menu.toggle(),
     reward: () => reopenOffer(),
@@ -583,7 +580,6 @@ async function bootstrap(): Promise<void> {
     window,
     {
       onHome: goHome,
-      onLevels: () => levelsPanel.toggle(),
       onUpgrades: toggleUpgrades,
       onDelivered: () => deliveredPanel.toggle(),
       onTogglePerf: () => perfOverlay.toggle(),

@@ -128,9 +128,6 @@ export const HUB_COLORS = {
   palierTick: '#f29bb8',
   palierTickReached: '#1f2a24',
   textMuted: '#d8dccf',
-  /** Behind the reward icons. */
-  rewardExtraction: '#5f7166',
-  rewardFeature: '#3a8f8a',
   /** Inside the chalk cards of a level that ends with an offer. */
   rewardChoice: '#3b3550',
   /** Outline of those cards. */

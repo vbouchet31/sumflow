@@ -191,7 +191,7 @@ test('panels open as sheets inside the screen', async ({ page }) => {
   await prepare(page);
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('no viewport');
-  for (const action of ['levels', 'upgrades', 'delivered']) {
+  for (const action of ['upgrades', 'delivered']) {
     const button = page.locator(`.top-btn[data-action="${action}"]`);
     // On a narrow screen these buttons are folded behind "more".
     if (!(await button.isVisible())) await page.locator('.top-more-btn').tap();

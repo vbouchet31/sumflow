@@ -7,7 +7,7 @@
 
 - **En une phrase** : un filon doré qui donne directement un nombre demandé (la cible d'un niveau, ou un terme d'amélioration), à poser où l'on veut, et qui s'efface 2 minutes après la pose.
 - **Pourquoi il rend les parties différentes** :
-  - un **choix de moment** : le poser maintenant, ou le garder pour le niveau 19 dont on voit déjà la cible dans le panneau Niveaux ;
+  - un **choix de moment** : le poser maintenant, ou le garder pour le niveau 19 dont la carte annonce la cible ;
   - un **choix de place** : pas de gisement imposé, on le pose au bout d'une ligne déjà prête, ou au bord du Hub ;
   - un **petit défi de débit** : à partir du niveau 22, il sort plus vite qu'un tapis ; il faut deux sorties pour tout récupérer.
 - **Pourquoi pas un extracteur normal** : un extracteur sort déjà 72 nombres/s au niveau 18 (capacité × vitesse du tapis). Un filon de la cible à ce débit finirait le niveau (3 750) en moins d'une minute. Le filon a donc **son propre débit**, calculé pour un bonus fixe.
@@ -120,7 +120,7 @@ export const EPHEMERAL_VEIN = {
 
 - 2026-12-01, proposition (à valider) :
   - **Bonus fixé en quantité** (15 % du niveau visé, en 2 min) plutôt qu'un extracteur ordinaire à durée limitée : le débit d'un extracteur grimpe à 70-100/s ; à durée égale, le bonus irait de rien (niveau 12) à un niveau entier (niveau 20). Avec une quantité fixe, le bonus reste le même à toute la partie et la pose près du Hub ne déséquilibre rien.
-  - **Cibles des 2 niveaux suivants dans le tirage** : c'est ce qui donne du sens à « pas obligé de le poser tout de suite ». Les cibles sont déjà visibles dans le panneau Niveaux.
+  - **Cibles des 2 niveaux suivants dans le tirage** : c'est ce qui donne du sens à « pas obligé de le poser tout de suite ». La carte du filon annonce la cible visée (le panneau Niveaux, qui les listait, a été retiré).
   - **2 en main au plus, valeurs toutes différentes** : on ne stocke pas cinq filons pour écraser un niveau.
   - **Durée 2 min** : plus courte que l'écart entre deux récompenses (3 à 4 min), donc rarement deux filons actifs en même temps ; assez longue pour brancher un tapis après la pose.
 - 2026-12-01, retours de l'auteur sur le plan (« ok » avec ces changements) :

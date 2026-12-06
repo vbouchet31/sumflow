@@ -6,7 +6,7 @@ import { offerContext } from '../../src/sim/rewards';
 import { createInitialState } from '../../src/sim/state';
 import { nextOfferLevel, weightRows } from '../../src/ui/debugPanel';
 import { picksRecap } from '../../src/ui/endScreen';
-import { activeEffects, levelRewardLabel } from '../../src/ui/labels';
+import { activeEffects } from '../../src/ui/labels';
 
 afterEach(() => setLocale('fr'));
 
@@ -34,22 +34,6 @@ describe('end screen: "Tes choix" (PLAN-recompenses §4.6, PLAN-paliers §4.3)',
       level: 'Lv. 4 · milestone 1',
       card: 'Concatenator (legendary)',
     });
-  });
-});
-
-describe('Levels panel: the reward of each level (PLAN-paliers §4.3)', () => {
-  it('its fil rouge card, and the number of choices of its paliers', () => {
-    const s = createInitialState(42);
-    expect(levelRewardLabel(s, 1)).toBe('Additionneur');
-    expect(levelRewardLabel(s, 3)).toBe('Valeur 2');
-    expect(levelRewardLabel(s, 6)).toBe('Valeur 4 · 1 choix');
-    expect(levelRewardLabel(s, 7)).toBe('Multiplicateur · 1 choix');
-    expect(levelRewardLabel(s, 9)).toBe('Tunnel · 1 choix');
-    expect(levelRewardLabel(s, 14)).toBe('Soustracteur · 2 choix');
-    expect(levelRewardLabel(s, 17)).toBe('Diviseur · 3 choix');
-    setLocale('en');
-    expect(levelRewardLabel(s, 6)).toBe('Value 4 · 1 choice');
-    expect(levelRewardLabel(s, 17)).toBe('Divider · 3 choices');
   });
 });
 

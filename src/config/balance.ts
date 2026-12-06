@@ -99,8 +99,6 @@ export const LEVELS = {
   maxTarget: 2_000_000_000,
   /** Levels generated ahead of the current one (kept in the save). */
   lookahead: 15,
-  /** Levels listed in the Levels panel. */
-  preview: 12,
 } as const;
 
 /**

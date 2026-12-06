@@ -276,7 +276,7 @@ export class GameMenu {
     volume.addEventListener('input', () => change({ volume: Number(volume.value) }));
 
     const table = (rows: [MessageKey, MessageKey][]): HTMLElement => {
-      const out = el('table', 'levels-table controls-table');
+      const out = el('table', 'controls-table');
       for (const [action, how] of rows) {
         out.append(
           el('tr', undefined, el('td', undefined, t(action)), el('td', 'ctl-keys', t(how))),

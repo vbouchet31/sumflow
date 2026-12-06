@@ -579,3 +579,8 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Code** : `SUMFLOW-PLAN:1:` + deflate-raw en base64 (format `0` sans compression). Décodage borné (taille du code, taille décompressée), schéma des sauvegardes, boîte et sélection maximale vérifiées.
 - **Aperçu et vignettes par le vrai moteur** (`Renderer` sur un `World` à part, `ui/planScene.ts`), le plan posé loin du Hub et sans gisements.
 - **Accès** : plateau de sélection (« Créer un plan », « Plans ») et Menu › « Plans partagés », inséré après « Importer » (les tests qui visent le menu par position sont décalés de 1).
+
+## Hub sans récompense, plus de panneau Niveaux
+
+- **Choix de l'auteur** : le Hub ne montre plus la récompense du niveau en cours (ligne « Récompense » et son icône), pour garder un peu de mystère. Il affiche « Niveau n », la cible, `livrés / requis` et la barre, recentrés dans le cadre.
+- **Plus de panneau Niveaux** (choix de l'auteur) : il dévoilait la suite (cibles, quantités, récompenses et nombre de choix des 12 prochains niveaux). Le bouton, la touche `L` et leurs textes disparaissent ; la liste des touches n'annonce plus que U et N. Le HUD et le Hub montrent toujours le niveau en cours. Un filon éphémère annonce la cible qu'il vise sur sa carte, ce qui suffit pour décider de le garder.
