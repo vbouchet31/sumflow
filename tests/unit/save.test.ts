@@ -82,6 +82,13 @@ describe('save round trip', () => {
     expect((await encodeSave(data)).length).toBeLessThan(encodeSaveSync(data).length);
   });
 
+  it('keeps the features won by cards: Nombres livrés, Origine des nombres', async () => {
+    const world = busyWorld();
+    world.state.unlockedFeatures.push('delivered', 'sources');
+    const back = deserialize(await decodeSave(encodeSaveSync(serialize(world, CAM, ''))));
+    expect(back.state.unlockedFeatures).toEqual(['upgrades', 'priorities', 'delivered', 'sources']);
+  });
+
   it('a loaded game keeps running like the original', () => {
     const world = busyWorld();
     const copy = reload(serialize(world, CAM));

@@ -94,3 +94,27 @@ test('the ∑ panel comes with its card, clickable numbers with the next one', a
   await expect(panel.locator('tr.is-target .deliv-locate')).toHaveText('1');
   expect(errors).toEqual([]);
 });
+
+test('the Nombres livrés card brings its tutorial demo, then a chalk circle on ∑', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42');
+  const card = page.locator('.tut-card');
+  await expect(card).toHaveAttribute('data-tip', 'start');
+  await page.keyboard.press('Escape');
+  await expect(card).toBeHidden();
+  await page.evaluate(() => window.__sumflow?.grant('delivered'));
+  await expect(card).toHaveAttribute('data-tip', 'delivered');
+  // The demo draws the game's interface: the ∑ panel opens over the running factory.
+  await expect(card.locator('.tut-ui.tut-dv')).toBeVisible();
+  await expect(card.locator('.tut-caption')).toHaveText('Open the panel (N key)', {
+    timeout: 8000,
+  });
+  await expect(card.locator('.tut-dv-row.is-other')).toHaveCount(1, { timeout: 8000 });
+  await page.keyboard.press('Escape');
+  const button = page.locator('.top-btn[data-action="delivered"]');
+  await expect(button).toHaveClass(/has-hint/);
+  await page.keyboard.press('n');
+  await expect(page.locator('.delivered-panel')).toBeVisible();
+  await expect(button).not.toHaveClass(/has-hint/);
+});
