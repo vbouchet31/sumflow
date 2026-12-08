@@ -5,9 +5,10 @@
  * a selected pair.
  */
 import type { TeleporterType } from '../../config/buildings';
-import { BELT_COLORS, COLORS, FONT_NUM } from '../../config/colors';
+import { BELT_COLORS, COLORS, FONT_NUM, PORT_MARK } from '../../config/colors';
 import { TELEPORTER_TILE_RADIUS, teleporterColor } from '../../config/teleporter';
 import type { Camera } from '../camera';
+import { dropPath } from '../chalk';
 import { LOD } from '../lod';
 
 const TAU = Math.PI * 2;
@@ -22,6 +23,11 @@ export interface PieceOptions {
   alpha?: number;
   /** Draw the pair number (the map does it from the first level of detail). */
   digit?: boolean;
+  /**
+   * Draw the four port drops on the ring (issue 97): dark and pointing in on a start, light
+   * and pointing out on an arrival. Default true; the map leaves them out far zoomed out.
+   */
+  marks?: boolean;
   /** Wash over the piece, for a ghost that cannot be placed. */
   tint?: string;
   /**
@@ -122,6 +128,7 @@ export function drawTeleporterPiece(
     ctx.stroke();
     ctx.globalAlpha = opts.alpha ?? 1;
   }
+  if (opts.marks !== false) drawPortDrops(ctx, r, role);
   if (opts.digit) {
     // The pair number on a small pastel badge, so the colour is never the only cue.
     const br = r * 0.32;
@@ -146,6 +153,35 @@ export function drawTeleporterPiece(
   ctx.restore();
 }
 
+/**
+ * Port drops of a piece, in units of its radius `r`: one per face, on the ring. A start's
+ * drops sit on the ring and point at the heart; an arrival's sit just inside it and point
+ * out, their tips at the tile's edge.
+ */
+const PIECE_DROP = { r: 0.22, tip: 1.75, inAt: 0.9, outAt: 0.78 } as const;
+
+/** The four drops of a piece centred on the origin (the context is already translated). */
+function drawPortDrops(ctx: CanvasRenderingContext2D, r: number, role: TeleporterType): void {
+  const input = role === 'tele-in';
+  const at = (input ? PIECE_DROP.inAt : PIECE_DROP.outAt) * r;
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    dropPath(
+      ctx,
+      Math.cos(a) * at,
+      Math.sin(a) * at,
+      PIECE_DROP.r * r,
+      input ? a + Math.PI : a,
+      PIECE_DROP.tip,
+    );
+    ctx.fillStyle = input ? PORT_MARK.inFill : PORT_MARK.outFill;
+    ctx.fill();
+    ctx.strokeStyle = input ? PORT_MARK.inRim : PORT_MARK.outRim;
+    ctx.lineWidth = Math.max(0.8, r * 0.05);
+    ctx.stroke();
+  }
+}
+
 /** A téléporteur piece of the map, one tile wide, at tile `(x, y)`. */
 export function drawTeleporterTile(
   ctx: CanvasRenderingContext2D,
@@ -161,6 +197,7 @@ export function drawTeleporterTile(
   drawTeleporterPiece(ctx, p.x + s / 2, p.y + s / 2, s * TELEPORTER_TILE_RADIUS, type, pair, {
     ...opts,
     digit: opts.digit ?? cam.zoom >= LOD.buildingText,
+    marks: opts.marks ?? cam.zoom >= LOD.depositText,
   });
 }
 
