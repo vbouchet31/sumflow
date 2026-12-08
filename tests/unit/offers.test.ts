@@ -48,7 +48,9 @@ function ctxAt(level: number, over: Partial<Ctx> = {}): Ctx {
     level,
     maxExtraction: START_MAX_EXTRACTION,
     unlockedBuildings: [...START_BUILDINGS, 'adder'],
-    unlockedFeatures: ['upgrades'],
+    // The information cards (Nombres livrés, Origine des nombres) are out of the way: their
+    // own tests clear these features.
+    unlockedFeatures: ['upgrades', 'delivered', 'sources'],
     palier: 0,
     picks: {},
     pity: {},
@@ -194,6 +196,21 @@ describe('availability (PLAN-paliers §3.4)', () => {
       const offer = drawOffer(ctxAt(9, { seed, picks: { eventail: 1 } }));
       expect(offer.cards.map((c) => c.card)).not.toContain('eventail');
     }
+  });
+
+  it('Nombres livrés from level 8, Origine des nombres after its feature from level 13', () => {
+    const delivered = card('delivered');
+    const sources = card('sources');
+    const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
+    expect(isAvailable(delivered, ctxAt(7, none))).toBe(false);
+    expect(isAvailable(delivered, ctxAt(8, none))).toBe(true);
+    // Obtained: the feature is read on the state (a card, `grant` or `unlockAll` alike).
+    expect(isAvailable(delivered, ctxAt(9))).toBe(false);
+    expect(isAvailable(sources, ctxAt(14, none))).toBe(false); // needs the panel
+    const panel = { unlockedFeatures: ['upgrades', 'delivered'] as Ctx['unlockedFeatures'] };
+    expect(isAvailable(sources, ctxAt(12, panel))).toBe(false);
+    expect(isAvailable(sources, ctxAt(13, panel))).toBe(true);
+    expect(isAvailable(sources, ctxAt(14))).toBe(false);
   });
 });
 
@@ -362,6 +379,18 @@ describe('safety net (PLAN-paliers §3.5)', () => {
     expect(nextPity(ctxAt(5, { pity: { eventail: 2 } }), [])).toEqual({ eventail: 2 });
     expect(nextPity(ctxAt(14), [])).toEqual({ eventail: 1 });
     expect(nextPity(ctxAt(14, { picks: { eventail: 1 } }), [])).toEqual({ 'eventail-2': 1 });
+  });
+
+  it('forces Nombres livrés after 3 offers without it', () => {
+    const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
+    for (let seed = 0; seed < 100; seed++) {
+      const due = drawOffer(
+        ctxAt(9, { ...none, seed, picks: { eventail: 1 }, pity: { delivered: 3 } }),
+      );
+      expect(due.cards[0]?.card).toBe('delivered');
+      expect(due.draws[0]?.forced).toBe(true);
+    }
+    expect(nextPity(ctxAt(9, { ...none, picks: { eventail: 1 } }), [])).toEqual({ delivered: 1 });
   });
 
   it('a whole run of offers never goes 5 offers without Éventail while it is available', () => {

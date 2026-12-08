@@ -29,6 +29,10 @@ export type CardArt =
   | { kind: 'value'; value: number }
   | { kind: 'edition'; edition: Exclude<Edition, 'base'> }
   | { kind: 'upgrades' }
+  /** Nombres livrés (docs/objets/delivered.md): a ∑ over three rows of the panel. */
+  | { kind: 'delivered' }
+  /** Origine des nombres (docs/objets/sources.md): a ∑ pointing at a circled building. */
+  | { kind: 'sources' }
   | { kind: 'passive' }
   | { kind: 'eventail' }
   /** A balise (docs/objets/beacon.md): its pulsar, in its edition, with the number it burns. */
@@ -69,7 +73,8 @@ export function cardArt(icon: string, edition: Edition, value?: number, caption?
     case 'feature': {
       const tool = FEATURE_TOOL[name];
       if (tool) return { kind: 'building', tool, edition: 'base' };
-      return name === 'upgrades' ? { kind: 'upgrades' } : { kind: 'unknown' };
+      if (name === 'upgrades' || name === 'delivered' || name === 'sources') return { kind: name };
+      return { kind: 'unknown' };
     }
     case 'beacon':
       return value === undefined ? { kind: 'beacon', edition } : { kind: 'beacon', edition, value };
@@ -161,6 +166,12 @@ export function drawCardArt(
       break;
     case 'upgrades':
       drawUpgrades(ctx, size);
+      break;
+    case 'delivered':
+      drawDelivered(ctx, size);
+      break;
+    case 'sources':
+      drawSources(ctx, size);
       break;
     case 'passive':
       drawPassive(ctx, size);
@@ -313,6 +324,55 @@ function drawUpgrades(ctx: CanvasRenderingContext2D, size: number): void {
   chalkLine(ctx, 0.24 * s, 0.62 * s, tip.x, tip.y + 0.02 * s, 81, CHALK.yellow, lw * 1.3);
   chalkLine(ctx, tip.x, tip.y, tip.x - 0.2 * s, tip.y + 0.04 * s, 82, CHALK.yellow, lw * 1.3);
   chalkLine(ctx, tip.x, tip.y, tip.x + 0.02 * s, tip.y + 0.2 * s, 83, CHALK.yellow, lw * 1.3);
+}
+
+/** A chalk ∑ centred on (x, y), `h` high. */
+function drawSigma(ctx: CanvasRenderingContext2D, x: number, y: number, h: number): void {
+  ctx.fillStyle = COLORS.text;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${h}px ${FONT_NUM}`;
+  ctx.fillText('∑', x, y);
+}
+
+/**
+ * Nombres livrés: a ∑ over the rows of the panel, the level's number in yellow, a useful one
+ * in white, an obsolete one faint (as the panel greys it).
+ */
+function drawDelivered(ctx: CanvasRenderingContext2D, size: number): void {
+  const s = size;
+  const lw = Math.max(2, s * 0.04);
+  drawSigma(ctx, s * 0.5, s * 0.22, s * 0.3);
+  sketchRect(ctx, s * 0.14, s * 0.42, s * 0.72, s * 0.46, 61, CHALK.markFaint, lw * 0.7);
+  const rows: [string, number][] = [
+    [CHALK.yellow, 0.54],
+    [COLORS.text, 0.66],
+    [CHALK.markFaint, 0.78],
+  ];
+  rows.forEach(([color, y], i) => {
+    chalkLine(ctx, 0.22 * s, y * s, 0.4 * s, y * s, 62 + i, color, lw);
+    chalkLine(ctx, 0.56 * s, y * s, 0.78 * s, y * s, 66 + i, color, lw * 0.8);
+  });
+}
+
+/** Origine des nombres: a ∑ whose arrow leads to a building circled in chalk. */
+function drawSources(ctx: CanvasRenderingContext2D, size: number): void {
+  const s = size;
+  const lw = Math.max(2, s * 0.045);
+  drawSigma(ctx, s * 0.24, s * 0.26, s * 0.3);
+  // The building: a tile in the adder's chalk, circled like the mark of the game.
+  ctx.save();
+  ctx.fillStyle = BUILDING_COLORS.adder;
+  ctx.globalAlpha = 0.55;
+  ctx.fillRect(s * 0.56, s * 0.56, s * 0.24, s * 0.24);
+  ctx.restore();
+  sketchRect(ctx, s * 0.56, s * 0.56, s * 0.24, s * 0.24, 71, COLORS.text, lw * 0.8);
+  sketchCircle(ctx, s * 0.68, s * 0.68, s * 0.24, 72, CHALK.yellow, lw);
+  // The arrow, from the ∑ to the building.
+  const tip = { x: 0.5 * s, y: 0.5 * s };
+  chalkLine(ctx, 0.34 * s, 0.36 * s, tip.x, tip.y, 73, CHALK.yellow, lw * 1.2);
+  chalkLine(ctx, tip.x, tip.y, tip.x - 0.13 * s, tip.y - 0.01 * s, 74, CHALK.yellow, lw * 1.2);
+  chalkLine(ctx, tip.x, tip.y, tip.x - 0.01 * s, tip.y - 0.13 * s, 75, CHALK.yellow, lw * 1.2);
 }
 
 /** A filter card: a chalk funnel, its filters written in its mouth, two drops below (✓, ✗). */

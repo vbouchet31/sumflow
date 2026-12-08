@@ -542,6 +542,12 @@ export const fr = {
   'card.sorterCompare.text': 'Tes Trieurs savent filtrer « > n » et « < n ».',
   'card.sorterMultiple.title': 'Tri : multiples',
   'card.sorterMultiple.text': 'Tes Trieurs savent filtrer les multiples d’un nombre (« ÷ 3 »).',
+  'card.delivered.title': 'Nombres livrés',
+  'card.delivered.text':
+    'Le panneau ∑ (touche N) : chaque nombre livré, à quoi il sert, son débit.',
+  'card.sources.title': 'Origine des nombres',
+  'card.sources.text':
+    'Dans le panneau ∑, clique un nombre pour voir les bâtiments qui le fabriquent.',
   'card.eventail.title': 'Éventail',
   'card.eventail.text': 'Les offres suivantes proposent une carte de plus.',
   'card.eventail2.title': 'Éventail II',
