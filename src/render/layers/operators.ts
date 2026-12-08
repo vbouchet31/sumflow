@@ -8,8 +8,10 @@ import {
   SPECIAL_ORNAMENT,
 } from '../../config/colors';
 import { DX, DY, type Rot, transformLocal } from '../../core/grid';
-import { buildingSize, type OperatorType, portFaces } from '../../sim/entities';
-import type { PortRole } from '../../config/buildings';
+import { buildingSize, portFaces } from '../../sim/entities';
+import { type DrawnOperator, portLetter } from '../portMarks';
+
+export { type DrawnOperator, portLetter } from '../portMarks';
 import type { SpecialEdition } from '../../config/cards';
 import type { Camera } from '../camera';
 import { chalkSquare, sketchRect, shade, tileSeed } from '../chalk';
@@ -40,19 +42,8 @@ export interface OperatorDrawOptions {
   scan?: number;
 }
 
-/** Buildings drawn by `drawOperator`: the operators, and the Trieur (docs/objets/sorter.md). */
-export type DrawnOperator = OperatorType | 'sorter';
-
 /** Glyph of a Trieur that has no filter to show (tool icon, card picture). */
 export const SORTER_SYMBOL = '⑂';
-
-/** Letter written on a port tile, or null for none. The Trieur marks ✓ and ✗ only. */
-export function portLetter(type: DrawnOperator, role: PortRole): string | null {
-  if (type === 'sorter') return role === 'Q' ? '✓' : role === 'R' ? '✗' : null;
-  // Copieur (docs/objets/copier.md): both outputs give the same copy, no letter.
-  if (type === 'copier') return role === 'A' || role === 'B' ? role : null;
-  return role === 'A' || role === 'B' || role === 'Q' || role === 'R' ? role : null;
-}
 
 /** Symbol in the centre: the operation's, or the Trieur's. */
 export function centreSymbol(type: DrawnOperator): string {
