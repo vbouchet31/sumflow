@@ -72,7 +72,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Carré (`square`)                      | 🚧 codé, partie de test à faire |
 | Brûleur (`burner`)                    | 🚧 codé, partie de test à faire |
 | Totaliseur (`totalizer`)              | 🚧 codé, partie de test à faire |
-| Copieur (`copier`)                    | 💡 proposé (PR), dessin C codé  |
+| Copieur (`copier`)                    | 🚧 codé, partie de test à faire |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
 ## Obstacles et tunnels (docs/obstacles)
