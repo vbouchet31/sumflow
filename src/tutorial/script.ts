@@ -1,5 +1,5 @@
 import { applyBeltPlan, computeLPath, planBeltPath } from '../build/beltPath';
-import { applyBuildingPlan, planExtractor } from '../build/placement';
+import { applyBuildingPlan, planExtractor, planOperator } from '../build/placement';
 import { ToolController, type ToolEvents, type ToolId } from '../build/tools';
 import { TICK_RATE } from '../config/balance';
 import type { MessageKey } from '../i18n';
@@ -69,7 +69,8 @@ export function sceneWorld(scene: DemoScene): World {
   state.maxExtraction = Math.max(...scene.deposits.map((d) => d.value));
   state.unlockedBuildings.push(...scene.unlock);
   Object.assign(state.upgrades, DEMO_UPGRADES, scene.upgrades);
-  if (scene.ui) {
+  state.unlockedFeatures.push(...(scene.features ?? []));
+  if (scene.ui === 'upgrades') {
     // The real upgrades of the game: the belt one is ready, the extractor one is not.
     state.unlockedFeatures.push('upgrades');
     syncUpgradeRequirements(state);
@@ -80,11 +81,18 @@ export function sceneWorld(scene: DemoScene): World {
   const world = new World(state, new SceneDeposits(scene.deposits, scene.obstacles));
   for (const p of scene.prebuilt) {
     if (p.kind === 'extractor') applyBuildingPlan(world, planExtractor(world, p.at.x, p.at.y));
+    else if (p.kind === 'building')
+      applyBuildingPlan(world, planOperator(world, p.type, p.at.x, p.at.y, p.rot));
     else
       applyBeltPlan(
         world,
         planBeltPath(world, computeLPath(p.from.x, p.from.y, p.to.x, p.to.y, false)),
       );
+  }
+  // The factory already runs: items on its belts, numbers delivered over the last seconds.
+  if (scene.warmup) {
+    runTicks(world, Math.round(scene.warmup * TICK_RATE));
+    if (state.levelRequirement) state.levelRequirement.delivered = 0;
   }
   return world;
 }
@@ -111,6 +119,12 @@ export interface DemoUi {
   bought: boolean;
   /** The panel was closed after the purchase: the result is on show. */
   result: boolean;
+  /** The ∑ panel is open. */
+  delivered: boolean;
+  /** Number whose sources the pill shows (the view went to its building), or null. */
+  located: number | null;
+  /** How far the view has glided from where the scene frames it, in tiles. */
+  look: Pt;
 }
 
 /**
@@ -122,7 +136,16 @@ export class DemoScript {
   readonly world: World;
   readonly tools: ToolController;
   /** Interface state of a `ui` scene. */
-  readonly ui: DemoUi = { badge: true, panel: false, pressed: null, bought: false, result: false };
+  readonly ui: DemoUi = {
+    badge: true,
+    panel: false,
+    pressed: null,
+    bought: false,
+    result: false,
+    delivered: false,
+    located: null,
+    look: { x: 0, y: 0 },
+  };
   /** Pointer position in tiles (centre of a tile = `x + 0.5`), or in `UI_STAGE` units. */
   readonly pointer = { x: 0, y: 0, pressed: false, visible: false };
   caption: { key: MessageKey; params?: Record<string, string | number> } | null = null;
@@ -244,6 +267,24 @@ export class DemoScript {
       case 'click':
         this.compileClick(action.target, action.still ?? false);
         break;
+      case 'look': {
+        const { look } = this.ui;
+        let x0 = 0;
+        let y0 = 0;
+        this.segments.push({
+          ms: action.ms,
+          start: () => {
+            x0 = look.x;
+            y0 = look.y;
+          },
+          update: (t) => {
+            const e = ease(t);
+            look.x = x0 + action.by.x * e;
+            look.y = y0 + action.by.y * e;
+          },
+        });
+        break;
+      }
       case 'tap':
         this.moveTo(action.at);
         this.segments.push({
@@ -351,14 +392,30 @@ export class DemoScript {
   /** What the game does when `target` is clicked. */
   private pressed(target: UiTarget): void {
     const { ui } = this;
-    if (target === 'upgrades') ui.panel = true;
-    else if (target === 'buy') {
-      ui.bought = purchase(this.world.state, 'belt');
-      ui.badge = false;
-    } else {
-      ui.panel = false;
-      ui.result = ui.bought;
-      this.pointer.visible = false;
+    switch (target) {
+      case 'upgrades':
+        ui.panel = true;
+        break;
+      case 'buy':
+        ui.bought = purchase(this.world.state, 'belt');
+        ui.badge = false;
+        break;
+      case 'close':
+        ui.panel = false;
+        ui.delivered = false;
+        ui.result = ui.bought;
+        this.pointer.visible = false;
+        break;
+      case 'delivered':
+        ui.delivered = true;
+        break;
+      case 'row':
+        ui.located = this.scene.locate ?? null;
+        break;
+      case 'pillClose':
+        ui.located = null;
+        this.pointer.visible = false;
+        break;
     }
   }
 

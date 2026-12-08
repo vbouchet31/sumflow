@@ -416,6 +416,15 @@ export const en: Record<MessageKey, string> = {
   'tut.up.faster': 'The belts run twice as fast!',
   'tut.up.speed': 'Belt speed',
   'tut.up.levelUp': 'Level {n}!',
+  'tut.deliv.button': 'A new button: ∑, the delivered numbers',
+  'tut.deliv.open': 'Open the panel (N key)',
+  'tut.deliv.level': 'The level number, in yellow, with its rate',
+  'tut.deliv.obsolete': 'The 2 is greyed: an old line, of no use any more',
+  'tut.deliv.close': 'Demolish it, or put it to use elsewhere',
+  'tut.src.open': 'Open the delivered numbers panel',
+  'tut.src.click': 'Click a number: here the 2, of no use any more',
+  'tut.src.view': 'The view goes to the building that makes it',
+  'tut.src.done': 'Demolish it, or put it to use elsewhere',
   'help.start':
     'The hub asks for numbers. Place an extractor on a deposit of 1, then link it to the hub with belts.',
   'help.adder': 'Bring two flows into inputs A and B. The sum comes out at the bottom.',
@@ -424,6 +433,10 @@ export const en: Record<MessageKey, string> = {
   'help.bridge': 'Cross a perpendicular belt to place a bridge automatically.',
   'help.tunnel':
     'Draw a belt across an object of the board or a building: a tunnel passes under it, {n} tiles at most. Hover it to see inside. To feed a building, stop the belt against it.',
+  'help.delivered':
+    'The ∑ button (N key) opens the numbers delivered to your hub: the level one in yellow, the upgrade ones, and the others in grey. A grey number is of no use any more: its line can be demolished or put to use elsewhere.',
+  'help.sources':
+    'In the ∑ panel, click a number: the view goes to the building that makes it, framed in chalk. When there are several, ‹ and › go from one to the next.',
   'help.priorities':
     'Priorities: with the Priority tool, choose an output of a junction or building so it is served first.',
   'help.subtractor': 'Subtractor: the result is A − B, so the order of the inputs matters.',

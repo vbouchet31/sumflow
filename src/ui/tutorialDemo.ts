@@ -4,11 +4,13 @@ import { t } from '../i18n';
 import { Camera } from '../render/camera';
 import { Renderer } from '../render/renderer';
 import { effectEvents } from '../render/layers/effects';
+import type { SourceMark } from '../render/layers/sourceMark';
 import { DEMOS, type DemoId } from '../tutorial/scenes';
 import { DemoScript } from '../tutorial/script';
 import { toolFace } from './buildBar';
 import { el } from './dom';
-import { UpgradesOverlay } from './tutorialUi';
+import { bounds } from './sourceNavigator';
+import { DeliveredOverlay, type DemoOverlay, UpgradesOverlay } from './tutorialUi';
 
 /** Pause on the finished factory before the demo starts again, in milliseconds. */
 const HOLD_MS = 1200;
@@ -39,7 +41,12 @@ export class TutorialDemo {
   private readonly caption = el('p', 'tut-caption');
   private readonly camera = new Camera();
   /** The game's interface drawn over the factory, for scenes that click it. */
-  private readonly overlay: UpgradesOverlay | null;
+  private readonly overlay: DemoOverlay | null;
+  /** Where the scene frames the view, before any glide of the script (`look`). */
+  private readonly centre = { x: 0, y: 0 };
+  /** Number whose source is framed in chalk, and since when (the renderer's clock). */
+  private located: number | null = null;
+  private locatedSince = 0;
   private readonly renderer: Renderer;
   private readonly ctx: CanvasRenderingContext2D | null;
   private script: DemoScript;
@@ -59,7 +66,13 @@ export class TutorialDemo {
     this.canvas.setAttribute('aria-hidden', 'true');
     this.caption.setAttribute('aria-live', 'polite');
     this.toolChip.setAttribute('aria-hidden', 'true');
-    this.overlay = DEMOS[id].ui ? new UpgradesOverlay() : null;
+    const ui = DEMOS[id].ui;
+    this.overlay =
+      ui === 'upgrades'
+        ? new UpgradesOverlay()
+        : ui === 'delivered'
+          ? new DeliveredOverlay()
+          : null;
     this.element = el(
       'div',
       'tut-demo',
@@ -143,7 +156,9 @@ export class TutorialDemo {
     const tilesH = view.y1 - view.y0 + 1 + 1;
     const zoom = Math.min(w / (tilesW * TILE_PX), h / (tilesH * TILE_PX));
     this.camera.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
-    this.camera.centerOn((view.x0 + view.x1 + 1) / 2, (view.y0 + view.y1 + 1) / 2);
+    this.centre.x = (view.x0 + view.x1 + 1) / 2;
+    this.centre.y = (view.y0 + view.y1 + 1) / 2;
+    this.camera.centerOn(this.centre.x, this.centre.y);
     this.fitOverlay();
     if (this.options.still) this.draw(performance.now());
   }
@@ -155,6 +170,9 @@ export class TutorialDemo {
 
   private draw(now: number): void {
     const script = this.script;
+    const { look, located } = script.ui;
+    this.camera.centerOn(this.centre.x + look.x, this.centre.y + look.y);
+    this.renderer.sourceMark = this.sourceMark(located, now);
     this.renderer.draw(script.world, script.tools.ghost(), now);
     const ctx = this.ctx;
     if (ctx) {
@@ -176,6 +194,19 @@ export class TutorialDemo {
       this.overlay?.update(script, fade);
     }
     this.updateLabels();
+  }
+
+  /** The chalk frame of the game around the building `located` comes from, or null. */
+  private sourceMark(located: number | null, now: number): SourceMark | null {
+    if (located !== this.located) {
+      this.located = located;
+      this.locatedSince = now;
+    }
+    if (located === null) return null;
+    const { world } = this.script;
+    const source = world.stats.sources(located)[0];
+    const building = source ? world.state.buildings.get(source.id) : undefined;
+    return building ? { ...bounds(building), since: this.locatedSince } : null;
   }
 
   private drawPointer(ctx: CanvasRenderingContext2D): void {

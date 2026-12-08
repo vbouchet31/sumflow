@@ -1,5 +1,7 @@
 import type { ToolId } from '../build/tools';
-import type { PlaceableType, Track } from '../config/balance';
+import type { Feature, PlaceableType, Track } from '../config/balance';
+import type { Rot } from '../core/grid';
+import type { OperatorType } from '../config/buildings';
 import type { MessageKey } from '../i18n';
 import type { ObstacleKind } from '../config/obstacles';
 import type { Deposit } from '../world/deposits';
@@ -25,10 +27,19 @@ export type DemoAction =
    * presses, releases, and the interface reacts as in the game. `still` marks the moment
    * the still picture (reduced motion) shows: the pointer resting on the target.
    */
-  | { kind: 'click'; target: UiTarget; still?: boolean };
+  | { kind: 'click'; target: UiTarget; still?: boolean }
+  /**
+   * Glide the view by `by` tiles from where the scene frames it, in `ms` (the sources demo:
+   * the game takes the view to the building a number comes from).
+   */
+  | { kind: 'look'; by: Pt; ms: number };
 
-/** Interface elements a demo can click. */
-export type UiTarget = 'upgrades' | 'buy' | 'close';
+/**
+ * Interface elements a demo can click: the upgrades button, its Upgrade button and the
+ * close button of the panel (either panel), the ∑ button, the row of the scene's `locate`
+ * number in the ∑ panel, and the close button of the sources pill.
+ */
+export type UiTarget = 'upgrades' | 'buy' | 'close' | 'delivered' | 'row' | 'pillClose';
 
 /**
  * Size of the picture of the interface drawn over a `ui` scene, and where its targets are
@@ -40,6 +51,9 @@ export const UI_POINTS: Record<UiTarget, Pt> = {
   upgrades: { x: 474, y: 20 },
   buy: { x: 409, y: 134 },
   close: { x: 491, y: 58 },
+  delivered: { x: 418, y: 20 },
+  row: { x: 333, y: 138 },
+  pillClose: { x: 347, y: 229 },
 };
 
 /** A group of actions shown under one caption. */
@@ -50,7 +64,14 @@ export interface DemoStep {
 }
 
 /** Something built before the script starts (the player already knows how). */
-export type Prebuilt = { kind: 'extractor'; at: Pt } | { kind: 'belt'; from: Pt; to: Pt };
+export type Prebuilt =
+  | { kind: 'extractor'; at: Pt }
+  | { kind: 'belt'; from: Pt; to: Pt }
+  /** An operator, origin `at` (its top left tile) and turn `rot`. */
+  | { kind: 'building'; type: OperatorType; at: Pt; rot: Rot };
+
+/** Which picture of the game's interface a `ui` scene draws over the factory. */
+export type DemoUiKind = 'upgrades' | 'delivered';
 
 /** An object of the board placed by hand in a scene (docs/obstacles): centre and turn. */
 export interface SceneObstacle {
@@ -73,13 +94,19 @@ export interface DemoScene {
   /** Tiles to keep in view (inclusive), hub included. */
   view: { x0: number; y0: number; x1: number; y1: number };
   /**
-   * The scene draws the game's interface (top bar, upgrades panel) over the factory, and
-   * its pointer moves in `UI_STAGE` units. `view` is then 29 × 14 tiles including the
+   * The scene draws the game's interface (top bar, upgrades or ∑ panel) over the factory,
+   * and its pointer moves in `UI_STAGE` units. `view` is then 29 × 14 tiles including the
    * margin, so that tiles and interface line up.
    */
-  ui?: boolean;
+  ui?: DemoUiKind;
   /** Upgrade levels of the scene, instead of the quick ones of the other demos. */
   upgrades?: Partial<Record<Track, number>>;
+  /** Features the scene has unlocked (the ∑ panel, clickable numbers). */
+  features?: Feature[];
+  /** Seconds the prebuilt factory runs before the script starts: it is already delivering. */
+  warmup?: number;
+  /** The number the `row` target of the ∑ panel stands for. */
+  locate?: number;
 }
 
 export type DemoId =
@@ -92,7 +119,9 @@ export type DemoId =
   | 'storage'
   | 'bridge'
   | 'tunnel'
-  | 'upgrades';
+  | 'upgrades'
+  | 'delivered'
+  | 'sources';
 
 const tool = (t: ToolId): DemoAction => ({ kind: 'tool', tool: t });
 const tap = (x: number, y: number): DemoAction => ({ kind: 'tap', at: { x, y } });
@@ -103,7 +132,54 @@ const drag = (x1: number, y1: number, x2: number, y2: number): DemoAction => ({
 });
 const wait = (ms: number): DemoAction => ({ kind: 'wait', ms });
 const click = (target: UiTarget, still = false): DemoAction => ({ kind: 'click', target, still });
+const look = (dx: number, dy: number, ms: number): DemoAction => ({
+  kind: 'look',
+  by: { x: dx, y: dy },
+  ms,
+});
 const extractor = (x: number, y: number): Prebuilt => ({ kind: 'extractor', at: { x, y } });
+const belt = (x1: number, y1: number, x2: number, y2: number): Prebuilt => ({
+  kind: 'belt',
+  from: { x: x1, y: y1 },
+  to: { x: x2, y: y2 },
+});
+const adder = (x: number, y: number): Prebuilt => ({
+  kind: 'building',
+  type: 'adder',
+  at: { x, y },
+  rot: 0,
+});
+
+/**
+ * The factory of the ∑ demos, already running. On the left of the hub, 1 + 2 = 3 for the
+ * level. Further left, out of view, an old line still makes 1 + 1 = 2, which nothing needs
+ * any more: only its long belt along the bottom shows that it exists.
+ */
+const SUM_FACTORY: Pick<DemoScene, 'deposits' | 'unlock' | 'prebuilt' | 'target' | 'warmup'> = {
+  deposits: [
+    { x: -12, y: -1, value: 1 },
+    { x: -7, y: -5, value: 2 },
+    { x: -20, y: -4, value: 1 },
+  ],
+  unlock: ['adder'],
+  prebuilt: [
+    // The level: 1 into A from the left, 2 into B from above, 3 out to the right.
+    extractor(-12, -1),
+    extractor(-7, -5),
+    adder(-8, -1),
+    belt(-10, -1, -9, -1),
+    belt(-7, -3, -7, -2),
+    belt(-6, 0, -4, 0),
+    // The old line: one extractor feeds A and B, the sum goes down then right to the hub.
+    extractor(-20, -4),
+    adder(-21, 0),
+    belt(-21, -2, -21, -1),
+    belt(-20, -2, -20, -1),
+    belt(-20, 2, -4, 2),
+  ],
+  target: 3,
+  warmup: 12,
+};
 
 /**
  * Scripted mini factories (PLAN §7.5). The hub covers tiles -3..2 on both axes. Drags end
@@ -299,7 +375,37 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     ],
     target: 1,
     view: { x0: -13, y0: -7, x1: 14, y1: 5 },
-    ui: true,
+    ui: 'upgrades',
     upgrades: { belt: 1, extractor: 1 },
+  },
+  // Nombres livrés (docs/objets/delivered.md): the new ∑ button opens the panel, where the
+  // level's 3 stands out and the old line's 2 is greyed: it serves nothing any more.
+  delivered: {
+    ...SUM_FACTORY,
+    steps: [
+      { caption: 'tut.deliv.button', actions: [wait(1500)] },
+      { caption: 'tut.deliv.open', actions: [click('delivered')] },
+      { caption: 'tut.deliv.level', actions: [wait(2400)] },
+      { caption: 'tut.deliv.obsolete', actions: [wait(2800)] },
+      { caption: 'tut.deliv.close', actions: [click('close', true), wait(1200)] },
+    ],
+    view: { x0: -13, y0: -7, x1: 14, y1: 5 },
+    ui: 'delivered',
+    features: ['delivered'],
+  },
+  // Origine des nombres (docs/objets/sources.md): a click on the greyed 2 takes the view to
+  // the adder that still makes it, framed in chalk.
+  sources: {
+    ...SUM_FACTORY,
+    steps: [
+      { caption: 'tut.src.open', actions: [click('delivered')] },
+      { caption: 'tut.src.click', actions: [click('row')] },
+      { caption: 'tut.src.view', actions: [look(-13, 0, 1500), wait(600)] },
+      { caption: 'tut.src.done', actions: [click('pillClose', true), wait(1200)] },
+    ],
+    view: { x0: -13, y0: -7, x1: 14, y1: 5 },
+    ui: 'delivered',
+    features: ['delivered', 'sources'],
+    locate: 2,
   },
 };

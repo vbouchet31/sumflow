@@ -414,6 +414,15 @@ export const fr = {
   'tut.up.faster': 'Les tapis vont deux fois plus vite !',
   'tut.up.speed': 'Vitesse des tapis',
   'tut.up.levelUp': 'Niveau {n} !',
+  'tut.deliv.button': 'Un nouveau bouton : ∑, les nombres livrés',
+  'tut.deliv.open': 'Ouvre le panneau (touche N)',
+  'tut.deliv.level': 'Le nombre du niveau, en jaune, avec son débit',
+  'tut.deliv.obsolete': 'Le 2 est grisé : une vieille ligne, qui ne sert plus à rien',
+  'tut.deliv.close': 'Démolis-la, ou réutilise-la ailleurs',
+  'tut.src.open': 'Ouvre le panneau des nombres livrés',
+  'tut.src.click': 'Clique un nombre : ici le 2, qui ne sert plus',
+  'tut.src.view': 'La vue va au bâtiment qui le fabrique',
+  'tut.src.done': 'Démolis-le, ou réutilise-le ailleurs',
   'help.start':
     'Le Hub demande des nombres. Pose un extracteur sur un gisement de 1, puis relie-le au Hub avec des tapis.',
   'help.adder': 'Amène deux flux dans les entrées A et B. La somme sort en bas.',
@@ -422,6 +431,10 @@ export const fr = {
   'help.bridge': 'Croise un tapis perpendiculaire pour poser un pont automatiquement.',
   'help.tunnel':
     'Trace un tapis à travers un objet du tableau ou un bâtiment : un tunnel passe dessous, {n} cases au plus. Survole-le pour voir dedans. Pour alimenter un bâtiment, arrête le tapis contre lui.',
+  'help.delivered':
+    'Le bouton ∑ (touche N) ouvre les nombres livrés à ton Hub : celui du niveau en jaune, ceux des améliorations, et les autres en gris. Un nombre gris ne sert plus à rien : sa ligne peut être démolie ou réutilisée.',
+  'help.sources':
+    'Dans le panneau ∑, clique un nombre : la vue va au bâtiment qui le fabrique, encadré à la craie. S’il y en a plusieurs, ‹ et › passent de l’un à l’autre.',
   'help.priorities':
     'Priorités : avec l’outil Priorité, choisis la sortie d’une jonction ou d’un bâtiment pour qu’elle soit servie en premier.',
   'help.subtractor': 'Soustracteur : le résultat est A − B, l’ordre des entrées compte.',

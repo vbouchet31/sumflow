@@ -235,6 +235,24 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => ownedVeins(s).length > 0,
   },
   {
+    // Nombres livrés (docs/objets/delivered.md): the panel, with an obsolete number greyed.
+    id: 'delivered',
+    title: 'card.delivered.title',
+    text: 'help.delivered',
+    demo: 'delivered',
+    icon: '∑',
+    when: (s) => isFeatureUnlocked(s, 'delivered'),
+  },
+  {
+    // Origine des nombres (docs/objets/sources.md): a number leads to its building.
+    id: 'sources',
+    title: 'card.sources.title',
+    text: 'help.sources',
+    demo: 'sources',
+    icon: '∑',
+    when: (s) => isFeatureUnlocked(s, 'sources'),
+  },
+  {
     id: 'sorter.compare',
     title: 'card.sorterCompare.title',
     text: 'help.sorter.compare',

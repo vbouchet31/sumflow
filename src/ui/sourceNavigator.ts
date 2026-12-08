@@ -180,7 +180,7 @@ export class SourceNavigator {
 }
 
 /** Tile rectangle covered by a building. */
-function bounds(b: Building): { x: number; y: number; w: number; h: number } {
+export function bounds(b: Building): { x: number; y: number; w: number; h: number } {
   let x0 = Infinity;
   let y0 = Infinity;
   let x1 = -Infinity;
