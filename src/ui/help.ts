@@ -385,6 +385,21 @@ export function deliveredHint(state: GameState): boolean {
   );
 }
 
+/** Seen once a marker was placed (docs/objets/markers.md). */
+export const MARKER_PLACED_ID = 'marker-placed';
+
+/**
+ * Keep an eye on the ⚑ button once the Marqueurs card is won and its tutorial card is closed,
+ * until the first marker is placed (as for the ∑ panel).
+ */
+export function markersHint(state: GameState): boolean {
+  return (
+    isFeatureUnlocked(state, 'markers') &&
+    state.helpSeen.includes('markers') &&
+    !state.helpSeen.includes(MARKER_PLACED_ID)
+  );
+}
+
 /** Mark a tip as seen (stored in the game, `helpSeen`). */
 export function markSeen(state: GameState, id: string): void {
   if (!state.helpSeen.includes(id)) state.helpSeen.push(id);

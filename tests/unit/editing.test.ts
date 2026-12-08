@@ -363,6 +363,7 @@ describe('clipboard history, markers, pipette', () => {
 
   it('clicking a marker opens the editor, the marker tool too on an empty tile', () => {
     const world = makeWorld();
+    world.state.unlockedFeatures.push('markers');
     const opened: (string | null)[] = [];
     const tools = new ToolController(world, { onMarker: (_x, _y, text) => opened.push(text) });
     tools.setMarker(5, 6, 'A');
@@ -371,6 +372,23 @@ describe('clipboard history, markers, pipette', () => {
     tools.setTool('marker');
     tools.pointerUp(8, 8, NO_MODS);
     expect(opened).toEqual(['A', null]);
+  });
+
+  it('the marker tool comes with the Marqueurs card (docs/objets/markers.md)', () => {
+    const world = makeWorld();
+    const opened: (string | null)[] = [];
+    const tools = new ToolController(world, { onMarker: (_x, _y, text) => opened.push(text) });
+    expect(tools.isAvailable('marker')).toBe(false);
+    tools.setTool('marker'); // the B key: nothing
+    expect(tools.tool).toBe('none');
+    // A marker already on the board (an old save) stays readable and editable.
+    tools.setMarker(5, 6, 'A');
+    tools.pointerUp(5, 6, NO_MODS);
+    expect(opened).toEqual(['A']);
+    world.state.unlockedFeatures.push('markers');
+    expect(tools.isAvailable('marker')).toBe(true);
+    tools.setTool('marker');
+    expect(tools.tool).toBe('marker');
   });
 
   it('the pipette picks the hovered type and orientation', () => {
