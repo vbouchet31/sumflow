@@ -84,8 +84,21 @@ export function symbolOnOutput(type: DrawnOperator, rot: Rot, mirror = false): b
   return portMarks(type, rot, mirror).some((m) => m.size === 'symbol');
 }
 
-/** The drops of a building, in footprint order. */
-export function portMarks(type: DrawnOperator, rot: Rot, mirror = false): PortMark[] {
+/** Marks by type, rotation and mirror: the map asks for them every frame. */
+const cache = new Map<string, readonly PortMark[]>();
+
+/** The drops of a building, in footprint order (computed once per shape, then shared). */
+export function portMarks(type: DrawnOperator, rot: Rot, mirror = false): readonly PortMark[] {
+  const key = `${type}|${rot}|${mirror ? 1 : 0}`;
+  let marks = cache.get(key);
+  if (!marks) {
+    marks = computeMarks(type, rot, mirror);
+    cache.set(key, marks);
+  }
+  return marks;
+}
+
+function computeMarks(type: DrawnOperator, rot: Rot, mirror: boolean): PortMark[] {
   const def = BUILDINGS[type];
   const anchor = symbolAnchor(type, rot, mirror);
   const faces = portFaces(type, 0, 0, rot, mirror);

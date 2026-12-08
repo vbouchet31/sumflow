@@ -181,6 +181,25 @@ export function sketchRect(
   ctx.globalAlpha = alpha;
 }
 
+/**
+ * Path of a drop centred on `(cx, cy)`: a disc of radius `r` drawn out into a tip `tip × r`
+ * from the centre, toward `angle` (radians, y down). Starts a new path.
+ */
+export function dropPath(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  angle: number,
+  tip: number,
+): void {
+  const half = Math.acos(1 / tip);
+  ctx.beginPath();
+  ctx.moveTo(cx + Math.cos(angle) * r * tip, cy + Math.sin(angle) * r * tip);
+  ctx.arc(cx, cy, r, angle + half, angle - half + Math.PI * 2);
+  ctx.closePath();
+}
+
 /** Hand-drawn circle: two loose loops that do not quite close. */
 export function sketchCircle(
   ctx: CanvasRenderingContext2D,

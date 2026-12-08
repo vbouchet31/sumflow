@@ -4,17 +4,23 @@ import {
   CHALK,
   COLORS,
   FONT_NUM,
+  PORT_MARK,
   SCAN_LIGHT,
   SPECIAL_ORNAMENT,
 } from '../../config/colors';
-import { DX, DY, type Rot, transformLocal } from '../../core/grid';
-import { buildingSize, portFaces } from '../../sim/entities';
-import { type DrawnOperator, portLetter } from '../portMarks';
+import { type Rot, transformLocal } from '../../core/grid';
+import {
+  type DrawnOperator,
+  PORT_MARK_SHAPE,
+  type PortMark,
+  portMarks,
+  symbolAnchor,
+} from '../portMarks';
 
 export { type DrawnOperator, portLetter } from '../portMarks';
 import type { SpecialEdition } from '../../config/cards';
 import type { Camera } from '../camera';
-import { chalkSquare, sketchRect, shade, tileSeed } from '../chalk';
+import { chalkSquare, dropPath, sketchRect, shade, tileSeed } from '../chalk';
 import { editionFrame, type ScreenTile } from '../editions';
 import { LOD } from '../lod';
 
@@ -52,8 +58,9 @@ export function centreSymbol(type: DrawnOperator): string {
 
 /**
  * Draw an operator (PLAN §10.1): one rounded tile per footprint tile, inputs darker and
- * outputs lighter, letters A/B/Q/R on port tiles, symbol at the centre, port faces marked
- * (dark notch = input, light notch = output). Shape + symbol tell operators apart (§9.5).
+ * outputs lighter, symbol at the centre, and a chalk drop on each port tile (issue 97): dark
+ * and pointing at the symbol for an input, light and pointing away for an output, with its
+ * letter A/B/Q/R inside. Shape + symbol tell operators apart (§9.5).
  * A special building adds its ornament (inner frame, studs, ringed symbol); an edition, its
  * frame of pearly or golden chalk over the building's own colours.
  */
@@ -70,16 +77,9 @@ export function drawOperator(
   const mirror = opts.mirror === true;
   const def = BUILDINGS[type];
   const base = BUILDING_COLORS[type];
-  const size = buildingSize(type, rot);
   // Symbol anchor: centre of the box for full rectangles, the output tile for L shapes.
-  let center = cam.worldToScreen(ox + size.w / 2, oy + size.h / 2);
-  if (def.tiles.length < def.w * def.h) {
-    const o = def.tiles.find((t) => t.role === 'O');
-    if (o) {
-      const p = transformLocal(o.x, o.y, def.w, def.h, rot, mirror);
-      center = cam.worldToScreen(ox + p.x + 0.5, oy + p.y + 0.5);
-    }
-  }
+  const anchor = symbolAnchor(type, rot, mirror);
+  const center = cam.worldToScreen(ox + anchor.x, oy + anchor.y);
   ctx.globalAlpha = opts.alpha ?? 1;
   const inset = 0.06 * s;
   const edition = opts.tint ? undefined : opts.edition;
@@ -118,39 +118,17 @@ export function drawOperator(
   if (opts.scan !== undefined && !opts.tint)
     drawScan(ctx, cam, type, ox, oy, rot, mirror, drawn, opts.scan);
 
-  if (cam.zoom >= LOD.buildingText && !opts.tint) {
-    // Port face notches.
-    const len = 0.4 * s;
-    const th = Math.max(1.5, 0.09 * s);
-    for (const f of portFaces(type, ox, oy, rot, mirror)) {
-      const c = cam.worldToScreen(f.x + 0.5 + DX[f.face] * 0.5, f.y + 0.5 + DY[f.face] * 0.5);
-      const isIn = f.kind === 'A' || f.kind === 'B';
-      ctx.fillStyle = isIn ? CHALK.notchIn : CHALK.mark;
-      const back = inset + th / 2;
-      const cx = c.x - DX[f.face] * back;
-      const cy = c.y - DY[f.face] * back;
-      if (DX[f.face] !== 0) ctx.fillRect(cx - th / 2, cy - len / 2, th, len);
-      else ctx.fillRect(cx - len / 2, cy - th / 2, len, th);
-    }
+  // Port drops: shapes from LOD.depositText, letters with the other text.
+  const marks = opts.tint || cam.zoom < LOD.depositText ? [] : portMarks(type, rot, mirror);
+  const text = cam.zoom >= LOD.buildingText;
+  drawPortMarks(ctx, cam, ox, oy, marks, text, false);
+  // The ×, − and ^ give out under their symbol: a smaller disc, drops hanging on it.
+  const onOutput = marks.some((m) => m.size === 'symbol');
+  if (!text && onOutput) drawPortMarks(ctx, cam, ox, oy, marks, false, true);
 
-    // Letters on port tiles, pushed away from the centre so the symbol stays clear.
+  if (text && !opts.tint) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `700 ${0.34 * s}px ${FONT_NUM}`;
-    for (const t of def.tiles) {
-      const letter = portLetter(type, t.role);
-      if (letter === null) continue;
-      const p = transformLocal(t.x, t.y, def.w, def.h, rot, mirror);
-      const tc = cam.worldToScreen(ox + p.x + 0.5, oy + p.y + 0.5);
-      const vx = tc.x - center.x;
-      const vy = tc.y - center.y;
-      const len2 = Math.hypot(vx, vy) || 1;
-      // Push letters away from a symbol at a tile corner; none needed when it sits on a tile.
-      const push = def.tiles.length < def.w * def.h ? 0 : 0.14 * s;
-      ctx.fillStyle = COLORS.text;
-      ctx.fillText(letter, tc.x + (vx / len2) * push, tc.y + (vy / len2) * push);
-    }
-
     if (opts.label !== undefined) {
       // A Trieur's filter on a dark pill, as wide as the text.
       ctx.font = `700 ${0.42 * s}px ${FONT_NUM}`;
@@ -169,7 +147,8 @@ export function drawOperator(
     // Operator symbol in a disc at the centre of the footprint box (ringed on a special one).
     ctx.fillStyle = CHALK.shadow;
     ctx.beginPath();
-    ctx.arc(center.x, center.y, 0.36 * s, 0, Math.PI * 2);
+    const disc = onOutput ? PORT_MARK_SHAPE.discOnOutput : PORT_MARK_SHAPE.disc;
+    ctx.arc(center.x, center.y, disc * s, 0, Math.PI * 2);
     ctx.fill();
     if (special) {
       ctx.strokeStyle = SPECIAL_ORNAMENT;
@@ -178,8 +157,10 @@ export function drawOperator(
       ctx.arc(center.x, center.y, 0.44 * s, 0, Math.PI * 2);
       ctx.stroke();
     }
+    if (onOutput) drawPortMarks(ctx, cam, ox, oy, marks, true, true);
     ctx.fillStyle = COLORS.text;
-    ctx.font = `700 ${0.62 * s}px ${FONT_NUM}`;
+    const font = onOutput ? PORT_MARK_SHAPE.fontOnOutput : PORT_MARK_SHAPE.font;
+    ctx.font = `700 ${font * s}px ${FONT_NUM}`;
     ctx.fillText(centreSymbol(type), center.x, center.y + 0.04 * s);
     if (opts.badge !== undefined)
       drawBadge(ctx, cam, type, ox, oy, rot, mirror, center, opts.badge);
@@ -187,6 +168,44 @@ export function drawOperator(
 
   drawFlash(ctx, cam, type, ox, oy, rot, mirror, inset, opts.flash);
   ctx.globalAlpha = 1;
+}
+
+/**
+ * The drops of `marks` for a building whose top-left tile is `(ox, oy)`: those under the
+ * symbol when `symbol`, the others otherwise. Letters only when `text`.
+ */
+function drawPortMarks(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  ox: number,
+  oy: number,
+  marks: readonly PortMark[],
+  text: boolean,
+  symbol: boolean,
+): void {
+  const s = cam.scale;
+  for (const m of marks) {
+    if ((m.size === 'symbol') !== symbol) continue;
+    const shape = PORT_MARK_SHAPE[m.size];
+    const c = cam.worldToScreen(ox + m.x, oy + m.y);
+    dropPath(ctx, c.x, c.y, shape.r * s, m.angle, shape.tip);
+    ctx.fillStyle = m.input ? PORT_MARK.inFill : PORT_MARK.outFill;
+    ctx.fill();
+    if (!text) continue;
+    // A thin edge: light around a dark drop, dark around a light one on the symbol's disc.
+    if (m.input || m.size === 'symbol') {
+      ctx.strokeStyle = m.input ? PORT_MARK.inRim : PORT_MARK.outRim;
+      ctx.lineWidth = Math.max(0.8, (m.input ? 0.035 : 0.03) * s);
+      ctx.stroke();
+    }
+    if (m.letter !== null) {
+      ctx.fillStyle = m.input ? PORT_MARK.inInk : PORT_MARK.outInk;
+      ctx.font = `700 ${0.3 * s}px ${FONT_NUM}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(m.letter, c.x, c.y + 0.02 * s);
+    }
+  }
 }
 
 /** The `badge` pill on the output tile, pushed away from the symbol at the centre. */

@@ -31,11 +31,25 @@ export const CHALK = {
   /** Smudge around an item, and the slate under its number. */
   smudge: 'rgba(242, 239, 230, 0.07)',
   itemBack: '#2a382f',
-  /** Marks on a building: output notches, input notches, the disc under the symbol. */
+  /** Output notches of an extractor. */
   mark: 'rgba(242, 239, 230, 0.75)',
-  notchIn: 'rgba(0, 0, 0, 0.55)',
   markFaint: 'rgba(242, 239, 230, 0.35)',
   shadow: 'rgba(0, 0, 0, 0.28)',
+} as const;
+
+/**
+ * Port drops of a computing building (issue 97, docs/ports): dark and pointing at the symbol
+ * for an input, light and pointing away for an output.
+ */
+export const PORT_MARK = {
+  inFill: 'rgba(12, 18, 14, 0.72)',
+  /** Thin chalk edge of an input drop, so it stands out on dark hatching. */
+  inRim: 'rgba(242, 239, 230, 0.55)',
+  inInk: '#f2efe6',
+  outFill: 'rgba(242, 239, 230, 0.9)',
+  outInk: '#1f2a24',
+  /** Thin dark edge of an output drop hanging on the symbol's disc. */
+  outRim: 'rgba(12, 18, 14, 0.55)',
 } as const;
 
 /**
