@@ -186,25 +186,41 @@ function drawPortMarks(
   const s = cam.scale;
   for (const m of marks) {
     if ((m.size === 'symbol') !== symbol) continue;
-    const shape = PORT_MARK_SHAPE[m.size];
     const c = cam.worldToScreen(ox + m.x, oy + m.y);
-    dropPath(ctx, c.x, c.y, shape.r * s, m.angle, shape.tip);
-    ctx.fillStyle = m.input ? PORT_MARK.inFill : PORT_MARK.outFill;
-    ctx.fill();
-    if (!text) continue;
-    // A thin edge: light around a dark drop, dark around a light one on the symbol's disc.
-    if (m.input || m.size === 'symbol') {
-      ctx.strokeStyle = m.input ? PORT_MARK.inRim : PORT_MARK.outRim;
-      ctx.lineWidth = Math.max(0.8, (m.input ? 0.035 : 0.03) * s);
-      ctx.stroke();
-    }
-    if (m.letter !== null) {
-      ctx.fillStyle = m.input ? PORT_MARK.inInk : PORT_MARK.outInk;
-      ctx.font = `700 ${0.3 * s}px ${FONT_NUM}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(m.letter, c.x, c.y + 0.02 * s);
-    }
+    drawPortDrop(ctx, c.x, c.y, m, PORT_MARK_SHAPE[m.size].r * s, {
+      rim: text ? Math.max(0.8, (m.input ? 0.035 : 0.03) * s) : 0,
+      font: text ? 0.3 * s : 0,
+    });
+  }
+}
+
+/**
+ * One port drop of radius `r` centred on `(x, y)`, coloured for an input or an output. A
+ * thin edge when `rim` > 0: light around a dark drop, dark around a light one hanging on the
+ * symbol's disc. Its letter, upright, when `font` > 0.
+ */
+export function drawPortDrop(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  m: PortMark,
+  r: number,
+  style: { rim: number; font: number },
+): void {
+  dropPath(ctx, x, y, r, m.angle, PORT_MARK_SHAPE[m.size].tip);
+  ctx.fillStyle = m.input ? PORT_MARK.inFill : PORT_MARK.outFill;
+  ctx.fill();
+  if (style.rim > 0 && (m.input || m.size === 'symbol')) {
+    ctx.strokeStyle = m.input ? PORT_MARK.inRim : PORT_MARK.outRim;
+    ctx.lineWidth = style.rim;
+    ctx.stroke();
+  }
+  if (style.font > 0 && m.letter !== null) {
+    ctx.fillStyle = m.input ? PORT_MARK.inInk : PORT_MARK.outInk;
+    ctx.font = `700 ${style.font}px ${FONT_NUM}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(m.letter, x, y + style.font * 0.07);
   }
 }
 
