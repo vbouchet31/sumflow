@@ -37,7 +37,7 @@ export interface OperatorDrawOptions {
   /** Text in the centre instead of the symbol (a Trieur's filter, « = 47 »). */
   label?: string;
   /**
-   * Small pill on the output tile, away from the symbol: a Totaliseur's progress, « 2/5 »
+   * Small pill on the output tile's outer edge: a Totaliseur's progress, « 2/5 »
    * (docs/objets/totalizer.md).
    */
   badge?: string;
@@ -224,7 +224,7 @@ export function drawPortDrop(
   }
 }
 
-/** The `badge` pill on the output tile, pushed away from the symbol at the centre. */
+/** The `badge` pill on the output tile's outer edge, away from the symbol at the centre. */
 function drawBadge(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
@@ -245,12 +245,14 @@ function drawBadge(
   const vx = tc.x - center.x;
   const vy = tc.y - center.y;
   const len = Math.hypot(vx, vy) || 1;
-  const x = tc.x + (vx / len) * 0.16 * s;
-  const y = tc.y + (vy / len) * 0.16 * s;
+  // On the tile's outer edge, astride the frame: the middle of the tile holds the output drop.
+  const x = tc.x + (vx / len) * 0.5 * s;
+  const y = tc.y + (vy / len) * 0.5 * s;
   ctx.font = `700 ${0.3 * s}px ${FONT_NUM}`;
   const w = ctx.measureText(text).width + 0.18 * s;
   const h = 0.34 * s;
-  ctx.fillStyle = CHALK.shadow;
+  // Nearly opaque, so the frame line does not show through the digits.
+  ctx.fillStyle = PORT_MARK.badge;
   ctx.beginPath();
   ctx.roundRect(x - w / 2, y - h / 2, w, h, h / 2);
   ctx.fill();

@@ -50,6 +50,8 @@ export const PORT_MARK = {
   outInk: '#1f2a24',
   /** Thin dark edge of an output drop hanging on the symbol's disc. */
   outRim: 'rgba(12, 18, 14, 0.55)',
+  /** A Totaliseur's progress pill, astride the frame beyond its output drop. */
+  badge: 'rgba(24, 33, 27, 0.9)',
 } as const;
 
 /**
