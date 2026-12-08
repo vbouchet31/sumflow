@@ -31,7 +31,8 @@ test('upgrades panel: badge, purchase and effect; delivered panel with units', a
   expect(state?.upgrades.belt).toBe(2);
   await expect(upgradesBtn).not.toHaveClass(/has-badge/);
 
-  // Delivered panel replaces the upgrades panel; the unit button cycles.
+  // Delivered panel (won with its card) replaces the upgrades panel; the unit button cycles.
+  await page.evaluate(() => window.__sumflow?.grant('delivered'));
   await page.keyboard.press('n');
   await expect(page.locator('.upgrades-panel')).toBeHidden();
   const unit = page.locator('.delivered-panel .unit-btn');

@@ -567,6 +567,35 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.vein.text',
   },
   {
+    // Nombres livrés (docs/objets/delivered.md): the delivered numbers panel (∑, N). Of
+    // little use while the factory is small; forced before long, the obsolete lines pile up.
+    id: 'delivered',
+    drawable: true,
+    effect: { kind: 'feature', feature: 'delivered' },
+    minLevel: 8,
+    maxPicks: 1,
+    weight: flat(5),
+    pity: 3,
+    icon: 'feature:delivered',
+    title: 'card.delivered.title',
+    text: 'card.delivered.text',
+  },
+  {
+    // Origine des nombres (docs/objets/sources.md): a number of the panel leads to the
+    // buildings that make it. Read on the feature, so a panel given by `grant` counts too.
+    id: 'sources',
+    drawable: true,
+    effect: { kind: 'feature', feature: 'sources' },
+    requires: [{ feature: 'delivered' }],
+    minLevel: 13,
+    maxPicks: 1,
+    weight: flat(4),
+    pity: 5,
+    icon: 'feature:sources',
+    title: 'card.sources.title',
+    text: 'card.sources.text',
+  },
+  {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.
     id: 'eventail',
     drawable: true,

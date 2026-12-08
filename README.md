@@ -38,7 +38,7 @@ Spécification complète dans [`PLAN.md`](PLAN.md), avancement dans [`docs/PROGR
 | Éditions                                         | `G` (dès la première carte Édition) puis clic sur un bâtiment ; `G` de nouveau : l'autre variante (Brillante, Légendaire)          |
 | Bâtiment sélectionné                             | clic sans outil : une bulle à côté propose Pivoter, Copier (même orientation), les éditions libres, Retirer l'édition et Supprimer |
 | Annuler / rétablir                               | `Ctrl+Z` / `Ctrl+Y` (ou `Ctrl+Shift+Z`)                                                                                            |
-| Panneaux                                         | `U` améliorations, `N` nombres livrés                                                                                              |
+| Panneaux                                         | `U` améliorations, `N` nombres livrés (après la carte Nombres livrés)                                                              |
 | Menu (sauvegarde, export, import, options, aide) | `Échap` (sans outil actif)                                                                                                         |
 | Écran de choix de récompense                     | clic, `Entrée` ou `Espace` sur une carte : la retourner ; « Choisir » ; `Échap` = voir la carte                                    |
 | Pause                                            | `Espace`                                                                                                                           |

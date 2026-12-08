@@ -235,6 +235,24 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => ownedVeins(s).length > 0,
   },
   {
+    // Nombres livrés (docs/objets/delivered.md): the panel, with an obsolete number greyed.
+    id: 'delivered',
+    title: 'card.delivered.title',
+    text: 'help.delivered',
+    demo: 'delivered',
+    icon: '∑',
+    when: (s) => isFeatureUnlocked(s, 'delivered'),
+  },
+  {
+    // Origine des nombres (docs/objets/sources.md): a number leads to its building.
+    id: 'sources',
+    title: 'card.sources.title',
+    text: 'help.sources',
+    demo: 'sources',
+    icon: '∑',
+    when: (s) => isFeatureUnlocked(s, 'sources'),
+  },
+  {
     id: 'sorter.compare',
     title: 'card.sorterCompare.title',
     text: 'help.sorter.compare',
@@ -349,6 +367,21 @@ export function upgradesHint(state: GameState): boolean {
     state.helpSeen.includes('upgrades') &&
     !state.helpSeen.includes(UPGRADES_OPENED_ID) &&
     TRACKS.every((track) => state.upgrades[track] <= 1)
+  );
+}
+
+/** Seen once the delivered numbers panel was opened (docs/objets/delivered.md). */
+export const DELIVERED_OPENED_ID = 'delivered-opened';
+
+/**
+ * Keep an eye on the ∑ button once the Nombres livrés card is won and its tutorial card is
+ * closed, until the panel is opened for the first time (as for the upgrades).
+ */
+export function deliveredHint(state: GameState): boolean {
+  return (
+    isFeatureUnlocked(state, 'delivered') &&
+    state.helpSeen.includes('delivered') &&
+    !state.helpSeen.includes(DELIVERED_OPENED_ID)
   );
 }
 

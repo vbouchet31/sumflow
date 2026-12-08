@@ -25,7 +25,7 @@ import { objectSeenFrom } from './render/layers/tunnels';
 import { effectEvents } from './render/layers/effects';
 import { SimLoop } from './sim/loop';
 import { hasEditionCards } from './sim/inventory';
-import { createInitialState, offerKey } from './sim/state';
+import { createInitialState, isFeatureUnlocked, offerKey } from './sim/state';
 import { World } from './sim/world';
 import { BuildBar } from './ui/buildBar';
 import { CatchUpBar } from './ui/catchUp';
@@ -72,6 +72,8 @@ import { SaveError } from './save/schema';
 import { type CameraState, deserialize, serialize } from './save/serialize';
 import { defaultSettings, loadSettings, storeSettings } from './save/settings';
 import {
+  DELIVERED_OPENED_ID,
+  deliveredHint,
   knownTips,
   markSeen,
   pendingTips,
@@ -215,7 +217,7 @@ async function bootstrap(): Promise<void> {
   // Where a delivered number comes from: the view goes to its sources one by one.
   const sourceNav = new SourceNavigator(uiRoot, world, camera);
   deliveredPanel.onLocate = (value, byKeyboard) => {
-    if (!sourceNav.open(value)) {
+    if (!isFeatureUnlocked(state, 'sources') || !sourceNav.open(value)) {
       sfx.error();
       return;
     }
@@ -224,6 +226,12 @@ async function bootstrap(): Promise<void> {
       deliveredPanel.close();
       if (byKeyboard) sourceNav.focus();
     }
+  };
+  /** The ∑ panel and its N key come with the Nombres livrés card (docs/objets/delivered.md). */
+  const toggleDelivered = (): void => {
+    if (!isFeatureUnlocked(state, 'delivered')) return;
+    deliveredPanel.toggle();
+    if (deliveredPanel.isOpen) markSeen(state, DELIVERED_OPENED_ID);
   };
   const upgradesAvailable = (): boolean => TRACKS.some((tr) => isTrackUnlocked(state, tr));
   const toggleUpgrades = (): void => {
@@ -247,7 +255,7 @@ async function bootstrap(): Promise<void> {
     redo,
     marker: () => tools.setTool('marker'),
     home: goHome,
-    delivered: () => deliveredPanel.toggle(),
+    delivered: toggleDelivered,
     upgrades: toggleUpgrades,
     menu: () => menu.toggle(),
     reward: () => reopenOffer(),
@@ -581,7 +589,7 @@ async function bootstrap(): Promise<void> {
     {
       onHome: goHome,
       onUpgrades: toggleUpgrades,
-      onDelivered: () => deliveredPanel.toggle(),
+      onDelivered: toggleDelivered,
       onTogglePerf: () => perfOverlay.toggle(),
       onTool: (tool) => {
         // A special building's key: its tool, then its next native edition.
@@ -749,6 +757,12 @@ async function bootstrap(): Promise<void> {
     hud.update(world);
     for (const p of panels) p.update();
     topBar.setVisible('upgrades', upgradesAvailable());
+    const deliveredOn = isFeatureUnlocked(state, 'delivered');
+    topBar.setVisible('delivered', deliveredOn);
+    topBar.setHint('delivered', deliveredHint(state));
+    // A state without the panel (a debug reset): nothing of it stays on screen.
+    if (!deliveredOn && deliveredPanel.isOpen) deliveredPanel.close();
+    if (!isFeatureUnlocked(state, 'sources') && sourceNav.isOpen) sourceNav.close();
     topBar.setReward(choiceScreen && !offerScreen.isOpen ? state.pendingOffers.length : 0);
     topBar.setBadge(
       'upgrades',

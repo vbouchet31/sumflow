@@ -1116,6 +1116,12 @@ body::before {
   color: var(--chalk-dim);
 }
 
+/* A value without Origine des nombres: plain text, aligned with the buttons. */
+.deliv-table td.num > .deliv-value {
+  display: inline-block;
+  padding: 3px 5px;
+}
+
 /* A value that reached the hub: pressing it shows where it comes from. */
 .deliv-locate {
   display: inline-flex;
@@ -3853,4 +3859,131 @@ body::before {
   .plan-viewer-hint {
     display: none;
   }
+}
+
+/*
+ * The ∑ demos (docs/objets/delivered.md, sources.md): the delivered numbers panel and the
+ * sources pill, in UI_STAGE units. The rows sit where UI_POINTS.row expects the second one:
+ * panel content from y 48, header 26, tools 18, head 16, rows of 20.
+ */
+.tut-dv-tools {
+  display: flex;
+  justify-content: flex-end;
+  height: 18px;
+}
+
+.tut-dv-unit {
+  padding: 0 6px;
+  border: 1px solid var(--chalk-stroke);
+  border-radius: var(--hand-drawn);
+  color: var(--muted);
+  font: 10px/14px var(--font-num);
+}
+
+.tut-dv-head,
+.tut-dv-row {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 4px;
+}
+
+.tut-dv-head {
+  height: 16px;
+  border-bottom: 1px solid var(--chalk-line);
+  color: var(--muted);
+  font: 600 10px var(--font-ui);
+}
+
+.tut-dv-row {
+  height: 20px;
+  border-bottom: 1px solid var(--board-raised);
+  font: 11px var(--font-ui);
+}
+
+.tut-dv-head .num,
+.tut-dv-row .num {
+  font-family: var(--font-num);
+  text-align: right;
+}
+
+.tut-dv-row.is-target {
+  color: var(--chalk-yellow);
+  font-weight: 700;
+}
+
+.tut-dv-row.is-other {
+  color: var(--chalk-dim);
+}
+
+.tut-dv-val {
+  justify-self: start;
+  padding: 1px 5px;
+  border: 1px dashed transparent;
+  border-radius: var(--hand-drawn);
+  font-family: var(--font-num);
+}
+
+.tut-dv-val.is-locate {
+  border-color: var(--chalk-line);
+}
+
+.tut-dv-val.is-pressed {
+  border-color: var(--chalk-yellow);
+  background: var(--board-pressed);
+}
+
+/* The pill of the sources navigator, at the bottom of the picture. */
+.tut-dv-pill {
+  position: absolute;
+  left: 161px;
+  top: 215px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 200px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border: 2px solid var(--chalk-yellow);
+  border-radius: var(--hand-drawn);
+  background: color-mix(in srgb, var(--board) 92%, transparent);
+  color: var(--fg);
+  font: 11px var(--font-ui);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+
+.tut-ui.is-located .tut-dv-pill {
+  opacity: 1;
+  transform: none;
+}
+
+.tut-dv-pill-value {
+  color: var(--chalk-yellow);
+  font: 700 13px var(--font-num);
+}
+
+.tut-dv-pill-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tut-dv-pill-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid transparent;
+  border-radius: var(--hand-drawn);
+  color: var(--muted);
+}
+
+.tut-dv-pill-x.is-pressed {
+  border-color: var(--chalk-yellow);
+  background: var(--board-pressed);
 }

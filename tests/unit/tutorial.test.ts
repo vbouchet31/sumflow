@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { beltSpeed } from '../../src/config/balance';
 import { DEMOS, type DemoId, UI_POINTS, UI_STAGE } from '../../src/tutorial/scenes';
 import { DemoScript } from '../../src/tutorial/script';
+import { isFeatureUnlocked } from '../../src/sim/state';
+import { deliveredRows } from '../../src/ui/deliveredRows';
 import { HELP_TIPS } from '../../src/ui/help';
 
 const ids = Object.keys(DEMOS) as DemoId[];
@@ -15,6 +17,20 @@ function play(id: DemoId, touch: boolean, extra = 0): DemoScript {
   return script;
 }
 
+/** The view of scene `id` once its glides (`look`) are done. */
+function glidedView(id: DemoId): { x0: number; y0: number; x1: number; y1: number } {
+  const { view, steps } = DEMOS[id];
+  let dx = 0;
+  let dy = 0;
+  for (const step of steps)
+    for (const a of step.actions)
+      if (a.kind === 'look') {
+        dx += a.by.x;
+        dy += a.by.y;
+      }
+  return { x0: view.x0 + dx, y0: view.y0 + dy, x1: view.x1 + dx, y1: view.y1 + dy };
+}
+
 describe('tutorial demos', () => {
   for (const id of ids) {
     for (const touch of [false, true]) {
@@ -22,20 +38,18 @@ describe('tutorial demos', () => {
         const script = play(id, touch);
         expect(script.done).toBe(true);
         expect(script.delivered.get(DEMOS[id].target) ?? 0).toBeGreaterThan(0);
-        // The scene's own objects are all in view.
-        const { view } = DEMOS[id];
+        // The scene's own objects are all in view, or in the view the sources demo glides
+        // to for the old line of the ∑ factory (only its belt shows from the hub).
+        const views = [DEMOS[id].view];
+        if (DEMOS[id].prebuilt === DEMOS.sources.prebuilt) views.push(glidedView('sources'));
+        const inView = (x: number, y: number): boolean =>
+          views.some((v) => x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1);
         for (const b of script.world.state.buildings.values()) {
           if (b.type === 'hub') continue;
-          expect(b.x).toBeGreaterThanOrEqual(view.x0);
-          expect(b.y).toBeGreaterThanOrEqual(view.y0);
-          expect(b.x).toBeLessThanOrEqual(view.x1);
-          expect(b.y).toBeLessThanOrEqual(view.y1);
+          expect(inView(b.x, b.y), `${b.type} at ${b.x}, ${b.y}`).toBe(true);
         }
         for (const belt of script.world.state.belts.values()) {
-          expect(belt.x).toBeGreaterThanOrEqual(view.x0);
-          expect(belt.x).toBeLessThanOrEqual(view.x1);
-          expect(belt.y).toBeGreaterThanOrEqual(view.y0);
-          expect(belt.y).toBeLessThanOrEqual(view.y1);
+          expect(inView(belt.x, belt.y), `belt at ${belt.x}, ${belt.y}`).toBe(true);
         }
       });
     }
@@ -140,6 +154,76 @@ describe('tutorial demos', () => {
       const { view } = DEMOS.upgrades;
       expect((view.x1 - view.x0 + 2) * 18).toBe(UI_STAGE.w);
       expect((view.y1 - view.y0 + 2) * 18).toBe(UI_STAGE.h);
+    });
+  });
+
+  describe('∑ demos (docs/objets/delivered.md, sources.md)', () => {
+    it('the factory already runs: the level 3 first, the old 2 greyed, the level never ends', () => {
+      for (const id of ['delivered', 'sources'] as const) {
+        const script = new DemoScript(DEMOS[id]);
+        const { state, stats } = script.world;
+        const rows = () => deliveredRows(state, stats).map((r) => [r.value, r.rank]);
+        expect(rows()).toEqual([
+          [3, 'target'],
+          [2, 'other'],
+        ]);
+        expect(deliveredRows(state, stats).every((r) => r.rate > 0)).toBe(true);
+        let guard = 0;
+        while (!script.done && guard++ < 10_000) script.advance(1000 / 60);
+        for (let i = 0; i < 2 * 60; i++) script.advance(1000 / 60);
+        expect(state.level).toBe(1);
+        expect(rows()).toEqual([
+          [3, 'target'],
+          [2, 'other'],
+        ]);
+      }
+    });
+
+    it('delivered: ∑ opens the panel, which closes at the end; numbers are not clickable', () => {
+      const script = new DemoScript(DEMOS.delivered);
+      expect(isFeatureUnlocked(script.world.state, 'delivered')).toBe(true);
+      expect(isFeatureUnlocked(script.world.state, 'sources')).toBe(false);
+      let sawPanel = false;
+      let guard = 0;
+      while (!script.done && guard++ < 10_000) {
+        script.advance(1000 / 60);
+        if (script.ui.delivered) sawPanel = true;
+        expect(script.ui.located).toBeNull();
+      }
+      expect(sawPanel).toBe(true);
+      expect(script.ui.delivered).toBe(false);
+      expect(script.pointer.visible).toBe(false);
+    });
+
+    it('delivered: its still picture shows the open panel, the pointer on its close button', () => {
+      const script = new DemoScript(DEMOS.delivered);
+      script.finish();
+      expect(script.ui.delivered).toBe(true);
+      expect(script.pointer.x).toBeCloseTo(UI_POINTS.close.x, 0);
+      expect(script.pointer.y).toBeCloseTo(UI_POINTS.close.y, 0);
+    });
+
+    it('sources: a click on the 2 takes the view to the old adder that makes it', () => {
+      const script = new DemoScript(DEMOS.sources);
+      const { world } = script;
+      const source = world.stats.sources(2)[0];
+      const adder = source ? world.state.buildings.get(source.id) : undefined;
+      expect(adder?.type).toBe('adder');
+      if (!adder) return;
+      const { view } = DEMOS.sources;
+      expect(adder.x).toBeLessThan(view.x0); // out of view at first
+      script.finish();
+      expect(script.ui).toMatchObject({ delivered: true, located: 2 });
+      expect(script.pointer.x).toBeCloseTo(UI_POINTS.pillClose.x, 0);
+      const after = glidedView('sources');
+      expect(adder.x).toBeGreaterThanOrEqual(after.x0 + 4);
+      // Left of the panel, which covers the right of the picture from x 304 (tile 16.9).
+      expect(adder.x + 2).toBeLessThanOrEqual(after.x0 + 15);
+    });
+
+    it('both share the frame of the upgrades demo, so tiles and interface line up', () => {
+      expect(DEMOS.delivered.view).toEqual(DEMOS.upgrades.view);
+      expect(DEMOS.sources.view).toEqual(DEMOS.upgrades.view);
     });
   });
 

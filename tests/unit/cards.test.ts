@@ -52,6 +52,8 @@ describe('card catalogue', () => {
       copier: [{ building: 'divider' }],
       beacon: [{ building: 'subtractor' }],
       'ephemeral-vein': [],
+      delivered: [],
+      sources: [{ feature: 'delivered' }],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -111,6 +113,14 @@ describe('card catalogue', () => {
     expect(card('burner')).toMatchObject({ drawable: true, minLevel: 18, maxPicks: 1, pity: 4 });
     expect(card('burner').effect).toEqual({ kind: 'unlock', building: 'burner' });
     expect(at('burner', 30)).toBe(5);
+    // Nombres livrés and Origine des nombres (docs/objets/delivered.md, sources.md): two
+    // drawable features with a safety net, the second after the first.
+    expect(card('delivered')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 3 });
+    expect(card('delivered').effect).toEqual({ kind: 'feature', feature: 'delivered' });
+    expect(at('delivered', 30)).toBe(5);
+    expect(card('sources')).toMatchObject({ drawable: true, minLevel: 13, maxPicks: 1, pity: 5 });
+    expect(card('sources').effect).toEqual({ kind: 'feature', feature: 'sources' });
+    expect(at('sources', 30)).toBe(4);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

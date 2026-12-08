@@ -123,6 +123,7 @@ test('time spent in a hidden tab is caught up when it comes back', async ({ page
 
 test('panels and the menu work with the keyboard alone (PLAN §9.5)', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
+  await page.evaluate(() => window.__sumflow?.grant('delivered'));
   // Panel: opens focused, Escape closes it.
   await page.keyboard.press('n');
   const panel = page.locator('.delivered-panel');

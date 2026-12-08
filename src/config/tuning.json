@@ -54,6 +54,12 @@
       "weightScale": 1,
       "share": 0.15
     },
+    "delivered": {
+      "weightScale": 1
+    },
+    "sources": {
+      "weightScale": 1
+    },
     "eventail": {
       "weightScale": 1
     },

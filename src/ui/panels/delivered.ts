@@ -1,7 +1,8 @@
-import { type Track, TRACKS } from '../../config/balance';
 import { formatFull } from '../../core/format';
 import { getLocale, t } from '../../i18n';
+import { isFeatureUnlocked } from '../../sim/state';
 import type { World } from '../../sim/world';
+import { deliveredRows } from '../deliveredRows';
 import { el } from '../dom';
 import { Panel } from './panel';
 
@@ -18,6 +19,10 @@ interface Row {
   tr: HTMLTableRowElement;
   btn: HTMLButtonElement;
   value: HTMLElement;
+  /** Cell of the value: the button with Origine des nombres, the bare value without. */
+  cell: HTMLTableCellElement;
+  /** The value is shown inside its button. */
+  locate: boolean;
   use: HTMLTableCellElement;
   rate: HTMLTableCellElement;
 }
@@ -25,8 +30,9 @@ interface Row {
 /**
  * Delivered numbers panel (PLAN §9.2): values delivered over the last minute with their
  * rate; level target first (highlighted), then upgrade numbers (with their track), then
- * the others (greyed). Unit toggle /s, /min, /h. A value that reached the hub is a button:
- * it shows the buildings it comes from (`SourceNavigator`).
+ * the others (greyed). Unit toggle /s, /min, /h. Unlocked by the Nombres livrés card. With
+ * Origine des nombres (docs/objets/sources.md), a value that reached the hub is a button: it
+ * shows the buildings it comes from (`SourceNavigator`); before, it is plain text.
  */
 export class DeliveredPanel extends Panel {
   private unit: Unit = 's';
@@ -78,41 +84,25 @@ export class DeliveredPanel extends Panel {
     this.unitBtn.textContent = t(`deliv.unit.${this.unit}`);
     this.unitBtn.setAttribute('aria-label', t('deliv.unitToggle'));
 
-    const target = state.levelRequirement?.value ?? null;
-    const usedBy = new Map<number, Track[]>();
-    for (const track of TRACKS) {
-      for (const r of state.upgradeReqs[track]) {
-        const list = usedBy.get(r.value) ?? [];
-        if (!list.includes(track)) list.push(track);
-        usedBy.set(r.value, list);
-      }
-    }
-    const rates = stats.rates();
-    const values = new Set<number>(rates.keys());
-    if (target !== null) values.add(target);
-    for (const v of usedBy.keys()) values.add(v);
-    const rank = (v: number): number => (v === target ? 0 : usedBy.has(v) ? 1 : 2);
-    const sorted = [...values].sort(
-      (a, b) => rank(a) - rank(b) || (rates.get(b) ?? 0) - (rates.get(a) ?? 0) || a - b,
-    );
-
+    const locate = isFeatureUnlocked(state, 'sources');
+    const rows = deliveredRows(state, stats);
+    const sorted = rows.map((r) => r.value);
     const keep = new Set(sorted);
     for (const v of [...this.rows.keys()]) if (!keep.has(v)) this.rows.delete(v);
-    for (const v of sorted) {
-      const r = rank(v);
-      const row = this.row(v);
-      row.tr.className = r === 0 ? 'is-target' : r === 1 ? 'is-upgrade' : 'is-other';
-      row.value.textContent = formatFull(v, loc);
-      const n = stats.sources(v).length;
-      row.btn.disabled = n === 0;
-      row.btn.title = n > 0 ? t('src.locate', { n }) : t('src.none');
+    for (const r of rows) {
+      const row = this.row(r.value);
+      row.tr.className = `is-${r.rank}`;
+      row.value.textContent = formatFull(r.value, loc);
+      if (row.locate !== locate) {
+        row.locate = locate;
+        if (locate) row.btn.append(row.value);
+        row.cell.replaceChildren(locate ? row.btn : row.value);
+      }
+      row.btn.disabled = r.sources === 0;
+      row.btn.title = r.sources > 0 ? t('src.locate', { n: r.sources }) : t('src.none');
       row.use.textContent =
-        r === 0
-          ? t('deliv.level')
-          : r === 1
-            ? (usedBy.get(v) ?? []).map((tr) => t(`track.${tr}`)).join(', ')
-            : '';
-      const rate = (rates.get(v) ?? 0) * FACTOR[this.unit];
+        r.rank === 'target' ? t('deliv.level') : r.tracks.map((tr) => t(`track.${tr}`)).join(', ');
+      const rate = r.rate * FACTOR[this.unit];
       row.rate.textContent = rate.toLocaleString(loc, { maximumFractionDigits: 2 });
     }
     // Rows move only when the order changes: moving the focused one would lose the focus.
@@ -126,15 +116,16 @@ export class DeliveredPanel extends Panel {
     let row = this.rows.get(v);
     if (row) return row;
     const value = el('span', 'deliv-value');
-    const btn = el('button', 'deliv-locate', value);
+    const btn = el('button', 'deliv-locate');
     btn.type = 'button';
     btn.addEventListener('click', (e) => {
       this.onLocate?.(v, e.detail === 0);
       if (e.detail > 0) btn.blur();
     });
+    const cell = el('td', 'num', value);
     const use = el('td');
     const rate = el('td', 'num');
-    row = { tr: el('tr', undefined, el('td', 'num', btn), use, rate), btn, value, use, rate };
+    row = { tr: el('tr', undefined, cell, use, rate), btn, value, cell, locate: false, use, rate };
     this.rows.set(v, row);
     return row;
   }
