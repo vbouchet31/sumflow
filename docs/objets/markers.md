@@ -1,6 +1,6 @@
 # Marqueurs (`markers`)
 
-> **État** : proposé
+> **État** : codé
 > Issue 108. L'outil Marqueur (bouton ⚑ de la barre du haut, touche `B`, outil `marker` de la famille Retouche) n'est plus là dès le début : il arrive par cette carte.
 
 ## 1. Idée et effet
@@ -44,17 +44,20 @@ Sans objet.
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3) | Valeurs | Remarque |
-| ---- | -------- | ------------------- | ------- | -------- |
+| Date       | Commande                          | Verdict (1 / 2 / 3)               | Valeurs               | Remarque                                                                                   |
+| ---------- | --------------------------------- | --------------------------------- | --------------------- | ------------------------------------------------------------------------------------------ |
+| 2026-12-08 | `npm run sim -- --object markers` | ✓ 100 % / n/a / ✓ 100 %           | `weightScale` = 1     | 1re offre au niveau 15 (médiane)                                                           |
+| 2026-12-08 | `npm run sim`                     | ✓ 100 % / n/a / ✓ 100 %           | `weightScale` = 1     | autres objets : visibilité un peu plus basse, toujours au-dessus du seuil (voir décisions) |
+| 2026-12-08 | `npm run tune -- markers`         | ✓ / n/a / ✓ (réglage et contrôle) | `weightScale` = 1 → 1 | rien à changer                                                                             |
 
 ## 8. Décisions
 
-- 2026-12-08 (proposé) : carte tirable avec filet (`pity: 5`), comme Origine des nombres : une carte de confort face à un bâtiment serait souvent écartée, le filet garantit que le joueur la voit.
-- 2026-12-08 (proposé) : niveau minimum 12, l'arrivée des satellites et des filons éphémères (premiers avant-postes).
-- 2026-12-08 (proposé) : avant la carte, le bouton ⚑ est caché, la touche `B` ne fait rien, l'outil est absent de la barre de construction (souris et tactile). Un seul point de passage : `Tools.isAvailable('marker')`. Le bouton ⋯ de la barre du haut (écran étroit) se cache quand il ne contient plus rien.
-- 2026-12-08 (proposé) : **pas de migration** (comme l'issue 107) : des marqueurs déjà posés restent affichés et cliquables, mais on n'en pose pas de nouveaux sans la carte.
-- 2026-12-08 (proposé) : mini-carte (#100) indépendante : elle affichera les marqueurs s'il y en a, sans exiger cette carte. Une fusion en carte « Cartographie » reste possible plus tard.
-- 2026-12-08 (proposé) : démo animée : l'outil Marqueur, un clic sur une case, le texte « ligne des 47 » qui s'écrit lettre à lettre, puis un dézoom où seul le drapeau reste lisible. Un cercle de craie entoure ⚑ jusqu'au premier marqueur posé.
+- 2026-12-08 carte tirable avec filet (`pity: 5`), comme Origine des nombres : une carte de confort face à un bâtiment serait souvent écartée, le filet garantit que le joueur la voit.
+- 2026-12-08 niveau minimum 12, l'arrivée des satellites et des filons éphémères (premiers avant-postes).
+- 2026-12-08 avant la carte, le bouton ⚑ est caché, la touche `B` ne fait rien, l'outil est absent de la barre de construction (souris et tactile). Un seul point de passage : `Tools.isAvailable('marker')`. Le bouton ⋯ de la barre du haut (écran étroit) se cache quand il ne contient plus rien.
+- 2026-12-08 **pas de migration** (comme l'issue 107) : des marqueurs déjà posés restent affichés et cliquables, mais on n'en pose pas de nouveaux sans la carte.
+- 2026-12-08 mini-carte (#100) indépendante : elle affichera les marqueurs s'il y en a, sans exiger cette carte. Une fusion en carte « Cartographie » reste possible plus tard.
+- 2026-12-08 démo animée : l'outil Marqueur, un clic sur une case, le texte « ligne des 47 » qui s'écrit lettre à lettre, puis un dézoom où seul le drapeau reste lisible. Un cercle de craie entoure ⚑ jusqu'au premier marqueur posé.
 
 ## 9. Retours de parties de test
 
