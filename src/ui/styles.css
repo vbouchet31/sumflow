@@ -1116,6 +1116,12 @@ body::before {
   color: var(--chalk-dim);
 }
 
+/* A value without Origine des nombres: plain text, aligned with the buttons. */
+.deliv-table td.num > .deliv-value {
+  display: inline-block;
+  padding: 3px 5px;
+}
+
 /* A value that reached the hub: pressing it shows where it comes from. */
 .deliv-locate {
   display: inline-flex;

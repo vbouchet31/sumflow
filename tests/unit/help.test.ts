@@ -10,6 +10,8 @@ import {
   type HelpTip,
   knownTips,
   pendingTips,
+  DELIVERED_OPENED_ID,
+  deliveredHint,
   tipContent,
   UPGRADES_OPENED_ID,
   upgradesHint,
@@ -191,5 +193,17 @@ describe('upgrades hint', () => {
 
   it('the upgrades tip has a demo', () => {
     expect(tip('upgrades').demo).toBe('upgrades');
+  });
+});
+
+describe('delivered numbers hint', () => {
+  it('shows once the card is won and its tutorial card closed, until the panel is opened', () => {
+    const s = fresh();
+    s.helpSeen.push('delivered');
+    expect(deliveredHint(s)).toBe(false); // no panel yet
+    s.unlockedFeatures.push('delivered');
+    expect(deliveredHint(s)).toBe(true);
+    s.helpSeen.push(DELIVERED_OPENED_ID);
+    expect(deliveredHint(s)).toBe(false);
   });
 });

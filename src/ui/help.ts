@@ -352,6 +352,21 @@ export function upgradesHint(state: GameState): boolean {
   );
 }
 
+/** Seen once the delivered numbers panel was opened (docs/objets/delivered.md). */
+export const DELIVERED_OPENED_ID = 'delivered-opened';
+
+/**
+ * Keep an eye on the ∑ button once the Nombres livrés card is won and its tutorial card is
+ * closed, until the panel is opened for the first time (as for the upgrades).
+ */
+export function deliveredHint(state: GameState): boolean {
+  return (
+    isFeatureUnlocked(state, 'delivered') &&
+    state.helpSeen.includes('delivered') &&
+    !state.helpSeen.includes(DELIVERED_OPENED_ID)
+  );
+}
+
 /** Mark a tip as seen (stored in the game, `helpSeen`). */
 export function markSeen(state: GameState, id: string): void {
   if (!state.helpSeen.includes(id)) state.helpSeen.push(id);
