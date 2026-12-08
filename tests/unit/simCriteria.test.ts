@@ -92,6 +92,15 @@ describe('strategies (PLAN-paliers §5.2)', () => {
   it('object and once take the cards their object needs: Éventail I for Éventail II', () => {
     expect(cardPrerequisites('eventail-2')).toEqual(['eventail']);
     expect(cardPrerequisites('concat')).toEqual([]);
+    // A feature won by a drawn card: Origine des nombres needs Nombres livrés.
+    expect(cardPrerequisites('sources')).toEqual(['delivered']);
+    // Every other card only needs cards it names: its buildings come with the fil rouge.
+    const named = (id: string): string[] =>
+      (CARDS.find((c) => c.id === id)?.requires ?? []).flatMap((p) =>
+        'card' in p ? [p.card, ...named(p.card)] : [],
+      );
+    for (const c of CARDS.filter((x) => x.id !== 'sources'))
+      expect(cardPrerequisites(c.id)).toEqual(named(c.id));
     const s = atLevel9();
     expect(pickIndex(s, offer, { kind: 'object', card: 'eventail-2' })).toBe(1);
     expect(pickIndex(s, offer, { kind: 'once', card: 'eventail-2' })).toBe(1);

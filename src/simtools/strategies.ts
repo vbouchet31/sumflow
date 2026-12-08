@@ -3,7 +3,7 @@
  * palier offer, or none, reading the game state with the game's own functions. Every level
  * gives its fil rouge card whatever the strategy: only the objects differ.
  */
-import { CARDS, type CardDef } from '../config/cards';
+import { CARDS, type CardDef, type Prereq } from '../config/cards';
 import { autoPickIndex } from '../sim/autoPick';
 import type { GameState, StoredOffer } from '../sim/state';
 import { offerTags } from '../ui/offerInfo';
@@ -45,14 +45,34 @@ export function parseStrategy(text: string, cards: readonly CardDef[]): Strategy
   return null;
 }
 
-/** Cards `card` requires, directly or through them (`requires: [{ card }]`). */
+/**
+ * Drawn cards that meet prerequisite `p`: the card itself (`{ card }`), or a drawable card
+ * unlocking the feature or the building (`{ feature }`, `{ building }`: Origine des nombres
+ * needs the feature of Nombres livrés). The fil rouge gives the others whatever the strategy.
+ */
+function providers(p: Prereq, cards: readonly CardDef[]): string[] {
+  if ('card' in p) return [p.card];
+  return cards
+    .filter((c) => {
+      if (!c.drawable) return false;
+      const e = c.effect;
+      if ('feature' in p) return e.kind === 'feature' && e.feature === p.feature;
+      if ('building' in p) return e.kind === 'unlock' && e.building === p.building;
+      return false;
+    })
+    .map((c) => c.id);
+}
+
+/** Cards `card` requires, directly or through them (see `providers`). */
 export function cardPrerequisites(card: string, cards: readonly CardDef[] = CARDS): string[] {
   const out: string[] = [];
   const visit = (id: string): void => {
     for (const p of cards.find((c) => c.id === id)?.requires ?? []) {
-      if (!('card' in p) || out.includes(p.card)) continue;
-      out.push(p.card);
-      visit(p.card);
+      for (const need of providers(p, cards)) {
+        if (out.includes(need)) continue;
+        out.push(need);
+        visit(need);
+      }
     }
   };
   visit(card);
