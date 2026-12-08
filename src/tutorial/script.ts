@@ -2,7 +2,7 @@ import { applyBeltPlan, computeLPath, planBeltPath } from '../build/beltPath';
 import { applyBuildingPlan, planExtractor, planOperator } from '../build/placement';
 import { ToolController, type ToolEvents, type ToolId } from '../build/tools';
 import { TICK_RATE } from '../config/balance';
-import type { MessageKey } from '../i18n';
+import { type MessageKey, t as tr } from '../i18n';
 import { purchase } from '../sim/progression';
 import { createInitialState } from '../sim/state';
 import { runTicks } from '../sim/tick';
@@ -125,7 +125,12 @@ export interface DemoUi {
   located: number | null;
   /** How far the view has glided from where the scene frames it, in tiles. */
   look: Pt;
+  /** Zoom of the view, as a multiple of the zoom that frames the scene. */
+  zoom: number;
 }
+
+/** Time to write one letter of a marker's note (`write`). */
+const LETTER_MS = 110;
 
 /**
  * Plays a scene (PLAN §7.5): a virtual pointer selects tools, taps and drags through a
@@ -145,6 +150,7 @@ export class DemoScript {
     delivered: false,
     located: null,
     look: { x: 0, y: 0 },
+    zoom: 1,
   };
   /** Pointer position in tiles (centre of a tile = `x + 0.5`), or in `UI_STAGE` units. */
   readonly pointer = { x: 0, y: 0, pressed: false, visible: false };
@@ -281,6 +287,43 @@ export class DemoScript {
             const e = ease(t);
             look.x = x0 + action.by.x * e;
             look.y = y0 + action.by.y * e;
+          },
+        });
+        break;
+      }
+      case 'zoom': {
+        const { ui } = this;
+        let z0 = 1;
+        let x0 = 0;
+        let y0 = 0;
+        this.segments.push({
+          ms: action.ms,
+          start: () => {
+            z0 = ui.zoom;
+            x0 = ui.look.x;
+            y0 = ui.look.y;
+          },
+          update: (t) => {
+            const e = ease(t);
+            // Geometric: the zoom changes at the same pace all the way.
+            ui.zoom = z0 * (action.scale / z0) ** e;
+            ui.look.x = x0 + action.by.x * e;
+            ui.look.y = y0 + action.by.y * e;
+          },
+        });
+        break;
+      }
+      case 'write': {
+        const { at } = action;
+        const text = tr(action.text);
+        let shown = -1;
+        this.segments.push({
+          ms: text.length * LETTER_MS,
+          update: (t) => {
+            const n = Math.min(text.length, Math.floor(t * text.length) + 1);
+            if (n === shown) return;
+            shown = n;
+            this.world.setMarker(at.x, at.y, text.slice(0, n));
           },
         });
         break;

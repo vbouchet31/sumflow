@@ -253,6 +253,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isFeatureUnlocked(s, 'sources'),
   },
   {
+    // Marqueurs (docs/objets/markers.md): a note beside a faraway line, readable from afar.
+    id: 'markers',
+    title: 'card.markers.title',
+    text: 'help.markers',
+    demo: 'markers',
+    icon: '⚑',
+    when: (s) => isFeatureUnlocked(s, 'markers'),
+  },
+  {
     id: 'sorter.compare',
     title: 'card.sorterCompare.title',
     text: 'help.sorter.compare',

@@ -32,7 +32,17 @@ export type DemoAction =
    * Glide the view by `by` tiles from where the scene frames it, in `ms` (the sources demo:
    * the game takes the view to the building a number comes from).
    */
-  | { kind: 'look'; by: Pt; ms: number };
+  | { kind: 'look'; by: Pt; ms: number }
+  /**
+   * Write `text` on the marker of tile `at`, letter by letter (the marker demo: the game
+   * types it in its marker editor, the demo shows it straight on the board).
+   */
+  | { kind: 'write'; at: Pt; text: MessageKey }
+  /**
+   * Zoom the view to `scale` times the zoom that frames the scene, in `ms`, gliding by `by`
+   * tiles on the way (the marker demo: from afar, only the markers stay readable).
+   */
+  | { kind: 'zoom'; scale: number; by: Pt; ms: number };
 
 /**
  * Interface elements a demo can click: the upgrades button, its Upgrade button and the
@@ -121,7 +131,8 @@ export type DemoId =
   | 'tunnel'
   | 'upgrades'
   | 'delivered'
-  | 'sources';
+  | 'sources'
+  | 'markers';
 
 const tool = (t: ToolId): DemoAction => ({ kind: 'tool', tool: t });
 const tap = (x: number, y: number): DemoAction => ({ kind: 'tap', at: { x, y } });
@@ -134,6 +145,17 @@ const wait = (ms: number): DemoAction => ({ kind: 'wait', ms });
 const click = (target: UiTarget, still = false): DemoAction => ({ kind: 'click', target, still });
 const look = (dx: number, dy: number, ms: number): DemoAction => ({
   kind: 'look',
+  by: { x: dx, y: dy },
+  ms,
+});
+const write = (x: number, y: number, text: MessageKey): DemoAction => ({
+  kind: 'write',
+  at: { x, y },
+  text,
+});
+const zoom = (scale: number, ms: number, dx = 0, dy = 0): DemoAction => ({
+  kind: 'zoom',
+  scale,
   by: { x: dx, y: dy },
   ms,
 });
@@ -407,5 +429,34 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     ui: 'delivered',
     features: ['delivered', 'sources'],
     locate: 2,
+  },
+  // Marqueurs (docs/objets/markers.md): an outpost on a 47 far right of the hub. A marker
+  // goes beside its line, its note is written, then the view zooms out until only the
+  // marker stays readable, and comes back to it.
+  markers: {
+    // Around it, deposits without a line: zoomed out, they lose their numbers.
+    deposits: [
+      { x: 20, y: 0, value: 47 },
+      { x: -10, y: -5, value: 1 },
+      { x: -14, y: 4, value: 2 },
+      { x: 7, y: -9, value: 3 },
+      { x: 30, y: -7, value: 5 },
+      { x: 27, y: 8, value: 2 },
+      { x: 9, y: 9, value: 7 },
+      { x: -22, y: -2, value: 4 },
+    ],
+    unlock: [],
+    prebuilt: [extractor(20, 0), belt(18, 0, 3, 0)],
+    steps: [
+      { caption: 'tut.mark.tool', actions: [tool('marker')] },
+      { caption: 'tut.mark.place', actions: [tap(16, -2)] },
+      { caption: 'tut.mark.write', actions: [write(16, -2, 'tut.mark.note'), wait(600)] },
+      { caption: 'tut.mark.far', actions: [tool('none'), zoom(0.16, 1800), wait(1600)] },
+      { caption: 'tut.mark.find', actions: [zoom(1.6, 1800, 6.5, -1), wait(1800)] },
+    ],
+    target: 47,
+    view: { x0: -3, y0: -5, x1: 22, y1: 3 },
+    features: ['markers'],
+    warmup: 6,
   },
 };
