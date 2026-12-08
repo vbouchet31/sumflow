@@ -151,6 +151,9 @@ export const UNMODELED: Readonly<Record<string, string>> = {
     'Σ m = n demande un m bien plus grand que n : le Réducteur recycle des sorties perdues, et le modèle ne simule pas de sorties perdues',
   totalizer:
     'N × v demande N items de v pour un seul n, ce qu’un indice ne sait pas dire : le gain du Totaliseur (une seule ligne d’entrée au lieu de deux) tient au plan de l’usine, que le modèle ne simule pas',
+  delivered: 'un panneau d’information : il montre les nombres livrés, il ne change aucun coût',
+  sources:
+    'une aide pour retrouver une ligne dans l’usine : le modèle ne simule pas d’usine, elle ne change aucun coût',
 };
 
 /**
@@ -206,6 +209,10 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   burner: 22,
   // Copieur (docs/objets/copier.md): a late limited edition, offered from level 22.
   copier: 30,
+  // Nombres livrés (docs/objets/delivered.md): offered from level 8, forced after 3 offers.
+  delivered: 12,
+  // Origine des nombres (docs/objets/sources.md): after the panel, offered from level 13.
+  sources: 18,
 };
 export const DEFAULT_BENCHMARK = 15;
 
