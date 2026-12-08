@@ -48,9 +48,9 @@ function ctxAt(level: number, over: Partial<Ctx> = {}): Ctx {
     level,
     maxExtraction: START_MAX_EXTRACTION,
     unlockedBuildings: [...START_BUILDINGS, 'adder'],
-    // The information cards (Nombres livrés, Origine des nombres) are out of the way: their
-    // own tests clear these features.
-    unlockedFeatures: ['upgrades', 'delivered', 'sources'],
+    // The comfort cards (Nombres livrés, Origine des nombres, Marqueurs) are out of the way:
+    // their own tests clear these features.
+    unlockedFeatures: ['upgrades', 'delivered', 'sources', 'markers'],
     palier: 0,
     picks: {},
     pity: {},
@@ -211,6 +211,15 @@ describe('availability (PLAN-paliers §3.4)', () => {
     expect(isAvailable(sources, ctxAt(12, panel))).toBe(false);
     expect(isAvailable(sources, ctxAt(13, panel))).toBe(true);
     expect(isAvailable(sources, ctxAt(14))).toBe(false);
+  });
+
+  it('Marqueurs from level 12, once', () => {
+    const markers = card('markers');
+    const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
+    expect(isAvailable(markers, ctxAt(11, none))).toBe(false);
+    expect(isAvailable(markers, ctxAt(12, none))).toBe(true);
+    // Obtained (the feature is on the state): never offered again.
+    expect(isAvailable(markers, ctxAt(13))).toBe(false);
   });
 });
 
@@ -391,6 +400,19 @@ describe('safety net (PLAN-paliers §3.5)', () => {
       expect(due.draws[0]?.forced).toBe(true);
     }
     expect(nextPity(ctxAt(9, { ...none, picks: { eventail: 1 } }), [])).toEqual({ delivered: 1 });
+  });
+
+  it('forces Marqueurs after 5 offers without it', () => {
+    const only = {
+      unlockedFeatures: ['upgrades', 'delivered', 'sources'] as Ctx['unlockedFeatures'],
+    };
+    for (let seed = 0; seed < 100; seed++) {
+      const due = drawOffer(
+        ctxAt(13, { ...only, seed, picks: { eventail: 1, 'eventail-2': 1 }, pity: { markers: 5 } }),
+      );
+      expect(due.cards[0]?.card).toBe('markers');
+      expect(due.draws[0]?.forced).toBe(true);
+    }
   });
 
   it('a whole run of offers never goes 5 offers without Éventail while it is available', () => {

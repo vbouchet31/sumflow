@@ -370,7 +370,7 @@ export const en: Record<MessageKey, string> = {
   'ctl.paste': 'Paste',
   'ctlKey.paste': 'Ctrl+V; R rotates, F mirrors, Shift+wheel history',
   'ctl.marker': 'Marker',
-  'ctlKey.marker': 'B then click',
+  'ctlKey.marker': 'B then click (from the Markers card)',
   'ctl.pick': 'Pipette',
   'ctlKey.pick': 'E',
   'ctl.undo': 'Undo / redo',
@@ -425,6 +425,12 @@ export const en: Record<MessageKey, string> = {
   'tut.src.click': 'Click a number: here the 2, of no use any more',
   'tut.src.view': 'The view goes to the building that makes it',
   'tut.src.done': 'Demolish it, or put it to use elsewhere',
+  'tut.mark.tool': 'The Marker tool (B key)',
+  'tut.mark.place': 'Click a tile, next to a faraway line',
+  'tut.mark.write': 'Write a note, then Enter',
+  'tut.mark.note': '47 line',
+  'tut.mark.far': 'Zoom out: from far away, only the marker stays readable',
+  'tut.mark.find': 'You find your line at a glance',
   'help.start':
     'The hub asks for numbers. Place an extractor on a deposit of 1, then link it to the hub with belts.',
   'help.adder': 'Bring two flows into inputs A and B. The sum comes out at the bottom.',
@@ -437,6 +443,8 @@ export const en: Record<MessageKey, string> = {
     'The ∑ button (N key) opens the numbers delivered to your hub: the level one in yellow, the upgrade ones, and the others in grey. A grey number is of no use any more: its line can be demolished or put to use elsewhere.',
   'help.sources':
     'In the ∑ panel, click a number: the view goes to the building that makes it, framed in chalk. When there are several, ‹ and › go from one to the next.',
+  'help.markers':
+    'Markers: with the Marker tool (B key), click a tile and write a note. It stays readable even fully zoomed out. Without a tool, click a marker to edit or delete it.',
   'help.priorities':
     'Priorities: with the Priority tool, choose an output of a junction or building so it is served first.',
   'help.subtractor': 'Subtractor: the result is A − B, so the order of the inputs matters.',
@@ -560,6 +568,8 @@ export const en: Record<MessageKey, string> = {
   'card.delivered.text': 'The ∑ panel (N key): every delivered number, what it is for, its rate.',
   'card.sources.title': 'Number origins',
   'card.sources.text': 'In the ∑ panel, click a number to see the buildings that make it.',
+  'card.markers.title': 'Markers',
+  'card.markers.text': 'Plant a flag with a note on a tile (B key). It stays readable from afar.',
   'card.eventail.title': 'Fan',
   'card.eventail.text': 'The next offers show one more card.',
   'card.eventail2.title': 'Fan II',

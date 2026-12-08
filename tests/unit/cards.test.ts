@@ -54,6 +54,7 @@ describe('card catalogue', () => {
       'ephemeral-vein': [],
       delivered: [],
       sources: [{ feature: 'delivered' }],
+      markers: [],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -121,6 +122,10 @@ describe('card catalogue', () => {
     expect(card('sources')).toMatchObject({ drawable: true, minLevel: 13, maxPicks: 1, pity: 5 });
     expect(card('sources').effect).toEqual({ kind: 'feature', feature: 'sources' });
     expect(at('sources', 30)).toBe(4);
+    // Marqueurs (docs/objets/markers.md): a drawable feature with a safety net.
+    expect(card('markers')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1, pity: 5 });
+    expect(card('markers').effect).toEqual({ kind: 'feature', feature: 'markers' });
+    expect(at('markers', 30)).toBe(4);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

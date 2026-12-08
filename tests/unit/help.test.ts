@@ -11,6 +11,8 @@ import {
   knownTips,
   pendingTips,
   DELIVERED_OPENED_ID,
+  MARKER_PLACED_ID,
+  markersHint,
   deliveredHint,
   tipContent,
   UPGRADES_OPENED_ID,
@@ -205,5 +207,17 @@ describe('delivered numbers hint', () => {
     expect(deliveredHint(s)).toBe(true);
     s.helpSeen.push(DELIVERED_OPENED_ID);
     expect(deliveredHint(s)).toBe(false);
+  });
+});
+
+describe('markers hint', () => {
+  it('shows once the card is won and its tutorial card closed, until a marker is placed', () => {
+    const s = fresh();
+    s.helpSeen.push('markers');
+    expect(markersHint(s)).toBe(false); // no tool yet
+    s.unlockedFeatures.push('markers');
+    expect(markersHint(s)).toBe(true);
+    s.helpSeen.push(MARKER_PLACED_ID);
+    expect(markersHint(s)).toBe(false);
   });
 });

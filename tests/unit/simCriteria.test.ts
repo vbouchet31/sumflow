@@ -260,6 +260,7 @@ describe('criteria', () => {
       'ephemeral-vein',
       'delivered',
       'sources',
+      'markers',
       'eventail',
       'eventail-2',
     ]);

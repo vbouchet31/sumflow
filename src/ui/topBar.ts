@@ -18,6 +18,9 @@ export class TopBar {
   private readonly reward: HTMLButtonElement;
   private readonly rewardLabel = el('span', 'top-reward-label');
   private rewardCount = -1;
+  /** The "more" button (narrow screens), hidden while every folded button is. */
+  private readonly more: HTMLButtonElement;
+  private readonly bar: HTMLElement;
 
   constructor(root: HTMLElement, actions: Record<TopAction, () => void>) {
     const bar = el('nav', 'top-bar');
@@ -35,6 +38,8 @@ export class TopBar {
     this.buttons.set('reward', this.reward);
     const folded = el('div', 'top-more');
     const more = el('button', 'top-btn top-more-btn', '⋯');
+    this.more = more;
+    this.bar = bar;
     const setOpen = (open: boolean): void => {
       bar.classList.toggle('more-open', open);
       more.setAttribute('aria-expanded', String(open));
@@ -81,7 +86,16 @@ export class TopBar {
 
   setVisible(id: TopAction, visible: boolean): void {
     const btn = this.buttons.get(id);
-    if (btn) btn.hidden = !visible;
+    if (!btn || btn.hidden === !visible) return;
+    btn.hidden = !visible;
+    if (!FOLDED.includes(id)) return;
+    // Nothing behind "more" (before the Marqueurs and Nombres livrés cards): no empty menu.
+    const empty = FOLDED.every((f) => this.buttons.get(f)?.hidden !== false);
+    this.more.hidden = empty;
+    if (empty) {
+      this.bar.classList.remove('more-open');
+      this.more.setAttribute('aria-expanded', 'false');
+    }
   }
 
   setEnabled(id: TopAction, enabled: boolean): void {
