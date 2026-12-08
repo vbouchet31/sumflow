@@ -154,6 +154,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
   delivered: 'un panneau d’information : il montre les nombres livrés, il ne change aucun coût',
   sources:
     'une aide pour retrouver une ligne dans l’usine : le modèle ne simule pas d’usine, elle ne change aucun coût',
+  markers:
+    'une note posée sur une case pour retrouver une ligne : le modèle ne simule pas d’usine, elle ne change aucun coût',
 };
 
 /**
@@ -213,6 +215,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   delivered: 12,
   // Origine des nombres (docs/objets/sources.md): after the panel, offered from level 13.
   sources: 18,
+  // Marqueurs (docs/objets/markers.md): offered from level 12, forced after 5 offers.
+  markers: 16,
 };
 export const DEFAULT_BENCHMARK = 15;
 
