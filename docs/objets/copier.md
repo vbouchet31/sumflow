@@ -1,6 +1,6 @@
 # Copieur (`copier`)
 
-> **État** : proposé (codé, simulé et réglé ; dessin C retenu et codé, partie de test à faire)
+> **État** : codé (simulé et réglé ; dessin C retenu et codé ; partie de test à faire)
 > Reprise de la PR 40 (« Proposition 14 : Copieur »), écrite avant les cartes et les paliers. L'auteur (2026-12-01) : le refaire dans la nouvelle DA, l'intégrer aux offres de cartes, en **édition limitée** et **déblocage tardif** (il a l'air très puissant), équilibrer par les tests, et 3 propositions d'UI (carte recto verso, bâtiment en action) : [`copier-visuels.html`](copier-visuels.html).
 
 ## 1. Idée et effet
