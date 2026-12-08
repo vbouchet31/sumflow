@@ -596,6 +596,20 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.sources.text',
   },
   {
+    // Marqueurs (docs/objets/markers.md): the marker tool (⚑, B). Of little use while the
+    // whole factory fits on screen; offered when the first outposts come (satellites, veins).
+    id: 'markers',
+    drawable: true,
+    effect: { kind: 'feature', feature: 'markers' },
+    minLevel: 12,
+    maxPicks: 1,
+    weight: flat(4),
+    pity: 5,
+    icon: 'feature:markers',
+    title: 'card.markers.title',
+    text: 'card.markers.text',
+  },
+  {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.
     id: 'eventail',
     drawable: true,

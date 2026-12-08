@@ -560,6 +560,8 @@ export const en: Record<MessageKey, string> = {
   'card.delivered.text': 'The ∑ panel (N key): every delivered number, what it is for, its rate.',
   'card.sources.title': 'Number origins',
   'card.sources.text': 'In the ∑ panel, click a number to see the buildings that make it.',
+  'card.markers.title': 'Markers',
+  'card.markers.text': 'Plant a flag with a note on a tile (B key). It stays readable from afar.',
   'card.eventail.title': 'Fan',
   'card.eventail.text': 'The next offers show one more card.',
   'card.eventail2.title': 'Fan II',

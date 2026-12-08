@@ -561,6 +561,9 @@ export const fr = {
   'card.sources.title': 'Origine des nombres',
   'card.sources.text':
     'Dans le panneau ∑, clique un nombre pour voir les bâtiments qui le fabriquent.',
+  'card.markers.title': 'Marqueurs',
+  'card.markers.text':
+    'Plante un drapeau avec un texte sur une case (touche B). Il reste lisible de très loin.',
   'card.eventail.title': 'Éventail',
   'card.eventail.text': 'Les offres suivantes proposent une carte de plus.',
   'card.eventail2.title': 'Éventail II',

@@ -60,6 +60,9 @@
     "sources": {
       "weightScale": 1
     },
+    "markers": {
+      "weightScale": 1
+    },
     "eventail": {
       "weightScale": 1
     },
