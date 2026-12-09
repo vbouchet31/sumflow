@@ -622,3 +622,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Code inchangé** : les identifiants gardent `offer` (`drawOffer`, `OfferScreen`, `pendingOffers`, `currentOffer`, événements `offerReady`). Renommer toucherait la sauvegarde et l'API debug pour un gain nul ; les commentaires de ces points d'entrée rappellent l'équivalence.
 - **Textes du jeu** : « offre » devient « magasin » partout où le joueur le lit (EN : _shop_). L'écran se nomme dans son en-tête (« Magasin · niveau 6 · palier 1 / 1 ») pour que « les magasins suivants » de l'Éventail renvoient à quelque chose de visible. Genre de l'Éventail : « Magasin ». Récap de fin : « Hors magasin ». Les rapports du simulateur (`src/simtools`), outils de développement, gardent « offre ».
 - Premiers sujets ouverts avec ce terme : issues 114, 115, 116.
+
+## Premiers magasins plus variés (issues 114, 115, 116)
+
+- **Cause commune** : aux magasins des niveaux 6 et 7, le tas ne comptait que les 2 Éditions et l'Éventail. Les cartes de bâtiment exigent presque toutes le ×, donné à la fin du niveau 7, et les autres avaient un niveau minimum ≥ 8. D'où un Éventail offert à coup sûr au 1er magasin (115), sans 3e carte au suivant (114), et deux Éditions côte à côte (116, la règle « une carte par genre » cède quand il n'y a pas d'autre genre).
+- **Choix de l'auteur** : élargir le tas plutôt que changer le tirage. **Nombres livrés** passe au niveau 6 (`docs/objets/delivered.md`), le **Trieur** au niveau 6 sans prérequis × (`docs/objets/sorter.md`), l'**Éventail** au niveau 8, le 3e magasin. Poids et filets inchangés. Le 1er magasin tire dans 4 cartes de 3 genres ; quel que soit le 1er choix, le 2e garde au moins 2 genres.
+- **`minLevel` plutôt qu'un prérequis « après N magasins »** pour l'Éventail : plus simple, mais à revoir si la table `PALIERS` change (le 3e magasin n'y serait plus au niveau 8).
+- **Écartés** : Concaténateur (sa vitesse suit la piste du ×), Filon éphémère (une quinzaine de nombres au niveau 6), Marqueurs (l'usine tient à l'écran), Téléporteur (trop tôt).
+- **Test** : sur 60 graines, en suivant chaque choix possible, les magasins 1 à 4 (niveaux 6 à 9) sont pleins, sans deux cartes du même genre, et sans Éventail aux deux premiers.
+- **Simulation** (`npm run sim`) : aucune régression, 20 objets sur 21 OK comme avant. Visibilité des Éditions en baisse (brillante 82 → 70 %, légendaire 90 → 72 %), au-dessus du plancher de 50 %. Rythme inchangé.

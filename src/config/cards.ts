@@ -440,12 +440,12 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.square.text',
   },
   {
-    // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter.
+    // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter. No ×
+    // prerequisite (its track is its own): from the 1st magasin, so it is never too narrow.
     id: 'sorter',
     drawable: true,
     effect: { kind: 'unlock', building: 'sorter' },
-    requires: [{ building: 'multiplier' }],
-    minLevel: 8,
+    minLevel: 6,
     maxPicks: 1,
     weight: flat(6),
     pity: 4,
@@ -569,10 +569,11 @@ export const CARDS: readonly CardDef[] = [
   {
     // Nombres livrés (docs/objets/delivered.md): the delivered numbers panel (∑, N). Of
     // little use while the factory is small; forced before long, the obsolete lines pile up.
+    // From the 1st magasin (level 6): the lines of levels 1 to 5 are already obsolete.
     id: 'delivered',
     drawable: true,
     effect: { kind: 'feature', feature: 'delivered' },
-    minLevel: 8,
+    minLevel: 6,
     maxPicks: 1,
     weight: flat(5),
     pity: 3,
@@ -610,11 +611,12 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.markers.text',
   },
   {
-    // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer.
+    // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer. From the 3rd magasin
+    // (level 8, issue 115): the player has seen a few cards, and the pile can fill 3 cards.
     id: 'eventail',
     drawable: true,
     effect: { kind: 'meta', id: 'eventail' },
-    minLevel: 6,
+    minLevel: 8,
     maxPicks: 1,
     weight: flat(8),
     pity: 4,

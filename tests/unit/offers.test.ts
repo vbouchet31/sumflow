@@ -42,6 +42,8 @@ function card(id: string): CardDef {
 }
 
 /** Context of a game that took the natural reward of levels 1 and 2. */
+const baseCtxAt = (level: number, over: Partial<Ctx> = {}): Ctx => ctxAt(level, over);
+
 function ctxAt(level: number, over: Partial<Ctx> = {}): Ctx {
   return {
     seed: 42,
@@ -182,11 +184,11 @@ describe('availability (PLAN-paliers §3.4)', () => {
     expect(isAvailable(concat, ctxAt(20, { ...withMult, picks: { concat: 3 } }))).toBe(false);
   });
 
-  it('Éventail I from level 6, Éventail II after it from level 12, each once', () => {
+  it('Éventail I from level 8 (3rd magasin), Éventail II after it from level 12, each once', () => {
     const fan = card('eventail');
     const fan2 = card('eventail-2');
-    expect(isAvailable(fan, ctxAt(5))).toBe(false);
-    expect(isAvailable(fan, ctxAt(6))).toBe(true);
+    expect(isAvailable(fan, ctxAt(7))).toBe(false);
+    expect(isAvailable(fan, ctxAt(8))).toBe(true);
     expect(isAvailable(fan, ctxAt(9, { picks: { eventail: 1 } }))).toBe(false);
     expect(isAvailable(fan2, ctxAt(14))).toBe(false); // needs Éventail I
     expect(isAvailable(fan2, ctxAt(11, { picks: { eventail: 1 } }))).toBe(false);
@@ -198,12 +200,20 @@ describe('availability (PLAN-paliers §3.4)', () => {
     }
   });
 
-  it('Nombres livrés from level 8, Origine des nombres after its feature from level 13', () => {
+  it('Trieur from level 6, without the ×, once', () => {
+    const sorter = card('sorter');
+    expect(isAvailable(sorter, ctxAt(5))).toBe(false);
+    expect(isAvailable(sorter, ctxAt(6))).toBe(true); // × not unlocked
+    const owned = [...START_BUILDINGS, 'adder', 'sorter'] as Ctx['unlockedBuildings'];
+    expect(isAvailable(sorter, ctxAt(9, { unlockedBuildings: owned }))).toBe(false);
+  });
+
+  it('Nombres livrés from level 6, Origine des nombres after its feature from level 13', () => {
     const delivered = card('delivered');
     const sources = card('sources');
     const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
-    expect(isAvailable(delivered, ctxAt(7, none))).toBe(false);
-    expect(isAvailable(delivered, ctxAt(8, none))).toBe(true);
+    expect(isAvailable(delivered, ctxAt(5, none))).toBe(false);
+    expect(isAvailable(delivered, ctxAt(6, none))).toBe(true);
     // Obtained: the feature is read on the state (a card, `grant` or `unlockAll` alike).
     expect(isAvailable(delivered, ctxAt(9))).toBe(false);
     expect(isAvailable(sources, ctxAt(14, none))).toBe(false); // needs the panel
@@ -379,19 +389,26 @@ describe('safety net (PLAN-paliers §3.5)', () => {
   });
 
   it('counts offers where the card was available but not offered, back to 0 when offered', () => {
+    // The Trieur (also forced, from level 6) is out of the way: already unlocked.
+    const unlockedBuildings = [...START_BUILDINGS, 'adder', 'sorter'] as Ctx['unlockedBuildings'];
+    const ctxAt = (level: number, over: Partial<Ctx> = {}): Ctx =>
+      baseCtxAt(level, { unlockedBuildings, ...over });
     const ctx = ctxAt(9, { pity: { eventail: 2 } });
     expect(nextPity(ctx, [{ card: 'edition-brillante', edition: 'brillante' }])).toEqual({
       eventail: 3,
     });
     expect(nextPity(ctx, [{ card: 'eventail', edition: 'base' }])).toEqual({ eventail: 0 });
-    // Not available (Éventail II before Éventail I, or Éventail before level 6): unchanged.
+    // Not available (Éventail II before Éventail I, or Éventail before level 8): unchanged.
     expect(nextPity(ctxAt(5, { pity: { eventail: 2 } }), [])).toEqual({ eventail: 2 });
     expect(nextPity(ctxAt(14), [])).toEqual({ eventail: 1 });
     expect(nextPity(ctxAt(14, { picks: { eventail: 1 } }), [])).toEqual({ 'eventail-2': 1 });
   });
 
   it('forces Nombres livrés after 3 offers without it', () => {
-    const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
+    const none = {
+      unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'],
+      unlockedBuildings: [...START_BUILDINGS, 'adder', 'sorter'] as Ctx['unlockedBuildings'],
+    };
     for (let seed = 0; seed < 100; seed++) {
       const due = drawOffer(
         ctxAt(9, { ...none, seed, picks: { eventail: 1 }, pity: { delivered: 3 } }),
@@ -427,5 +444,68 @@ describe('safety net (PLAN-paliers §3.5)', () => {
         ctx.pity = nextPity(ctx, offer.cards);
       }
     }
+  });
+});
+
+describe('first magasins (issues 114, 115, 116)', () => {
+  /** Apply a picked card to a context, as `obtainCard` does on the state. */
+  function pick(ctx: Ctx, id: string): Ctx {
+    const e = card(id).effect;
+    return {
+      ...ctx,
+      picks: { ...ctx.picks, [id]: (ctx.picks[id] ?? 0) + 1 },
+      unlockedBuildings:
+        e.kind === 'unlock' ? [...ctx.unlockedBuildings, e.building] : ctx.unlockedBuildings,
+      unlockedFeatures:
+        e.kind === 'feature' ? [...ctx.unlockedFeatures, e.feature] : ctx.unlockedFeatures,
+    };
+  }
+
+  /** Give the fil rouge reward of level `n` (LEVEL_TABLE), then move to level n + 1. */
+  function finish(ctx: Ctx, n: number): Ctx {
+    const r = legacyReward(n);
+    return {
+      ...ctx,
+      level: n + 1,
+      maxExtraction: r.kind === 'extraction' ? r.max : ctx.maxExtraction,
+      unlockedBuildings:
+        r.kind === 'building' ? [...ctx.unlockedBuildings, r.building] : ctx.unlockedBuildings,
+      unlockedFeatures:
+        r.kind === 'feature' ? [...ctx.unlockedFeatures, r.feature] : ctx.unlockedFeatures,
+    };
+  }
+
+  /** A game at the 1st magasin (level 6): the fil rouge of levels 1 to 5, nothing else. */
+  function atFirstMagasin(seed: number): Ctx {
+    let ctx: Ctx = {
+      seed,
+      level: 1,
+      maxExtraction: START_MAX_EXTRACTION,
+      unlockedBuildings: [...START_BUILDINGS],
+      unlockedFeatures: [],
+      palier: 1,
+      picks: {},
+      pity: {},
+    };
+    for (let n = 1; n <= 5; n++) ctx = finish(ctx, n);
+    return ctx;
+  }
+
+  it('magasins 1 to 4 (levels 6 to 9) are full, one card per genre, Éventail from the 3rd', () => {
+    // Every pick of every offer, on 60 seeds: 4 magasins deep.
+    const visit = (ctx: Ctx, magasin: number): void => {
+      if (magasin > 4) return;
+      const offer = drawOffer({ ...ctx, seed: ctx.seed * 31 + magasin });
+      const ids = offer.cards.map((c) => c.card);
+      expect(ids, `magasin ${magasin}, picks ${JSON.stringify(ctx.picks)}`).toHaveLength(
+        offerSize(ctx),
+      );
+      const genres = ids.map((id) => genreOf(card(id)));
+      expect(new Set(genres).size, `magasin ${magasin}: ${ids.join(', ')}`).toBe(genres.length);
+      if (magasin <= 2) expect(ids).not.toContain('eventail');
+      const after = { ...ctx, pity: nextPity(ctx, offer.cards) };
+      for (const id of ids) visit(finish(pick(after, id), ctx.level), magasin + 1);
+    };
+    for (let seed = 0; seed < 60; seed++) visit(atFirstMagasin(seed), 1);
   });
 });
