@@ -313,7 +313,7 @@ Voir 6.5.
 - Exigences **actives** : celle du niveau courant + celles de la prochaine amélioration de chaque piste débloquée.
 - À chaque item livré au Hub avec la valeur `v` : **toutes** les exigences actives de valeur `v` non complètes font `delivered += 1`. Un même item peut donc compter pour le niveau et une ou plusieurs améliorations. Les items en excès sont perdus.
 - Une nouvelle exigence démarre toujours à `delivered = 0`.
-- Statistiques : chaque livraison est enregistrée par valeur pour le calcul de débit (fenêtre glissante de 60 s, échantillonnée par seconde).
+- Statistiques : chaque livraison est enregistrée par valeur pour le calcul de débit (fenêtre glissante de 60 s, échantillonnée par seconde ; seules les secondes terminées comptent, la vitesse affichée change donc une fois par seconde).
 
 ### 7.2 Niveaux
 - Au niveau `n`, l'exigence est `cible(n) × quantité(n)`. Une fois satisfaite : récompense de `n`, passage au niveau `n+1`, effet visuel (onde circulaire blanche translucide depuis le Hub sur 1,2 s) + son.
