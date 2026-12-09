@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hub et satellites, piste 2 itérée</title>
+    <style>
+      @font-face {
+        font-family: 'Patrick Hand';
+        src: url('../../public/fonts/patrick-hand-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Fredericka the Great';
+        src: url('../../public/fonts/fredericka-the-great-latin.woff2') format('woff2');
+      }
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --yellow: #f3e08a;
+        --pink: #f29bb8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-family: 'Fredericka the Great', 'Patrick Hand', cursive;
+        font-weight: 400;
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .lead {
+        max-width: 800px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .reco {
+        border-color: rgba(243, 224, 138, 0.55);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f2a24;
+        background: var(--yellow);
+        border-radius: 6px;
+        padding: 0 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .num {
+        display: inline-block;
+        width: 34px;
+        height: 34px;
+        line-height: 32px;
+        text-align: center;
+        border: 2px solid var(--yellow);
+        border-radius: 50%;
+        color: var(--yellow);
+        margin-right: 8px;
+      }
+      .zooms {
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      canvas,
+      img.shot {
+        display: block;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      canvas.scene {
+        width: 100%;
+        height: auto;
+      }
+      img.shot {
+        max-width: 100%;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      @media (max-width: 760px) {
+        .cols {
+          grid-template-columns: 1fr;
+        }
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      li b {
+        color: var(--text);
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: rgba(38, 51, 43, 0.96);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+        margin: 0 0 10px;
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .toggle span {
+        color: var(--muted);
+        margin-right: 4px;
+      }
+      .toggle button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--text);
+        background: transparent;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 12px;
+        cursor: pointer;
+      }
+      .toggle button[aria-pressed='true'] {
+        border-color: var(--yellow);
+        color: var(--yellow);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 17px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--yellow);
+        font-weight: 400;
+      }
+      td.dots {
+        letter-spacing: 2px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hub et satellites : piste 2, itération</h1>
+      <p class="lead">
+        Le cadre « tracé à la règle » de la piste 2, la barre hachurée de la piste 1, et plus
+        d'étoile ni de « À choisir ». Les textes sont en écriture simple, sans grain de craie, comme
+        dans le jeu aujourd'hui : ce que tu vois ici est ce que le jeu dessinerait.
+      </p>
+
+      <div class="toolbar">
+        <div class="toggle" role="group" aria-label="État du niveau" data-group="state">
+          <span>État :</span>
+          <button data-v="debut">Début de niveau</button>
+          <button data-v="cours" aria-pressed="true">En cours (37 / 60)</button>
+          <button data-v="paliers">Paliers passés (52 / 60)</button>
+          <button data-v="long">Cible longue (4096)</button>
+          <button data-v="fin">Partie terminée</button>
+        </div>
+        <div
+          class="toggle"
+          role="group"
+          aria-label="Contour de la barre"
+          data-group="bar"
+          style="margin-top: 6px"
+        >
+          <span>A. Contour de la barre :</span>
+          <button data-v="main" aria-pressed="true">À main levée (piste 1)</button>
+          <button data-v="regle">À la règle</button>
+        </div>
+        <div
+          class="toggle"
+          role="group"
+          aria-label="Titre"
+          data-group="title"
+          style="margin-top: 6px"
+        >
+          <span>B. « Niveau 7 » :</span>
+          <button data-v="tableau" aria-pressed="true">Lettres de tableau, souligné</button>
+          <button data-v="ecriture">Écriture, comme aujourd'hui</button>
+        </div>
+      </div>
+
+      <section class="card reco">
+        <canvas id="scene" class="scene"></canvas>
+        <div class="zooms">
+          <figure>
+            <canvas id="hubC"></canvas>
+            <figcaption>Hub, gros plan</figcaption>
+          </figure>
+          <figure>
+            <canvas id="satC"></canvas>
+            <figcaption>Satellite, zoom ×2</figcaption>
+          </figure>
+          <figure>
+            <canvas id="farC"></canvas>
+            <figcaption>De loin (sous le seuil de détail)</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div class="cols">
+        <div class="card" style="margin: 0">
+          <h2>Ce qui change</h2>
+          <ul>
+            <li>
+              <b>Cadre</b> : coins vifs, traits de craie droits et cassés ; les traits extérieurs
+              dépassent un peu aux coins, comme des traits de construction. Filet intérieur jaune.
+            </li>
+            <li>
+              <b>Barre</b> : contour de craie, remplissage hachuré jaune, paliers roses qui la
+              traversent (blancs pâles une fois passés). Le contour se voit dès 0 %, ce qui n'est
+              pas le cas aujourd'hui.
+            </li>
+            <li>
+              <b>De loin</b> : en plus du cadre, un trait jaune en bas montre la progression, là où
+              le texte disparaît.
+            </li>
+            <li>
+              <b>« À choisir » retiré du Hub</b> : rien ne se perd, le bouton « Récompense à choisir
+              » de la barre du haut reste, et un clic sur le Hub rouvre toujours le magasin.
+            </li>
+          </ul>
+        </div>
+        <div class="card" style="margin: 0">
+          <h2>Dans le code</h2>
+          <ul>
+            <li>
+              <b>src/render/layers/hub.ts</b> : <code>drawFrame</code> et
+              <code>drawProgressBar</code> réécrits, <code>drawPendingTag</code> supprimé. Le
+              satellite utilise les mêmes fonctions : il suit sans travail en plus.
+            </li>
+            <li>
+              <b>src/render/chalk.ts</b> : déjà là (<code>chalkStroke</code>,
+              <code>sketchRect</code>) ; la hachure d'un rectangle (<code>hatchRect</code>) est à
+              exporter.
+            </li>
+            <li>
+              <b>Icône d'outil du satellite</b> (<code>toolIcons.ts</code>) : même cadre en petit.
+            </li>
+            <li>
+              <b>Couleurs</b> : <code>HUB_COLORS</code> (la pastille <code>pending</code> part),
+              libellés <code>hub.pending*</code> à retirer.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // ---------------------------------------------------------------- chalk toolkit
+      const C = {
+        bg: '#26332b',
+        white: '#f2efe6',
+        yellow: '#f3e08a',
+        pink: '#f29bb8',
+        green: '#9fd39a',
+        red: '#f29b8f',
+        blue: '#8ec5ec',
+        muted: '#d8dccf',
+        dark: '#1f2a24',
+      };
+      const HAND = "'Patrick Hand', 'Comic Sans MS', cursive";
+      const TITLE = "'Fredericka the Great', 'Patrick Hand', cursive";
+
+      function rng(seed) {
+        let t = seed >>> 0;
+        return () => {
+          t = (t + 0x6d2b79f5) >>> 0;
+          let r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function lighten(hex, f) {
+        const n = parseInt(hex.slice(1), 16);
+        const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) =>
+          Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f),
+        );
+        return `rgb(${ch[0]}, ${ch[1]}, ${ch[2]})`;
+      }
+
+      /** A hand-drawn line, two passes. `wob` 0 = nearly straight (ruled). */
+      function line(ctx, x0, y0, x1, y1, seed, color, lw, wob = 1) {
+        const r = rng(seed);
+        const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+        const nx = -(y1 - y0) / len;
+        const ny = (x1 - x0) / len;
+        const a = ctx.globalAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+          const bend = (r() - 0.5) * len * 0.05 * wob;
+          const j = lw * 0.7 * wob;
+          ctx.lineWidth = pass ? lw * 0.6 : lw;
+          ctx.globalAlpha = a * (pass ? 0.5 : 0.9);
+          ctx.beginPath();
+          const sx = x0 + (r() - 0.5) * j;
+          const sy = y0 + (r() - 0.5) * j;
+          const ex = x1 + (r() - 0.5) * j;
+          const ey = y1 + (r() - 0.5) * j;
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo((sx + ex) / 2 + nx * bend, (sy + ey) / 2 + ny * bend, ex, ey);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+      }
+
+      /** Stroke the current path like a stick of chalk (the game's chalkStroke). */
+      function chalkStroke(ctx, color, w) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = w;
+        ctx.globalAlpha *= 0.92;
+        ctx.setLineDash([w * 7, w * 0.8, w * 3, w * 0.6]);
+        ctx.stroke();
+        ctx.lineWidth = w * 0.55;
+        ctx.globalAlpha *= 0.6;
+        ctx.setLineDash([w * 4, w * 1.4, w * 9, w * 1.1]);
+        ctx.lineDashOffset = w * 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+      /** A ruled chalk line: straight, broken by the grain of the board. */
+      function ruled(ctx, x0, y0, x1, y1, color, w) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        chalkStroke(ctx, color, w);
+      }
+
+      const CORNERS = [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ];
+      function sketchRect(ctx, x, y, w, h, seed, color, lw) {
+        const r = rng(seed);
+        const j = Math.min(w, h) * 0.07;
+        const a = ctx.globalAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.lineWidth = pass ? lw * 0.6 : lw;
+          ctx.globalAlpha = a * (pass ? 0.55 : 0.9);
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const A = CORNERS[i];
+            const B = CORNERS[(i + 1) % 4];
+            const ax = x + A[0] * w,
+              ay = y + A[1] * h,
+              bx = x + B[0] * w,
+              by = y + B[1] * h;
+            const ux = Math.sign(bx - ax),
+              uy = Math.sign(by - ay);
+            const o1 = j * (0.2 + r() * 0.9),
+              o2 = j * (0.2 + r() * 0.9);
+            const sx = ax - ux * o1 + (r() - 0.5) * j * 0.8;
+            const sy = ay - uy * o1 + (r() - 0.5) * j * 0.8;
+            const ex = bx + ux * o2 + (r() - 0.5) * j * 0.8;
+            const ey = by + uy * o2 + (r() - 0.5) * j * 0.8;
+            const bend = (r() - 0.5) * 2 * j;
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo((sx + ex) / 2 - uy * bend, (sy + ey) / 2 + ux * bend, ex, ey);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+      }
+      function sketchCircle(ctx, cx, cy, rad, seed, color, lw, loops = 2) {
+        const r = rng(seed);
+        const a = ctx.globalAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < loops; pass++) {
+          ctx.lineWidth = pass ? lw * 0.6 : lw;
+          ctx.globalAlpha = a * (pass ? 0.55 : 0.95);
+          const a0 = r() * Math.PI * 2;
+          ctx.beginPath();
+          ctx.ellipse(
+            cx + (r() - 0.5) * rad * 0.08,
+            cy + (r() - 0.5) * rad * 0.08,
+            rad * (1 + (r() - 0.5) * 0.1),
+            rad * (1 + (r() - 0.5) * 0.1),
+            r() * Math.PI,
+            a0,
+            a0 + Math.PI * 2 * (0.92 + r() * 0.15),
+          );
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+      }
+      /** Colour a rectangle in with chalk, like the game's hatchRect. */
+      function hatch(ctx, x, y, w, h, seed, color, lw, ang = -Math.PI / 4) {
+        if (w <= 0 || h <= 0) return;
+        const r = rng(seed ^ 0x5bd1e995);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ang += (r() - 0.5) * 0.3;
+        const ux = Math.cos(ang),
+          uy = Math.sin(ang);
+        const cx = x + w / 2,
+          cy = y + h / 2;
+        const half = Math.hypot(w, h) / 2;
+        const gap = lw * 2.2;
+        ctx.beginPath();
+        for (let t = -half; t <= half; t += gap * (0.75 + r() * 0.5)) {
+          const ox = cx - uy * t,
+            oy = cy + ux * t;
+          const l1 = half * (0.6 + r() * 0.5),
+            l2 = half * (0.6 + r() * 0.5);
+          const sx = ox - ux * l1,
+            sy = oy - uy * l1,
+            ex = ox + ux * l2,
+            ey = oy + uy * l2;
+          const bend = (r() - 0.5) * gap * 1.5;
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo((sx + ex) / 2 - uy * bend, (sy + ey) / 2 + ux * bend, ex, ey);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      /** Five-pointed chalk star. */
+      function star(ctx, cx, cy, R, seed, color, lw, fill) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const rr = i % 2 ? R * 0.45 : R;
+          pts.push([cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr]);
+        }
+        if (fill) {
+          ctx.save();
+          ctx.beginPath();
+          pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+          ctx.closePath();
+          ctx.clip();
+          hatch(ctx, cx - R, cy - R, 2 * R, 2 * R, seed, fill, Math.max(0.8, lw * 0.6));
+          ctx.restore();
+        }
+        for (let i = 0; i < 10; i++) {
+          const a = pts[i],
+            b = pts[(i + 1) % 10];
+          line(ctx, a[0], a[1], b[0], b[1], seed + i * 31, color, lw, 0.6);
+        }
+      }
+
+      /**
+       * Text in chalk: drawn on its own canvas, then specks of the board show through.
+       * opt: font ('hand' | 'title'), align, alpha, rot (radians), seed, weight.
+       */
+      function chalkText(ctx, txt, x, y, px, color, opt = {}) {
+        const dpr = ctx.getTransform().a || 1;
+        const family = opt.font === 'title' ? TITLE : HAND;
+        const font = `${opt.font === 'title' ? 400 : (opt.weight ?? 700)} ${px}px ${family}`;
+        ctx.save();
+        ctx.font = font;
+        const tw = ctx.measureText(txt).width;
+        ctx.restore();
+        const pad = px * 0.3;
+        const W = tw + pad * 2,
+          H = px * 1.5;
+        const off = document.createElement('canvas');
+        off.width = Math.ceil(W * dpr);
+        off.height = Math.ceil(H * dpr);
+        const g = off.getContext('2d');
+        g.scale(dpr, dpr);
+        g.font = font;
+        g.fillStyle = color;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(txt, W / 2, H / 2 + px * 0.04);
+        g.globalCompositeOperation = 'destination-out';
+        const r = rng(opt.seed ?? txt.length * 977 + Math.round(px * 13));
+        const n = GRAIN ? Math.round(((tw * px) / (px * px)) * 260) : 0;
+        for (let i = 0; i < n; i++) {
+          g.globalAlpha = 0.3 + r() * 0.5;
+          g.beginPath();
+          g.arc(r() * W, r() * H, Math.max(0.35, px * (0.006 + r() * 0.018)), 0, Math.PI * 2);
+          g.fill();
+        }
+        const align = opt.align ?? 'center';
+        const dx = align === 'center' ? -W / 2 : align === 'left' ? -pad : -W + pad;
+        ctx.save();
+        ctx.globalAlpha *= opt.alpha ?? 0.96;
+        ctx.translate(x, y);
+        if (opt.rot) ctx.rotate(opt.rot);
+        ctx.drawImage(off, dx, -H / 2, W, H);
+        ctx.restore();
+        return tw;
+      }
+      function fit(text, base, long) {
+        return text.length >= 4 ? long : base;
+      }
+
+      // ---------------------------------------------------------------- state
+      const GRAIN = false;
+      const STATES = {
+        debut: { level: 7, value: 15, delivered: 0, required: 60, paliers: [20, 45] },
+        cours: { level: 7, value: 15, delivered: 37, required: 60, paliers: [20, 45] },
+        paliers: { level: 7, value: 15, delivered: 52, required: 60, paliers: [20, 45] },
+        long: { level: 23, value: 4096, delivered: 410, required: 1200, paliers: [300, 800] },
+        fin: { finished: true },
+      };
+      const opt = { state: 'cours', bar: 'main', title: 'tableau' };
+      const ratio = (st) => Math.min(1, st.delivered / Math.max(1, st.required));
+
+      /** Hatched yellow progress, with palier marks; used by several pistes. */
+      function hatchBar(ctx, x, y, w, h, s, st, seed, outline = true) {
+        const p = ratio(st);
+        if (outline)
+          sketchRect(ctx, x, y, w, h, seed, 'rgba(242,239,230,0.55)', Math.max(1, 0.05 * s));
+        if (p > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.9;
+          hatch(ctx, x + 1, y + 1, (w - 2) * p, h - 2, seed + 3, C.yellow, Math.max(1, 0.06 * s));
+          ctx.restore();
+        }
+        for (const at of st.paliers) {
+          const tx = x + (w * at) / st.required;
+          const reached = at <= st.delivered;
+          line(
+            ctx,
+            tx,
+            y - 0.14 * s,
+            tx,
+            y + h + 0.14 * s,
+            seed + at,
+            reached ? 'rgba(242,239,230,0.45)' : C.pink,
+            Math.max(1.2, 0.08 * s),
+            0.3,
+          );
+        }
+      }
+
+      // ---------------------------------------------------------------- the hub
+      function frame(ctx, x, y, w, s, big) {
+        const o = (big ? 0.3 : 0.15) * s;
+        ctx.fillStyle = 'rgba(0,0,0,0.16)';
+        ctx.fillRect(x, y, w, w);
+        const lw = big ? Math.max(1.6, 0.11 * s) : Math.max(1.2, 0.07 * s);
+        ruled(ctx, x - o, y, x + w + o, y, C.white, lw);
+        ruled(ctx, x - o, y + w, x + w + o, y + w, C.white, lw);
+        ruled(ctx, x, y - o, x, y + w + o, C.white, lw);
+        ruled(ctx, x + w, y - o, x + w, y + w + o, C.white, lw);
+        const i = (big ? 0.24 : 0.13) * s;
+        ctx.beginPath();
+        ctx.rect(x + i, y + i, w - 2 * i, w - 2 * i);
+        chalkStroke(ctx, C.yellow, big ? Math.max(1, 0.05 * s) : Math.max(0.8, 0.035 * s));
+        return i;
+      }
+      function bar(ctx, x, y, w, h, s, st, seed) {
+        if (opt.bar === 'main') return hatchBar(ctx, x, y, w, h, s, st, seed);
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        chalkStroke(ctx, 'rgba(242,239,230,0.6)', Math.max(1, 0.05 * s));
+        hatchBar(ctx, x, y, w, h, s, st, seed, false);
+      }
+      const P = {
+        hub(ctx, x, y, w, s, st, far) {
+          const i = frame(ctx, x, y, w, s, true);
+          if (far) {
+            if (!st.finished && ratio(st) > 0) {
+              const yy = y + w - i * 2.2;
+              ruled(
+                ctx,
+                x + i,
+                yy,
+                x + i + (w - 2 * i) * ratio(st),
+                yy,
+                C.yellow,
+                Math.max(2, 0.16 * s),
+              );
+            }
+            return;
+          }
+          const cx = x + w / 2;
+          if (st.finished) {
+            chalkText(ctx, 'Partie terminée', cx, y + 2.4 * s, 0.6 * s, C.white, {
+              font: opt.title === 'tableau' ? 'title' : 'hand',
+            });
+            chalkText(ctx, 'Jeu libre', cx, y + 3.3 * s, 0.46 * s, C.yellow);
+            return;
+          }
+          if (opt.title === 'tableau') {
+            const tw = chalkText(ctx, `Niveau ${st.level}`, cx, y + 1.2 * s, 0.5 * s, C.white, {
+              font: 'title',
+            });
+            ruled(
+              ctx,
+              cx - tw / 2,
+              y + 1.6 * s,
+              cx + tw / 2,
+              y + 1.6 * s,
+              C.yellow,
+              Math.max(1, 0.045 * s),
+            );
+            ruled(
+              ctx,
+              cx - tw / 2 + 0.2 * s,
+              y + 1.71 * s,
+              cx + tw / 2 - 0.2 * s,
+              y + 1.71 * s,
+              C.yellow,
+              Math.max(1, 0.035 * s),
+            );
+          } else {
+            chalkText(ctx, `Niveau ${st.level}`, cx, y + 1.35 * s, 0.55 * s, C.muted, {
+              weight: 600,
+            });
+          }
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 2.9 * s, fit(t, 1.8, 1.35) * s, C.white);
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 4.1 * s, 0.46 * s, C.muted);
+          bar(ctx, x + 0.85 * s, y + 4.55 * s, w - 1.7 * s, 0.36 * s, s, st, 21);
+        },
+        sat(ctx, x, y, w, s, st, far) {
+          frame(ctx, x, y, w, s, false);
+          if (far) return;
+          const cx = x + w / 2;
+          if (st.finished) return void chalkText(ctx, '✓', cx, y + w / 2, 0.9 * s, C.white);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 0.7 * s, fit(t, 0.62, 0.46) * s, C.white);
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 1.18 * s, 0.22 * s, C.muted);
+          bar(ctx, x + 0.36 * s, y + 1.38 * s, w - 0.72 * s, 0.17 * s, s * 0.6, st, 22);
+        },
+      };
+
+      // ---------------------------------------------------------------- scene
+      function belt(ctx, s, ox, oy, row, x0, x1, dir, items, far, seed) {
+        const y = oy + (row + 0.5) * s;
+        const xa = ox + x0 * s,
+          xb = ox + (x1 + 1) * s;
+        if (far) {
+          ctx.strokeStyle = 'rgba(242,239,230,0.38)';
+          ctx.lineWidth = Math.max(1, 0.14 * s);
+          ctx.beginPath();
+          ctx.moveTo(xa, y);
+          ctx.lineTo(xb, y);
+          ctx.stroke();
+          return;
+        }
+        line(
+          ctx,
+          xa,
+          y - 0.38 * s,
+          xb,
+          y - 0.38 * s,
+          seed,
+          'rgba(242,239,230,0.38)',
+          0.06 * s,
+          0.25,
+        );
+        line(
+          ctx,
+          xa,
+          y + 0.38 * s,
+          xb,
+          y + 0.38 * s,
+          seed + 1,
+          'rgba(242,239,230,0.38)',
+          0.06 * s,
+          0.25,
+        );
+        for (let tx = x0; tx <= x1; tx++) {
+          const c = ox + (tx + 0.5) * s;
+          ctx.strokeStyle = 'rgba(242,239,230,0.5)';
+          ctx.lineWidth = 0.05 * s;
+          ctx.beginPath();
+          ctx.moveTo(c - 0.12 * s * dir, y - 0.18 * s);
+          ctx.lineTo(c + 0.1 * s * dir, y);
+          ctx.lineTo(c - 0.12 * s * dir, y + 0.18 * s);
+          ctx.stroke();
+        }
+        for (const [at, label, col] of items) {
+          const c = ox + at * s;
+          ctx.fillStyle = '#2a382f';
+          ctx.beginPath();
+          ctx.arc(c, y, 0.3 * s, 0, Math.PI * 2);
+          ctx.fill();
+          sketchCircle(ctx, c, y, 0.3 * s, seed + at * 13, col, 0.06 * s, 1);
+          ctx.fillStyle = C.white;
+          ctx.font = `700 ${(label.length > 1 ? 0.3 : 0.36) * s}px ${HAND}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, c, y + 0.02 * s);
+        }
+      }
+      function building(ctx, s, ox, oy, tx, ty, tw, th, color, hatchCol, symbol, far, seed) {
+        const pad = 0.08 * s;
+        const x = ox + tx * s + pad,
+          y = oy + ty * s + pad,
+          w = tw * s - 2 * pad,
+          h = th * s - 2 * pad;
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+        ctx.globalAlpha = 0.7;
+        hatch(ctx, x + 2, y + 2, w - 4, h - 4, seed, hatchCol, Math.max(0.8, 0.045 * s));
+        ctx.restore();
+        sketchRect(ctx, x, y, w, h, seed, hatchCol, Math.max(1, 0.07 * s));
+        if (far) return;
+        ctx.fillStyle = C.white;
+        ctx.font = `700 ${0.62 * s}px ${HAND}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, x + w / 2, y + h / 2 + 0.03 * s);
+      }
+      function drawScene(ctx, P, s, ox, oy, W, H, far, st) {
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+        for (const [fx, fy, fr] of [
+          [0.7, 0.3, 0.35],
+          [0.2, 0.85, 0.3],
+        ]) {
+          const g = ctx.createRadialGradient(W * fx, H * fy, 0, W * fx, H * fy, W * fr);
+          g.addColorStop(0, 'rgba(242,239,230,0.035)');
+          g.addColorStop(1, 'rgba(242,239,230,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (!far) {
+          ctx.strokeStyle = 'rgba(242,239,230,0.045)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let gx = ox % s; gx < W; gx += s) {
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, H);
+          }
+          for (let gy = oy % s; gy < H; gy += s) {
+            ctx.moveTo(0, gy);
+            ctx.lineTo(W, gy);
+          }
+          ctx.stroke();
+        }
+        const it15 = C.white;
+        belt(ctx, s, ox, oy, 4, 8, 9, -1, [[8.6, '15', it15]], far, 101);
+        belt(
+          ctx,
+          s,
+          ox,
+          oy,
+          4,
+          12,
+          13,
+          -1,
+          [
+            [12.5, '6', '#86d8cc'],
+            [13.6, '6', '#86d8cc'],
+          ],
+          far,
+          102,
+        );
+        belt(ctx, s, ox, oy, 5, 12, 13, -1, [[12.9, '9', '#d4e48a']], far, 103);
+        belt(
+          ctx,
+          s,
+          ox,
+          oy,
+          9,
+          -1,
+          15,
+          1,
+          [
+            [1.4, '15', it15],
+            [5.8, '15', it15],
+            [11.2, '15', it15],
+          ],
+          far,
+          104,
+        );
+        building(ctx, s, ox, oy, 10, 4, 2, 2, '#4f7f4a', lighten('#4f7f4a', 0.35), '+', far, 201);
+        building(ctx, s, ox, oy, 14, 4, 1, 1, '#3f6f7a', '#86d8cc', '6', far, 202);
+        building(ctx, s, ox, oy, 14, 5, 1, 1, '#3f6f7a', '#d4e48a', '9', far, 203);
+        const inset = Math.max(1, 0.08 * s);
+        P.hub(ctx, ox + 2 * s + inset, oy + 2 * s + inset, 6 * s - 2 * inset, s, st, far);
+        P.sat(ctx, ox + 16 * s + inset, oy + 8 * s + inset, 2 * s - 2 * inset, s, st, far);
+      }
+
+      // ---------------------------------------------------------------- page
+      function setup(id, w, h) {
+        const c = document.getElementById(id);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        if (id !== 'scene') c.style.width = `${w}px`;
+        const ctx = c.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return ctx;
+      }
+      function render() {
+        const st = STATES[opt.state];
+        drawScene(setup('scene', 760, 400), P, 36, 20, 6, 760, 400, false, st);
+        let ctx = setup('hubC', 360, 360);
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, 360, 360);
+        P.hub(ctx, 34, 34, 6 * 50 - 8, 50, st, false);
+        ctx = setup('satC', 210, 210);
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, 210, 210);
+        P.sat(ctx, 31, 31, 148, 80, st, false);
+        drawScene(setup('farC', 300, 170), P, 12, 30, 22, 300, 170, true, st);
+      }
+      document.querySelectorAll('.toggle').forEach((group) =>
+        group.querySelectorAll('button').forEach((b) =>
+          b.addEventListener('click', () => {
+            group
+              .querySelectorAll('button')
+              .forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+            opt[group.dataset.group] = b.dataset.v;
+            render();
+          }),
+        ),
+      );
+      Promise.all([
+        document.fonts.load(`700 40px 'Patrick Hand'`),
+        document.fonts.load(`400 40px 'Fredericka the Great'`),
+      ])
+        .catch(() => {})
+        .then(render);
+    </script>
+  </body>
+</html>
