@@ -44,6 +44,8 @@ export class TutorialDemo {
   private readonly overlay: DemoOverlay | null;
   /** Where the scene frames the view, before any glide of the script (`look`). */
   private readonly centre = { x: 0, y: 0 };
+  /** Zoom that frames the scene, before any zoom of the script (`zoom`). */
+  private frameZoom = 1;
   /** Number whose source is framed in chalk, and since when (the renderer's clock). */
   private located: number | null = null;
   private locatedSince = 0;
@@ -155,7 +157,8 @@ export class TutorialDemo {
     const tilesW = view.x1 - view.x0 + 1 + 1;
     const tilesH = view.y1 - view.y0 + 1 + 1;
     const zoom = Math.min(w / (tilesW * TILE_PX), h / (tilesH * TILE_PX));
-    this.camera.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+    this.frameZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+    this.camera.zoom = this.frameZoom;
     this.centre.x = (view.x0 + view.x1 + 1) / 2;
     this.centre.y = (view.y0 + view.y1 + 1) / 2;
     this.camera.centerOn(this.centre.x, this.centre.y);
@@ -171,6 +174,8 @@ export class TutorialDemo {
   private draw(now: number): void {
     const script = this.script;
     const { look, located } = script.ui;
+    // The marker demo zooms out past the demo range: only the markers stay readable there.
+    this.camera.zoom = Math.min(MAX_ZOOM, this.frameZoom * script.ui.zoom);
     this.camera.centerOn(this.centre.x + look.x, this.centre.y + look.y);
     this.renderer.sourceMark = this.sourceMark(located, now);
     this.renderer.draw(script.world, script.tools.ghost(), now);

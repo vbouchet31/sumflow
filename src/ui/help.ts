@@ -253,6 +253,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isFeatureUnlocked(s, 'sources'),
   },
   {
+    // Marqueurs (docs/objets/markers.md): a note beside a faraway line, readable from afar.
+    id: 'markers',
+    title: 'card.markers.title',
+    text: 'help.markers',
+    demo: 'markers',
+    icon: '⚑',
+    when: (s) => isFeatureUnlocked(s, 'markers'),
+  },
+  {
     id: 'sorter.compare',
     title: 'card.sorterCompare.title',
     text: 'help.sorter.compare',
@@ -382,6 +391,21 @@ export function deliveredHint(state: GameState): boolean {
     isFeatureUnlocked(state, 'delivered') &&
     state.helpSeen.includes('delivered') &&
     !state.helpSeen.includes(DELIVERED_OPENED_ID)
+  );
+}
+
+/** Seen once a marker was placed (docs/objets/markers.md). */
+export const MARKER_PLACED_ID = 'marker-placed';
+
+/**
+ * Keep an eye on the ⚑ button once the Marqueurs card is won and its tutorial card is closed,
+ * until the first marker is placed (as for the ∑ panel).
+ */
+export function markersHint(state: GameState): boolean {
+  return (
+    isFeatureUnlocked(state, 'markers') &&
+    state.helpSeen.includes('markers') &&
+    !state.helpSeen.includes(MARKER_PLACED_ID)
   );
 }
 

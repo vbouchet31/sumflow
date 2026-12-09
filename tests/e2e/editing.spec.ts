@@ -56,10 +56,19 @@ test('placing, editing and deleting a marker', async ({ page }) => {
   if (!viewport) throw new Error('no viewport');
   const x = viewport.width / 2 + 8 * 32 + 16;
   const y = viewport.height / 2 + 16;
+  const input = page.locator('.marker-input');
+
+  // Before the Marqueurs card (docs/objets/markers.md): no ⚑, B does nothing.
+  const flag = page.locator('.top-btn[data-action="marker"]');
+  await expect(flag).toBeHidden();
+  await page.keyboard.press('b');
+  await page.mouse.click(x, y);
+  await expect(input).toBeHidden();
+  await page.evaluate(() => window.__sumflow?.grant('markers'));
+  await expect(flag).toBeVisible();
 
   await page.keyboard.press('b');
   await page.mouse.click(x, y);
-  const input = page.locator('.marker-input');
   await expect(input).toBeFocused();
   await input.fill('Usine de 7');
   await input.press('Enter');
@@ -76,6 +85,18 @@ test('placing, editing and deleting a marker', async ({ page }) => {
   expect(await page.evaluate(() => window.__sumflow?.getState().markers)).toEqual([]);
   await page.keyboard.press('Control+z');
   expect(await page.evaluate(() => window.__sumflow?.getState().markers.length)).toBe(1);
+});
+
+test('a phone held upright: no empty "more" menu before ⚑ and ∑', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const more = page.locator('.top-more-btn');
+  await expect(more).toBeHidden();
+  await page.evaluate(() => window.__sumflow?.grant('markers'));
+  await expect(more).toBeVisible();
+  await more.click();
+  await expect(page.locator('.top-btn[data-action="marker"]')).toBeVisible();
+  await expect(page.locator('.top-btn[data-action="delivered"]')).toBeHidden();
 });
 
 test('without a tool, dragging a building moves it with its belts; R rotates it', async ({

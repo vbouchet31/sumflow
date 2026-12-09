@@ -74,6 +74,8 @@ import { defaultSettings, loadSettings, storeSettings } from './save/settings';
 import {
   DELIVERED_OPENED_ID,
   deliveredHint,
+  MARKER_PLACED_ID,
+  markersHint,
   knownTips,
   markSeen,
   pendingTips,
@@ -184,6 +186,7 @@ async function bootstrap(): Promise<void> {
       markerEditor?.open(text, (value) => {
         if (value === null) return;
         tools.setMarker(x, y, value);
+        if (value.trim() !== '') markSeen(state, MARKER_PLACED_ID);
         sfx.place();
       });
     },
@@ -763,6 +766,12 @@ async function bootstrap(): Promise<void> {
     // A state without the panel (a debug reset): nothing of it stays on screen.
     if (!deliveredOn && deliveredPanel.isOpen) deliveredPanel.close();
     if (!isFeatureUnlocked(state, 'sources') && sourceNav.isOpen) sourceNav.close();
+    // The ⚑ button comes with the Marqueurs card (docs/objets/markers.md); the tool and its
+    // B key follow `tools.isAvailable`.
+    const markerOn = tools.isAvailable('marker');
+    topBar.setVisible('marker', markerOn);
+    if (!markerOn && tools.tool === 'marker') tools.setTool('none');
+    topBar.setHint('marker', markersHint(state));
     topBar.setReward(choiceScreen && !offerScreen.isOpen ? state.pendingOffers.length : 0);
     topBar.setBadge(
       'upgrades',

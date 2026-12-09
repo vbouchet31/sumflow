@@ -13,6 +13,7 @@ import {
   EDITION_COLORS,
   FONT_NUM,
   HUB_COLORS,
+  MARKER_COLORS,
 } from '../config/colors';
 import { formatCompact } from '../core/format';
 import { chalkLine, chalkStroke, sketchCircle, sketchRect } from './chalk';
@@ -33,6 +34,8 @@ export type CardArt =
   | { kind: 'delivered' }
   /** Origine des nombres (docs/objets/sources.md): a ∑ pointing at a circled building. */
   | { kind: 'sources' }
+  /** Marqueurs (docs/objets/markers.md): the game's pin, its note in a pill above. */
+  | { kind: 'markers' }
   | { kind: 'passive' }
   | { kind: 'eventail' }
   /** A balise (docs/objets/beacon.md): its pulsar, in its edition, with the number it burns. */
@@ -73,7 +76,9 @@ export function cardArt(icon: string, edition: Edition, value?: number, caption?
     case 'feature': {
       const tool = FEATURE_TOOL[name];
       if (tool) return { kind: 'building', tool, edition: 'base' };
-      if (name === 'upgrades' || name === 'delivered' || name === 'sources') return { kind: name };
+      if (name === 'upgrades' || name === 'delivered' || name === 'sources' || name === 'markers') {
+        return { kind: name };
+      }
       return { kind: 'unknown' };
     }
     case 'beacon':
@@ -172,6 +177,9 @@ export function drawCardArt(
       break;
     case 'sources':
       drawSources(ctx, size);
+      break;
+    case 'markers':
+      drawMarkerCard(ctx, size);
       break;
     case 'passive':
       drawPassive(ctx, size);
@@ -373,6 +381,52 @@ function drawSources(ctx: CanvasRenderingContext2D, size: number): void {
   chalkLine(ctx, 0.34 * s, 0.36 * s, tip.x, tip.y, 73, CHALK.yellow, lw * 1.2);
   chalkLine(ctx, tip.x, tip.y, tip.x - 0.13 * s, tip.y - 0.01 * s, 74, CHALK.yellow, lw * 1.2);
   chalkLine(ctx, tip.x, tip.y, tip.x - 0.01 * s, tip.y - 0.13 * s, 75, CHALK.yellow, lw * 1.2);
+}
+
+/**
+ * Marqueurs: the pin of the game (a pink diamond) on a far tile, its note "47" in a pill
+ * above, and a dotted chalk path from the corner, the way back to it.
+ */
+function drawMarkerCard(ctx: CanvasRenderingContext2D, size: number): void {
+  const s = size;
+  const lw = Math.max(2, s * 0.04);
+  // The way there: short dashes from the bottom left corner.
+  for (let i = 0; i < 4; i++) {
+    const t0 = 0.12 + i * 0.1;
+    chalkLine(
+      ctx,
+      t0 * s,
+      (1.02 - t0) * s,
+      (t0 + 0.05) * s,
+      (0.97 - t0) * s,
+      91 + i,
+      CHALK.markFaint,
+      lw * 0.8,
+    );
+  }
+  const c = { x: 0.64 * s, y: 0.62 * s };
+  const r = 0.09 * s;
+  ctx.save();
+  ctx.fillStyle = MARKER_COLORS.pin;
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.moveTo(c.x, c.y - r);
+  ctx.lineTo(c.x + r, c.y);
+  ctx.lineTo(c.x, c.y + r);
+  ctx.lineTo(c.x - r, c.y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // The note: a pill above the pin, as on the board.
+  const w = 0.44 * s;
+  const h = 0.2 * s;
+  const ly = c.y - r - 0.06 * s - h / 2;
+  sketchRect(ctx, c.x - w / 2, ly - h / 2, w, h, 95, MARKER_COLORS.pin, lw * 0.8);
+  ctx.fillStyle = MARKER_COLORS.labelText;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${h * 0.7}px ${FONT_NUM}`;
+  ctx.fillText('47', c.x, ly + 1);
 }
 
 /** A filter card: a chalk funnel, its filters written in its mouth, two drops below (✓, ✗). */

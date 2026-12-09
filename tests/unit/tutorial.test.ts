@@ -5,6 +5,8 @@ import { DemoScript } from '../../src/tutorial/script';
 import { isFeatureUnlocked } from '../../src/sim/state';
 import { deliveredRows } from '../../src/ui/deliveredRows';
 import { HELP_TIPS } from '../../src/ui/help';
+import { key } from '../../src/core/grid';
+import { t } from '../../src/i18n';
 
 const ids = Object.keys(DEMOS) as DemoId[];
 
@@ -224,6 +226,38 @@ describe('tutorial demos', () => {
     it('both share the frame of the upgrades demo, so tiles and interface line up', () => {
       expect(DEMOS.delivered.view).toEqual(DEMOS.upgrades.view);
       expect(DEMOS.sources.view).toEqual(DEMOS.upgrades.view);
+    });
+  });
+
+  describe('marker demo (docs/objets/markers.md)', () => {
+    it('writes the note letter by letter, zooms out, then comes back to the marker', () => {
+      const script = new DemoScript(DEMOS.markers);
+      const marker = () => script.world.state.markers.get(key(16, -2))?.text;
+      const notes = new Set<string>();
+      let lowest = 1;
+      let guard = 0;
+      while (!script.done && guard++ < 10_000) {
+        script.advance(1000 / 60);
+        const text = marker();
+        if (text !== undefined) notes.add(text);
+        lowest = Math.min(lowest, script.ui.zoom);
+      }
+      // Written letter by letter.
+      expect(notes.size).toBe(t('tut.mark.note').length);
+      expect(marker()).toBe(t('tut.mark.note'));
+      // Far enough out that only markers are drawn (LOD below the deposit text).
+      expect(lowest).toBeLessThan(0.2);
+      // Back in, centred on the marker.
+      expect(script.ui.zoom).toBeGreaterThan(1);
+      const { view } = DEMOS.markers;
+      expect((view.x0 + view.x1 + 1) / 2 + script.ui.look.x).toBeCloseTo(16.5, 0);
+      expect((view.y0 + view.y1 + 1) / 2 + script.ui.look.y).toBeCloseTo(-1.5, 0);
+    });
+
+    it('its still picture shows the marker and its note', () => {
+      const script = new DemoScript(DEMOS.markers);
+      script.finish();
+      expect(script.world.state.markers.get(key(16, -2))?.text).toBe(t('tut.mark.note'));
     });
   });
 

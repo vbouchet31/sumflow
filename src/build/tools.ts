@@ -304,6 +304,8 @@ export class ToolController {
     if (isVeinTool(tool)) return heldVein(state, VEIN_TOOLS.indexOf(tool)) !== null;
     if (isFreeBuilding(tool) || tool === 'bridge') return isBuildingUnlocked(state, tool);
     if (tool === 'priority') return isFeatureUnlocked(state, 'priorities');
+    // Marqueurs (docs/objets/markers.md): the tool, its B key and its buttons come with the card.
+    if (tool === 'marker') return isFeatureUnlocked(state, 'markers');
     if (tool === 'paste') return state.clipboard.length > 0;
     if (tool === 'edition') return hasEditionCards(state);
     return true;

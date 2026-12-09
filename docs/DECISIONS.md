@@ -593,6 +593,15 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Simulateur** : une stratégie `object:<id>` prend aussi les cartes tirables qui fournissent une fonction ou un bâtiment exigés (`{ feature }`, `{ building }`), plus seulement les prérequis `{ card }`. Sans cela, `object:sources` ne voyait jamais sa carte. Les deux cartes sont non modélisées (critère 2 « n/a »).
 - **À surveiller** : avec deux cartes de plus dans le tas, la visibilité des autres objets baisse un peu (Trieur 88 → 78 %, Trieur multiple 92 → 73 %, Carré 80 → 73 %), tous au-dessus du seuil. Le critère 2 du Filon éphémère passe de 33 % à 27 % sur `npm run sim` (seuil 33 %, marge de bruit 7 points) ; sur `main`, les graines de contrôle du régleur le donnaient déjà à 29 %. Pas de réglage sans l'accord de l'auteur.
 
+## Carte de confort : Marqueurs (issue 108)
+
+- **Une fonction tirable** (`docs/objets/markers.md`) : l'outil Marqueur (bouton ⚑, touche `B`, outil de la famille Retouche) n'est plus là dès le début. `FEATURES` gagne `markers`. Niveau 12 (arrivée des satellites et des filons éphémères), `flat(4)`, `pity: 5`, repère 16, une prise.
+- **Un seul point de passage** : `Tools.isAvailable('marker')` cache l'outil de la barre de construction (souris et tactile) et rend `B` sans effet ; la barre du haut lit la même fonction pour ⚑. Les marqueurs déjà posés restent lisibles et modifiables (clic sans outil), sans migration.
+- **Bouton ⋯ caché quand il est vide** : sur un téléphone en portrait, ⋯ regroupe ⚑ et ∑. Avant ces deux cartes, il ne s'affiche plus, pour ne pas ouvrir un menu vide.
+- **Mini-carte (#100) indépendante** : elle affichera les marqueurs posés sans exiger cette carte. Une fusion en carte « Cartographie » reste possible plus tard.
+- **Démo** : deux actions de démo, `write` (la note d'un marqueur, lettre par lettre, posée directement sur le plateau) et `zoom` (zoom relatif à celui qui cadre la scène, avec un glissement). La démo dézoome sous le seuil où seuls les marqueurs restent écrits.
+- **À surveiller** : 3 cartes de confort dans le tas (∑, Origine, Marqueurs). La visibilité des autres objets baisse un peu (Copieur 77 → 62 %, Filon éphémère 88 → 67 %), toujours au-dessus du plancher. Le critère 2 du Filon éphémère, déjà « à revoir » sur `main`, reste dans la marge de bruit.
+
 ## Entrées et sorties : gouttes de craie (issue 97)
 
 - **Pourquoi** : les encoches et les teintes ne suffisaient pas, surtout dézoomé et sur les bâtiments aux ports moins habituels. Erreur fréquente : un tapis qui pousse dans une sortie. Cinq pistes maquettées avec le vrai code de rendu (`docs/ports`), synthèse dans l'issue.

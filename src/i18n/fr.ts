@@ -368,7 +368,7 @@ export const fr = {
   'ctl.paste': 'Coller',
   'ctlKey.paste': 'Ctrl+V ; R pivote, F miroir, Maj+molette historique',
   'ctl.marker': 'Marqueur',
-  'ctlKey.marker': 'B puis clic',
+  'ctlKey.marker': 'B puis clic (dès la carte Marqueurs)',
   'ctl.pick': 'Pipette',
   'ctlKey.pick': 'E',
   'ctl.undo': 'Annuler / rétablir',
@@ -423,6 +423,12 @@ export const fr = {
   'tut.src.click': 'Clique un nombre : ici le 2, qui ne sert plus',
   'tut.src.view': 'La vue va au bâtiment qui le fabrique',
   'tut.src.done': 'Démolis-le, ou réutilise-le ailleurs',
+  'tut.mark.tool': 'L’outil Marqueur (touche B)',
+  'tut.mark.place': 'Clique une case, près d’une ligne lointaine',
+  'tut.mark.write': 'Écris une note, puis Entrée',
+  'tut.mark.note': 'ligne des 47',
+  'tut.mark.far': 'Dézoome : de très loin, seul le marqueur reste lisible',
+  'tut.mark.find': 'Tu retrouves ta ligne d’un coup d’œil',
   'help.start':
     'Le Hub demande des nombres. Pose un extracteur sur un gisement de 1, puis relie-le au Hub avec des tapis.',
   'help.adder': 'Amène deux flux dans les entrées A et B. La somme sort en bas.',
@@ -435,6 +441,8 @@ export const fr = {
     'Le bouton ∑ (touche N) ouvre les nombres livrés à ton Hub : celui du niveau en jaune, ceux des améliorations, et les autres en gris. Un nombre gris ne sert plus à rien : sa ligne peut être démolie ou réutilisée.',
   'help.sources':
     'Dans le panneau ∑, clique un nombre : la vue va au bâtiment qui le fabrique, encadré à la craie. S’il y en a plusieurs, ‹ et › passent de l’un à l’autre.',
+  'help.markers':
+    'Marqueurs : avec l’outil Marqueur (touche B), clique une case et écris une note. Elle reste lisible même tout dézoomé. Sans outil, clique un marqueur pour le modifier ou le supprimer.',
   'help.priorities':
     'Priorités : avec l’outil Priorité, choisis la sortie d’une jonction ou d’un bâtiment pour qu’elle soit servie en premier.',
   'help.subtractor': 'Soustracteur : le résultat est A − B, l’ordre des entrées compte.',
@@ -561,6 +569,9 @@ export const fr = {
   'card.sources.title': 'Origine des nombres',
   'card.sources.text':
     'Dans le panneau ∑, clique un nombre pour voir les bâtiments qui le fabriquent.',
+  'card.markers.title': 'Marqueurs',
+  'card.markers.text':
+    'Plante un drapeau avec un texte sur une case (touche B). Il reste lisible de très loin.',
   'card.eventail.title': 'Éventail',
   'card.eventail.text': 'Les offres suivantes proposent une carte de plus.',
   'card.eventail2.title': 'Éventail II',
