@@ -44,6 +44,7 @@
 - **Récompense de niveau** : la carte du fil rouge donnée d'office à la fin d'un niveau.
 - **Palier** : une fraction de la quantité d'un niveau (par exemple 50 %). Le franchir ouvre une offre de palier.
 - **Offre de palier** : 2 à 4 cartes d'objets, on en prend une.
+- **Magasin** (aussi _shop_, _boutique_) : l'écran qui présente une offre de palier et où l'on choisit une carte (`OfferScreen`). C'est le terme d'usage entre l'auteur et Claude : « le 2e magasin » = la 2e offre de palier de la partie. Dans le code, on garde `offer` (`drawOffer`, `pendingOffers`, `OfferScreen`). Le jeu ne nomme pas cet écran (titre « Choisis ta récompense »).
 - **Socle** : les cartes du fil rouge (valeurs, déblocages, fonctions). Elles ne sont **jamais** tirées dans une offre de palier.
 - **Objet** : toute carte hors socle (édition, bâtiment spécial, passif, méta).
 - **Genre** : la sorte d'effet d'une carte (`effect.kind` : `edition`, `special`, `passive`, `meta`). La règle de diversité porte sur le genre.

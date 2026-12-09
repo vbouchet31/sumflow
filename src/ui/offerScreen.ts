@@ -26,7 +26,8 @@ export interface OfferScreenHandlers {
 }
 
 /**
- * Reward choice screen (PLAN-recompenses §4.2): one card per slot, its picture and name on
+ * Reward choice screen, called the **magasin** (shop, boutique) when we talk about the game
+ * (PLAN-paliers §2): it shows one palier offer (PLAN-recompenses §4.2), one card per slot, its picture and name on
  * the front, its explanation on the back (a click, a tap, Enter or Space turns it over), a
  * "Choose" button under each card, and "See the map" to look at the factory first. A modal
  * dialog: Tab stays inside, Escape is "See the map", and no game shortcut gets through.

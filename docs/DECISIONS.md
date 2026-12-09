@@ -615,3 +615,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Hors périmètre** : Hub, Extracteur, Stockage, Satellite, Brûleur, Balise, Filon (toutes leurs faces font la même chose). Les encoches de l'Extracteur restent.
 - **Performance** : scénario de référence (1 000 bâtiments), build de production, temps de dessin par image : écart dans le bruit à ×1 et ×0,3, environ +0,5 ms à ×0,15.
 - **Plus tard** : la piste 5 (chevrons devant les faces libres quand l'outil Tapis est en main, idée de la PR 43), si les erreurs de branchement persistent.
+
+## Vocabulaire : le magasin
+
+- **Magasin** (aussi _shop_, _boutique_) désigne l'écran où l'on choisit une carte parmi plusieurs, c'est-à-dire une **offre de palier** (`PLAN-paliers.md` §2). « Le 3e magasin » = la 3e offre de palier de la partie (niveau 8 avec la table `PALIERS` actuelle). Les cartes du fil rouge, données d'office en fin de niveau, ne passent pas par un magasin.
+- **Code inchangé** : les identifiants gardent `offer` (`drawOffer`, `OfferScreen`, `pendingOffers`, `currentOffer`, événements `offerReady`). Renommer toucherait la sauvegarde et l'API debug pour un gain nul ; les commentaires de ces points d'entrée rappellent l'équivalence.
+- **Textes du jeu inchangés** : l'écran n'a pas de nom visible (« Choisis ta récompense ») et les cartes parlent des « offres suivantes ».
+- Premiers sujets ouverts avec ce terme : issues 114, 115, 116.
