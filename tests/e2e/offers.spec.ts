@@ -73,7 +73,7 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
   await expect(screen).toBeVisible();
   await expect(screen).toHaveAttribute('role', 'dialog');
   await expect(screen).toHaveAttribute('aria-modal', 'true');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 6 · palier 1 / 1');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 6 · palier 1 / 1');
   await expect(screen.locator('.offer-title')).toHaveText('Choisis ta récompense');
   await expect(screen.locator('.offer-intro')).toBeVisible();
   await expect(screen.locator('.offer-count')).toBeHidden(); // a single offer waits
@@ -247,7 +247,7 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   const screen = page.locator('.offer-overlay');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 13 · palier 1 / 2');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 13 · palier 1 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(2);
   await expect(screen.locator('.offer-card').nth(1)).toHaveAttribute('data-card', 'eventail');
   await screen.locator('.offer-card').nth(1).click();
@@ -270,7 +270,7 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   expect(offAgain).toEqual([true, true, true]);
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('2 / 2');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 13 · palier 2 / 2');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 13 · palier 2 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(3);
   state = await page.evaluate(() => window.__sumflow?.offer());
   expect(state?.pendingOffers).toEqual([{ level: 13, palier: 2 }]);
@@ -459,7 +459,7 @@ test('after See the map, the next palier opens the screen again', async ({ page 
   await reachPaliers(page, 1);
   await expect(screen).toBeVisible();
   // The oldest offer comes first.
-  await expect(screen.locator('.offer-kicker')).toHaveText('Niveau 6 · palier 1 / 1');
+  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 6 · palier 1 / 1');
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
 });
 

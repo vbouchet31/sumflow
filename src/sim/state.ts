@@ -95,7 +95,10 @@ export interface GameState {
   clipboard: Clip[];
   /** Cards obtained, in order (fixed levels, offers, debug grants). */
   picks: CardPick[];
-  /** Paliers reached whose offer is not chosen yet, in order (PLAN-paliers §4.2). */
+  /**
+   * Paliers reached whose offer is not chosen yet, in order (PLAN-paliers §4.2): each one is
+   * a magasin (shop) still to open.
+   */
   pendingOffers: PendingOffer[];
   /** Offer drawn for `pendingOffers[0]`, or null until it is drawn (lazily). */
   currentOffer: StoredOffer | null;

@@ -94,7 +94,7 @@ export interface CardDef {
   limited?: boolean;
 }
 
-/** Palier offer settings (PLAN-paliers §3.4). */
+/** Palier offer settings (PLAN-paliers §3.4): what each magasin (shop) shows. */
 export const OFFERS = {
   /** Cards of an offer without Éventail. */
   baseCards: 2,
