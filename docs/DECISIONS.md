@@ -62,7 +62,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Dernier niveau** : le premier niveau (au-delà de 30) dont la cible tirée dépasserait 2 000 000 000 devient le dernier, avec une cible ramenée à **2 000 000 000**. Ce niveau donne quand même sa récompense « Extraction n − 7 ».
 - **État** : `levels` (cibles et quantités générées jusqu'au niveau courant + 15), `levelRequirement` (`null` en jeu libre), `finishedAtTick`, `unlockedBuildings`, `unlockedFeatures`. La récompense d'un niveau se recalcule à partir de son numéro (`rewardFor(n)`), elle n'est pas stockée.
 - **Temps de jeu** dérivé du compteur de ticks (pause non comptée). Le champ `playTimeMs` de la sauvegarde (M10) en découlera.
-- **Statistiques de livraison** (`DeliveryStats`) : 60 seaux d'une seconde, état d'exécution non sauvegardé. Le débit est une moyenne sur le temps écoulé tant que la fenêtre n'est pas pleine. Le HUD affiche le débit du nombre cible.
+- **Statistiques de livraison** (`DeliveryStats`) : 61 seaux d'une seconde (60 terminées et celle en cours), état d'exécution non sauvegardé. Le débit est une moyenne sur les secondes terminées seulement (la seconde en cours est ignorée, la valeur change donc une fois par seconde, sans dent de scie), sur le temps écoulé tant que la fenêtre n'est pas pleine. Le HUD affiche le débit du nombre cible.
 - **Panneau Niveaux** : 12 lignes en partant du niveau en cours (inclus), touche `L` ou bouton en haut à droite.
 - **Son** : `Sfx` WebAudio minimal (arpège de fin de niveau, pose, démolition, erreur), créé au premier geste. Volume et options en M10.
 - **Onde de fin de niveau** désactivée si le système demande de réduire les animations (`prefers-reduced-motion`). L'option du jeu viendra en M10.
