@@ -240,7 +240,7 @@ export async function simMain(argv: readonly string[]): Promise<number> {
   const evals = evaluateCatalogue(result);
   const partial = strategies.length < defaultStrategies().length;
   const md = markdownReport(result, evals, {
-    title: 'Simulation Sumflow',
+    title: 'Simulation Chalkflow',
     lines: [
       `Valeurs réglées : \`${TUNING_FILE}\` (actuelles).${partial ? ' Catalogue partiel (options `--object` ou `--strategies`).' : ''}`,
       levelsText(levels),

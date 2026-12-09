@@ -4,7 +4,7 @@ import type { World } from '../sim/world';
 
 /**
  * Reference scenario of PLAN §10.4: 20 000 belt tiles, 1 000 buildings and about 15 000
- * items. Used by `npm run bench` and by `window.__sumflow.loadReference()` to measure the
+ * items. Used by `npm run bench` and by `window.__chalkflow.loadReference()` to measure the
  * frame rate in a browser.
  *
  * 250 identical modules on a 10 × 25 grid. In each module two extractors feed an adder

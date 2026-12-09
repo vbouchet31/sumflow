@@ -1,7 +1,7 @@
 {
-  "name": "Sumflow",
-  "short_name": "Sumflow",
-  "description": "Sumflow, l'usine à nombres : extraire des nombres, les combiner, les livrer.",
+  "name": "Chalkflow",
+  "short_name": "Chalkflow",
+  "description": "Chalkflow, l'usine à nombres : extraire des nombres, les combiner, les livrer.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

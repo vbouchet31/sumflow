@@ -4,7 +4,7 @@ import { near, over, pixelAt, rgba } from './pixels';
 
 async function camera(page: Page): Promise<{ x: number; y: number; zoom: number }> {
   return page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     return api.getState().camera;
   });
@@ -23,7 +23,7 @@ test('loads the page without console errors and draws the hub', async ({ page })
   page.on('pageerror', (err) => errors.push(err.message));
 
   await page.goto('./?debug=1&tutorial=0');
-  await expect(page).toHaveTitle('Sumflow');
+  await expect(page).toHaveTitle('Chalkflow');
 
   const canvas = page.locator('canvas#world');
   await expect(canvas).toBeVisible();
@@ -46,7 +46,7 @@ test('loads the page without console errors and draws the hub', async ({ page })
   await expect.poll(async () => near(await pixelAt(page, cx - 80, cy - 80), HUB)).toBe(true);
 
   const state = await page
-    .evaluate(() => window.__sumflow?.getState() ?? null)
+    .evaluate(() => window.__chalkflow?.getState() ?? null)
     .then((s) => {
       if (!s) throw new Error('debug API missing');
       return s;

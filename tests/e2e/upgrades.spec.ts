@@ -11,8 +11,8 @@ test('upgrades panel: badge, purchase and effect; delivered panel with units', a
 
   // Levels 1 and 2 → upgrades unlocked.
   await page.evaluate(() => {
-    window.__sumflow?.deliver(1, 10);
-    window.__sumflow?.deliver(2, 20);
+    window.__chalkflow?.deliver(1, 10);
+    window.__chalkflow?.deliver(2, 20);
   });
   await expect(upgradesBtn).toBeVisible();
   await expect(upgradesBtn).not.toHaveClass(/has-badge/);
@@ -23,16 +23,16 @@ test('upgrades panel: badge, purchase and effect; delivered panel with units', a
   await expect(beltRow.locator('.upg-buy')).toBeDisabled();
 
   // Belt t1 = 1: deliver 200 → ready, badge on, buy → level 2.
-  await page.evaluate(() => window.__sumflow?.deliver(1, 200));
+  await page.evaluate(() => window.__chalkflow?.deliver(1, 200));
   await expect(upgradesBtn).toHaveClass(/has-badge/);
   await expect(beltRow.locator('.upg-buy')).toBeEnabled();
   await beltRow.locator('.upg-buy').click();
-  const state = await page.evaluate(() => window.__sumflow?.getState());
+  const state = await page.evaluate(() => window.__chalkflow?.getState());
   expect(state?.upgrades.belt).toBe(2);
   await expect(upgradesBtn).not.toHaveClass(/has-badge/);
 
   // Delivered panel (won with its card) replaces the upgrades panel; the unit button cycles.
-  await page.evaluate(() => window.__sumflow?.grant('delivered'));
+  await page.evaluate(() => window.__chalkflow?.grant('delivered'));
   await page.keyboard.press('n');
   await expect(page.locator('.upgrades-panel')).toBeHidden();
   const unit = page.locator('.delivered-panel .unit-btn');
@@ -52,8 +52,8 @@ test('upgrades tutorial card: the demo clicks the button, opens the panel, buys,
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(gameUrl());
   await page.evaluate(() => {
-    window.__sumflow?.deliver(1, 10);
-    window.__sumflow?.deliver(2, 20);
+    window.__chalkflow?.deliver(1, 10);
+    window.__chalkflow?.deliver(2, 20);
   });
   await page.locator('.top-btn[data-action="menu"]').click();
   await page.locator('.menu-btn', { hasText: /Help|Aide/ }).click();
@@ -71,7 +71,7 @@ test('upgrades tutorial card: the demo clicks the button, opens the panel, buys,
   await expect(demo).toHaveClass(/is-result/, { timeout: 8000 });
   await expect(page.locator('.tut-ui-panel')).toBeHidden();
   // The demo is a picture: the player's own game is untouched.
-  const state = await page.evaluate(() => window.__sumflow?.getState());
+  const state = await page.evaluate(() => window.__chalkflow?.getState());
   expect(state?.upgrades.belt).toBe(1);
   expect(errors).toEqual([]);
 });

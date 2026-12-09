@@ -1,4 +1,4 @@
-# PLAN.md : Sumflow, jeu d'usine à nombres pour navigateur
+# PLAN.md : Chalkflow, jeu d'usine à nombres pour navigateur
 
 > Document destiné à un agent de développement autonome. Il contient **toute** la spécification du jeu et du projet. L'agent ne doit pas avoir besoin d'autre source. En cas de doute, appliquer la règle la plus simple qui respecte ce document, puis la consigner dans `docs/DECISIONS.md`.
 
@@ -7,7 +7,7 @@
 ## 0. Résumé en 10 lignes
 
 - **Quoi** : un jeu d'usine 2D, en vue de dessus, sur grille carrée infinie. Le joueur extrait des nombres sur la carte, les transporte sur des tapis, les combine avec des opérateurs (+, ×, −, ÷, ^) et livre au Hub central les nombres demandés.
-- **Inspiration** : mécaniques de Beltmatic (Notional Games, 2024). **Aucun asset, texte, logo ou nom de l'original n'est réutilisé.** Nom de travail : **Sumflow**. Visuels et textes 100 % originaux.
+- **Nom** : **Chalkflow** (d'abord appelé Sumflow). Code, visuels et textes 100 % originaux.
 - **Stack** : TypeScript strict + Vite, rendu Canvas 2D, UI en DOM vanilla, zéro dépendance runtime.
 - **Hébergement** : repo GitHub, déploiement GitHub Pages via GitHub Actions.
 - **Pas de serveur, pas de compte.** Sauvegarde locale (`localStorage`) + export/import fichier `.json`.
@@ -554,7 +554,7 @@ Voir 7.3.
 ### 9.4 Menu (Échap)
 Reprendre, Nouvelle partie (seed aléatoire ou saisi), Sauvegarder, Exporter (.json), Importer, Options, Aide, À propos.
 - **Options** : langue (FR/EN), volume effets (0-100), grille visible (oui/non), afficher les valeurs sur les items (toujours / selon zoom), intervalle de sauvegarde auto (30 s / 60 s / 5 min / jamais), achat auto des améliorations, réduire les animations, commandes.
-- **À propos** : « Projet de fan, inspiré par Beltmatic de Notional Games. Code et visuels originaux. » + lien vers le jeu original sur Steam + lien vers le repo.
+- **À propos** : « Un jeu d'usine à nombres pour navigateur, gratuit et open source. » + lien vers le repo.
 
 ### 9.5 Accessibilité minimale
 - Contraste texte ≥ 4,5:1 sur l'UI DOM.
@@ -626,11 +626,11 @@ Les gouttes des ports (10.1) suivent le texte pour leurs lettres et restent dess
 7. Statistiques.
 
 ### 11.3 Sauvegarde
-- `localStorage` clé `sumflow.save.v1` (sauvegarde unique) + `sumflow.settings`.
+- `localStorage` clé `chalkflow.save.v1` (sauvegarde unique) + `chalkflow.settings`.
 - Sauvegarde auto selon l'option (défaut 60 s), à `visibilitychange → hidden` et à `beforeunload`.
 - Format : JSON compressé via `CompressionStream('deflate-raw')` puis base64. Repli sans compression si l'API manque.
 - Si l'écriture échoue (quota), toast d'erreur + proposition d'export fichier.
-- **Export** : fichier `sumflow-AAAAMMJJ-HHMM.json` non compressé (lisible). **Import** : accepte `.json` et le format compressé ; validation de schéma ; en cas d'erreur, rien n'est écrasé.
+- **Export** : fichier `chalkflow-AAAAMMJJ-HHMM.json` non compressé (lisible). **Import** : accepte `.json` et le format compressé ; validation de schéma ; en cas d'erreur, rien n'est écrasé.
 - Contenu : `version`, `seed`, `tick`, `playTimeMs`, progression (niveau, cibles générées, exigences et compteurs, niveaux des pistes, suites `t_k`), entités (type, position, rotation, état : tampons, cycle, tourniquets, priorité, valeur et stock du stockage), items sur tapis (`key`, valeur, progress), ponts (deux voies), marqueurs, presse-papiers, caméra.
 - Les gisements ne sont **pas** sauvegardés (recalculés depuis le seed).
 
@@ -710,7 +710,7 @@ interface Requirement { value: number; required: number; delivered: number }
 ```
 
 ### 13.4 API de debug
-Active si `import.meta.env.DEV` ou URL `?debug=1`. Exposée sur `window.__sumflow` :
+Active si `import.meta.env.DEV` ou URL `?debug=1`. Exposée sur `window.__chalkflow` :
 `unlockAll()`, `setLevel(n)`, `setUpgrade(track, level)`, `deliver(value, count)`, `setTimeScale(x)` (1 à 50), `step(seconds)`, `place(type, x, y, rot)`, `beltPath(x1, y1, x2, y2, ctrl?)`, `getState()`, `findDeposit(value)`, `reveal()`. Overlay FPS / ticks / nombre d'items avec `F3`.
 
 ---
@@ -722,7 +722,7 @@ Chaque jalon se termine par : CI verte, déploiement Pages fonctionnel, `docs/PR
 ### M0 : Squelette et déploiement
 - Vite + TS strict, ESLint, Prettier, Vitest, Playwright installés. Scripts : `dev`, `build`, `preview`, `test`, `test:e2e`, `lint`, `typecheck`, `bench`.
 - `vite.config.ts` : `base: './'` (fonctionne quel que soit le nom du repo).
-- Workflow GitHub Actions (section 15). Page qui affiche un canvas plein écran bleu nuit et « Sumflow ».
+- Workflow GitHub Actions (section 15). Page qui affiche un canvas plein écran bleu nuit et « Chalkflow ».
 - ✅ L'URL Pages affiche la page ; `npm run build` sans avertissement.
 
 ### M1 : Grille, caméra, Hub
@@ -786,7 +786,7 @@ Chaque jalon se termine par : CI verte, déploiement Pages fonctionnel, `docs/PR
 
 - **Unitaires (Vitest)** sur `core/`, `world/`, `sim/`, `build/`, `save/`, `i18n/`. Couverture visée ≥ 80 % sur `sim/` et `core/`.
 - **Scénarios de simulation** : helper `runScenario(setup, seconds)` qui construit un mini-monde, simule N ticks et renvoie les livraisons. Les tests de débit (sections 14) utilisent ce helper.
-- **e2e (Playwright, Chromium)** : chargement, absence d'erreur console, interaction via `window.__sumflow`, une interaction souris réelle (tracer un tapis), sauvegarde/rechargement.
+- **e2e (Playwright, Chromium)** : chargement, absence d'erreur console, interaction via `window.__chalkflow`, une interaction souris réelle (tracer un tapis), sauvegarde/rechargement.
 - **e2e tactiles** : projets tablette (couchée, debout) et téléphone (couché, debout), gestes multi-doigts envoyés par CDP ; `touch.spec.ts` (gestes) et `layout.spec.ts` (aucun contrôle hors écran, trop petit ou recouvert).
 - **Bench** : `bench/sim.bench.ts` génère le scénario de référence (10.4).
 

@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function fullBar(page: Page): Promise<void> {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     for (const card of ['concat', 'teleporter', 'beacon', 'edition-brillante']) api.grant(card);
     api.unlockAll();
@@ -13,7 +13,7 @@ async function fullBar(page: Page): Promise<void> {
 }
 
 const tool = (page: Page): Promise<string | undefined> =>
-  page.evaluate(() => window.__sumflow?.getState().tool);
+  page.evaluate(() => window.__chalkflow?.getState().tool);
 
 /** Tools of the bar inside its visible part (not scrolled away). */
 async function toolsInView(page: Page): Promise<number> {
@@ -85,7 +85,7 @@ test('the mouse wheel scrolls a bar that does not fit', async ({ page }) => {
   await page.mouse.wheel(0, 300);
   await expect.poll(scroll).toBeGreaterThan(0);
   // The map did not zoom.
-  expect(await page.evaluate(() => window.__sumflow?.getState().camera.zoom)).toBe(1);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().camera.zoom)).toBe(1);
 });
 
 test('a narrow bar folds into families; a family opens its tools above it', async ({ page }) => {

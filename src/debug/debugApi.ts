@@ -226,7 +226,7 @@ export interface DebugApi {
 
 declare global {
   interface Window {
-    __sumflow?: DebugApi;
+    __chalkflow?: DebugApi;
   }
 }
 
@@ -234,13 +234,13 @@ export function isDebugEnabled(search: string): boolean {
   return import.meta.env.DEV || new URLSearchParams(search).get('debug') === '1';
 }
 
-/** Expose `window.__sumflow` (PLAN §13.4). Grows with each milestone. */
+/** Expose `window.__chalkflow` (PLAN §13.4). Grows with each milestone. */
 export function installDebugApi(ctx: DebugContext): void {
   const { world, camera, loop, tools, saves, perf, effects } = ctx;
   const { history } = tools;
   const rect = (x0: number, y0: number, x1: number, y1: number) =>
     selectionRect({ x: x0, y: y0 }, { x: x1, y: y1 });
-  window.__sumflow = {
+  window.__chalkflow = {
     getState: () => {
       const s = world.state;
       const items = countItems(world);

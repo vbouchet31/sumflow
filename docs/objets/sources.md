@@ -58,4 +58,4 @@ Sans objet.
 
 ## 9. Retours de parties de test
 
-- Partie proposée : `?debug=1`, puis dans la console `__sumflow.setLevel(14)`, `__sumflow.grant('delivered')` et `__sumflow.forceOffer(['sources'])`. Vérifier la démo, puis un clic sur un nombre du panneau ∑.
+- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(14)`, `__chalkflow.grant('delivered')` et `__chalkflow.forceOffer(['sources'])`. Vérifier la démo, puis un clic sur un nombre du panneau ∑.

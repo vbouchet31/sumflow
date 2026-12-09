@@ -18,7 +18,7 @@ test('the game can be installed: manifest, icons and home screen tags', async ({
   const response = await request.get(manifestUrl.href);
   expect(response.ok()).toBe(true);
   const manifest = (await response.json()) as Manifest;
-  expect(manifest.name).toBe('Sumflow');
+  expect(manifest.name).toBe('Chalkflow');
   expect(manifest.display).toBe('fullscreen');
   // Relative, so the game installs from any path (GitHub Pages serves it under /sumflow/).
   expect(manifest.start_url).toBe('./');

@@ -191,11 +191,11 @@ L'émulation Chromium ne reproduit ni Safari ni un vrai écran. Liste du `PLAN-t
 
 ## M10 : détail
 
-- [x] Sauvegarde `localStorage` (`sumflow.save.v1`) compressée (`deflate-raw` + base64, repli JSON), auto selon l'option (60 s par défaut), à `visibilitychange → hidden` et à `beforeunload`.
-- [x] Export `sumflow-AAAAMMJJ-HHMM.json` lisible ; import des deux formats avec validation de schéma, rien n'est écrasé en cas d'erreur ; toast si le stockage est plein.
+- [x] Sauvegarde `localStorage` (`chalkflow.save.v1`) compressée (`deflate-raw` + base64, repli JSON), auto selon l'option (60 s par défaut), à `visibilitychange → hidden` et à `beforeunload`.
+- [x] Export `chalkflow-AAAAMMJJ-HHMM.json` lisible ; import des deux formats avec validation de schéma, rien n'est écrasé en cas d'erreur ; toast si le stockage est plein.
 - [x] Migrations (`src/save/migrations.ts`) : moteur ordonné `vN → vN+1`, version 1 actuelle.
 - [x] Menu (`Échap` ou bouton) : Reprendre, Nouvelle partie (graine aléatoire ou saisie), Sauvegarder, Exporter, Importer, Options, Aide, À propos.
-- [x] Options (`sumflow.settings`) : langue, volume, grille, valeurs sur les items, intervalle de sauvegarde, achat auto, réduire les animations, liste des commandes.
+- [x] Options (`chalkflow.settings`) : langue, volume, grille, valeurs sur les items, intervalle de sauvegarde, achat auto, réduire les animations, liste des commandes.
 - [x] Bulles d'aide (§7.5), une à la fois, masquables, réaffichables depuis l'Aide.
 - [x] Sons WebAudio : pose, démolition, clic UI, amélioration prête, niveau terminé, erreur ; volume réglable.
 - [x] Barre d'état : pause ; « Sauvegardé il y a 12 s » et coordonnées du curseur en mode debug uniquement.
@@ -251,7 +251,7 @@ L'émulation Chromium ne reproduit ni Safari ni un vrai écran. Liste du `PLAN-t
 - [x] Scripts `dev`, `build`, `preview`, `test`, `test:e2e`, `lint`, `typecheck`, `bench`.
 - [x] `vite.config.ts` avec `base: './'`.
 - [x] Workflow `.github/workflows/deploy.yml` (§15).
-- [x] Page : canvas plein écran bleu nuit `#0f1422` + titre « Sumflow » (via i18n).
+- [x] Page : canvas plein écran bleu nuit `#0f1422` + titre « Chalkflow » (via i18n).
 - [x] `npm run build` sans avertissement.
 - [x] L'URL Pages affiche la page (CI et déploiement verts après le merge de la PR 1).
 

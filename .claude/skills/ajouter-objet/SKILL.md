@@ -1,6 +1,6 @@
 ---
 name: ajouter-objet
-description: Recette répétable pour ajouter, modifier ou rééquilibrer un objet de récompense de Sumflow (bâtiment spécial, nouvelle opération, carte Édition, passif, méta). À partir de la proposition de l'auteur, présente un plan complet à valider en une fois (pas de série de questions). Utiliser dès que l'auteur propose une idée d'objet, veut changer les effets ou les poids d'un objet existant, ou demande de relancer l'équilibrage (npm run sim, npm run tune).
+description: Recette répétable pour ajouter, modifier ou rééquilibrer un objet de récompense de Chalkflow (bâtiment spécial, nouvelle opération, carte Édition, passif, méta). À partir de la proposition de l'auteur, présente un plan complet à valider en une fois (pas de série de questions). Utiliser dès que l'auteur propose une idée d'objet, veut changer les effets ou les poids d'un objet existant, ou demande de relancer l'équilibrage (npm run sim, npm run tune).
 ---
 
 # Ajouter un objet de récompense

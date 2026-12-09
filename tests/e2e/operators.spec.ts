@@ -13,7 +13,7 @@ test('the adder appears after level 1 and can be placed with the keyboard and mo
   await page.keyboard.press('Digit3'); // locked: no effect
   await expect(page.locator('.build-btn[aria-pressed="true"]')).toHaveCount(0);
 
-  await page.evaluate(() => window.__sumflow?.deliver(1, 10));
+  await page.evaluate(() => window.__chalkflow?.deliver(1, 10));
   await expect(adderBtn).toBeVisible();
 
   const viewport = page.viewportSize();
@@ -22,7 +22,7 @@ test('the adder appears after level 1 and can be placed with the keyboard and mo
   await expect(adderBtn).toHaveAttribute('aria-pressed', 'true');
   await page.mouse.click(viewport.width / 2 + 32 * 8 + 16, viewport.height / 2 + 16);
 
-  const state = await page.evaluate(() => window.__sumflow?.getState());
+  const state = await page.evaluate(() => window.__chalkflow?.getState());
   expect(state?.buildings).toBe(2); // hub + adder
   await expect(page.locator('.tooltip')).toContainText(/Adder|Additionneur/);
   expect(errors).toEqual([]);

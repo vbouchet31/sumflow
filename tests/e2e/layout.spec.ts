@@ -111,7 +111,7 @@ async function layoutIssues(page: Page, blocks = true): Promise<string[]> {
 async function prepare(page: Page): Promise<void> {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.setUpgrade('belt', 1);
@@ -165,15 +165,15 @@ test('everything unlocked: tools, action bar, tooltip and pause chip all fit', a
   // Every tool of the bar can be brought into view and chosen, down to the last one.
   for (const tool of ['belt', 'exponent', 'priority', 'select', 'marker']) {
     await pickTool(page, tool, 'tap');
-    expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe(tool);
+    expect(await page.evaluate(() => window.__chalkflow?.getState().tool)).toBe(tool);
     expect(await layoutIssues(page), `tool ${tool}`).toEqual([]);
   }
   await page.locator('.hint-btn[data-action="quit"]').tap();
 
   // Paste mode with two clipboard entries: the action bar at its widest.
   await page.evaluate(() => {
-    window.__sumflow?.copy(3, -2, 3, -2);
-    window.__sumflow?.copy(3, -2, 4, -2);
+    window.__chalkflow?.copy(3, -2, 3, -2);
+    window.__chalkflow?.copy(3, -2, 4, -2);
   });
   await expect(page.locator('.hint-btn[data-action="nextClip"]')).toBeVisible();
   expect(await layoutIssues(page), 'paste').toEqual([]);
@@ -244,8 +244,8 @@ test('menu, options and the marker editor fit and are finger sized', async ({ pa
 
   // Shared plans (docs/plans.md): the list, then the preview of a plan.
   await page.evaluate(() => {
-    window.__sumflow?.place('belt', 4, 4, 0);
-    window.__sumflow?.copy(4, 4, 4, 4);
+    window.__chalkflow?.place('belt', 4, 4, 0);
+    window.__chalkflow?.copy(4, 4, 4, 4);
   });
   await page.locator('.hint-btn[data-action="quit"]').tap();
   await page.locator('.top-btn[data-action="menu"]').tap();

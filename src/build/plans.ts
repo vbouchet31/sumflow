@@ -8,10 +8,12 @@ import type { Clip } from '../sim/clip';
  * Shared plans (docs/plans.md): a clipboard entry written as a line of text that can be
  * sent in a chat or a forum post, and read back by another player.
  *
- * `SUMFLOW-PLAN:1:` + base64 of the deflate-raw JSON, or `SUMFLOW-PLAN:0:` + base64 of the
- * plain JSON where the browser cannot compress.
+ * `CHALKFLOW-PLAN:1:` + base64 of the deflate-raw JSON, or `CHALKFLOW-PLAN:0:` + base64 of the
+ * plain JSON where the browser cannot compress. Codes made while the game was called Sumflow
+ * (`SUMFLOW-PLAN:`) are still read.
  */
-export const PLAN_PREFIX = 'SUMFLOW-PLAN:';
+export const PLAN_PREFIX = 'CHALKFLOW-PLAN:';
+const LEGACY_PREFIX = 'SUMFLOW-PLAN:';
 const COMPRESSED = `${PLAN_PREFIX}1:`;
 const PLAIN = `${PLAN_PREFIX}0:`;
 /** Longest code read (characters): a full 128 × 128 plan stays far below. */
@@ -79,7 +81,8 @@ export async function encodePlan(clip: Clip): Promise<string> {
  * selection, or an object outside the plan's box. A pasted code is never trusted.
  */
 export async function decodePlan(code: string): Promise<Clip> {
-  const text = code.replace(/\s+/g, '');
+  const raw = code.replace(/\s+/g, '');
+  const text = raw.startsWith(LEGACY_PREFIX) ? PLAN_PREFIX + raw.slice(LEGACY_PREFIX.length) : raw;
   if (text.length > MAX_CODE_LENGTH) throw new PlanError('too long');
   const compressed = text.startsWith(COMPRESSED);
   if (!compressed && !text.startsWith(PLAIN)) throw new PlanError('not a plan');

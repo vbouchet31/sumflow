@@ -33,6 +33,6 @@ Une seconde fenêtre, plus grande, au-dessus de la liste. Le plan y est dessiné
 
 ## Code
 
-`SUMFLOW-PLAN:1:` + base64 du JSON compressé (`deflate-raw`), ou `SUMFLOW-PLAN:0:` + base64 du JSON brut si le navigateur ne compresse pas. Le nom voyage dans le code.
+`CHALKFLOW-PLAN:1:` + base64 du JSON compressé (`deflate-raw`), ou `CHALKFLOW-PLAN:0:` + base64 du JSON brut si le navigateur ne compresse pas. Le nom voyage dans le code.
 
 Un code collé n'est jamais pris tel quel : même schéma que les sauvegardes (`validateClip`), taille au plus celle de la plus grande sélection (128), chaque objet dans la boîte du plan, au moins un objet, code de 400 000 caractères au plus et JSON de 4 Mo au plus une fois décompressé.

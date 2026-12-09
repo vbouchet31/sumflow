@@ -1,5 +1,5 @@
 export const fr = {
-  'app.title': 'Sumflow',
+  'app.title': 'Chalkflow',
   'app.tagline': "L'usine à nombres",
   'hub.level': 'Niveau {n}',
   'debug.title': 'Debug',
@@ -384,7 +384,7 @@ export const fr = {
   'help.intro': 'Les tutoriels apparaissent au fil des déblocages. Choisis-en un pour le revoir.',
   'help.reshow': 'Revoir tous les tutoriels',
   'help.dismiss': 'Compris',
-  'help.title.start': 'Bienvenue dans Sumflow',
+  'help.title.start': 'Bienvenue dans Chalkflow',
   'help.kicker.start': 'Comment jouer',
   'help.kicker.new': 'Nouveau',
   'help.next': 'Suivant',
@@ -487,9 +487,7 @@ export const fr = {
     'Un passif agit tout seul, pour toute la partie. Rien à poser ! Le panneau Améliorations liste tes effets actifs.',
   'help.eventail':
     'Les offres montrent maintenant {n} cartes. La carte Joker peut être n’importe laquelle.',
-  'about.body':
-    'Projet de fan, inspiré par Beltmatic de Notional Games. Code et visuels originaux.',
-  'about.original': 'Le jeu original sur Steam',
+  'about.body': 'Un jeu d’usine à nombres pour navigateur, gratuit et open source.',
   'about.repo': 'Code source sur GitHub',
   'about.license': 'Licence MIT',
   'status.savedAgo': 'Sauvegardé il y a {time}',
@@ -704,7 +702,7 @@ export const fr = {
   'plans.remove': 'Supprimer le plan',
   'plans.empty': 'Aucun plan : sélectionne une partie de ton usine, puis « Créer un plan ».',
   'plans.import': 'Coller le code d’un autre joueur',
-  'plans.importPlaceholder': 'SUMFLOW-PLAN:1:…',
+  'plans.importPlaceholder': 'CHALKFLOW-PLAN:1:…',
   'plans.importBtn': 'Importer',
   'plans.invalid': 'Ce code n’est pas un plan valide.',
   'plans.imported': 'Plan ajouté en haut de la liste.',

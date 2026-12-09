@@ -69,4 +69,4 @@ Pas de bouton de vitesse : le satellite ne calcule rien.
 
 ## 9. Retours de parties de test
 
-- Partie de test proposée : `?debug=1`, puis dans la console `__sumflow.setLevel(12)` et `__sumflow.forceOffer(['satellite'])` (ou `__sumflow.grant('satellite')`), touche J pour poser des satellites près d'un module éloigné.
+- Partie de test proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(12)` et `__chalkflow.forceOffer(['satellite'])` (ou `__chalkflow.grant('satellite')`), touche J pour poser des satellites près d'un module éloigné.
