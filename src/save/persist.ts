@@ -3,8 +3,34 @@ import { type SaveData, SaveError, validateSave } from './schema';
 import { deserialize } from './serialize';
 
 /** localStorage keys (PLAN §11.3). */
-export const SAVE_KEY = 'sumflow.save.v1';
-export const SETTINGS_KEY = 'sumflow.settings';
+export const SAVE_KEY = 'chalkflow.save.v1';
+export const SETTINGS_KEY = 'chalkflow.settings';
+/** Where an unreadable save is kept instead of being overwritten. */
+export const CORRUPT_KEY = 'chalkflow.save.v1.corrupt';
+
+/** Keys used while the game was called Sumflow, and the key each one moved to. */
+const LEGACY_KEYS: readonly (readonly [string, string])[] = [
+  ['sumflow.save.v1', SAVE_KEY],
+  ['sumflow.settings', SETTINGS_KEY],
+  ['sumflow.save.v1.corrupt', CORRUPT_KEY],
+];
+
+/**
+ * Move the save and options written under the old name (Sumflow) to the current keys, once.
+ * A key already written under the new name wins; the old one is removed only once copied.
+ */
+export function migrateLegacyStorage(): void {
+  for (const [from, to] of LEGACY_KEYS) {
+    const text = readStorage(from);
+    if (text === null) continue;
+    if (readStorage(to) === null && writeStorage(to, text) !== 'ok') continue;
+    try {
+      localStorage.removeItem(from);
+    } catch {
+      // Storage unavailable: the old key stays, harmless.
+    }
+  }
+}
 
 /** Prefix of the compressed format: deflate-raw, then base64. Plain JSON starts with `{`. */
 const COMPRESSED_PREFIX = 'Z1:';
@@ -111,10 +137,10 @@ export function readStorage(storageKey: string): string | null {
   }
 }
 
-/** Export file name: `sumflow-AAAAMMJJ-HHMM.json` (local time). */
+/** Export file name: `chalkflow-AAAAMMJJ-HHMM.json` (local time). */
 export function exportFileName(date: Date): string {
   const p = (n: number): string => String(n).padStart(2, '0');
-  return `sumflow-${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}.json`;
+  return `chalkflow-${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}.json`;
 }
 
 /** Readable export (uncompressed, indented). */

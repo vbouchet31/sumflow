@@ -6,7 +6,7 @@ test('DOM text keeps a contrast of at least 4.5:1 in every screen (PLAN §9.5)',
 }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.deliver(1, 10);
@@ -57,7 +57,7 @@ test('the reward choice screen keeps the same contrast, both faces of its cards'
   await page.setViewportSize({ width: 1600, height: 900 }); // the badge shows its label
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.setLevel(8);
     const r = api.getState().levelRequirement;

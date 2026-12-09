@@ -8,7 +8,7 @@ test('zooming out to the minimum keeps the game running', async ({ page }) => {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./?debug=1&tutorial=0');
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.place('adder', 5, -3, 0);
@@ -22,8 +22,8 @@ test('zooming out to the minimum keeps the game running', async ({ page }) => {
     await page.mouse.wheel(0, 120);
     await page.waitForTimeout(30);
   }
-  const zoom = () => page.evaluate(() => window.__sumflow?.getState().camera.zoom ?? 0);
-  const tick = () => page.evaluate(() => window.__sumflow?.getState().tick ?? 0);
+  const zoom = () => page.evaluate(() => window.__chalkflow?.getState().camera.zoom ?? 0);
+  const tick = () => page.evaluate(() => window.__chalkflow?.getState().tick ?? 0);
   expect(await zoom()).toBe(0.05);
 
   // The frames go on: the simulation advances and the zoom still answers.

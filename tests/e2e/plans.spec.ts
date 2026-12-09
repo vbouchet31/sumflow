@@ -16,7 +16,7 @@ test('create a plan from the factory, name it, share its code, preview and paste
     viewport.height / 2 + ty * 32 + 16,
   ];
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.place('adder', 6, -6, 0);
@@ -48,7 +48,7 @@ test('create a plan from the factory, name it, share its code, preview and paste
   await expect(copy).toHaveCSS('opacity', '1');
   await copy.click();
   const code = await page.evaluate(() => navigator.clipboard.readText());
-  expect(code).toMatch(/^SUMFLOW-PLAN:1:/);
+  expect(code).toMatch(/^CHALKFLOW-PLAN:1:/);
 
   // Preview: a second window; the wheel and the buttons zoom.
   await item.locator('.plan-btn', { hasText: /Preview|Aperçu/ }).click();
@@ -74,17 +74,17 @@ test('create a plan from the factory, name it, share its code, preview and paste
   await expect(page.locator('.plan-item')).toHaveCount(2);
   await expect(page.locator('.plan-item').first().locator('.plan-name')).toHaveValue('My adder');
   // A broken code is refused with a message.
-  await page.locator('.plans-import-input').fill('SUMFLOW-PLAN:1:nope');
+  await page.locator('.plans-import-input').fill('CHALKFLOW-PLAN:1:nope');
   await page.locator('.plans-import .primary-btn').click();
   await expect(page.locator('.plans-status.is-error')).toBeVisible();
 
   // Paste: the window closes and the map is in paste mode on that plan.
   await page.locator('.plan-item').first().locator('.plan-paste').click();
   await expect(page.locator('.plans-card')).toBeHidden();
-  expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe('paste');
+  expect(await page.evaluate(() => window.__chalkflow?.getState().tool)).toBe('paste');
   await expect(page.locator('.tool-hint')).toContainText('My adder');
   await page.mouse.click(...at(12, -4));
-  expect(await page.evaluate(() => window.__sumflow?.getState().buildings)).toBe(3);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().buildings)).toBe(3);
   expect(errors).toEqual([]);
 });
 

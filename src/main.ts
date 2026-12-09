@@ -63,8 +63,10 @@ import {
   exportFileName,
   exportText,
   importSave,
+  migrateLegacyStorage,
   readStorage,
   requestPersistence,
+  CORRUPT_KEY,
   SAVE_KEY,
   writeStorage,
 } from './save/persist';
@@ -93,8 +95,6 @@ const NO_XRAY: ReadonlySet<string> = new Set();
 
 /** Longest frame delta honoured, in seconds (avoids a jump after a hitch). */
 const MAX_FRAME_DT = 0.25;
-/** Where an unreadable save is kept instead of being overwritten. */
-const CORRUPT_KEY = 'sumflow.save.v1.corrupt';
 /** Wheel pixels per clipboard step with Shift+wheel in paste mode. */
 const WHEEL_STEP = 50;
 
@@ -134,6 +134,7 @@ async function bootstrap(): Promise<void> {
   if (!(canvas instanceof HTMLCanvasElement) || !uiRoot) {
     throw new Error('Missing #world canvas or #ui-root');
   }
+  migrateLegacyStorage();
 
   const systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let settings = loadSettings(

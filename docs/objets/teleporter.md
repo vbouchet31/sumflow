@@ -87,4 +87,4 @@ Pas de bouton de vitesse : rien à régler.
 
 ## 9. Retours de parties de test
 
-- Partie de test proposée : `?debug=1`, `__sumflow.setLevel(19)`, `__sumflow.grant('teleporter')` (jusqu'à 5 fois), puis K : départ, arrivée ; clic sur une pièce pour les pointillés. `__sumflow.placeTeleporter(x1, y1, x2, y2)` pose une paire d'un coup.
+- Partie de test proposée : `?debug=1`, `__chalkflow.setLevel(19)`, `__chalkflow.grant('teleporter')` (jusqu'à 5 fois), puis K : départ, arrivée ; clic sur une pièce pour les pointillés. `__chalkflow.placeTeleporter(x1, y1, x2, y2)` pose une paire d'un coup.

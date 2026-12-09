@@ -243,8 +243,8 @@ describe('settings and export', () => {
     expect(parseSettings('{"beltDraw":"zigzag"}', d).beltDraw).toBe('l');
   });
 
-  it('names export files sumflow-AAAAMMJJ-HHMM.json', () => {
-    expect(exportFileName(new Date(2026, 10, 6, 9, 5))).toBe('sumflow-20261106-0905.json');
+  it('names export files chalkflow-AAAAMMJJ-HHMM.json', () => {
+    expect(exportFileName(new Date(2026, 10, 6, 9, 5))).toBe('chalkflow-20261106-0905.json');
   });
 });
 

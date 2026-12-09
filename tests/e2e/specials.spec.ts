@@ -3,13 +3,13 @@ import type { DebugSnapshot } from '../../src/debug/debugApi';
 import { gameUrl, pickTool, tileCentre } from './helpers';
 
 async function state(page: Page): Promise<DebugSnapshot> {
-  const s = await page.evaluate(() => window.__sumflow?.getState() ?? null);
+  const s = await page.evaluate(() => window.__chalkflow?.getState() ?? null);
   if (!s) throw new Error('debug API missing');
   return s;
 }
 
 async function typeAt(page: Page, x: number, y: number): Promise<string | null> {
-  return page.evaluate(([tx, ty]) => window.__sumflow?.buildingAt(tx, ty)?.type ?? null, [
+  return page.evaluate(([tx, ty]) => window.__chalkflow?.buildingAt(tx, ty)?.type ?? null, [
     x,
     y,
   ] as const);
@@ -24,7 +24,7 @@ test('Concatenator: tool with its counter, place, demolish, variants, paste bloc
   const tool = page.locator('.build-btn[data-tool="concat"]');
   const badge = tool.locator('.build-badge');
   await expect(tool).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('concat', 'legendaire'));
+  await page.evaluate(() => window.__chalkflow?.grant('concat', 'legendaire'));
   await expect(tool).toBeVisible();
   await expect(badge).toHaveText('★×1');
 
@@ -33,7 +33,7 @@ test('Concatenator: tool with its counter, place, demolish, variants, paste bloc
   expect((await state(page)).tool).toBe('concat');
   await page.mouse.click(...tileCentre(page, 6, -6));
   expect(await typeAt(page, 6, -6)).toBe('concat');
-  expect(await page.evaluate(() => window.__sumflow?.editionAt(6, -6))).toMatchObject({
+  expect(await page.evaluate(() => window.__chalkflow?.editionAt(6, -6))).toMatchObject({
     edition: 'legendaire',
     applied: false,
   });
@@ -49,7 +49,7 @@ test('Concatenator: tool with its counter, place, demolish, variants, paste bloc
   expect(await typeAt(page, 12, -6)).toBeNull();
 
   // A second native edition owned: the variants row appears, the key cycles them.
-  await page.evaluate(() => window.__sumflow?.grant('concat', 'base'));
+  await page.evaluate(() => window.__chalkflow?.grant('concat', 'base'));
   const base = page.locator('.variant-btn[data-native="base"]');
   const legendary = page.locator('.variant-btn[data-native="legendaire"]');
   await expect(base).toBeVisible();
@@ -73,7 +73,7 @@ test('Concatenator: tool with its counter, place, demolish, variants, paste bloc
 
   // Paste: one copy placed, the clip pastes only while a copy is free.
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.place('concat', 6, -6, 0, 'legendaire');
     api.copy(6, -6, 7, -5);
@@ -115,7 +115,7 @@ test('an edition frames the building in its chalk, the operator keeps its colour
 }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.grant('edition-legendaire');
@@ -161,7 +161,7 @@ test('end screen: "Your picks" lists the cards, level by level and palier by pal
 }) => {
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     const play = (cards: string[], edition?: 'legendaire') => {
       const st = api.getState();
@@ -202,7 +202,7 @@ test('end screen: "Your picks" lists the cards, level by level and palier by pal
 test('debug panel: the weights of the next offer and the inventory', async ({ page }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.setLevel(8);
     api.grant('edition-legendaire');
@@ -237,7 +237,7 @@ test('Reverser: key I, a 1 × 2 building with a single input (docs/objets/revers
   await page.goto(gameUrl());
   const tool = page.locator('.build-btn[data-tool="reverse"]');
   await expect(tool).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('reverse'));
+  await page.evaluate(() => window.__chalkflow?.grant('reverse'));
   await expect(tool).toBeVisible();
 
   await page.keyboard.press('i');
@@ -260,7 +260,7 @@ test('Reducer: key M, a 1 × 2 building that adds up the digits (docs/objets/red
   await page.goto(gameUrl());
   const tool = page.locator('.build-btn[data-tool="reducer"]');
   await expect(tool).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('reducer'));
+  await page.evaluate(() => window.__chalkflow?.grant('reducer'));
   await expect(tool).toBeVisible();
 
   await page.keyboard.press('m');
@@ -283,7 +283,7 @@ test('Square: no key, a 1 × 2 building that squares its input (docs/objets/squa
   await page.goto(gameUrl());
   const tool = page.locator('.build-btn[data-tool="square"]');
   await expect(tool).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('square'));
+  await page.evaluate(() => window.__chalkflow?.grant('square'));
   await expect(tool).toBeVisible();
 
   await pickTool(page, 'square');
@@ -306,7 +306,7 @@ test('Totalizer: key Y, a 1 × 2 special whose bubble sets N (docs/objets/totali
   await page.goto(gameUrl());
   const tool = page.locator('.build-btn[data-tool="totalizer"]');
   await expect(tool).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('totalizer'));
+  await page.evaluate(() => window.__chalkflow?.grant('totalizer'));
   await expect(tool).toBeVisible();
 
   await page.keyboard.press('y');
@@ -340,8 +340,8 @@ test('Copier: a limited edition, ribbon on the front, count on the back (docs/ob
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => {
-    window.__sumflow?.setLevel(24);
-    window.__sumflow?.forceOffer(['copier', 'teleporter']);
+    window.__chalkflow?.setLevel(24);
+    window.__chalkflow?.forceOffer(['copier', 'teleporter']);
   });
   const card = page.locator('.offer-card[data-card="copier"]');
   await expect(card.locator('.offer-ribbon')).toBeVisible();

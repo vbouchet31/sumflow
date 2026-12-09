@@ -13,7 +13,7 @@ test('a 1 + 1 chain feeds the hub, and survives a save and a reload (PLAN M11)',
   await page.goto('./?debug=1&seed=42&tutorial=0');
 
   const before = await page.evaluate(async () => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     const d = api.findDeposit(1);
@@ -52,7 +52,7 @@ test('a 1 + 1 chain feeds the hub, and survives a save and a reload (PLAN M11)',
 
   await page.reload();
   const after = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     return { hash: api.stateHash(), layout: api.layout(), state: api.getState() };
   });
@@ -64,8 +64,8 @@ test('a 1 + 1 chain feeds the hub, and survives a save and a reload (PLAN M11)',
   if (after.state.tick === before.state.tick) expect(after.hash).toBe(before.hash);
   // The reloaded factory keeps running.
   const later = await page.evaluate(() => {
-    window.__sumflow?.step(10);
-    return window.__sumflow?.getState().totalDelivered ?? 0;
+    window.__chalkflow?.step(10);
+    return window.__chalkflow?.getState().totalDelivered ?? 0;
   });
   expect(later).toBeGreaterThan(after.state.totalDelivered);
   expect(errors).toEqual([]);
@@ -87,14 +87,14 @@ test('F3 toggles the performance overlay', async ({ page }) => {
 test('time spent in a hidden tab is caught up when it comes back', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.clock.install();
-  await page.evaluate(() => window.__sumflow?.getState()); // page is running
+  await page.evaluate(() => window.__chalkflow?.getState()); // page is running
   const setVisibility = (state: 'hidden' | 'visible'): Promise<void> =>
     page.evaluate((s) => {
       Object.defineProperty(document, 'visibilityState', { value: s, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     }, state);
   const tick = async (): Promise<number> =>
-    (await page.evaluate(() => window.__sumflow?.getState().tick)) ?? 0;
+    (await page.evaluate(() => window.__chalkflow?.getState().tick)) ?? 0;
 
   const start = await tick();
   // The bar only shows for a few frames on an empty map: record that it appeared.
@@ -123,7 +123,7 @@ test('time spent in a hidden tab is caught up when it comes back', async ({ page
 
 test('panels and the menu work with the keyboard alone (PLAN §9.5)', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
-  await page.evaluate(() => window.__sumflow?.grant('delivered'));
+  await page.evaluate(() => window.__chalkflow?.grant('delivered'));
   // Panel: opens focused, Escape closes it.
   await page.keyboard.press('n');
   const panel = page.locator('.delivered-panel');
@@ -157,7 +157,7 @@ test('panels and the menu work with the keyboard alone (PLAN §9.5)', async ({ p
   await home.focus();
   await page.keyboard.press('Space');
   await expect(home).toBeFocused();
-  expect(await page.evaluate(() => window.__sumflow?.getState().paused)).toBe(false);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().paused)).toBe(false);
 });
 
 test('zoomed out, the cached belt layer follows edits', async ({ page }) => {
@@ -166,7 +166,7 @@ test('zoomed out, the cached belt layer follows edits', async ({ page }) => {
   if (!viewport) throw new Error('no viewport');
   const zoom = 0.45;
   const scale = 32 * zoom;
-  await page.evaluate((z) => window.__sumflow?.lookAt(60, 60, z), zoom);
+  await page.evaluate((z) => window.__chalkflow?.lookAt(60, 60, z), zoom);
   // Tile (60, 60), and the one to its right: count the chalk marks drawn in each.
   const tile = (dx: number) => ({
     x: Math.round(viewport.width / 2 + dx * scale) + 1,
@@ -180,11 +180,11 @@ test('zoomed out, the cached belt layer follows edits', async ({ page }) => {
   const empty1 = await inkIn(page, tile(1), background);
 
   // A belt: its rails and chevrons appear in the cached layer.
-  await page.evaluate(() => window.__sumflow?.place('belt', 60, 60, 0));
+  await page.evaluate(() => window.__chalkflow?.place('belt', 60, 60, 0));
   await expect.poll(() => inkIn(page, tile(0), background)).toBeGreaterThan(empty0 + 10);
-  await page.evaluate(() => window.__sumflow?.demolishArea(60, 60, 60, 60));
+  await page.evaluate(() => window.__chalkflow?.demolishArea(60, 60, 60, 60));
   await expect.poll(() => inkIn(page, tile(0), background)).toBe(empty0);
   // Panning reuses the bitmaps: the belt-free tile stays belt-free elsewhere on screen.
-  await page.evaluate(() => window.__sumflow?.place('belt', 61, 60, 0));
+  await page.evaluate(() => window.__chalkflow?.place('belt', 61, 60, 0));
   await expect.poll(() => inkIn(page, tile(1), background)).toBeGreaterThan(empty1 + 10);
 });

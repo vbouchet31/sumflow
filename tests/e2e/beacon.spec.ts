@@ -9,22 +9,22 @@ test('Beacon: place it, feed it, it speeds up an adder in its circle', async ({ 
   const tool = page.locator('.build-btn[data-tool="beacon"]');
   await expect(tool).toBeHidden();
   await page.evaluate(() => {
-    const s = window.__sumflow;
+    const s = window.__chalkflow;
     s?.unlockAll();
     s?.setLevel(18);
     s?.grant('beacon');
   });
   await expect(tool).toBeVisible();
   await expect(tool.locator('.build-badge')).toHaveText('×1');
-  const fuel = await page.evaluate(() => window.__sumflow?.beacons()[0]?.fuel ?? 0);
+  const fuel = await page.evaluate(() => window.__chalkflow?.beacons()[0]?.fuel ?? 0);
   expect(fuel).toBeGreaterThanOrEqual(30);
 
   const at = (x: number, y: number) =>
-    page.evaluate(([x, y]) => window.__sumflow?.buildingAt(x, y)?.type ?? null, [x, y] as const);
+    page.evaluate(([x, y]) => window.__chalkflow?.buildingAt(x, y)?.type ?? null, [x, y] as const);
 
   // Key O picks the tool; the hint names the balise and its number.
   await page.keyboard.press('o');
-  expect((await page.evaluate(() => window.__sumflow?.getState()))?.tool).toBe('beacon');
+  expect((await page.evaluate(() => window.__chalkflow?.getState()))?.tool).toBe('beacon');
   await page.mouse.move(...tileCentre(page, 8, -8));
   await expect(page.locator('.tool-hint-text')).toContainText(String(fuel));
   await page.mouse.click(...tileCentre(page, 8, -8));
@@ -33,11 +33,11 @@ test('Beacon: place it, feed it, it speeds up an adder in its circle', async ({ 
   await expect(tool.locator('.build-badge')).toHaveText('×0');
 
   // An adder in its circle: sped up once the balise burns its number.
-  await page.evaluate(() => window.__sumflow?.place('adder', 11, -8, 0));
+  await page.evaluate(() => window.__chalkflow?.place('adder', 11, -8, 0));
   await page.keyboard.press('Escape');
   await page.mouse.move(...tileCentre(page, 11, -8));
   await expect(page.locator('.tooltip')).not.toContainText(/1,5|1\.5/);
-  await page.evaluate(() => window.__sumflow?.feedBeacon(8, -8, 4));
+  await page.evaluate(() => window.__chalkflow?.feedBeacon(8, -8, 4));
   await page.mouse.move(...tileCentre(page, 12, -8));
   await page.mouse.move(...tileCentre(page, 11, -8));
   await expect(page.locator('.tooltip')).toContainText(/× ?1[,.]5/);

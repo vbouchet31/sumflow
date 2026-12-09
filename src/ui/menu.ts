@@ -404,12 +404,7 @@ export class GameMenu {
     return [
       this.header('menu.about', true),
       el('p', undefined, t('about.body')),
-      el(
-        'ul',
-        'about-links',
-        link(LINKS.original, 'about.original'),
-        link(LINKS.repo, 'about.repo'),
-      ),
+      el('ul', 'about-links', link(LINKS.repo, 'about.repo')),
       el('p', 'menu-note', t('about.license')),
     ];
   }

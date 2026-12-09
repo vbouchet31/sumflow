@@ -447,7 +447,7 @@ Chacun couvre un cas d'interface précis. Ceux marqués « réel » sont jouable
 ### 5.4 Debug et tests automatisés
 
 - **URL** : `?pick=natural|first|random` choisit tout seul (comme `?tutorial=0`). Les tests de bout en bout existants (`levels.spec`, `finish.spec`, `upgrades.spec`, `play.spec`) passent en `?pick=natural` et restent verts.
-- **API** (`window.__sumflow`) :
+- **API** (`window.__chalkflow`) :
   - `offer()` : l'offre courante et les poids de chaque carte disponible ;
   - `forceOffer(['mult', 'edition-legendaire'])` ;
   - `choose(index)` ;

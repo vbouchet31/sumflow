@@ -1,9 +1,9 @@
 {
-  "name": "sumflow",
+  "name": "chalkflow",
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Sumflow: a calm number factory game for the browser.",
+  "description": "Chalkflow: a calm number factory game for the browser.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"

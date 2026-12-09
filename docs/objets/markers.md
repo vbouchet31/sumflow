@@ -61,4 +61,4 @@ Sans objet.
 
 ## 9. Retours de parties de test
 
-- Partie proposée : `?debug=1`, puis dans la console `__sumflow.setLevel(12)` et `__sumflow.forceOffer(['markers'])`. Vérifier la démo, la craie sur ⚑, puis `B` et un marqueur posé loin du Hub.
+- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(12)` et `__chalkflow.forceOffer(['markers'])`. Vérifier la démo, la craie sur ⚑, puis `B` et un marqueur posé loin du Hub.

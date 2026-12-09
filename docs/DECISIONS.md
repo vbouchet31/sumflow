@@ -11,7 +11,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Bench** : Vitest 5 a remplacé l'API `bench()`. `npm run bench` lance donc Vitest en mode `bench` sur `bench/**/*.bench.ts`, avec un chronométrage `performance.now()` et une assertion de seuil (< 4 ms/tick), ce qui colle au critère d'acceptation de M11.
 - **Workflow Pages** : l'artefact Pages (`dist`) est téléversé à la fin du job `ci` (là où le build existe), puis le job `deploy` fait `configure-pages` + `deploy-pages`. Équivalent au §15, sans rebuild.
 - **i18n dès M0** : un mini-module `t()` FR/EN existe déjà pour respecter la règle §1.4 (aucun texte en dur). Il sera complété en M10.
-- **Écran M0** : un titre DOM « Sumflow » par-dessus le canvas (`src/ui/splash.ts`), temporaire, remplacé par le HUD en M1/M4.
+- **Écran M0** : un titre DOM « Chalkflow » par-dessus le canvas (`src/ui/splash.ts`), temporaire, remplacé par le HUD en M1/M4.
 
 ## M1
 
@@ -21,7 +21,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Hub** : il affiche « Niveau n », la cible en grand, `livrés / requis`, une barre et l'icône de la prochaine récompense. La forme « 27 × 150 » de §3.1 est rendue sur deux lignes (cible, puis `0 / 150`), plus lisible.
 - **Texte du Hub masqué sous le zoom 0,3** (LOD §10.3 : texte des bâtiments jusqu'à 0,3).
 - **Table des niveaux 1 à 30** déjà saisie dans `balance.ts` (données pures). La randomisation et les récompenses arrivent en M4.
-- **API de debug minimale dès M1** : `window.__sumflow.getState()` (état + caméra), pour les tests e2e. Elle s'enrichira jalon par jalon (§13.4).
+- **API de debug minimale dès M1** : `window.__chalkflow.getState()` (état + caméra), pour les tests e2e. Elle s'enrichira jalon par jalon (§13.4).
 - **`formatCompact`** arrondit (et non tronque) à 3 chiffres significatifs, pour coller à l'exemple `2.15G` du §5 (2 147 483 647).
 
 ## M2
@@ -123,20 +123,20 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Sauvegarde à la fermeture** : `beforeunload` écrit en JSON brut, car la compression est asynchrone et la page pourrait se fermer avant la fin. Les autres sauvegardes (auto, onglet masqué, menu) sont compressées.
 - **Champs non sauvegardés** : marques de tick des items, `vacatedTick` / `vacatedCarry` des tapis, flash des opérateurs, statistiques de livraison, historique d'annulation. Une partie rechargée peut donc différer d'au plus un item sur la suite (testé). La caméra, le presse-papiers, les marqueurs et les bulles déjà vues sont sauvegardés.
 - **Validation** : validateur écrit à la main (`src/save/schema.ts`), plus une reconstruction de l'état pour détecter les chevauchements. Champs inconnus ignorés. Version plus récente que le jeu = refusée.
-- **Sauvegarde illisible au démarrage** : elle est copiée sous `sumflow.save.v1.corrupt` (jamais écrasée), une nouvelle partie démarre et un toast le signale.
+- **Sauvegarde illisible au démarrage** : elle est copiée sous `chalkflow.save.v1.corrupt` (jamais écrasée), une nouvelle partie démarre et un toast le signale.
 - **`?seed=N`** ne sert que quand il n'y a pas de sauvegarde. Sinon la sauvegarde est chargée (le menu Nouvelle partie permet de choisir une graine).
 - **Nouvelle partie, import, changement de langue** : on écrit la nouvelle sauvegarde (ou les options) puis on **recharge la page**. Toute l'UI est reconstruite proprement, sans code de réinitialisation. Les sauvegardes sont suspendues juste avant pour ne pas écraser le résultat.
-- **Options dans `sumflow.settings`**, à part de la partie. Valeurs invalides ignorées. « Réduire les animations » prend la préférence du système par défaut. « Achat automatique » reste une donnée de la partie (comme en M7) et apparaît aussi dans Options.
+- **Options dans `chalkflow.settings`**, à part de la partie. Valeurs invalides ignorées. « Réduire les animations » prend la préférence du système par défaut. « Achat automatique » reste une donnée de la partie (comme en M7) et apparaît aussi dans Options.
 - **« Valeurs sur les items : toujours »** affiche le nombre sur chaque disque dès le zoom 0,3 (au lieu de 0,6). En dessous, les items sont des points, sans texte.
 - **Échap** : ferme l'écran de fin, un panneau, puis quitte l'outil, puis ouvre le menu. Dans le menu, Échap revient à la vue principale, puis ferme. Les raccourcis sont ignorés tant qu'une fenêtre modale est ouverte.
 - **Bulles d'aide** : `state.helpSeen` (sauvegardé). La première bulle encore non vue et déjà pertinente s'affiche sous le HUD. « Réafficher les bulles » vide la liste. Remplacées depuis par les fiches tutoriel (voir plus bas).
 - **Commandes** : texte des touches traduit aussi (« flèches », « molette »…), dans un tableau en lecture seule.
 - **Aucune chaîne en dur** : test par motifs sur `src/ui` (`textContent`, `title`, `aria-label`, `placeholder`, troisième argument de `el()`, `append('…')`, `innerHTML`). Les interpolations `${…}` et les symboles (icônes) sont permis.
-- **À propos** : lien Steam vérifié (`store.steampowered.com/app/2674590/Beltmatic/`) et lien vers le dépôt, dans `src/config/links.ts`.
+- **À propos** : lien vers le dépôt, dans `src/config/links.ts`.
 
 ## M11
 
-- **Scénario de référence** : 250 modules identiques (2 extracteurs → additionneur → stockage, 80 tapis et 4 bâtiments par module), pistes d'amélioration au niveau 4 (tapis à 4 tuiles/s), 40 s de chauffe. Les tapis d'entrée sont saturés (items en attente), ce qui est le cas le plus coûteux et le plus courant dans une vraie usine. Le même code sert au bench et à `__sumflow.loadReference()`.
+- **Scénario de référence** : 250 modules identiques (2 extracteurs → additionneur → stockage, 80 tapis et 4 bâtiments par module), pistes d'amélioration au niveau 4 (tapis à 4 tuiles/s), 40 s de chauffe. Les tapis d'entrée sont saturés (items en attente), ce qui est le cas le plus coûteux et le plus courant dans une vraie usine. Le même code sert au bench et à `__chalkflow.loadReference()`.
 - **Cache des cibles** : ce vers quoi mène chaque sortie (tapis, port, Hub, rien) est mémorisé dans le réseau pour les tapis, et par bâtiment et type de port (`world.outputGroups`). Tout est vidé à chaque changement de structure, comme l'ordre du réseau. Le comportement est inchangé : tous les tests de débit, de répartition et de sauvegarde passent sans modification.
 - **Tableaux typés pour les items** (§10.4) : non retenus. Le budget est tenu avec une marge de 3,5 sans changer le modèle de données.
 - **Recalcul du réseau** : toujours complet après une modification (environ 18 ms pour 20 000 tapis, soit une image perdue au pire). Un recalcul partiel n'est pas justifié à cette taille.
@@ -221,7 +221,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 
 ## Direction artistique « Tableau noir » (§10.1)
 
-- **Pourquoi** : le premier rendu ressemblait trop à Beltmatic (bleu nuit, tuiles arrondies pleines). Six pistes ont été maquettées (branches `claude/design-*`) ; « Tableau noir » a été retenue et poussée jusqu'au dessin à main levée.
+- **Pourquoi** : le premier rendu (bleu nuit, tuiles arrondies pleines) était trop générique, proche des autres jeux du genre. Six pistes ont été maquettées (branches `claude/design-*`) ; « Tableau noir » a été retenue et poussée jusqu'au dessin à main levée.
 - **Main levée contre règle** : ce que le joueur construit (bâtiments, tapis, nombres) est esquissé ; le Hub est net, comme un point de départ donné par le prof.
 - **Aléatoire stable** : aucun `Math.random` au rendu. Chaque tremblement vient d'une graine tirée de la position (`tileSeed`, mélange MurmurHash3). Sinon les traits « bouilliraient » d'une image à l'autre, et deux régions de cache dessinées à part ne se raccorderaient pas.
 - **Tapis en chaînes** (`src/render/beltChains.ts`, pur et testé) : un rail continu par chaîne au lieu d'un morceau par case, qui donnait un effet de pointillés. Une séparation continue tout droit, ses branches partent du rail ; une fusion s'arrête contre le rail ; le morceau de rail traversé est effacé. Les régions de cache sont dessinées avec 3 cases de marge pour que les chaînes se prolongent au-delà de leur bord.
@@ -329,7 +329,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Debug** : `forceOffer` crée au besoin une entrée en attente pour le dernier niveau terminé (le niveau 1 en début de partie). Avec le choix automatique, l'offre forcée est prise à l'image suivante : les tests qui la regardent utilisent `?pick=none`. `getState()` donne aussi `pendingLevels` et le nombre de cartes prises.
 - **Passif factice** : le facteur de vitesse (`passiveSpeed`) multiplie la vitesse des opérateurs dans `cycleDuration`, donc l'info-bulle le montre aussi.
 - **Interface provisoire** : le HUD et le panneau Niveaux affichent la carte des niveaux 1 et 2, puis « Choix » (« Choix : 3 cartes » avec Éventail), dernier niveau compris. Sur le Hub, un niveau à offre montre autant de cartes stylisées que l'offre en aura. Toasts : « Niveau 8 terminé ! » seul, puis « Obtenu : Valeur 5 » au choix ; le nom d'un bâtiment spécial porte son édition d'origine (« Additionneur ancien (légendaire) »).
-- **Sauvegarde v2** : `SAVE_VERSION = 2`. `migrations.ts` gagne `FIRST_SUPPORTED_VERSION = 2` : la liste des migrations commence à cette version (vide pour l'instant) et `isOutdated` repère une version plus ancienne. `decodeSave` lève alors `SaveError` avec la raison `outdated` (sinon `invalid`). Au chargement, le chemin des sauvegardes illisibles est repris : l'ancienne est gardée à part (`sumflow.save.v1.corrupt`), une nouvelle partie commence, avec un message dédié (« Sauvegarde d'une ancienne version, plus prise en charge »). Un import v1 est refusé avec son propre message et ne change rien. Les clés de stockage gardent leur nom.
+- **Sauvegarde v2** : `SAVE_VERSION = 2`. `migrations.ts` gagne `FIRST_SUPPORTED_VERSION = 2` : la liste des migrations commence à cette version (vide pour l'instant) et `isOutdated` repère une version plus ancienne. `decodeSave` lève alors `SaveError` avec la raison `outdated` (sinon `invalid`). Au chargement, le chemin des sauvegardes illisibles est repris : l'ancienne est gardée à part (`chalkflow.save.v1.corrupt`), une nouvelle partie commence, avec un message dédié (« Sauvegarde d'une ancienne version, plus prise en charge »). Un import v1 est refusé avec son propre message et ne change rien. Les clés de stockage gardent leur nom.
 - **Validation** : identifiants de cartes et éditions connus, `specials` limité aux clés `type:édition` des bâtiments spéciaux du catalogue, passifs connus, comptes entiers positifs, niveaux en attente croissants et déjà terminés, offre stockée du premier niveau en attente.
 
 ## Choix de récompense, R3 : écran de choix (PLAN-recompenses.md)
@@ -576,7 +576,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Concept de la proposition 20 (PR 53), code réécrit** : chaque copie est un plan, partageable par un code texte. Ajouts : un nom, un aperçu zoomable, « Créer un plan » depuis la sélection.
 - **Le nom est un champ optionnel de `Clip`** (`name`), validé par le schéma (chaîne non vide, sans espaces autour, 40 caractères au plus, `EDIT.planNameMaxLength`). Version de sauvegarde inchangée. Sans nom, l'affichage calcule « taille · objets » dans la langue courante.
 - **Un plan nommé survit à un presse-papiers plein** (`pushClip`) : le plus ancien plan sans nom part d'abord.
-- **Code** : `SUMFLOW-PLAN:1:` + deflate-raw en base64 (format `0` sans compression). Décodage borné (taille du code, taille décompressée), schéma des sauvegardes, boîte et sélection maximale vérifiées.
+- **Code** : `CHALKFLOW-PLAN:1:` + deflate-raw en base64 (format `0` sans compression). Décodage borné (taille du code, taille décompressée), schéma des sauvegardes, boîte et sélection maximale vérifiées.
 - **Aperçu et vignettes par le vrai moteur** (`Renderer` sur un `World` à part, `ui/planScene.ts`), le plan posé loin du Hub et sans gisements.
 - **Accès** : plateau de sélection (« Créer un plan », « Plans ») et Menu › « Plans partagés », inséré après « Importer » (les tests qui visent le menu par position sont décalés de 1).
 
@@ -631,3 +631,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Écartés** : Concaténateur (sa vitesse suit la piste du ×), Filon éphémère (une quinzaine de nombres au niveau 6), Marqueurs (l'usine tient à l'écran), Téléporteur (trop tôt).
 - **Test** : sur 60 graines, en suivant chaque choix possible, les magasins 1 à 4 (niveaux 6 à 9) sont pleins, sans deux cartes du même genre, et sans Éventail aux deux premiers.
 - **Simulation** (`npm run sim`) : aucune régression, 20 objets sur 21 OK comme avant. Visibilité des Éditions en baisse (brillante 82 → 70 %, légendaire 90 → 72 %), au-dessus du plancher de 50 %. Rythme inchangé.
+
+## Nouveau nom : Chalkflow
+
+- **Pourquoi** : « Sumflow » est déjà le nom d'au moins deux jeux (Google Play, y8). « Chalkflow » reprend la direction artistique Tableau noir et garde le « flow ». Aucun jeu trouvé sous ce nom ; le seul homonyme connu est une start-up de logiciel pour graphistes, fermée.
+- **Plus de mention du jeu d'inspiration** : la direction artistique, les bâtiments et les récompenses ont assez divergé. À propos, README et PLAN décrivent le jeu pour lui-même ; le lien Steam (`LINKS.original`) disparaît.
+- **Sauvegardes conservées** : les clés `localStorage` deviennent `chalkflow.save.v1`, `chalkflow.settings` et `chalkflow.save.v1.corrupt`. Au démarrage, `migrateLegacyStorage` copie chaque ancienne clé `sumflow.*` vers la nouvelle si celle-ci est vide, puis efface l'ancienne (gardée si la copie échoue). L'origine `vbouchet31.github.io` ne change pas, donc les joueurs retrouvent leur partie.
+- **Codes de plan** : nouveaux codes en `CHALKFLOW-PLAN:` ; les codes `SUMFLOW-PLAN:` déjà partagés restent lisibles.
+- **Inchangé** : le nom du dépôt et l'URL GitHub Pages (`/sumflow/`). Les renommer est un réglage GitHub, à faire à part ; `base: './'` rend le build indépendant du chemin.
+- **Debug** : `window.__sumflow` devient `window.__chalkflow`, fichiers d'export `chalkflow-AAAAMMJJ-HHMM.json`.

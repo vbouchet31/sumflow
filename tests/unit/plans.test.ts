@@ -34,13 +34,13 @@ const tiny = (name?: string): Clip => ({
 
 /** The code of a plan written by hand: base64 of plain JSON (format 0). */
 const plainCode = (value: unknown): string =>
-  `SUMFLOW-PLAN:0:${toBase64(new TextEncoder().encode(JSON.stringify(value)))}`;
+  `CHALKFLOW-PLAN:0:${toBase64(new TextEncoder().encode(JSON.stringify(value)))}`;
 
 describe('plan codes', () => {
   it('a plan comes back the same from its code, name included', async () => {
     const clip = { ...samplePlan(), name: 'Doubleur' };
     const code = await encodePlan(clip);
-    expect(code.startsWith('SUMFLOW-PLAN:1:')).toBe(true);
+    expect(code.startsWith('CHALKFLOW-PLAN:1:')).toBe(true);
     expect(await decodePlan(code)).toEqual(clip);
   });
 
@@ -52,12 +52,20 @@ describe('plan codes', () => {
     expect(await decodePlan(plainCode(clip))).toEqual(clip);
   });
 
+  it('still reads codes made while the game was called Sumflow', async () => {
+    const clip = samplePlan();
+    const code = await encodePlan(clip);
+    const legacy = code.replace('CHALKFLOW-PLAN:', 'SUMFLOW-PLAN:');
+    expect(await decodePlan(legacy)).toEqual(clip);
+    expect(await decodePlan(plainCode(clip).replace('CHALKFLOW-', 'SUMFLOW-'))).toEqual(clip);
+  });
+
   it('refuses what is not a valid plan', async () => {
     const bad = [
       '',
       'hello',
-      'SUMFLOW-PLAN:1:!!!',
-      'SUMFLOW-PLAN:9:AAAA',
+      'CHALKFLOW-PLAN:1:!!!',
+      'CHALKFLOW-PLAN:9:AAAA',
       plainCode({ w: 1, h: 1 }),
       // An object outside the plan's box, a building the plan cannot hold, no object.
       plainCode({ ...tiny(), belts: [{ x: 3, y: 0, outputs: 2, priority: null }] }),

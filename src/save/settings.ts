@@ -5,7 +5,7 @@ import { readStorage, SETTINGS_KEY, writeStorage } from './persist';
 export const AUTOSAVE_CHOICES = [30, 60, 300, 0] as const;
 export type AutosaveSeconds = (typeof AUTOSAVE_CHOICES)[number];
 
-/** Player options stored apart from the game (`sumflow.settings`, PLAN §11.3). */
+/** Player options stored apart from the game (`chalkflow.settings`, PLAN §11.3). */
 export interface Settings {
   locale: Locale;
   /** Sound effects volume, 0 to 100. */
