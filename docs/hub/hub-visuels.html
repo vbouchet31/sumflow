@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hub et satellites, propositions visuelles</title>
+    <style>
+      @font-face {
+        font-family: 'Patrick Hand';
+        src: url('../../public/fonts/patrick-hand-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Fredericka the Great';
+        src: url('../../public/fonts/fredericka-the-great-latin.woff2') format('woff2');
+      }
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --yellow: #f3e08a;
+        --pink: #f29bb8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-family: 'Fredericka the Great', 'Patrick Hand', cursive;
+        font-weight: 400;
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      p {
+        margin: 0 0 10px;
+        color: var(--muted);
+      }
+      .lead {
+        max-width: 800px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .reco {
+        border-color: rgba(243, 224, 138, 0.55);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f2a24;
+        background: var(--yellow);
+        border-radius: 6px;
+        padding: 0 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .num {
+        display: inline-block;
+        width: 34px;
+        height: 34px;
+        line-height: 32px;
+        text-align: center;
+        border: 2px solid var(--yellow);
+        border-radius: 50%;
+        color: var(--yellow);
+        margin-right: 8px;
+      }
+      .zooms {
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin: 10px 0;
+      }
+      figure {
+        margin: 0;
+        text-align: center;
+      }
+      figcaption {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      canvas,
+      img.shot {
+        display: block;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+      }
+      canvas.scene {
+        width: 100%;
+        height: auto;
+      }
+      img.shot {
+        max-width: 100%;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      @media (max-width: 760px) {
+        .cols {
+          grid-template-columns: 1fr;
+        }
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+      li b {
+        color: var(--text);
+      }
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: rgba(38, 51, 43, 0.96);
+        border-bottom: 1px solid var(--line);
+        padding: 10px 0;
+        margin: 0 0 10px;
+      }
+      .toggle {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .toggle span {
+        color: var(--muted);
+        margin-right: 4px;
+      }
+      .toggle button {
+        font: inherit;
+        font-size: 16px;
+        color: var(--text);
+        background: transparent;
+        border: 1.5px solid var(--line);
+        border-radius: 8px;
+        padding: 2px 12px;
+        cursor: pointer;
+      }
+      .toggle button[aria-pressed='true'] {
+        border-color: var(--yellow);
+        color: var(--yellow);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 17px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      th {
+        color: var(--yellow);
+        font-weight: 400;
+      }
+      td.dots {
+        letter-spacing: 2px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hub et satellites : 5 pistes « tableau noir »</h1>
+      <p class="lead">
+        Aujourd'hui le Hub est la seule chose de la carte qui ressemble à une interface moderne :
+        coins arrondis, traits lisses et réguliers, pastille pleine pour « À choisir », barre de
+        progression plate (invisible à 0 %). Les pistes ci-dessous gardent sa taille (6 × 6), ses
+        entrées sur les 4 faces et ses informations (niveau, cible, livré / demandé, paliers), et
+        chacune décline le satellite (2 × 2) et la vue de loin.
+      </p>
+
+      <div class="card">
+        <h2>Aujourd'hui</h2>
+        <img class="shot" src="actuel.jpg" alt="Hub et satellite actuels, dans le jeu" />
+        <p style="margin-top: 8px">
+          Capture du jeu (zoom 1,6). Les bâtiments du joueur sont esquissés et hachurés ; le Hub est
+          un cadre propre à coins ronds, comme une carte d'appli.
+        </p>
+      </div>
+
+      <div class="toolbar">
+        <div class="toggle" role="group" aria-label="État du niveau">
+          <span>État :</span>
+          <button data-state="debut">Début de niveau</button>
+          <button data-state="cours" aria-pressed="true">En cours (37 / 60)</button>
+          <button data-state="choisir">Récompense à choisir</button>
+          <button data-state="long">Cible longue (4096)</button>
+          <button data-state="fin">Partie terminée</button>
+        </div>
+      </div>
+
+      <div id="props"></div>
+
+      <div class="card reco">
+        <h2>Comparaison</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Piste</th>
+              <th>Esprit école</th>
+              <th>Lisible de loin</th>
+              <th>Place satellite</th>
+              <th>Effort de code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1. Ardoise encadrée</td>
+              <td class="dots">●●●○○</td>
+              <td class="dots">●●●●●</td>
+              <td class="dots">●●○○○</td>
+              <td class="dots">●●○○○ (faible)</td>
+            </tr>
+            <tr>
+              <td>2. Tracé à la règle</td>
+              <td class="dots">●●●○○</td>
+              <td class="dots">●●●●○</td>
+              <td class="dots">●●●○○</td>
+              <td class="dots">●○○○○ (très faible)</td>
+            </tr>
+            <tr>
+              <td>3. Page de cahier</td>
+              <td class="dots">●●●●●</td>
+              <td class="dots">●●●○○</td>
+              <td class="dots">●●○○○</td>
+              <td class="dots">●●●○○ (moyen)</td>
+            </tr>
+            <tr>
+              <td>4. Exercice au tableau</td>
+              <td class="dots">●●●●●</td>
+              <td class="dots">●●○○○</td>
+              <td class="dots">●●●○○</td>
+              <td class="dots">●●●○○ (moyen)</td>
+            </tr>
+            <tr>
+              <td>5. Rapporteur</td>
+              <td class="dots">●●●●○</td>
+              <td class="dots">●●●●●</td>
+              <td class="dots">●●●●●</td>
+              <td class="dots">●●●●○ (plus fort)</td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top: 10px">
+          Les pistes se combinent : le « À choisir » d'une piste (bon point, étoile, annotation
+          rouge) peut se poser sur le cadre d'une autre. Toutes passent par les deux fonctions
+          partagées de <code>src/render/layers/hub.ts</code> (<code>drawFrame</code>,
+          <code>drawProgressBar</code>) : le satellite suit le Hub sans travail en double.
+        </p>
+      </div>
+    </main>
+
+    <script>
+      // ---------------------------------------------------------------- chalk toolkit
+      const C = {
+        bg: '#26332b',
+        white: '#f2efe6',
+        yellow: '#f3e08a',
+        pink: '#f29bb8',
+        green: '#9fd39a',
+        red: '#f29b8f',
+        blue: '#8ec5ec',
+        muted: '#d8dccf',
+        dark: '#1f2a24',
+      };
+      const HAND = "'Patrick Hand', 'Comic Sans MS', cursive";
+      const TITLE = "'Fredericka the Great', 'Patrick Hand', cursive";
+
+      function rng(seed) {
+        let t = seed >>> 0;
+        return () => {
+          t = (t + 0x6d2b79f5) >>> 0;
+          let r = Math.imul(t ^ (t >>> 15), 1 | t);
+          r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+          return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function lighten(hex, f) {
+        const n = parseInt(hex.slice(1), 16);
+        const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) =>
+          Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f),
+        );
+        return `rgb(${ch[0]}, ${ch[1]}, ${ch[2]})`;
+      }
+
+      /** A hand-drawn line, two passes. `wob` 0 = nearly straight (ruled). */
+      function line(ctx, x0, y0, x1, y1, seed, color, lw, wob = 1) {
+        const r = rng(seed);
+        const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+        const nx = -(y1 - y0) / len;
+        const ny = (x1 - x0) / len;
+        const a = ctx.globalAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+          const bend = (r() - 0.5) * len * 0.05 * wob;
+          const j = lw * 0.7 * wob;
+          ctx.lineWidth = pass ? lw * 0.6 : lw;
+          ctx.globalAlpha = a * (pass ? 0.5 : 0.9);
+          ctx.beginPath();
+          const sx = x0 + (r() - 0.5) * j;
+          const sy = y0 + (r() - 0.5) * j;
+          const ex = x1 + (r() - 0.5) * j;
+          const ey = y1 + (r() - 0.5) * j;
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo((sx + ex) / 2 + nx * bend, (sy + ey) / 2 + ny * bend, ex, ey);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+      }
+
+      /** Stroke the current path like a stick of chalk (the game's chalkStroke). */
+      function chalkStroke(ctx, color, w) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = w;
+        ctx.globalAlpha *= 0.92;
+        ctx.setLineDash([w * 7, w * 0.8, w * 3, w * 0.6]);
+        ctx.stroke();
+        ctx.lineWidth = w * 0.55;
+        ctx.globalAlpha *= 0.6;
+        ctx.setLineDash([w * 4, w * 1.4, w * 9, w * 1.1]);
+        ctx.lineDashOffset = w * 2.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+      /** A ruled chalk line: straight, broken by the grain of the board. */
+      function ruled(ctx, x0, y0, x1, y1, color, w) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        chalkStroke(ctx, color, w);
+      }
+
+      const CORNERS = [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 1],
+      ];
+      function sketchRect(ctx, x, y, w, h, seed, color, lw) {
+        const r = rng(seed);
+        const j = Math.min(w, h) * 0.07;
+        const a = ctx.globalAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.lineWidth = pass ? lw * 0.6 : lw;
+          ctx.globalAlpha = a * (pass ? 0.55 : 0.9);
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const A = CORNERS[i];
+            const B = CORNERS[(i + 1) % 4];
+            const ax = x + A[0] * w,
+              ay = y + A[1] * h,
+              bx = x + B[0] * w,
+              by = y + B[1] * h;
+            const ux = Math.sign(bx - ax),
+              uy = Math.sign(by - ay);
+            const o1 = j * (0.2 + r() * 0.9),
+              o2 = j * (0.2 + r() * 0.9);
+            const sx = ax - ux * o1 + (r() - 0.5) * j * 0.8;
+            const sy = ay - uy * o1 + (r() - 0.5) * j * 0.8;
+            const ex = bx + ux * o2 + (r() - 0.5) * j * 0.8;
+            const ey = by + uy * o2 + (r() - 0.5) * j * 0.8;
+            const bend = (r() - 0.5) * 2 * j;
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo((sx + ex) / 2 - uy * bend, (sy + ey) / 2 + ux * bend, ex, ey);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+      }
+      function sketchCircle(ctx, cx, cy, rad, seed, color, lw, loops = 2) {
+        const r = rng(seed);
+        const a = ctx.globalAlpha;
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        for (let pass = 0; pass < loops; pass++) {
+          ctx.lineWidth = pass ? lw * 0.6 : lw;
+          ctx.globalAlpha = a * (pass ? 0.55 : 0.95);
+          const a0 = r() * Math.PI * 2;
+          ctx.beginPath();
+          ctx.ellipse(
+            cx + (r() - 0.5) * rad * 0.08,
+            cy + (r() - 0.5) * rad * 0.08,
+            rad * (1 + (r() - 0.5) * 0.1),
+            rad * (1 + (r() - 0.5) * 0.1),
+            r() * Math.PI,
+            a0,
+            a0 + Math.PI * 2 * (0.92 + r() * 0.15),
+          );
+          ctx.stroke();
+        }
+        ctx.globalAlpha = a;
+      }
+      /** Colour a rectangle in with chalk, like the game's hatchRect. */
+      function hatch(ctx, x, y, w, h, seed, color, lw, ang = -Math.PI / 4) {
+        if (w <= 0 || h <= 0) return;
+        const r = rng(seed ^ 0x5bd1e995);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+        ang += (r() - 0.5) * 0.3;
+        const ux = Math.cos(ang),
+          uy = Math.sin(ang);
+        const cx = x + w / 2,
+          cy = y + h / 2;
+        const half = Math.hypot(w, h) / 2;
+        const gap = lw * 2.2;
+        ctx.beginPath();
+        for (let t = -half; t <= half; t += gap * (0.75 + r() * 0.5)) {
+          const ox = cx - uy * t,
+            oy = cy + ux * t;
+          const l1 = half * (0.6 + r() * 0.5),
+            l2 = half * (0.6 + r() * 0.5);
+          const sx = ox - ux * l1,
+            sy = oy - uy * l1,
+            ex = ox + ux * l2,
+            ey = oy + uy * l2;
+          const bend = (r() - 0.5) * gap * 1.5;
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo((sx + ex) / 2 - uy * bend, (sy + ey) / 2 + ux * bend, ex, ey);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      /** Five-pointed chalk star. */
+      function star(ctx, cx, cy, R, seed, color, lw, fill) {
+        const pts = [];
+        for (let i = 0; i < 10; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+          const rr = i % 2 ? R * 0.45 : R;
+          pts.push([cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr]);
+        }
+        if (fill) {
+          ctx.save();
+          ctx.beginPath();
+          pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+          ctx.closePath();
+          ctx.clip();
+          hatch(ctx, cx - R, cy - R, 2 * R, 2 * R, seed, fill, Math.max(0.8, lw * 0.6));
+          ctx.restore();
+        }
+        for (let i = 0; i < 10; i++) {
+          const a = pts[i],
+            b = pts[(i + 1) % 10];
+          line(ctx, a[0], a[1], b[0], b[1], seed + i * 31, color, lw, 0.6);
+        }
+      }
+
+      /**
+       * Text in chalk: drawn on its own canvas, then specks of the board show through.
+       * opt: font ('hand' | 'title'), align, alpha, rot (radians), seed, weight.
+       */
+      function chalkText(ctx, txt, x, y, px, color, opt = {}) {
+        const dpr = ctx.getTransform().a || 1;
+        const family = opt.font === 'title' ? TITLE : HAND;
+        const font = `${opt.font === 'title' ? 400 : (opt.weight ?? 700)} ${px}px ${family}`;
+        ctx.save();
+        ctx.font = font;
+        const tw = ctx.measureText(txt).width;
+        ctx.restore();
+        const pad = px * 0.3;
+        const W = tw + pad * 2,
+          H = px * 1.5;
+        const off = document.createElement('canvas');
+        off.width = Math.ceil(W * dpr);
+        off.height = Math.ceil(H * dpr);
+        const g = off.getContext('2d');
+        g.scale(dpr, dpr);
+        g.font = font;
+        g.fillStyle = color;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(txt, W / 2, H / 2 + px * 0.04);
+        g.globalCompositeOperation = 'destination-out';
+        const r = rng(opt.seed ?? txt.length * 977 + Math.round(px * 13));
+        const n = Math.round(((tw * px) / (px * px)) * 260);
+        for (let i = 0; i < n; i++) {
+          g.globalAlpha = 0.3 + r() * 0.5;
+          g.beginPath();
+          g.arc(r() * W, r() * H, Math.max(0.35, px * (0.006 + r() * 0.018)), 0, Math.PI * 2);
+          g.fill();
+        }
+        const align = opt.align ?? 'center';
+        const dx = align === 'center' ? -W / 2 : align === 'left' ? -pad : -W + pad;
+        ctx.save();
+        ctx.globalAlpha *= opt.alpha ?? 0.96;
+        ctx.translate(x, y);
+        if (opt.rot) ctx.rotate(opt.rot);
+        ctx.drawImage(off, dx, -H / 2, W, H);
+        ctx.restore();
+        return tw;
+      }
+      function fit(text, base, long) {
+        return text.length >= 4 ? long : base;
+      }
+
+      // ---------------------------------------------------------------- state
+      const STATES = {
+        debut: { level: 7, value: 15, delivered: 0, required: 60, paliers: [20, 45], pending: 0 },
+        cours: { level: 7, value: 15, delivered: 37, required: 60, paliers: [20, 45], pending: 0 },
+        choisir: {
+          level: 7,
+          value: 15,
+          delivered: 37,
+          required: 60,
+          paliers: [20, 45],
+          pending: 1,
+        },
+        long: {
+          level: 23,
+          value: 4096,
+          delivered: 410,
+          required: 1200,
+          paliers: [300, 800],
+          pending: 2,
+        },
+        fin: { finished: true, pending: 0 },
+      };
+      let state = STATES.cours;
+      const ratio = (st) => Math.min(1, st.delivered / Math.max(1, st.required));
+      const pendingText = (st) => (st.pending > 1 ? `${st.pending} à choisir` : 'À choisir');
+
+      // ---------------------------------------------------------------- shared bits
+      /** Hatched yellow progress, with palier marks; used by several pistes. */
+      function hatchBar(ctx, x, y, w, h, s, st, seed, outline = true) {
+        const p = ratio(st);
+        if (outline)
+          sketchRect(ctx, x, y, w, h, seed, 'rgba(242,239,230,0.55)', Math.max(1, 0.05 * s));
+        if (p > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.9;
+          hatch(ctx, x + 1, y + 1, (w - 2) * p, h - 2, seed + 3, C.yellow, Math.max(1, 0.06 * s));
+          ctx.restore();
+        }
+        for (const at of st.paliers) {
+          const tx = x + (w * at) / st.required;
+          const reached = at <= st.delivered;
+          line(
+            ctx,
+            tx,
+            y - 0.14 * s,
+            tx,
+            y + h + 0.14 * s,
+            seed + at,
+            reached ? 'rgba(242,239,230,0.45)' : C.pink,
+            Math.max(1.2, 0.08 * s),
+            0.3,
+          );
+        }
+      }
+
+      // ================================================================ 1. Ardoise encadrée
+      const WOOD = ['#b07e4a', '#6e4523', '#9a6a3a', '#5a3818', '#8a5a2e'];
+      function woodFrame(ctx, x, y, w, h, fw, seed) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.35)';
+        ctx.shadowBlur = fw * 0.8;
+        ctx.shadowOffsetY = fw * 0.25;
+        const g = ctx.createLinearGradient(x, y, x + w * 0.35, y + h);
+        [0, 0.35, 0.6, 0.85, 1].forEach((t, i) => g.addColorStop(t, WOOD[i]));
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+        ctx.restore();
+        // Grain along each side.
+        const r = rng(seed);
+        const sides = [
+          [[x, y], [x + w, y], [x + w - fw, y + fw], [x + fw, y + fw], 'h', y, y + fw],
+          [
+            [x, y + h],
+            [x + w, y + h],
+            [x + w - fw, y + h - fw],
+            [x + fw, y + h - fw],
+            'h',
+            y + h - fw,
+            y + h,
+          ],
+          [[x, y], [x, y + h], [x + fw, y + h - fw], [x + fw, y + fw], 'v', x, x + fw],
+          [
+            [x + w, y],
+            [x + w, y + h],
+            [x + w - fw, y + h - fw],
+            [x + w - fw, y + fw],
+            'v',
+            x + w - fw,
+            x + w,
+          ],
+        ];
+        for (const sd of sides) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(...sd[0]);
+          ctx.lineTo(...sd[1]);
+          ctx.lineTo(...sd[2]);
+          ctx.lineTo(...sd[3]);
+          ctx.closePath();
+          ctx.clip();
+          ctx.strokeStyle = 'rgba(50, 28, 10, 0.35)';
+          ctx.lineWidth = Math.max(0.6, fw * 0.05);
+          for (let k = 0; k < 5; k++) {
+            const t = sd[5] + (sd[6] - sd[5]) * (0.12 + r() * 0.8);
+            const wave = (r() - 0.5) * fw * 0.3;
+            ctx.beginPath();
+            if (sd[4] === 'h') {
+              ctx.moveTo(x, t);
+              ctx.quadraticCurveTo(x + w / 2, t + wave, x + w, t);
+            } else {
+              ctx.moveTo(t, y);
+              ctx.quadraticCurveTo(t + wave, y + h / 2, t, y + h);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        // Mitre joints and edges.
+        ctx.strokeStyle = 'rgba(40, 22, 8, 0.6)';
+        ctx.lineWidth = Math.max(0.8, fw * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + fw, y + fw);
+        ctx.moveTo(x + w, y);
+        ctx.lineTo(x + w - fw, y + fw);
+        ctx.moveTo(x, y + h);
+        ctx.lineTo(x + fw, y + h - fw);
+        ctx.moveTo(x + w, y + h);
+        ctx.lineTo(x + w - fw, y + h - fw);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(40, 22, 8, 0.85)';
+        ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+        // Slate.
+        ctx.fillStyle = '#29372f';
+        ctx.fillRect(x + fw, y + fw, w - 2 * fw, h - 2 * fw);
+        const sh = ctx.createLinearGradient(0, y + fw, 0, y + fw + fw * 0.9);
+        sh.addColorStop(0, 'rgba(0,0,0,0.35)');
+        sh.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = sh;
+        ctx.fillRect(x + fw, y + fw, w - 2 * fw, fw * 0.9);
+        ctx.strokeStyle = 'rgba(30, 16, 6, 0.9)';
+        ctx.lineWidth = Math.max(1, fw * 0.08);
+        ctx.strokeRect(x + fw, y + fw, w - 2 * fw, h - 2 * fw);
+        // Old sponge wipe on the slate.
+        const wipe = ctx.createRadialGradient(
+          x + w * 0.4,
+          y + h * 0.45,
+          0,
+          x + w * 0.4,
+          y + h * 0.45,
+          w * 0.5,
+        );
+        wipe.addColorStop(0, 'rgba(242,239,230,0.05)');
+        wipe.addColorStop(1, 'rgba(242,239,230,0)');
+        ctx.fillStyle = wipe;
+        ctx.fillRect(x + fw, y + fw, w - 2 * fw, h - 2 * fw);
+      }
+      function bonPoint(ctx, cx, cy, s, text) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.12);
+        const w = Math.max(28, text.length * 0.24 * s + 0.9 * s),
+          h = 0.85 * s;
+        ctx.shadowColor = 'rgba(0,0,0,0.4)';
+        ctx.shadowBlur = 0.2 * s;
+        ctx.shadowOffsetY = 0.08 * s;
+        ctx.fillStyle = '#efe6cf';
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.shadowColor = 'transparent';
+        ctx.strokeStyle = 'rgba(120, 90, 50, 0.6)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(-w / 2 + 0.08 * s, -h / 2 + 0.08 * s, w - 0.16 * s, h - 0.16 * s);
+        star(
+          ctx,
+          -w / 2 + 0.42 * s,
+          0.03 * s,
+          0.24 * s,
+          7,
+          '#d9822b',
+          Math.max(1, 0.05 * s),
+          '#e9a04a',
+        );
+        ctx.fillStyle = '#3a2a1a';
+        ctx.font = `700 ${0.4 * s}px ${HAND}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0.2 * s, 0.03 * s);
+        // Pin.
+        ctx.fillStyle = '#c94b4b';
+        ctx.beginPath();
+        ctx.arc(0, -h / 2 + 0.02 * s, 0.13 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath();
+        ctx.arc(-0.04 * s, -h / 2 - 0.02 * s, 0.04 * s, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      const P1 = {
+        id: 'ardoise',
+        title: 'Ardoise encadrée',
+        pitch:
+          'Le Hub devient un petit tableau dans son cadre de bois, le même que le panneau de niveau en haut à gauche et que le plateau des outils. « À choisir » est un bon point punaisé au cadre.',
+        pros: [
+          ["Cohérence avec l'interface", 'même bois, même ardoise que les panneaux HTML.'],
+          ['Repère de loin', "le brun tranche sur le vert : on retrouve le Hub d'un coup d'œil."],
+          ['Code', 'un dégradé et quelques veines : peu de lignes, rien à mettre en cache.'],
+        ],
+        cons: [
+          ['Seul objet « matériel » sur le tableau', 'tout le reste est dessiné à la craie.'],
+          ["Satellite à l'étroit", 'le cadre mange un quart de la place sur 2 × 2.'],
+        ],
+        hub(ctx, x, y, w, s, st, far) {
+          const fw = Math.max(3, 0.42 * s);
+          woodFrame(ctx, x, y, w, w, fw, 11);
+          if (st.pending && far) {
+            ctx.fillStyle = '#efe6cf';
+            ctx.fillRect(x + w - fw * 2.2, y - fw * 0.6, fw * 2, fw * 1.4);
+          }
+          if (far) return;
+          const cx = x + w / 2;
+          if (st.finished) {
+            chalkText(ctx, 'Partie terminée', cx, y + 2.4 * s, 0.62 * s, C.white);
+            chalkText(ctx, 'Jeu libre', cx, y + 3.3 * s, 0.45 * s, C.pink);
+          } else {
+            chalkText(ctx, `Niveau ${st.level}`, cx, y + 1.2 * s, 0.5 * s, C.pink);
+            const t = String(st.value);
+            chalkText(ctx, t, cx, y + 2.7 * s, fit(t, 1.8, 1.35) * s, C.white);
+            chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 3.95 * s, 0.46 * s, C.muted);
+            hatchBar(ctx, x + 0.85 * s, y + 4.4 * s, w - 1.7 * s, 0.36 * s, s, st, 21);
+          }
+          if (st.pending) bonPoint(ctx, x + w - 1.5 * s, y + 0.05 * s, s, pendingText(st));
+        },
+        sat(ctx, x, y, w, s, st, far) {
+          const fw = Math.max(2, 0.2 * s);
+          woodFrame(ctx, x, y, w, w, fw, 12);
+          if (far) return;
+          const cx = x + w / 2;
+          if (st.finished) return void chalkText(ctx, '✓', cx, y + w / 2, 0.8 * s, C.white);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 0.72 * s, fit(t, 0.62, 0.46) * s, C.white);
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 1.2 * s, 0.22 * s, C.muted);
+          hatchBar(ctx, x + 0.38 * s, y + 1.4 * s, w - 0.76 * s, 0.16 * s, s * 0.6, st, 22);
+        },
+      };
+
+      // ================================================================ 2. Tracé à la règle
+      const P2 = {
+        id: 'regle',
+        title: 'Tracé à la règle',
+        pitch:
+          "On garde l'idée « ce que le jeu donne est réglé », mais à la craie : traits droits et cassés par le grain, coins vifs avec les traits de construction qui dépassent, titre en lettres de tableau. La barre devient une règle graduée qu'on hachure en jaune.",
+        pros: [
+          [
+            'Fidèle à la décision « Tableau noir »',
+            'le Hub reste net face aux esquisses du joueur.',
+          ],
+          ['Plus petit changement', 'drawFrame et drawProgressBar seulement ; le satellite suit.'],
+          ['La règle graduée', 'lit la progression et les paliers comme sur une vraie règle.'],
+        ],
+        cons: [
+          ['Moins de caractère', "c'est une remise en craie, pas un nouvel objet."],
+          ['Graduations fines', 'disparaissent sous le seuil de détail (à masquer de loin).'],
+        ],
+        hub(ctx, x, y, w, s, st, far) {
+          const o = 0.3 * s;
+          ctx.fillStyle = 'rgba(0,0,0,0.16)';
+          ctx.fillRect(x, y, w, w);
+          const lw = Math.max(1.6, 0.11 * s);
+          ruled(ctx, x - o, y, x + w + o, y, C.white, lw);
+          ruled(ctx, x - o, y + w, x + w + o, y + w, C.white, lw);
+          ruled(ctx, x, y - o, x, y + w + o, C.white, lw);
+          ruled(ctx, x + w, y - o, x + w, y + w + o, C.white, lw);
+          const i = 0.24 * s,
+            lw2 = Math.max(1, 0.05 * s);
+          ctx.beginPath();
+          ctx.rect(x + i, y + i, w - 2 * i, w - 2 * i);
+          chalkStroke(ctx, C.yellow, lw2);
+          if (far) {
+            if (!st.finished && ratio(st) > 0)
+              ruled(
+                ctx,
+                x + i,
+                y + w - i * 2.2,
+                x + i + (w - 2 * i) * ratio(st),
+                y + w - i * 2.2,
+                C.yellow,
+                Math.max(2, 0.16 * s),
+              );
+            if (st.pending) star(ctx, x + w, y, Math.max(4, 0.5 * s), 3, C.yellow, 1.5, C.yellow);
+            return;
+          }
+          const cx = x + w / 2;
+          if (st.finished) {
+            chalkText(ctx, 'Partie terminée', cx, y + 2.4 * s, 0.6 * s, C.white, { font: 'title' });
+            chalkText(ctx, 'Jeu libre', cx, y + 3.3 * s, 0.48 * s, C.yellow);
+          } else {
+            const tw = chalkText(ctx, `Niveau ${st.level}`, cx, y + 1.05 * s, 0.5 * s, C.white, {
+              font: 'title',
+            });
+            ruled(
+              ctx,
+              cx - tw / 2,
+              y + 1.45 * s,
+              cx + tw / 2,
+              y + 1.45 * s,
+              C.yellow,
+              Math.max(1, 0.045 * s),
+            );
+            ruled(
+              ctx,
+              cx - tw / 2 + 0.2 * s,
+              y + 1.56 * s,
+              cx + tw / 2 - 0.2 * s,
+              y + 1.56 * s,
+              C.yellow,
+              Math.max(1, 0.035 * s),
+            );
+            const t = String(st.value);
+            chalkText(ctx, t, cx, y + 2.7 * s, fit(t, 1.75, 1.3) * s, C.white);
+            chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 3.85 * s, 0.46 * s, C.muted);
+            // Graduated ruler.
+            const rx = x + 0.75 * s,
+              rw = w - 1.5 * s,
+              base = y + 4.85 * s;
+            const p = ratio(st);
+            if (p > 0)
+              hatch(
+                ctx,
+                rx,
+                base - 0.36 * s,
+                rw * p,
+                0.36 * s,
+                41,
+                C.yellow,
+                Math.max(1, 0.06 * s),
+              );
+            ruled(ctx, rx, base, rx + rw, base, C.white, Math.max(1, 0.06 * s));
+            for (let k = 0; k <= 20; k++) {
+              const tx = rx + (rw * k) / 20;
+              const len = k % 10 === 0 ? 0.34 : k % 5 === 0 ? 0.24 : 0.13;
+              ruled(
+                ctx,
+                tx,
+                base,
+                tx,
+                base - len * s,
+                'rgba(242,239,230,0.8)',
+                Math.max(0.8, 0.035 * s),
+              );
+            }
+            for (const at of st.paliers) {
+              const tx = rx + (rw * at) / st.required;
+              const reached = at <= st.delivered;
+              const col = reached ? 'rgba(242,239,230,0.5)' : C.pink;
+              ruled(ctx, tx, base + 0.06 * s, tx, base - 0.5 * s, col, Math.max(1.2, 0.07 * s));
+              ctx.fillStyle = col;
+              ctx.beginPath();
+              ctx.moveTo(tx, base - 0.5 * s);
+              ctx.lineTo(tx - 0.12 * s, base - 0.68 * s);
+              ctx.lineTo(tx + 0.12 * s, base - 0.68 * s);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+          if (st.pending) {
+            star(
+              ctx,
+              x + w - 0.1 * s,
+              y + 0.05 * s,
+              0.55 * s,
+              3,
+              C.yellow,
+              Math.max(1.2, 0.07 * s),
+              C.yellow,
+            );
+            chalkText(ctx, pendingText(st), x + w - 0.85 * s, y - 0.48 * s, 0.42 * s, C.yellow, {
+              align: 'right',
+            });
+          }
+        },
+        sat(ctx, x, y, w, s, st, far) {
+          const o = 0.15 * s;
+          ctx.fillStyle = 'rgba(0,0,0,0.16)';
+          ctx.fillRect(x, y, w, w);
+          const lw = Math.max(1.2, 0.07 * s);
+          ruled(ctx, x - o, y, x + w + o, y, C.white, lw);
+          ruled(ctx, x - o, y + w, x + w + o, y + w, C.white, lw);
+          ruled(ctx, x, y - o, x, y + w + o, C.white, lw);
+          ruled(ctx, x + w, y - o, x + w, y + w + o, C.white, lw);
+          const i = 0.13 * s;
+          ctx.beginPath();
+          ctx.rect(x + i, y + i, w - 2 * i, w - 2 * i);
+          chalkStroke(ctx, C.yellow, Math.max(0.8, 0.035 * s));
+          if (far) return;
+          const cx = x + w / 2;
+          if (st.finished) return void chalkText(ctx, '✓', cx, y + w / 2, 0.9 * s, C.white);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 0.68 * s, fit(t, 0.66, 0.48) * s, C.white);
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 1.17 * s, 0.22 * s, C.muted);
+          const rx = x + 0.32 * s,
+            rw = w - 0.64 * s,
+            base = y + 1.62 * s;
+          const p = ratio(st);
+          if (p > 0)
+            hatch(
+              ctx,
+              rx,
+              base - 0.18 * s,
+              rw * p,
+              0.18 * s,
+              42,
+              C.yellow,
+              Math.max(0.8, 0.04 * s),
+            );
+          ruled(ctx, rx, base, rx + rw, base, C.white, Math.max(0.8, 0.04 * s));
+          for (let k = 0; k <= 10; k++) {
+            const tx = rx + (rw * k) / 10;
+            ruled(
+              ctx,
+              tx,
+              base,
+              tx,
+              base - (k % 5 ? 0.07 : 0.14) * s,
+              'rgba(242,239,230,0.8)',
+              Math.max(0.6, 0.025 * s),
+            );
+          }
+          for (const at of st.paliers) {
+            const tx = rx + (rw * at) / st.required;
+            ruled(
+              ctx,
+              tx,
+              base + 0.03 * s,
+              tx,
+              base - 0.26 * s,
+              at <= st.delivered ? 'rgba(242,239,230,0.5)' : C.pink,
+              Math.max(1, 0.045 * s),
+            );
+          }
+        },
+      };
+
+      // ================================================================ 3. Page de cahier
+      function seyes(ctx, x, y, w, h, s, marginX, step) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        const thin = Math.max(0.6, 0.018 * s);
+        for (let k = 1, yy = y + step / 4; yy < y + h; k++, yy += step / 4) {
+          const main = k % 4 === 0;
+          ctx.strokeStyle = main ? 'rgba(142,197,236,0.38)' : 'rgba(142,197,236,0.12)';
+          ctx.lineWidth = main ? thin * 1.6 : thin;
+          ctx.beginPath();
+          ctx.moveTo(x, yy);
+          ctx.lineTo(x + w, yy);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(142,197,236,0.1)';
+        ctx.lineWidth = thin;
+        for (let xx = marginX + step; xx < x + w; xx += step) {
+          ctx.beginPath();
+          ctx.moveTo(xx, y);
+          ctx.lineTo(xx, y + h);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ruled(ctx, marginX, y + 1, marginX, y + h - 1, C.pink, Math.max(1, 0.06 * s));
+      }
+      const P3 = {
+        id: 'cahier',
+        title: 'Page de cahier',
+        pitch:
+          "L'intérieur du Hub est une page à grands carreaux (Séyès) tracée à la craie, avec sa marge rose où l'on note le numéro du niveau. « À choisir » est une annotation du maître en craie rouge, entourée.",
+        pros: [
+          [
+            'Le plus « école »',
+            'tout le monde reconnaît la page de cahier, même de loin (la marge rose).',
+          ],
+          ['La marge range le niveau', 'la cible a toute la largeur.'],
+          ['Annotation rouge', 'très visible et dans le ton (correction du maître).'],
+        ],
+        cons: [
+          ['Plus chargé', 'les lignes passent derrière le texte : il faut les garder très pâles.'],
+          ['Satellite', 'une marge sur 2 × 2 tient, mais sans le numéro de niveau.'],
+          ['Rouge et rose', "proches : l'annotation et les paliers doivent rester distincts."],
+        ],
+        hub(ctx, x, y, w, s, st, far) {
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          ctx.fillRect(x, y, w, w);
+          const mx = x + 1.15 * s;
+          seyes(ctx, x, y, w, w, s, mx, s);
+          ctx.beginPath();
+          ctx.rect(x, y, w, w);
+          chalkStroke(ctx, C.white, Math.max(1.6, 0.11 * s));
+          if (far) {
+            if (st.pending) {
+              ctx.fillStyle = C.red;
+              ctx.beginPath();
+              ctx.arc(x + w, y, Math.max(3, 0.6 * s), 0, Math.PI * 2);
+              ctx.fill();
+            }
+            return;
+          }
+          const cx = mx + (x + w - mx) / 2;
+          if (st.finished) {
+            chalkText(ctx, 'Fin', x + 0.58 * s, y + 0.85 * s, 0.4 * s, C.pink);
+            chalkText(ctx, 'Partie terminée', cx, y + 2.5 * s, 0.55 * s, C.white);
+            chalkText(ctx, 'Jeu libre', cx, y + 3.4 * s, 0.45 * s, C.muted);
+            return;
+          }
+          chalkText(ctx, 'Niv.', x + 0.58 * s, y + 0.75 * s, 0.32 * s, C.pink);
+          chalkText(ctx, String(st.level), x + 0.58 * s, y + 1.45 * s, 0.62 * s, C.pink);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 2.55 * s, fit(t, 1.75, 1.15) * s, C.white);
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 3.75 * s, 0.44 * s, C.muted);
+          hatchBar(ctx, mx + 0.35 * s, y + 4.25 * s, x + w - mx - 0.75 * s, 0.5 * s, s, st, 31);
+          if (st.pending) {
+            const tx = x + w - 0.3 * s,
+              ty = y + 0.75 * s;
+            const tw = chalkText(ctx, pendingText(st), tx, ty, 0.44 * s, C.red, {
+              align: 'right',
+              rot: -0.12,
+            });
+            ctx.save();
+            ctx.translate(tx - tw / 2, ty);
+            ctx.rotate(-0.12);
+            ctx.scale(1, 0.42);
+            sketchCircle(ctx, 0, 0, tw / 2 + 0.2 * s, 5, C.red, Math.max(1.2, 0.06 * s));
+            ctx.restore();
+          }
+        },
+        sat(ctx, x, y, w, s, st, far) {
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          ctx.fillRect(x, y, w, w);
+          const mx = x + 0.32 * s;
+          seyes(ctx, x, y, w, w, s * 0.6, mx, s * 0.5);
+          ctx.beginPath();
+          ctx.rect(x, y, w, w);
+          chalkStroke(ctx, C.white, Math.max(1.2, 0.07 * s));
+          if (far) return;
+          const cx = mx + (x + w - mx) / 2;
+          if (st.finished) return void chalkText(ctx, '✓', cx, y + w / 2, 0.85 * s, C.white);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 0.7 * s, fit(t, 0.62, 0.42) * s, C.white);
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 1.18 * s, 0.21 * s, C.muted);
+          hatchBar(
+            ctx,
+            mx + 0.15 * s,
+            y + 1.4 * s,
+            x + w - mx - 0.35 * s,
+            0.17 * s,
+            s * 0.6,
+            st,
+            32,
+          );
+        },
+      };
+
+      // ================================================================ 4. Exercice au tableau
+      function corners(ctx, x, y, w, s, len, lw) {
+        const L = len * s;
+        for (const [cx, cy, dx, dy] of [
+          [x, y, 1, 1],
+          [x + w, y, -1, 1],
+          [x, y + w, 1, -1],
+          [x + w, y + w, -1, -1],
+        ]) {
+          ruled(ctx, cx, cy, cx + dx * L, cy, C.white, lw);
+          ruled(ctx, cx, cy, cx, cy + dy * L, C.white, lw);
+        }
+      }
+      /** Tally marks: `total` marks in groups of five, `done` drawn, the rest as ghosts. */
+      function tally(ctx, x, y, w, h, s, total, done, seed, palierMarks) {
+        const groups = Math.ceil(total / 5);
+        const gw = w / groups;
+        const step = gw / 6;
+        const r = rng(seed);
+        for (let g = 0; g < groups; g++) {
+          for (let k = 0; k < 5; k++) {
+            const idx = g * 5 + k;
+            if (idx >= total) break;
+            const tx = x + g * gw + step * (k + 0.8);
+            const on = idx < done;
+            const col = on ? C.white : 'rgba(242,239,230,0.13)';
+            if (k < 4)
+              line(
+                ctx,
+                tx + (r() - 0.5) * 2,
+                y,
+                tx + (r() - 0.5) * 2,
+                y + h,
+                seed + idx * 7,
+                col,
+                Math.max(1, 0.07 * s),
+                0.6,
+              );
+            else
+              line(
+                ctx,
+                x + g * gw + step * 0.2,
+                y + h * 0.8,
+                x + g * gw + step * 4.6,
+                y + h * 0.15,
+                seed + idx * 7,
+                col,
+                Math.max(1, 0.07 * s),
+                0.6,
+              );
+          }
+        }
+        for (const [at, reached] of palierMarks) {
+          const tx = x + w * at;
+          const col = reached ? 'rgba(242,239,230,0.5)' : C.pink;
+          line(
+            ctx,
+            tx - 0.12 * s,
+            y + h + 0.32 * s,
+            tx,
+            y + h + 0.12 * s,
+            seed + 91,
+            col,
+            Math.max(1, 0.06 * s),
+            0.3,
+          );
+          line(
+            ctx,
+            tx,
+            y + h + 0.12 * s,
+            tx + 0.12 * s,
+            y + h + 0.32 * s,
+            seed + 92,
+            col,
+            Math.max(1, 0.06 * s),
+            0.3,
+          );
+        }
+      }
+      /** The target circled by the teacher: a loop, stretched sideways for a long number. */
+      function ovalAround(ctx, cx, cy, rad, stretch, seed, lw) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(stretch, 1);
+        sketchCircle(ctx, 0, 0, rad, seed, C.white, lw / Math.sqrt(stretch));
+        ctx.restore();
+      }
+      const P4 = {
+        id: 'exercice',
+        title: 'Exercice au tableau',
+        pitch:
+          "Le Hub n'est plus une boîte mais un exercice écrit par le maître : « Exercice 7 » souligné deux fois, la cible entourée, et la progression en bâtons comptés par cinq. Le cadre se réduit à quatre coins d'équerre qui marquent l'emprise.",
+        pros: [
+          [
+            'Raconte quelque chose',
+            'le niveau est un exercice, la livraison un décompte de bâtons.',
+          ],
+          ['Léger visuellement', 'pas de fond plein, le tableau respire autour.'],
+          ['Satellite clair', 'la cible entourée et 5 bâtons tiennent sur 2 × 2.'],
+        ],
+        cons: [
+          ['Moins précis', '20 bâtons = 5 % chacun ; le « 37 / 60 » reste écrit en dessous.'],
+          ['De loin', "quatre coins et un cercle, moins repérables qu'un cadre plein."],
+          ['Emprise moins évidente', 'pour poser un tapis contre le Hub.'],
+        ],
+        hub(ctx, x, y, w, s, st, far) {
+          ctx.fillStyle = 'rgba(0,0,0,0.1)';
+          ctx.fillRect(x, y, w, w);
+          corners(ctx, x, y, w, s, 1.1, Math.max(1.6, 0.11 * s));
+          const cx = x + w / 2;
+          if (far) {
+            sketchCircle(ctx, cx, y + 2.6 * s, 1.3 * s, 4, C.white, Math.max(1.5, 0.12 * s), 1);
+            if (st.pending) star(ctx, x + w, y, Math.max(4, 0.55 * s), 3, C.yellow, 1.5, C.yellow);
+            return;
+          }
+          if (st.finished) {
+            chalkText(ctx, 'Exercices finis', cx, y + 1.1 * s, 0.5 * s, C.white, { font: 'title' });
+            line(
+              ctx,
+              cx - 0.9 * s,
+              y + 2.9 * s,
+              cx - 0.2 * s,
+              y + 3.6 * s,
+              3,
+              C.green,
+              0.18 * s,
+              0.4,
+            );
+            line(
+              ctx,
+              cx - 0.2 * s,
+              y + 3.6 * s,
+              cx + 1.2 * s,
+              y + 2.0 * s,
+              4,
+              C.green,
+              0.18 * s,
+              0.4,
+            );
+            chalkText(ctx, 'Jeu libre', cx, y + 4.6 * s, 0.48 * s, C.muted);
+            return;
+          }
+          const tw = chalkText(ctx, `Exercice ${st.level}`, cx, y + 0.95 * s, 0.5 * s, C.white, {
+            font: 'title',
+          });
+          ruled(
+            ctx,
+            cx - tw / 2,
+            y + 1.33 * s,
+            cx + tw / 2,
+            y + 1.33 * s,
+            C.yellow,
+            Math.max(1, 0.045 * s),
+          );
+          ruled(
+            ctx,
+            cx - tw / 2,
+            y + 1.46 * s,
+            cx + tw / 2,
+            y + 1.46 * s,
+            C.yellow,
+            Math.max(1, 0.045 * s),
+          );
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 2.65 * s, fit(t, 1.45, 1.0) * s, C.white);
+          ovalAround(
+            ctx,
+            cx,
+            y + 2.62 * s,
+            1.05 * s,
+            t.length >= 4 ? 1.5 : 1,
+            4,
+            Math.max(1.2, 0.07 * s),
+          );
+          const done = Math.floor(ratio(st) * 20);
+          tally(
+            ctx,
+            x + 0.55 * s,
+            y + 3.95 * s,
+            w - 1.1 * s,
+            0.55 * s,
+            s,
+            20,
+            done,
+            51,
+            st.paliers.map((at) => [at / st.required, at <= st.delivered]),
+          );
+          chalkText(ctx, `${st.delivered} / ${st.required}`, cx, y + 5.35 * s, 0.36 * s, C.muted);
+          if (st.pending) {
+            star(
+              ctx,
+              x + w - 0.45 * s,
+              y + 0.4 * s,
+              0.55 * s,
+              3,
+              C.yellow,
+              Math.max(1.2, 0.07 * s),
+              C.yellow,
+            );
+            chalkText(ctx, pendingText(st), x + w - 0.1 * s, y - 0.48 * s, 0.42 * s, C.yellow, {
+              align: 'right',
+            });
+          }
+        },
+        sat(ctx, x, y, w, s, st, far) {
+          ctx.fillStyle = 'rgba(0,0,0,0.1)';
+          ctx.fillRect(x, y, w, w);
+          corners(ctx, x, y, w, s, 0.5, Math.max(1.2, 0.07 * s));
+          const cx = x + w / 2;
+          if (far)
+            return void sketchCircle(
+              ctx,
+              cx,
+              y + w * 0.42,
+              0.5 * s,
+              4,
+              C.white,
+              Math.max(1, 0.08 * s),
+              1,
+            );
+          if (st.finished) return void chalkText(ctx, '✓', cx, y + w / 2, 0.9 * s, C.green);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, y + 0.78 * s, fit(t, 0.55, 0.38) * s, C.white);
+          ovalAround(
+            ctx,
+            cx,
+            y + 0.76 * s,
+            0.46 * s,
+            t.length >= 4 ? 1.45 : 1,
+            4,
+            Math.max(1, 0.045 * s),
+          );
+          tally(
+            ctx,
+            x + 0.45 * s,
+            y + 1.4 * s,
+            w - 0.9 * s,
+            0.3 * s,
+            s * 0.6,
+            5,
+            Math.floor(ratio(st) * 5),
+            52,
+            [],
+          );
+        },
+      };
+
+      // ================================================================ 5. Rapporteur
+      function ring(ctx, cx, cy, R, s, st, seed, fine) {
+        const lw = Math.max(1.4, 0.09 * s);
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        chalkStroke(ctx, C.white, lw);
+        const p = st.finished ? 1 : ratio(st);
+        if (p > 0) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, R - 0.17 * s, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2);
+          chalkStroke(ctx, C.yellow, Math.max(2.5, 0.26 * s));
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 0.36 * s, 0, Math.PI * 2);
+        chalkStroke(ctx, 'rgba(242,239,230,0.6)', Math.max(0.8, 0.035 * s));
+        if (fine) {
+          for (let k = 0; k < 40; k++) {
+            const a = -Math.PI / 2 + (k / 40) * Math.PI * 2;
+            const l = k % 10 === 0 ? 0.3 : k % 5 === 0 ? 0.2 : 0.11;
+            const r0 = R - 0.36 * s,
+              r1 = r0 - l * s;
+            ruled(
+              ctx,
+              cx + Math.cos(a) * r0,
+              cy + Math.sin(a) * r0,
+              cx + Math.cos(a) * r1,
+              cy + Math.sin(a) * r1,
+              'rgba(242,239,230,0.6)',
+              Math.max(0.7, 0.03 * s),
+            );
+          }
+        }
+        if (!st.finished)
+          for (const at of st.paliers) {
+            const a = -Math.PI / 2 + (at / st.required) * Math.PI * 2;
+            const r0 = R + 0.12 * s,
+              r1 = R - (fine ? 0.62 : 0.4) * s;
+            const reached = at <= st.delivered;
+            ruled(
+              ctx,
+              cx + Math.cos(a) * r0,
+              cy + Math.sin(a) * r0,
+              cx + Math.cos(a) * r1,
+              cy + Math.sin(a) * r1,
+              reached ? 'rgba(31,42,36,0.85)' : C.pink,
+              Math.max(1.4, 0.09 * s),
+            );
+          }
+      }
+      const P5 = {
+        id: 'rapporteur',
+        title: 'Rapporteur',
+        pitch:
+          "Un cercle tracé au compas, gradué comme un rapporteur. La progression fait le tour en craie jaune, les paliers sont des graduations roses. Quatre petits coins rappellent l'emprise carrée où les tapis arrivent.",
+        pros: [
+          ['Progression lisible de loin', "l'anneau jaune reste visible là où le texte disparaît."],
+          ["Satellite à l'aise", 'un anneau autour de la cible utilise toute la place du 2 × 2.'],
+          ["Objet d'école fort", 'compas et rapporteur, sans rien de « matériel ».'],
+        ],
+        cons: [
+          [
+            'Rond sur une grille carrée',
+            'les coins du Hub sont vides ; les tapis butent sur des coins de repère.',
+          ],
+          ['Plus de code', 'arc de progression, graduations polaires, palier en angle.'],
+          ["Moins précis qu'une barre", "pour lire 37 / 60 à l'œil (le texte reste au centre)."],
+        ],
+        hub(ctx, x, y, w, s, st, far) {
+          ctx.fillStyle = 'rgba(0,0,0,0.1)';
+          ctx.fillRect(x, y, w, w);
+          corners(ctx, x, y, w, s, 0.55, Math.max(1.2, 0.07 * s));
+          const cx = x + w / 2,
+            cy = y + w / 2;
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.62 * s, 0, Math.PI * 2);
+          ctx.fill();
+          ring(ctx, cx, cy, 2.62 * s, s, st, 61, !far);
+          if (far) {
+            if (st.pending)
+              star(ctx, cx, y + 0.1 * s, Math.max(4, 0.55 * s), 3, C.yellow, 1.5, C.yellow);
+            return;
+          }
+          if (st.finished) {
+            chalkText(ctx, 'Terminé', cx, cy - 0.3 * s, 0.6 * s, C.white, { font: 'title' });
+            chalkText(ctx, 'Jeu libre', cx, cy + 0.6 * s, 0.45 * s, C.muted);
+          } else {
+            chalkText(ctx, `Niveau ${st.level}`, cx, cy - 1.15 * s, 0.42 * s, C.muted);
+            const t = String(st.value);
+            chalkText(ctx, t, cx, cy + 0.05 * s, fit(t, 1.5, 1.0) * s, C.white);
+            chalkText(ctx, `${st.delivered} / ${st.required}`, cx, cy + 1.15 * s, 0.4 * s, C.muted);
+          }
+          if (st.pending) {
+            const label = pendingText(st);
+            ctx.font = `700 ${0.42 * s}px ${HAND}`;
+            const tw = ctx.measureText(label).width + 0.6 * s;
+            ctx.fillStyle = C.bg;
+            ctx.fillRect(cx - tw / 2, y - 0.05 * s, tw, 0.6 * s);
+            sketchRect(
+              ctx,
+              cx - tw / 2,
+              y - 0.05 * s,
+              tw,
+              0.6 * s,
+              8,
+              C.yellow,
+              Math.max(1, 0.06 * s),
+            );
+            chalkText(ctx, label, cx, y + 0.25 * s, 0.42 * s, C.yellow);
+          }
+        },
+        sat(ctx, x, y, w, s, st, far) {
+          ctx.fillStyle = 'rgba(0,0,0,0.1)';
+          ctx.fillRect(x, y, w, w);
+          corners(ctx, x, y, w, s, 0.25, Math.max(1, 0.05 * s));
+          const cx = x + w / 2,
+            cy = y + w / 2;
+          ctx.fillStyle = 'rgba(0,0,0,0.12)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 0.86 * s, 0, Math.PI * 2);
+          ctx.fill();
+          ring(ctx, cx, cy, 0.86 * s, s * 0.55, st, 62, false);
+          if (far) return;
+          if (st.finished) return void chalkText(ctx, '✓', cx, cy, 0.7 * s, C.white);
+          const t = String(st.value);
+          chalkText(ctx, t, cx, cy, fit(t, 0.62, 0.38) * s, C.white);
+        },
+      };
+
+      const PROPS = [P1, P2, P3, P4, P5];
+
+      // ---------------------------------------------------------------- scene
+      function belt(ctx, s, ox, oy, row, x0, x1, dir, items, far, seed) {
+        const y = oy + (row + 0.5) * s;
+        const xa = ox + x0 * s,
+          xb = ox + (x1 + 1) * s;
+        if (far) {
+          ctx.strokeStyle = 'rgba(242,239,230,0.38)';
+          ctx.lineWidth = Math.max(1, 0.14 * s);
+          ctx.beginPath();
+          ctx.moveTo(xa, y);
+          ctx.lineTo(xb, y);
+          ctx.stroke();
+          return;
+        }
+        line(
+          ctx,
+          xa,
+          y - 0.38 * s,
+          xb,
+          y - 0.38 * s,
+          seed,
+          'rgba(242,239,230,0.38)',
+          0.06 * s,
+          0.25,
+        );
+        line(
+          ctx,
+          xa,
+          y + 0.38 * s,
+          xb,
+          y + 0.38 * s,
+          seed + 1,
+          'rgba(242,239,230,0.38)',
+          0.06 * s,
+          0.25,
+        );
+        for (let tx = x0; tx <= x1; tx++) {
+          const c = ox + (tx + 0.5) * s;
+          ctx.strokeStyle = 'rgba(242,239,230,0.5)';
+          ctx.lineWidth = 0.05 * s;
+          ctx.beginPath();
+          ctx.moveTo(c - 0.12 * s * dir, y - 0.18 * s);
+          ctx.lineTo(c + 0.1 * s * dir, y);
+          ctx.lineTo(c - 0.12 * s * dir, y + 0.18 * s);
+          ctx.stroke();
+        }
+        for (const [at, label, col] of items) {
+          const c = ox + at * s;
+          ctx.fillStyle = '#2a382f';
+          ctx.beginPath();
+          ctx.arc(c, y, 0.3 * s, 0, Math.PI * 2);
+          ctx.fill();
+          sketchCircle(ctx, c, y, 0.3 * s, seed + at * 13, col, 0.06 * s, 1);
+          ctx.fillStyle = C.white;
+          ctx.font = `700 ${(label.length > 1 ? 0.3 : 0.36) * s}px ${HAND}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, c, y + 0.02 * s);
+        }
+      }
+      function building(ctx, s, ox, oy, tx, ty, tw, th, color, hatchCol, symbol, far, seed) {
+        const pad = 0.08 * s;
+        const x = ox + tx * s + pad,
+          y = oy + ty * s + pad,
+          w = tw * s - 2 * pad,
+          h = th * s - 2 * pad;
+        ctx.save();
+        ctx.globalAlpha = 0.12;
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+        ctx.globalAlpha = 0.7;
+        hatch(ctx, x + 2, y + 2, w - 4, h - 4, seed, hatchCol, Math.max(0.8, 0.045 * s));
+        ctx.restore();
+        sketchRect(ctx, x, y, w, h, seed, hatchCol, Math.max(1, 0.07 * s));
+        if (far) return;
+        ctx.fillStyle = C.white;
+        ctx.font = `700 ${0.62 * s}px ${HAND}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(symbol, x + w / 2, y + h / 2 + 0.03 * s);
+      }
+      function drawScene(ctx, P, s, ox, oy, W, H, far, st) {
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+        for (const [fx, fy, fr] of [
+          [0.7, 0.3, 0.35],
+          [0.2, 0.85, 0.3],
+        ]) {
+          const g = ctx.createRadialGradient(W * fx, H * fy, 0, W * fx, H * fy, W * fr);
+          g.addColorStop(0, 'rgba(242,239,230,0.035)');
+          g.addColorStop(1, 'rgba(242,239,230,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (!far) {
+          ctx.strokeStyle = 'rgba(242,239,230,0.045)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let gx = ox % s; gx < W; gx += s) {
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, H);
+          }
+          for (let gy = oy % s; gy < H; gy += s) {
+            ctx.moveTo(0, gy);
+            ctx.lineTo(W, gy);
+          }
+          ctx.stroke();
+        }
+        const it15 = C.white;
+        belt(ctx, s, ox, oy, 4, 8, 9, -1, [[8.6, '15', it15]], far, 101);
+        belt(
+          ctx,
+          s,
+          ox,
+          oy,
+          4,
+          12,
+          13,
+          -1,
+          [
+            [12.5, '6', '#86d8cc'],
+            [13.6, '6', '#86d8cc'],
+          ],
+          far,
+          102,
+        );
+        belt(ctx, s, ox, oy, 5, 12, 13, -1, [[12.9, '9', '#d4e48a']], far, 103);
+        belt(
+          ctx,
+          s,
+          ox,
+          oy,
+          9,
+          -1,
+          15,
+          1,
+          [
+            [1.4, '15', it15],
+            [5.8, '15', it15],
+            [11.2, '15', it15],
+          ],
+          far,
+          104,
+        );
+        building(ctx, s, ox, oy, 10, 4, 2, 2, '#4f7f4a', lighten('#4f7f4a', 0.35), '+', far, 201);
+        building(ctx, s, ox, oy, 14, 4, 1, 1, '#3f6f7a', '#86d8cc', '6', far, 202);
+        building(ctx, s, ox, oy, 14, 5, 1, 1, '#3f6f7a', '#d4e48a', '9', far, 203);
+        const inset = Math.max(1, 0.08 * s);
+        P.hub(ctx, ox + 2 * s + inset, oy + 2 * s + inset, 6 * s - 2 * inset, s, st, far);
+        P.sat(ctx, ox + 16 * s + inset, oy + 8 * s + inset, 2 * s - 2 * inset, s, st, far);
+      }
+
+      // ---------------------------------------------------------------- page
+      function makeCanvas(w, h, cls) {
+        const c = document.createElement('canvas');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+        c.style.width = cls === 'scene' ? '' : `${w}px`;
+        if (cls) c.className = cls;
+        c.dataset.w = w;
+        c.dataset.h = h;
+        return c;
+      }
+      function ctxOf(c) {
+        const ctx = c.getContext('2d');
+        const dpr = c.width / Number(c.dataset.w);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return ctx;
+      }
+      const views = [];
+      function build() {
+        const root = document.getElementById('props');
+        PROPS.forEach((P, i) => {
+          const card = document.createElement('section');
+          card.className = 'card';
+          card.id = P.id;
+          card.innerHTML = `<h2><span class="num">${i + 1}</span>${P.title}</h2><p class="lead">${P.pitch}</p>`;
+          const scene = makeCanvas(760, 400, 'scene');
+          card.appendChild(scene);
+          const zooms = document.createElement('div');
+          zooms.className = 'zooms';
+          const hubC = makeCanvas(360, 360);
+          const satC = makeCanvas(210, 210);
+          const farC = makeCanvas(300, 170);
+          for (const [c, cap] of [
+            [hubC, 'Hub, gros plan'],
+            [satC, 'Satellite, zoom ×2'],
+            [farC, 'De loin (sous le seuil de détail)'],
+          ]) {
+            const f = document.createElement('figure');
+            f.appendChild(c);
+            const fc = document.createElement('figcaption');
+            fc.textContent = cap;
+            f.appendChild(fc);
+            zooms.appendChild(f);
+          }
+          card.appendChild(zooms);
+          const cols = document.createElement('div');
+          cols.className = 'cols';
+          const li = (xs) => xs.map(([b, t]) => `<li><b>${b}</b> : ${t}</li>`).join('');
+          cols.innerHTML = `<div><b>Pour</b><ul>${li(P.pros)}</ul></div><div><b>Contre</b><ul>${li(P.cons)}</ul></div>`;
+          card.appendChild(cols);
+          root.appendChild(card);
+          views.push({ P, scene, hubC, satC, farC });
+        });
+      }
+      function render() {
+        for (const { P, scene, hubC, satC, farC } of views) {
+          drawScene(ctxOf(scene), P, 36, 20, 6, 760, 400, false, state);
+          let ctx = ctxOf(hubC);
+          ctx.fillStyle = C.bg;
+          ctx.fillRect(0, 0, 360, 360);
+          const s = 50;
+          P.hub(ctx, 30 + 0.08 * s, 40 + 0.08 * s, 6 * s - 0.16 * s, s, state, false);
+          ctx = ctxOf(satC);
+          ctx.fillStyle = C.bg;
+          ctx.fillRect(0, 0, 210, 210);
+          P.sat(ctx, 25 + 6, 25 + 6, 160 - 12, 80, state, false);
+          drawScene(ctxOf(farC), P, 12, 30, 22, 300, 170, true, state);
+        }
+      }
+      document.querySelectorAll('.toggle button').forEach((b) =>
+        b.addEventListener('click', () => {
+          document
+            .querySelectorAll('.toggle button')
+            .forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+          state = STATES[b.dataset.state];
+          render();
+        }),
+      );
+      build();
+      Promise.all([
+        document.fonts.load(`700 40px 'Patrick Hand'`),
+        document.fonts.load(`400 40px 'Fredericka the Great'`),
+      ])
+        .catch(() => {})
+        .then(render);
+    </script>
+  </body>
+</html>
