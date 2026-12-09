@@ -620,5 +620,5 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 
 - **Magasin** (aussi _shop_, _boutique_) désigne l'écran où l'on choisit une carte parmi plusieurs, c'est-à-dire une **offre de palier** (`PLAN-paliers.md` §2). « Le 3e magasin » = la 3e offre de palier de la partie (niveau 8 avec la table `PALIERS` actuelle). Les cartes du fil rouge, données d'office en fin de niveau, ne passent pas par un magasin.
 - **Code inchangé** : les identifiants gardent `offer` (`drawOffer`, `OfferScreen`, `pendingOffers`, `currentOffer`, événements `offerReady`). Renommer toucherait la sauvegarde et l'API debug pour un gain nul ; les commentaires de ces points d'entrée rappellent l'équivalence.
-- **Textes du jeu inchangés** : l'écran n'a pas de nom visible (« Choisis ta récompense ») et les cartes parlent des « offres suivantes ».
+- **Textes du jeu** : « offre » devient « magasin » partout où le joueur le lit (EN : _shop_). L'écran se nomme dans son en-tête (« Magasin · niveau 6 · palier 1 / 1 ») pour que « les magasins suivants » de l'Éventail renvoient à quelque chose de visible. Genre de l'Éventail : « Magasin ». Récap de fin : « Hors magasin ». Les rapports du simulateur (`src/simtools`), outils de développement, gardent « offre ».
 - Premiers sujets ouverts avec ce terme : issues 114, 115, 116.
