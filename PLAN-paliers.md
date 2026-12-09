@@ -139,10 +139,10 @@ export const OFFERS = {
 
 - **Deux cartes au catalogue**, chacune unique (`maxPicks: 1`), qui réutilisent les mécanismes existants :
 
-| Carte        | Effet          | Prérequis              | Niveau min. | Poids de départ |
-| ------------ | -------------- | ---------------------- | ----------- | --------------- |
-| `eventail`   | +1 carte (→ 3) | aucun                  | 6           | 8               |
-| `eventail-2` | +1 carte (→ 4) | carte `eventail` prise | 12          | 6               |
+| Carte        | Effet          | Prérequis              | Niveau min.                          | Poids de départ |
+| ------------ | -------------- | ---------------------- | ------------------------------------ | --------------- |
+| `eventail`   | +1 carte (→ 3) | aucun                  | 8 (6 avant le 2026-12-09, issue 115) | 8               |
+| `eventail-2` | +1 carte (→ 4) | carte `eventail` prise | 12                                   | 6               |
 
 - **Objectif** : environ une chance sur 3 d'être proposé à chaque offre tant qu'il est disponible. Les poids de départ sont à régler par le simulateur (§5).
 - **Filet de sécurité, générique** : un champ optionnel `pity?: number` sur une carte du catalogue.

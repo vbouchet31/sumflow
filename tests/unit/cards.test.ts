@@ -42,7 +42,7 @@ describe('card catalogue', () => {
       reverse: [{ building: 'multiplier' }],
       reducer: [{ building: 'multiplier' }],
       square: [{ building: 'multiplier' }],
-      sorter: [{ building: 'multiplier' }],
+      sorter: [],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
       satellite: [{ building: 'multiplier' }],
@@ -76,7 +76,7 @@ describe('card catalogue', () => {
     ]);
     // Éventail I and II (PLAN-paliers §3.5): frequent, with a safety net of 4 offers.
     expect(at('eventail', 30)).toBe(8);
-    expect(card('eventail')).toMatchObject({ minLevel: 6, maxPicks: 1, pity: 4 });
+    expect(card('eventail')).toMatchObject({ minLevel: 8, maxPicks: 1, pity: 4 });
     expect(at('eventail-2', 30)).toBe(6);
     expect(card('eventail-2')).toMatchObject({ minLevel: 12, maxPicks: 1, pity: 4 });
     expect(card('eventail-2').effect).toEqual(card('eventail').effect);
@@ -97,7 +97,7 @@ describe('card catalogue', () => {
     expect(card('square').pity).toBeUndefined();
     expect(at('square', 30)).toBe(5);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
-    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 4 });
+    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 6, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });
     expect(at('sorter', 30)).toBe(6);
     expect(card('sorter-compare')).toMatchObject({ minLevel: 12, maxPicks: 1 });
@@ -116,7 +116,7 @@ describe('card catalogue', () => {
     expect(at('burner', 30)).toBe(5);
     // Nombres livrés and Origine des nombres (docs/objets/delivered.md, sources.md): two
     // drawable features with a safety net, the second after the first.
-    expect(card('delivered')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 3 });
+    expect(card('delivered')).toMatchObject({ drawable: true, minLevel: 6, maxPicks: 1, pity: 3 });
     expect(card('delivered').effect).toEqual({ kind: 'feature', feature: 'delivered' });
     expect(at('delivered', 30)).toBe(5);
     expect(card('sources')).toMatchObject({ drawable: true, minLevel: 13, maxPicks: 1, pity: 5 });
