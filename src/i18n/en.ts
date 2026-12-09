@@ -180,7 +180,7 @@ export const en: Record<MessageKey, string> = {
   'tip.editionBoost': '{Edition} edition: speed-up + {x}',
   'card.beacon.title': 'Beacon',
   'card.beacon.text':
-    'Burns {n}: while fed, the operators and extractors touching its circle (radius 5) run faster. 3 at most.',
+    'Burns {n}: while fed, the operators and extractors touching its circle (radius 5) run faster. 5 at most.',
   'offer.gives.beacon': 'One more beacon',
   'offer.genre.beacon': 'Beacon',
   'offer.effect.beacon': 'Speed-up × {x}',

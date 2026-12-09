@@ -76,9 +76,10 @@ export const COST = {
    * cover `share` of the generic capacity, `maxShare` at most for all of them (they do not
    * stack: the best ones first). It gains `G × share × (factor − 1)` and costs the capacity
    * that makes `1 / burnSeconds` items per second of its number. A balise that would cost more
-   * than it gives is left unfed (the player would not feed it).
+   * than it gives is left unfed (the player would not feed it). `maxShare` 1: with their five
+   * balises the player may cover the whole factory (the worst case, 4 are enough).
    */
-  beacon: { share: 0.25, maxShare: 0.6 },
+  beacon: { share: 0.25, maxShare: 1 },
   /** The cost table of a tool set is computed up to `margin × target` (cache reuse only). */
   margin: 1.3,
   /** Cached cost tables are dropped beyond this many numbers in total (memory only). */
