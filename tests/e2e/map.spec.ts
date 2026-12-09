@@ -5,7 +5,7 @@ test('a seeded map is reproducible and shows the seed in the debug panel', async
   await expect(page.locator('.debug-panel')).toContainText('42');
 
   const first = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     return { seed: api.getState().seed, one: api.findDeposit(1), ten: api.findDeposit(10) };
   });
@@ -15,10 +15,10 @@ test('a seeded map is reproducible and shows the seed in the debug panel', async
   expect(Math.hypot(first.one.x, first.one.y)).toBeLessThan(16.5);
 
   await page.reload();
-  const again = await page.evaluate(() => window.__sumflow?.findDeposit(1) ?? null);
+  const again = await page.evaluate(() => window.__chalkflow?.findDeposit(1) ?? null);
   expect(again).toEqual(first.one);
 
-  const covered = await page.evaluate(([x, y]) => window.__sumflow?.depositAt(x, y) ?? null, [
+  const covered = await page.evaluate(([x, y]) => window.__chalkflow?.depositAt(x, y) ?? null, [
     first.one.x - 1,
     first.one.y + 1,
   ] as const);

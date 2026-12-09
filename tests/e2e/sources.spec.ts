@@ -8,7 +8,7 @@ test('Delivered numbers: the view goes to their sources, ‹ › go through them
   await page.goto(gameUrl());
   // Two extractors of 1, each against its own satellite.
   const extractors = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) return null;
     api.grant('satellite');
     api.grant('delivered');
@@ -32,7 +32,7 @@ test('Delivered numbers: the view goes to their sources, ‹ › go through them
     return out;
   });
   expect(extractors).toHaveLength(2);
-  await page.evaluate(() => window.__sumflow?.step(20));
+  await page.evaluate(() => window.__chalkflow?.step(20));
 
   await page.keyboard.press('n');
   // No count beside the value: its tooltip still says how many sources feed it.
@@ -45,7 +45,7 @@ test('Delivered numbers: the view goes to their sources, ‹ › go through them
   await expect(nav.locator('.source-nav-count')).toHaveText('1/2');
   await expect(nav).toContainText(/Extracteur|Extractor/);
 
-  const camera = async () => (await page.evaluate(() => window.__sumflow?.getState()))?.camera;
+  const camera = async () => (await page.evaluate(() => window.__chalkflow?.getState()))?.camera;
   const near = (c: { x: number; y: number } | undefined) =>
     extractors?.findIndex((e) => c && Math.abs(c.x - e.x) < 0.01 && Math.abs(c.y - e.y) < 0.01);
   const first = near(await camera());
@@ -78,7 +78,7 @@ test('the ∑ panel comes with its card, clickable numbers with the next one', a
 
   // A 1 delivered at once, so that the panel has a number with a source.
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.grant('delivered');
     api.deliver(1, 3);
@@ -90,7 +90,7 @@ test('the ∑ panel comes with its card, clickable numbers with the next one', a
   await expect(panel.locator('tr.is-target .deliv-value')).toHaveText('1');
   await expect(panel.locator('.deliv-locate')).toHaveCount(0);
 
-  await page.evaluate(() => window.__sumflow?.grant('sources'));
+  await page.evaluate(() => window.__chalkflow?.grant('sources'));
   await expect(panel.locator('tr.is-target .deliv-locate')).toHaveText('1');
   expect(errors).toEqual([]);
 });
@@ -103,7 +103,7 @@ test('the Nombres livrés card brings its tutorial demo, then a chalk circle on 
   await expect(card).toHaveAttribute('data-tip', 'start');
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('delivered'));
+  await page.evaluate(() => window.__chalkflow?.grant('delivered'));
   await expect(card).toHaveAttribute('data-tip', 'delivered');
   // The demo draws the game's interface: the ∑ panel opens over the running factory.
   await expect(card.locator('.tut-ui.tut-dv')).toBeVisible();

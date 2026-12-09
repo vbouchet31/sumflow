@@ -3,13 +3,13 @@ import type { DebugSnapshot } from '../../src/debug/debugApi';
 import { gameUrl, tileCentre } from './helpers';
 
 async function state(page: Page): Promise<DebugSnapshot> {
-  const s = await page.evaluate(() => window.__sumflow?.getState() ?? null);
+  const s = await page.evaluate(() => window.__chalkflow?.getState() ?? null);
   if (!s) throw new Error('debug API missing');
   return s;
 }
 
 async function editionAt(page: Page, x: number, y: number): Promise<string | null> {
-  return page.evaluate(([tx, ty]) => window.__sumflow?.editionAt(tx, ty)?.edition ?? null, [
+  return page.evaluate(([tx, ty]) => window.__chalkflow?.editionAt(tx, ty)?.edition ?? null, [
     x,
     y,
   ] as const);
@@ -39,14 +39,14 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
   await page.goto(gameUrl());
   const button = page.locator('.build-btn[data-tool="edition"]');
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.place('multiplier', 6, -6, 0);
   });
   // Hidden until the first edition card.
   await expect(button).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('edition-legendaire'));
+  await page.evaluate(() => window.__chalkflow?.grant('edition-legendaire'));
   await expect(button).toBeVisible();
   await expect(button.locator('.build-badge')).toHaveText('★1');
 
@@ -90,7 +90,7 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
 test('selection bubble: apply an edition, swap it, take it back', async ({ page }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.grant('edition-brillante');
@@ -124,7 +124,7 @@ test('selection bubble: apply an edition, swap it, take it back', async ({ page 
 test('a légendaire building is drawn in golden chalk', async ({ page }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.grant('edition-legendaire');

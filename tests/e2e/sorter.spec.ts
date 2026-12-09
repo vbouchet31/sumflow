@@ -8,17 +8,17 @@ test('Sorter: tool, filter dialog, sorting', async ({ page }) => {
   await page.goto(gameUrl());
   const tool = page.locator('.build-btn[data-tool="sorter"]');
   await expect(tool).toBeHidden();
-  await page.evaluate(() => window.__sumflow?.grant('sorter'));
+  await page.evaluate(() => window.__chalkflow?.grant('sorter'));
   await expect(tool).toBeVisible();
 
   // Key T picks the tool; a click places it, filtering « = target of the level ».
   await page.keyboard.press('t');
-  expect((await page.evaluate(() => window.__sumflow?.getState()))?.tool).toBe('sorter');
+  expect((await page.evaluate(() => window.__chalkflow?.getState()))?.tool).toBe('sorter');
   await page.mouse.click(...tileCentre(page, 6, -6));
-  const at = () => page.evaluate(() => window.__sumflow?.buildingAt(6, -6)?.type ?? null);
-  const filter = () => page.evaluate(() => window.__sumflow?.filterAt(6, -6) ?? null);
+  const at = () => page.evaluate(() => window.__chalkflow?.buildingAt(6, -6)?.type ?? null);
+  const filter = () => page.evaluate(() => window.__chalkflow?.filterAt(6, -6) ?? null);
   await expect.poll(at).toBe('sorter');
-  const target = await page.evaluate(() => window.__sumflow?.getState().levelRequirement?.value);
+  const target = await page.evaluate(() => window.__chalkflow?.getState().levelRequirement?.value);
   expect(await filter()).toEqual({ mode: 'eq', n: target });
 
   // Select it: the bubble has a Filter button opening the dialog, = only for now.
@@ -37,7 +37,7 @@ test('Sorter: tool, filter dialog, sorting', async ({ page }) => {
   expect(await filter()).toEqual({ mode: 'eq', n: 8 });
 
   // The comparison card: the dialog now offers =, > and <.
-  await page.evaluate(() => window.__sumflow?.grant('sorter-compare'));
+  await page.evaluate(() => window.__chalkflow?.grant('sorter-compare'));
   await page.mouse.click(...tileCentre(page, 6, -6));
   await button.click();
   await expect(dialog.locator('.filter-mode')).toHaveCount(3);
@@ -47,7 +47,7 @@ test('Sorter: tool, filter dialog, sorting', async ({ page }) => {
   expect(await filter()).toEqual({ mode: 'gt', n: 40 });
 
   // Undo gives the previous filter back.
-  await page.evaluate(() => window.__sumflow?.undo());
+  await page.evaluate(() => window.__chalkflow?.undo());
   expect(await filter()).toEqual({ mode: 'eq', n: 8 });
   expect(errors).toEqual([]);
 });

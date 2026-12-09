@@ -13,7 +13,7 @@ const URL = gameUrl('', 'none');
 /** Complete the next `n` levels at once (as many deliveries as each requires). */
 async function completeLevels(page: Page, n: number): Promise<void> {
   await page.evaluate((count) => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     for (let i = 0; i < count; i++) {
       const r = api.getState().levelRequirement;
@@ -29,7 +29,7 @@ async function completeLevels(page: Page, n: number): Promise<void> {
  */
 async function reachPaliers(page: Page, n: number): Promise<void> {
   await page.evaluate((count) => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     if (api.getState().level < 6) api.setLevel(6);
     for (let i = 0; i < count; i++) {
@@ -48,7 +48,7 @@ async function reachPaliers(page: Page, n: number): Promise<void> {
 /** Pending offers as "level/palier". */
 const pending = (page: Page): Promise<string[] | undefined> =>
   page.evaluate(() =>
-    window.__sumflow?.getState().pendingOffers.map((p) => `${p.level}/${p.palier}`),
+    window.__chalkflow?.getState().pendingOffers.map((p) => `${p.level}/${p.palier}`),
   );
 
 /** Let a few frames run: the screen opens (or not) on the next frame. */
@@ -67,7 +67,7 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
   await frames(page);
   await expect(screen).toBeHidden();
   expect(await pending(page)).toEqual([]);
-  expect(await page.evaluate(() => window.__sumflow?.getState().picks)).toBe(5);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().picks)).toBe(5);
 
   await reachPaliers(page, 1);
   await expect(screen).toBeVisible();
@@ -80,11 +80,11 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
   const cards = screen.locator('.offer-card');
   await expect(cards).toHaveCount(2);
   // The game keeps running behind (no pause), and the first card has the focus.
-  expect(await page.evaluate(() => window.__sumflow?.getState().paused)).toBe(false);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().paused)).toBe(false);
   await expect(cards.first()).toBeFocused();
 
   // Each card: a button named after it, its back as description, and its own Choose button.
-  const offer = await page.evaluate(() => window.__sumflow?.offer().current);
+  const offer = await page.evaluate(() => window.__chalkflow?.offer().current);
   expect(offer).toMatchObject({ level: 6, palier: 1 });
   for (let i = 0; i < 2; i++) {
     const card = cards.nth(i);
@@ -103,10 +103,10 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
 
 test('Choose stays off for about 400 ms, then one click takes the card', async ({ page }) => {
   await page.goto(URL);
-  await page.evaluate(() => window.__sumflow?.setLevel(6));
+  await page.evaluate(() => window.__chalkflow?.setLevel(6));
   // Measured in the page: the buttons are off as the screen appears, a click does nothing.
   const timing = await page.evaluate(async () => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     const st = api.getState();
     const r = st.levelRequirement;
@@ -140,7 +140,7 @@ test('Choose stays off for about 400 ms, then one click takes the card', async (
   await expect(page.locator('.offer-overlay')).toBeHidden();
   await expect(page.locator('.toast', { hasText: `Obtenu : ${name}` })).toBeVisible();
   expect(await pending(page)).toEqual([]);
-  expect(await page.evaluate(() => window.__sumflow?.getState().picks)).toBe(6);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().picks)).toBe(6);
 });
 
 test('a card turns over with a click, Enter or Space, and back; Choose works turned over', async ({
@@ -161,7 +161,7 @@ test('a card turns over with a click, Enter or Space, and back; Choose works tur
   await expect(first).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Space');
   await expect(first).toHaveAttribute('aria-pressed', 'false');
-  expect(await page.evaluate(() => window.__sumflow?.getState().paused)).toBe(false);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().paused)).toBe(false);
 
   // The second card, turned over: its back shows the slot, what it gives and its tags.
   const second = cards.nth(1);
@@ -207,7 +207,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   await frames(page);
   await expect(screen).toBeVisible();
   expect(await pending(page)).toEqual(['6/1']);
-  expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe('none');
+  expect(await page.evaluate(() => window.__chalkflow?.getState().tool)).toBe('none');
 
   // Escape = See the map: the offer stays pending, the badge appears, nothing reopens alone.
   await page.keyboard.press('Escape');
@@ -220,7 +220,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   expect(await pending(page)).toEqual(['6/1']);
   // Digits work again on the map.
   await page.keyboard.press('Digit1');
-  expect(await page.evaluate(() => window.__sumflow?.getState().tool)).toBe('belt');
+  expect(await page.evaluate(() => window.__chalkflow?.getState().tool)).toBe('belt');
   await page.keyboard.press('Escape');
 
   await badge.click();
@@ -240,10 +240,10 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
 
 test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async ({ page }) => {
   await page.goto(URL);
-  await page.evaluate(() => window.__sumflow?.setLevel(13));
+  await page.evaluate(() => window.__chalkflow?.setLevel(13));
   await reachPaliers(page, 2);
   // The first offer offers Éventail: taking it gives the next offer a third card.
-  await page.evaluate(() => window.__sumflow?.forceOffer(['value', 'eventail']));
+  await page.evaluate(() => window.__chalkflow?.forceOffer(['value', 'eventail']));
   const screen = page.locator('.offer-overlay');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
@@ -252,7 +252,7 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   await expect(screen.locator('.offer-card').nth(1)).toHaveAttribute('data-card', 'eventail');
   await screen.locator('.offer-card').nth(1).click();
   await expect(screen.locator('.offer-tag-unique')).toHaveText('Unique');
-  let state = await page.evaluate(() => window.__sumflow?.offer());
+  let state = await page.evaluate(() => window.__chalkflow?.offer());
   expect(state?.pendingOffers).toEqual([
     { level: 13, palier: 1 },
     { level: 13, palier: 2 },
@@ -272,7 +272,7 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   await expect(screen.locator('.offer-count')).toHaveText('2 / 2');
   await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 13 · palier 2 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(3);
-  state = await page.evaluate(() => window.__sumflow?.offer());
+  state = await page.evaluate(() => window.__chalkflow?.offer());
   expect(state?.pendingOffers).toEqual([{ level: 13, palier: 2 }]);
   expect(state?.current?.cards).toHaveLength(3);
   await expect(screen.locator('.offer-choose').first()).toBeEnabled();
@@ -289,7 +289,7 @@ test('a reload shows the same offer again', async ({ page }) => {
   const ids = await screen
     .locator('.offer-card')
     .evaluateAll((els) => els.map((e) => e.getAttribute('data-card')));
-  await page.evaluate(() => window.__sumflow?.save());
+  await page.evaluate(() => window.__chalkflow?.save());
   await page.reload();
   await expect(screen).toBeVisible();
   expect(
@@ -302,7 +302,7 @@ test('a reload shows the same offer again', async ({ page }) => {
 
 test('waits while the menu is open, then while a belt is being drawn', async ({ page }) => {
   await page.goto(URL);
-  await page.evaluate(() => window.__sumflow?.setLevel(6));
+  await page.evaluate(() => window.__chalkflow?.setLevel(6));
   const screen = page.locator('.offer-overlay');
 
   // Menu open: the screen waits until it closes.
@@ -333,7 +333,7 @@ test('waits while the menu is open, then while a belt is being drawn', async ({ 
   await page.mouse.up();
   await expect(screen).toBeVisible();
   // The drag was not interrupted: its belts were built.
-  expect(await page.evaluate(() => window.__sumflow?.getState().belts)).toBeGreaterThanOrEqual(5);
+  expect(await page.evaluate(() => window.__chalkflow?.getState().belts)).toBeGreaterThanOrEqual(5);
 });
 
 test('reduced motion: the card swaps faces at once', async ({ page }) => {
@@ -371,10 +371,10 @@ test.describe('on a phone held sideways', () => {
 
   test('fits in 342 px, three cards included, without horizontal scroll', async ({ page }) => {
     await page.goto(URL);
-    await page.evaluate(() => window.__sumflow?.setLevel(8));
+    await page.evaluate(() => window.__chalkflow?.setLevel(8));
     await reachPaliers(page, 1);
     await page.evaluate(() =>
-      window.__sumflow?.forceOffer(['value', 'edition-legendaire', 'concat'], 'legendaire'),
+      window.__chalkflow?.forceOffer(['value', 'edition-legendaire', 'concat'], 'legendaire'),
     );
     const screen = page.locator('.offer-overlay');
     await expect(screen.locator('.offer-card')).toHaveCount(3);
@@ -425,7 +425,7 @@ test('tutorial cards come first: the offer waits for them, the next offer for th
     }
   };
   // Levels 1 to 11 bring their rewards: their cards wait, with the start card.
-  await page.evaluate(() => window.__sumflow?.setLevel(12));
+  await page.evaluate(() => window.__chalkflow?.setLevel(12));
   await reachPaliers(page, 2);
   await expect(tutorial).toBeVisible();
   await frames(page);
@@ -435,7 +435,7 @@ test('tutorial cards come first: the offer waits for them, the next offer for th
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
 
   // Taking an edition card brings its card: it shows before the second offer.
-  await page.evaluate(() => window.__sumflow?.forceOffer(['eventail', 'edition-legendaire']));
+  await page.evaluate(() => window.__chalkflow?.forceOffer(['eventail', 'edition-legendaire']));
   await expect(screen.locator('.offer-card').nth(1)).toHaveAttribute(
     'data-card',
     'edition-legendaire',
@@ -480,7 +480,7 @@ test.describe('tutorial cards after a choice (PLAN-recompenses §4.3)', () => {
   /** Level 6 reached with the cards of levels 1 to 5 read, then `n` paliers reached. */
   const openOffers = async (page: Page, n: number): Promise<void> => {
     await page.goto(TIPS_URL);
-    await page.evaluate(() => window.__sumflow?.setLevel(6));
+    await page.evaluate(() => window.__chalkflow?.setLevel(6));
     await closeCards(page);
     await reachPaliers(page, n);
     await expect(page.locator('.offer-overlay')).toBeVisible();
@@ -489,7 +489,7 @@ test.describe('tutorial cards after a choice (PLAN-recompenses §4.3)', () => {
   /** Force an offer on the open screen and click "Choose" under card `index`. */
   const forceAndChoose = async (page: Page, cards: string[], index: number): Promise<void> => {
     const screen = page.locator('.offer-overlay');
-    await page.evaluate((ids) => window.__sumflow?.forceOffer(ids), cards);
+    await page.evaluate((ids) => window.__chalkflow?.forceOffer(ids), cards);
     await expect(screen.locator('.offer-card').nth(index)).toHaveAttribute(
       'data-card',
       cards[index] ?? '',
@@ -503,7 +503,7 @@ test.describe('tutorial cards after a choice (PLAN-recompenses §4.3)', () => {
     page,
   }) => {
     await page.goto(TIPS_URL);
-    await page.evaluate(() => window.__sumflow?.setLevel(3));
+    await page.evaluate(() => window.__chalkflow?.setLevel(3));
     await closeCards(page);
     const card = page.locator('.tut-card');
     await completeLevels(page, 1);
@@ -520,7 +520,7 @@ test.describe('tutorial cards after a choice (PLAN-recompenses §4.3)', () => {
     await completeLevels(page, 1); // level 5: value 3, nothing new to explain
     await frames(page);
     await expect(page.locator('.tut-overlay')).toBeHidden();
-    expect(await page.evaluate(() => window.__sumflow?.getState().maxExtraction)).toBe(3);
+    expect(await page.evaluate(() => window.__chalkflow?.getState().maxExtraction)).toBe(3);
   });
 
   test('an edition card opens the card of its edition', async ({ page }) => {
@@ -541,8 +541,8 @@ test.describe('tutorial cards after a choice (PLAN-recompenses §4.3)', () => {
     await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
     // A choice made without the screen's button (debug) waits for its card as well.
     await page.evaluate(() => {
-      window.__sumflow?.forceOffer(['eventail', 'edition-brillante']);
-      window.__sumflow?.choose(1);
+      window.__chalkflow?.forceOffer(['eventail', 'edition-brillante']);
+      window.__chalkflow?.choose(1);
     });
     await expect(screen).toBeHidden();
     await expect(page.locator('.tut-card')).toHaveAttribute('data-tip', 'edition.brillante');

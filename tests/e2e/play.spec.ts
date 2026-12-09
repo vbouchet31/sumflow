@@ -7,7 +7,7 @@ test('extractor + belts via the debug API complete level 1', async ({ page }) =>
   await page.goto(gameUrl());
 
   const result = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     const d = api.findDeposit(1);
     if (!d) throw new Error('no deposit of 1');
@@ -49,7 +49,7 @@ test('drawing a belt with the mouse places an L-shaped path', async ({ page }) =
   await page.mouse.move(x0 + 32 * 4, y0 + 32 * 2, { steps: 8 });
   await page.mouse.up();
 
-  const belts = await page.evaluate(() => window.__sumflow?.getState().belts ?? 0);
+  const belts = await page.evaluate(() => window.__chalkflow?.getState().belts ?? 0);
   expect(belts).toBe(7); // 4 horizontal + 2 vertical + the start tile
 
   // Tooltip describes the hovered belt.

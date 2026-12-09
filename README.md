@@ -1,8 +1,6 @@
-# Sumflow
+# Chalkflow
 
 Jeu d'usine à nombres pour navigateur : extraire des nombres, les transporter sur des tapis, les combiner avec des opérateurs (+, ×, −, ÷, ^) et livrer au Hub les nombres demandés.
-
-> Projet de fan, inspiré par Beltmatic de Notional Games. Code et visuels originaux.
 
 Version jouable en ligne : https://vbouchet31.github.io/sumflow/
 
@@ -117,10 +115,10 @@ npm run tune -- edition-legendaire --apply    # écrit src/config/tuning.json (s
 Scénario de référence (`src/debug/reference.ts`) : 20 000 tuiles de tapis, 1 000 bâtiments, environ 15 000 items.
 
 - **Simulation** : `npm run bench` mesure le temps moyen d'un tick et échoue au-delà de 4 ms.
-- **Rendu** : ouvrir le jeu avec `?debug=1`, lancer `__sumflow.loadReference()` dans la console d'une partie neuve, puis `F3` pour lire les FPS à différents zooms.
+- **Rendu** : ouvrir le jeu avec `?debug=1`, lancer `__chalkflow.loadReference()` dans la console d'une partie neuve, puis `F3` pour lire les FPS à différents zooms.
 - **Lighthouse** : `npm run build && npm run preview`, puis `npx lighthouse http://localhost:4173/ --only-categories=performance` (objectif : 90 ou plus).
 
-Outils de debug : `?debug=1` expose `window.__sumflow` (poser des bâtiments, avancer le temps, débloquer, etc.) et affiche un petit panneau (graine, ticks, curseur, zoom). `?tutorial=0` empêche les fiches tutoriel de s'ouvrir seules (tests e2e). `?pick=natural|first|random` choisit seul les récompenses en attente (tests e2e) ; sans ce paramètre (ou avec `none`), le joueur choisit à l'écran ; `__sumflow.offer()`, `forceOffer()`, `choose()` et `grant()` manipulent les offres.
+Outils de debug : `?debug=1` expose `window.__chalkflow` (poser des bâtiments, avancer le temps, débloquer, etc.) et affiche un petit panneau (graine, ticks, curseur, zoom). `?tutorial=0` empêche les fiches tutoriel de s'ouvrir seules (tests e2e). `?pick=natural|first|random` choisit seul les récompenses en attente (tests e2e) ; sans ce paramètre (ou avec `none`), le joueur choisit à l'écran ; `__chalkflow.offer()`, `forceOffer()`, `choose()` et `grant()` manipulent les offres.
 
 ## Déploiement
 
@@ -129,8 +127,6 @@ GitHub Actions (`.github/workflows/deploy.yml`) lance lint, typecheck, tests, bu
 Réglage requis une fois : **Settings > Pages > Source : GitHub Actions**.
 
 ## Crédits
-
-Sumflow est un projet de fan, inspiré par [Beltmatic](https://store.steampowered.com/app/2674590/Beltmatic/) de Notional Games. Tout le code et tous les visuels sont originaux : aucun asset, texte ou nom du jeu d'origine n'est réutilisé. Si l'idée te plaît, va jouer à l'original.
 
 Aucune dépendance à l'exécution : TypeScript, Canvas 2D et WebAudio, outillés avec Vite, Vitest et Playwright.
 

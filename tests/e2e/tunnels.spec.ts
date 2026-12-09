@@ -8,7 +8,7 @@ test('a belt is blocked by an object until tunnels are unlocked, then goes under
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const line = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     const ruler = api.obstacles(4).find((o) => o.kind === 'ruler');
     if (!ruler) throw new Error('no ruler near the hub');
@@ -23,22 +23,22 @@ test('a belt is blocked by an object until tunnels are unlocked, then goes under
 
   // Locked: the tiles on the ruler stay empty.
   const before = await page.evaluate(
-    ({ x, y0, y1 }) => window.__sumflow?.beltPath(x, y0, x, y1) ?? 0,
+    ({ x, y0, y1 }) => window.__chalkflow?.beltPath(x, y0, x, y1) ?? 0,
     line,
   );
   expect(before).toBe(tiles - line.under);
-  await page.evaluate(() => window.__sumflow?.undo());
+  await page.evaluate(() => window.__chalkflow?.undo());
 
   // Unlocked: the whole line is laid, under the ruler too.
-  await page.evaluate(() => window.__sumflow?.unlockAll());
+  await page.evaluate(() => window.__chalkflow?.unlockAll());
   const after = await page.evaluate(
-    ({ x, y0, y1 }) => window.__sumflow?.beltPath(x, y0, x, y1) ?? 0,
+    ({ x, y0, y1 }) => window.__chalkflow?.beltPath(x, y0, x, y1) ?? 0,
     line,
   );
   expect(after).toBe(tiles);
 
   // Hovering the tunnel shows what it is.
-  await page.evaluate(({ x, y0 }) => window.__sumflow?.lookAt(x + 0.5, y0 + 3.5, 2), line);
+  await page.evaluate(({ x, y0 }) => window.__chalkflow?.lookAt(x + 0.5, y0 + 3.5, 2), line);
   const box = await page.locator('canvas').first().boundingBox();
   if (!box) throw new Error('no canvas');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -55,22 +55,22 @@ test('a belt drawn across a building goes under it once tunnels are unlocked', a
   await page.goto('./?debug=1&seed=42&tutorial=0');
   // Close to the hub: no object of the board there. The adder covers (3..4, -8..-7).
   const placed = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     return api.place('adder', 3, -8, 0);
   });
   expect(placed).toBe(true);
-  const laid = await page.evaluate(() => window.__sumflow?.beltPath(0, -8, 8, -8) ?? 0);
+  const laid = await page.evaluate(() => window.__chalkflow?.beltPath(0, -8, 8, -8) ?? 0);
   expect(laid).toBe(9);
   const under = await page.evaluate(() => [
-    window.__sumflow?.beltAt(3, -8) ?? null,
-    window.__sumflow?.beltAt(4, -8) ?? null,
+    window.__chalkflow?.beltAt(3, -8) ?? null,
+    window.__chalkflow?.beltAt(4, -8) ?? null,
   ]);
   expect(under.every((b) => b !== null)).toBe(true);
 
   // Hovering the building says a tunnel runs under it.
-  await page.evaluate(() => window.__sumflow?.lookAt(3.5, -7.5, 2));
+  await page.evaluate(() => window.__chalkflow?.lookAt(3.5, -7.5, 2));
   const box = await page.locator('canvas').first().boundingBox();
   if (!box) throw new Error('no canvas');
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

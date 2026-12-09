@@ -104,4 +104,4 @@ Les éditions gardent leur écart (+0,25, +0,5) au-dessus de `boost`. Le rayon (
 
 ## 9. Retours de parties de test
 
-- Partie de test proposée : `?debug=1`, puis dans la console `__sumflow.setLevel(18)`, `__sumflow.grant('beacon')` (ou `__sumflow.forceOffer(['beacon'])` pour voir la carte), touche O pour la poser au milieu d'un îlot, et une ligne qui fabrique son nombre (`__sumflow.beacons()` le donne). Captures : `docs/objets/beacon/`.
+- Partie de test proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(18)`, `__chalkflow.grant('beacon')` (ou `__chalkflow.forceOffer(['beacon'])` pour voir la carte), touche O pour la poser au milieu d'un îlot, et une ligne qui fabrique son nombre (`__chalkflow.beacons()` le donne). Captures : `docs/objets/beacon/`.

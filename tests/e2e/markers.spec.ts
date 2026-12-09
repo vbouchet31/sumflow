@@ -12,7 +12,7 @@ test('the Marqueurs card brings its tutorial demo, then a chalk circle on ⚑', 
   const button = page.locator('.top-btn[data-action="marker"]');
   await expect(button).toBeHidden();
 
-  await page.evaluate(() => window.__sumflow?.grant('markers'));
+  await page.evaluate(() => window.__chalkflow?.grant('markers'));
   await expect(card).toHaveAttribute('data-tip', 'markers');
   await expect(card.locator('.tut-caption')).toHaveText('Write a note, then Enter', {
     timeout: 8000,

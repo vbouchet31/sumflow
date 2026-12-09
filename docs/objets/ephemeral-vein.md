@@ -139,4 +139,4 @@ export const EPHEMERAL_VEIN = {
 
 ## 9. Retours de parties de test
 
-- Partie de test proposée : `?debug=1`, puis `__sumflow.setLevel(18)` et `__sumflow.forceOffer(['ephemeral-vein'])` (ou `__sumflow.grant('ephemeral-vein')`), poser le filon près du Hub et le relier ; `__sumflow.veins()` liste les filons.
+- Partie de test proposée : `?debug=1`, puis `__chalkflow.setLevel(18)` et `__chalkflow.forceOffer(['ephemeral-vein'])` (ou `__chalkflow.grant('ephemeral-vein')`), poser le filon près du Hub et le relier ; `__chalkflow.veins()` liste les filons.

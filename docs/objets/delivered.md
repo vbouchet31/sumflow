@@ -60,4 +60,4 @@ Sans objet.
 
 ## 9. Retours de parties de test
 
-- Partie proposée : `?debug=1`, puis dans la console `__sumflow.setLevel(9)` et `__sumflow.forceOffer(['delivered'])`. Vérifier la démo, la craie sur ∑, puis `N`.
+- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(9)` et `__chalkflow.forceOffer(['delivered'])`. Vérifier la démo, la craie sur ∑, puis `N`.

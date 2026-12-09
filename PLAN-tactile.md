@@ -1,4 +1,4 @@
-# PLAN-tactile.md : rendre Sumflow jouable sur écran tactile
+# PLAN-tactile.md : rendre Chalkflow jouable sur écran tactile
 
 > **État : réalisé** (jalons T0 à T5, branche `dev-mobile`). Détail dans [`docs/PROGRESS.md`](docs/PROGRESS.md), choix et écarts dans [`docs/DECISIONS.md`](docs/DECISIONS.md), section « Tactile ». Ce document reste l'étude de départ : le constat du §1 décrit le jeu **avant** ces changements.
 

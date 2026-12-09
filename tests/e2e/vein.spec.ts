@@ -12,7 +12,7 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => {
-    const s = window.__sumflow;
+    const s = window.__chalkflow;
     s?.unlockAll();
     s?.setLevel(18);
     s?.forceOffer(['ephemeral-vein', 'concat']);
@@ -25,7 +25,7 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
   await expect(card.locator('.offer-effect')).toHaveCount(1);
   await page.locator('.offer-slot').first().locator('.offer-choose').click();
   await expect(card).toBeHidden();
-  const vein = await page.evaluate(() => window.__sumflow?.veins()[0]);
+  const vein = await page.evaluate(() => window.__chalkflow?.veins()[0]);
   expect(vein?.placed).toBe(false);
 
   // Its own button, with its number.
@@ -40,7 +40,7 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
   await expect(page.locator('.tool-hint-text')).toContainText(String(vein?.value));
   await page.mouse.click(...tileCentre(page, 9, -1));
   await expect
-    .poll(() => page.evaluate(() => window.__sumflow?.buildingAt(9, -1)?.type ?? null))
+    .poll(() => page.evaluate(() => window.__chalkflow?.buildingAt(9, -1)?.type ?? null))
     .toBe('vein');
   await expect(tool).toBeHidden();
 
@@ -50,9 +50,9 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
   await expect(page.locator('.tooltip')).toContainText(/2:00|1:59/);
 
   // At its time, it fades for good.
-  await page.evaluate(() => window.__sumflow?.step(121));
+  await page.evaluate(() => window.__chalkflow?.step(121));
   await expect
-    .poll(() => page.evaluate(() => window.__sumflow?.buildingAt(9, -1)?.type ?? null))
+    .poll(() => page.evaluate(() => window.__chalkflow?.buildingAt(9, -1)?.type ?? null))
     .toBeNull();
   await expect(page.locator('.toast').last()).toContainText(String(vein?.value));
   expect(errors).toEqual([]);

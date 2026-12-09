@@ -1,7 +1,7 @@
 import type { MessageKey } from './index';
 
 export const en: Record<MessageKey, string> = {
-  'app.title': 'Sumflow',
+  'app.title': 'Chalkflow',
   'app.tagline': 'The number factory',
   'hub.level': 'Level {n}',
   'debug.title': 'Debug',
@@ -386,7 +386,7 @@ export const en: Record<MessageKey, string> = {
   'help.intro': 'Tutorials appear as you unlock things. Pick one to see it again.',
   'help.reshow': 'Show all tutorials again',
   'help.dismiss': 'Got it',
-  'help.title.start': 'Welcome to Sumflow',
+  'help.title.start': 'Welcome to Chalkflow',
   'help.kicker.start': 'How to play',
   'help.kicker.new': 'New',
   'help.next': 'Next',
@@ -486,8 +486,7 @@ export const en: Record<MessageKey, string> = {
   'help.passive':
     'A passive works on its own, for the whole game. Nothing to place! The Upgrades panel lists your active effects.',
   'help.eventail': 'Shops now show {n} cards. The Joker card can be any card.',
-  'about.body': 'Fan project, inspired by Beltmatic by Notional Games. Original code and visuals.',
-  'about.original': 'The original game on Steam',
+  'about.body': 'A number factory game for the browser, free and open source.',
   'about.repo': 'Source code on GitHub',
   'about.license': 'MIT licence',
   'status.savedAgo': 'Saved {time} ago',
@@ -701,7 +700,7 @@ export const en: Record<MessageKey, string> = {
   'plans.remove': 'Delete plan',
   'plans.empty': 'No plan yet: select part of your factory, then “Create a plan”.',
   'plans.import': 'Paste another player’s code',
-  'plans.importPlaceholder': 'SUMFLOW-PLAN:1:…',
+  'plans.importPlaceholder': 'CHALKFLOW-PLAN:1:…',
   'plans.importBtn': 'Import',
   'plans.invalid': 'This code is not a valid plan.',
   'plans.imported': 'Plan added at the top of the list.',

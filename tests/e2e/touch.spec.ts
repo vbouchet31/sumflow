@@ -7,7 +7,7 @@ async function pageScale(page: Page): Promise<number> {
 }
 
 async function state(page: Page): Promise<DebugSnapshot> {
-  const s = await page.evaluate(() => window.__sumflow?.getState() ?? null);
+  const s = await page.evaluate(() => window.__chalkflow?.getState() ?? null);
   if (!s) throw new Error('debug API missing');
   return s;
 }
@@ -88,7 +88,7 @@ test('with a tool one finger draws, and the map stays still', async ({ page }) =
 
 test('with "follows the finger", one stroke draws several turns', async ({ page }) => {
   await page.addInitScript(() =>
-    localStorage.setItem('sumflow.settings', JSON.stringify({ beltDraw: 'free' })),
+    localStorage.setItem('chalkflow.settings', JSON.stringify({ beltDraw: 'free' })),
   );
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
@@ -165,7 +165,7 @@ test('the action bar replaces the keys: rotate, elbow, clipboard, quit', async (
   await action('rotate').tap();
   await touch.tap(tileCentre(page, 6, -3));
   const dirs = await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     return api ? [api.layout()] : [];
   });
   // Two different belts: the rotation changed the direction of the second one.
@@ -198,7 +198,7 @@ test('a long press selects the object; with a tool it picks it', async ({ page }
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.place('adder', 5, -3, 0);
@@ -238,7 +238,7 @@ test('the selection stays until a tap elsewhere and offers its actions', async (
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.place('adder', 5, -3, 0);
@@ -271,7 +271,7 @@ test('the selection stays until a tap elsewhere and offers its actions', async (
   expect((await state(page)).selection).toBeNull();
 
   // The pipette button takes the tool.
-  await page.evaluate(() => window.__sumflow?.undo());
+  await page.evaluate(() => window.__chalkflow?.undo());
   await touch.tap(tileCentre(page, 5, -3));
   await action('pick').tap();
   expect((await state(page)).tool).toBe('adder');
@@ -281,14 +281,14 @@ test('a long press lifts a building and the finger moves it, with its belts', as
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
   await page.evaluate(() => {
-    const api = window.__sumflow;
+    const api = window.__chalkflow;
     if (!api) throw new Error('debug API missing');
     api.unlockAll();
     api.place('adder', 5, -3, 0);
     api.beltPath(3, -3, 4, -3); // → A, from the West
   });
-  const building = () => page.evaluate(() => window.__sumflow?.buildingAt(5, -3) ?? null);
-  const moved = () => page.evaluate(() => window.__sumflow?.buildingAt(8, -3) ?? null);
+  const building = () => page.evaluate(() => window.__chalkflow?.buildingAt(5, -3) ?? null);
+  const moved = () => page.evaluate(() => window.__chalkflow?.buildingAt(8, -3) ?? null);
 
   // Long press, then drag without lifting the finger.
   await touch.start(tileCentre(page, 5, -3));
@@ -302,14 +302,14 @@ test('a long press lifts a building and the finger moves it, with its belts', as
   expect(await moved()).toEqual({ type: 'adder', x: 8, y: -3, rot: 0 });
   expect((await state(page)).camera.x).toBe(0); // the map did not move
   // The belt followed the adder.
-  expect(await page.evaluate(() => window.__sumflow?.beltAt(7, -3))).toBe(2);
+  expect(await page.evaluate(() => window.__chalkflow?.beltAt(7, -3))).toBe(2);
 
   // Once selected, a plain drag from the building moves it too; elsewhere it pans.
   await touch.drag(tileCentre(page, 8, -3), tileCentre(page, 8, -1));
-  expect((await page.evaluate(() => window.__sumflow?.buildingAt(8, -1)))?.y).toBe(-1);
+  expect((await page.evaluate(() => window.__chalkflow?.buildingAt(8, -1)))?.y).toBe(-1);
   // The rotate button turns the selection.
   await page.locator('.sel-bubble [data-action="rotate"]').tap();
-  expect((await page.evaluate(() => window.__sumflow?.buildingAt(8, -1)))?.rot).toBe(1);
+  expect((await page.evaluate(() => window.__chalkflow?.buildingAt(8, -1)))?.rot).toBe(1);
   expect((await state(page)).undo).toBe(5);
 });
 
@@ -317,7 +317,7 @@ test('a tap without a tool pins the tooltip of the object', async ({ page }) => 
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
   const tooltip = page.locator('.tooltip');
-  await page.evaluate(() => window.__sumflow?.place('belt', 5, -3, 0));
+  await page.evaluate(() => window.__chalkflow?.place('belt', 5, -3, 0));
   await expect(tooltip).toBeHidden();
 
   await touch.tap(tileCentre(page, 5, -3));
@@ -350,8 +350,8 @@ test('pasting with a finger: the preview is put down, moved, then confirmed', as
   const touch = await touchDriver(page);
   const place = page.locator('.hint-btn[data-action="place"]');
   await page.evaluate(() => {
-    window.__sumflow?.place('belt', 4, -3, 0);
-    window.__sumflow?.place('belt', 5, -3, 0);
+    window.__chalkflow?.place('belt', 4, -3, 0);
+    window.__chalkflow?.place('belt', 5, -3, 0);
   });
 
   // Select with a drag, then copy: paste mode starts with the preview already on the map.
@@ -422,7 +422,7 @@ async function flick(page: Page): Promise<{ atRelease: number; later: number }> 
   for (let attempt = 1; attempt <= 6; attempt++) {
     // Not a reload: the game saves its camera when the page is left.
     await page.evaluate(() => {
-      window.__sumflow?.lookAt(0, 0, 1);
+      window.__chalkflow?.lookAt(0, 0, 1);
       (window as unknown as { __times: number[] }).__times.length = 0;
     });
     await touch.start([x, y]);
@@ -470,7 +470,7 @@ test('level 1 can be completed with touches alone', async ({ page }) => {
   const margin = { top: 70, bottom: 130, side: 24 };
   const plan = await page.evaluate(
     ([vw, vh, m]) => {
-      const api = window.__sumflow;
+      const api = window.__chalkflow;
       const d = api?.findDeposit(1);
       if (!api || !d) throw new Error('no deposit of 1');
       const zoom = Math.min(
@@ -510,7 +510,7 @@ test('level 1 can be completed with touches alone', async ({ page }) => {
   expect((await state(page)).belts).toBeGreaterThan(2);
   expect((await state(page)).camera).toEqual(cam);
 
-  await page.evaluate(() => window.__sumflow?.step(120));
+  await page.evaluate(() => window.__chalkflow?.step(120));
   expect((await state(page)).level).toBeGreaterThan(1);
 });
 
@@ -536,7 +536,7 @@ test('the tutorial card plays a finger demo and closes with a tap, on the card o
   expect((await state(page)).tool).toBe('none');
 
   // The next card, after an unlock: a tap beside it closes it too.
-  await page.evaluate(() => window.__sumflow?.unlockAll());
+  await page.evaluate(() => window.__chalkflow?.unlockAll());
   const next = page.locator('.tut-card[data-tip="adder"]');
   await expect(next).toBeVisible();
   await expect(next.locator('.tut-count')).toHaveText('1 / 20');
@@ -548,8 +548,8 @@ test('a finger slides from a family of the bar onto one of its tools', async ({ 
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
   await page.evaluate(() => {
-    window.__sumflow?.grant('concat');
-    window.__sumflow?.unlockAll();
+    window.__chalkflow?.grant('concat');
+    window.__chalkflow?.unlockAll();
   });
   const head = page.locator('.build-head[data-family="calc"]');
   await expect(head).toBeVisible();
