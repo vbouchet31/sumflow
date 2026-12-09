@@ -8,7 +8,7 @@ import { beaconCentre, ownedBeacons } from './sim/beacon';
 import { beaconChalk } from './render/layers/beacon';
 import { heldVeins } from './sim/vein';
 import { formatFull } from './core/format';
-import { FONT_NUM } from './config/colors';
+import { FONT_NUM, FONT_TITLE } from './config/colors';
 import { CAMERA } from './config/keymap';
 import { toSeed } from './core/rng';
 import { parseSeed } from './core/seed';
@@ -161,6 +161,8 @@ async function bootstrap(): Promise<void> {
   // The map is written with the handwriting font: once it has loaded, redraw what was cached
   // with the fallback font (numbers on deposits and items).
   void document.fonts.load(`16px ${FONT_NUM}`).then(() => renderer.refreshText());
+  // The hub's title is in board lettering: load it now, the hub is drawn every frame.
+  void document.fonts.load(`16px ${FONT_TITLE}`);
   const sfx = new Sfx();
   const saves = new SaveManager(world, camera);
   let markerEditor: MarkerEditor | null = null;

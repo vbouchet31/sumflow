@@ -132,25 +132,29 @@ export const ITEM_CHALK_TONE = {
   hueOffset: 30,
 } as const;
 
-/** The hub is the teacher's frame: clean ruled lines, not a sketch. */
+/**
+ * The hub is the teacher's frame: ruled in chalk, not a sketch (docs/hub/hub-iteration-2.html).
+ */
 export const HUB_COLORS = {
   /** A darker wash inside the frame, as if the board had been wiped there. */
   fill: 'rgba(0, 0, 0, 0.18)',
   frame: '#f2efe6',
   innerFrame: '#f3e08a',
+  /** Double underline of the level's title. */
+  underline: '#f3e08a',
+  /** Track and fill of the Stockage's gauge and of the tool icons' bars. */
   barTrack: '#1f2a24',
   barFill: '#f3e08a',
+  /** Chalk outline of the hub's progress bar. */
+  barLine: 'rgba(242, 239, 230, 0.6)',
   /** Palier marks on the bar (PLAN-paliers §4.3): to come, then passed. */
   palierTick: '#f29bb8',
-  palierTickReached: '#1f2a24',
+  palierTickReached: 'rgba(242, 239, 230, 0.45)',
   textMuted: '#d8dccf',
   /** Inside the chalk cards of a level that ends with an offer. */
   rewardChoice: '#3b3550',
   /** Outline of those cards. */
   rewardChoiceLine: '#c9a6ea',
-  /** Tag on the frame while an offer waits to be chosen. */
-  pending: '#f3e08a',
-  pendingText: '#1f2a24',
 } as const;
 
 /**
@@ -180,6 +184,8 @@ export const EDITION_COLORS = {
 
 export const FONT_NUM = '"Patrick Hand", cursive';
 export const FONT_UI = '"Patrick Hand", "Comic Sans MS", cursive';
+/** Board lettering of titles (the interface's --font-title): the hub's level. */
+export const FONT_TITLE = '"Fredericka the Great", "Patrick Hand", cursive';
 
 export const BELT_COLORS = {
   priority: '#9fd39a',

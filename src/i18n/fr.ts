@@ -576,8 +576,6 @@ export const fr = {
   'card.eventail.text': 'Les magasins suivants proposent une carte de plus.',
   'card.eventail2.title': 'Éventail II',
   'card.eventail2.text': 'Les magasins suivants proposent encore une carte de plus (4 au plus).',
-  'hub.pending': 'À choisir',
-  'hub.pendingCount': '{n} à choisir',
   'btn.reward': 'Récompense à choisir',
   'btn.rewardCount': '{n} récompenses à choisir',
   'offer.kicker': 'Magasin · niveau {n} · palier {i} / {m}',

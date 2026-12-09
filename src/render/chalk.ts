@@ -237,7 +237,7 @@ export function sketchCircle(
  * Colour a rectangle in with chalk: slightly bent, unevenly spaced diagonal strokes clipped
  * to it, with ragged ends that leave a few gaps, like a child colouring a shape.
  */
-function hatchRect(
+export function hatchRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
