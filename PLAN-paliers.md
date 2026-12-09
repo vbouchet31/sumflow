@@ -44,6 +44,7 @@
 - **Récompense de niveau** : la carte du fil rouge donnée d'office à la fin d'un niveau.
 - **Palier** : une fraction de la quantité d'un niveau (par exemple 50 %). Le franchir ouvre une offre de palier.
 - **Offre de palier** : 2 à 4 cartes d'objets, on en prend une.
+- **Magasin** (aussi _shop_, _boutique_) : l'écran qui présente une offre de palier et où l'on choisit une carte (`OfferScreen`). C'est le terme d'usage entre l'auteur et Claude : « le 2e magasin » = la 2e offre de palier de la partie. Dans le code, on garde `offer` (`drawOffer`, `pendingOffers`, `OfferScreen`). Le jeu l'affiche aussi : « Magasin · niveau n · palier i / m » en tête de l'écran, « Les magasins suivants… » sur l'Éventail (EN : _shop_).
 - **Socle** : les cartes du fil rouge (valeurs, déblocages, fonctions). Elles ne sont **jamais** tirées dans une offre de palier.
 - **Objet** : toute carte hors socle (édition, bâtiment spécial, passif, méta).
 - **Genre** : la sorte d'effet d'une carte (`effect.kind` : `edition`, `special`, `passive`, `meta`). La règle de diversité porte sur le genre.
@@ -138,10 +139,10 @@ export const OFFERS = {
 
 - **Deux cartes au catalogue**, chacune unique (`maxPicks: 1`), qui réutilisent les mécanismes existants :
 
-| Carte        | Effet          | Prérequis              | Niveau min. | Poids de départ |
-| ------------ | -------------- | ---------------------- | ----------- | --------------- |
-| `eventail`   | +1 carte (→ 3) | aucun                  | 6           | 8               |
-| `eventail-2` | +1 carte (→ 4) | carte `eventail` prise | 12          | 6               |
+| Carte        | Effet          | Prérequis              | Niveau min.                          | Poids de départ |
+| ------------ | -------------- | ---------------------- | ------------------------------------ | --------------- |
+| `eventail`   | +1 carte (→ 3) | aucun                  | 8 (6 avant le 2026-12-09, issue 115) | 8               |
+| `eventail-2` | +1 carte (→ 4) | carte `eventail` prise | 12                                   | 6               |
 
 - **Objectif** : environ une chance sur 3 d'être proposé à chaque offre tant qu'il est disponible. Les poids de départ sont à régler par le simulateur (§5).
 - **Filet de sécurité, générique** : un champ optionnel `pity?: number` sur une carte du catalogue.

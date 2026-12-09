@@ -27,7 +27,7 @@ describe('end screen: "Tes choix" (PLAN-recompenses §4.6, PLAN-paliers §4.3)',
       { level: 'Niv. 3', card: 'Valeur 2' },
       { level: 'Niv. 4 · palier 1', card: 'Concaténateur (légendaire)' },
       { level: 'Niv. 5 · palier 2', card: 'Édition brillante' },
-      { level: 'Hors offre', card: 'Édition légendaire' },
+      { level: 'Hors magasin', card: 'Édition légendaire' },
     ]);
     setLocale('en');
     expect(picksRecap(s)[3]).toEqual({

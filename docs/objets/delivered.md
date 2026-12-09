@@ -19,7 +19,7 @@
 | Filet de sécurité         | `pity: 3`                                                              |
 | Carte unique (`maxPicks`) | oui (1)                                                                |
 | Prérequis                 | aucun                                                                  |
-| Niveau minimum            | 8                                                                      |
+| Niveau minimum            | 6                                                                      |
 | Courbe de poids de départ | `flat(5)`                                                              |
 | **Niveau repère**         | 12                                                                     |
 
@@ -48,12 +48,15 @@ Sans objet.
 | ---------- | ----------------------------------- | --------------------------------- | --------------------- | -------------------------------- |
 | 2026-12-08 | `npm run sim -- --object delivered` | ✓ 100 % / n/a / ✓ 100 %           | `weightScale` = 1     | 1re offre au niveau 10 (médiane) |
 | 2026-12-08 | `npm run tune -- delivered`         | ✓ / n/a / ✓ (réglage et contrôle) | `weightScale` = 1 → 1 | rien à changer                   |
+| 2026-12-09 | `npm run sim` (niveau minimum 6)    | ✓ 100 % / n/a / ✓ 100 %           | `weightScale` = 1     | 1re offre au niveau 6 (médiane)  |
 
 ## 8. Décisions
 
 - 2026-12-08 : carte tirable avec filet (`pity: 3`) plutôt que fil rouge : un joueur la voit à coup sûr vers les niveaux 9 à 11, mais choisit quand la prendre.
 - 2026-12-08 : **pas de migration** (choix de l'auteur, peu de joueurs) : une partie en cours perd le panneau ∑ jusqu'à ce que la carte soit proposée et choisie.
 - 2026-12-08 : démo animée (même principe que celle du panneau Améliorations) : ∑ s'ouvre, la cible en jaune, l'ancienne ligne grisée, puis fermeture. Un point à la craie entoure ∑ tant que le panneau n'a jamais été ouvert.
+
+- 2026-12-09 : **niveau minimum 8 → 6** (issues 114, 115, 116, validé par l'auteur), pour élargir le tas des deux premiers magasins. Au niveau 6, les lignes des cibles 1 à 5 sont déjà inutiles : le panneau sert à les repérer.
 
 ## 9. Retours de parties de test
 

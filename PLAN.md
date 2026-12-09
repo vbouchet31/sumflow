@@ -51,6 +51,7 @@
 | **Amélioration** | Palier d'une piste (tapis, extracteur, chaque opérateur), payé en livrant des nombres. |
 | **Exigence** | Paire `(valeur, quantité)` à livrer, avec son propre compteur. |
 | **Tick** | Pas de simulation fixe de 1/60 s. |
+| **Magasin (shop, boutique)** | Écran où l'on choisit une carte parmi plusieurs (offre de palier, `PLAN-paliers.md` §2). Dans le code : `offer` (`OfferScreen`, `drawOffer`). |
 
 ---
 

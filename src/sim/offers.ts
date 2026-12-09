@@ -3,6 +3,10 @@
  * ("natural" sequence) each level gives, and the palier offers: availability, weights, the
  * diversity rule, the safety net and the seeded draw. Pure functions, decoupled from
  * `GameState` through `OfferContext`, so the simulator can run them alone.
+ *
+ * Vocabulary (PLAN-paliers §2): a palier offer is what the player sees in the **magasin**
+ * (shop, boutique), the screen where one card is chosen among several (`ui/offerScreen.ts`).
+ * "The 3rd magasin" is the 3rd palier offer of the game. The code keeps the word `offer`.
  */
 import {
   LEVEL_TABLE,

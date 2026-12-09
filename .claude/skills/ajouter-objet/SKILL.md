@@ -9,6 +9,8 @@ Cette skill est la recette de `PLAN-objets.md`. Elle sert d'une conversation à 
 
 ## 0. Avant tout
 
+Vocabulaire : le **magasin** (aussi _shop_, _boutique_) est l'écran où l'on choisit une carte parmi plusieurs, c'est-à-dire une offre de palier (`PLAN-paliers.md` §2). « Le 2e magasin » = la 2e offre de palier de la partie. Dans le code, le mot reste `offer`.
+
 1. Lire `PLAN-objets.md` (§2 à §5 : registre, simulateur, critères, régleur), `PLAN-paliers.md` (§3.4 et §3.5 : tirage des offres de palier, filet de sécurité ; §5 : simulateur à paliers, critère 4) et, dans `docs/DECISIONS.md`, les sections « Objets répétables » et « Paliers ».
 2. Si la fiche `docs/objets/<id>.md` existe, la lire en entier : état, décisions, historique des simulations, retours de parties de test. Reprendre là où elle s'arrête.
 3. Sinon, copier `docs/objets/_modele.md` vers `docs/objets/<id>.md` (identifiant court, en anglais, en kebab-case, comme les ids de cartes : `concat`, `hub-relay`).
