@@ -12,7 +12,7 @@ import {
   OBSTACLE_PAINT,
   SPECIAL_ORNAMENT,
 } from '../config/colors';
-import { type Rot, transformLocal } from '../core/grid';
+import type { Rot } from '../core/grid';
 import { buildingSize, OPERATOR_TYPES, type OperatorType } from '../sim/entities';
 import type { Camera } from './camera';
 import { chalkLine, chalkSquare, shade } from './chalk';
@@ -21,7 +21,8 @@ import { teleporterColor } from '../config/teleporter';
 import { drawTeleporterPiece } from './layers/teleporter';
 import { drawPulsar } from './layers/beacon';
 import { drawBurnerTile } from './layers/burner';
-import { centreSymbol, type DrawnOperator, drawOperator, portLetter } from './layers/operators';
+import { centreSymbol, type DrawnOperator, drawOperator, drawPortDrop } from './layers/operators';
+import { portMarks, symbolAnchor } from './portMarks';
 
 /** Tools drawn as a picture of what they build in the build bar (special buildings too). */
 export type IconTool =
@@ -114,8 +115,8 @@ function iconCamera(s: number, ox: number, oy: number): Camera {
 }
 
 /**
- * Operator: its chalk tiles as on the map, then letters and symbol sized for the bar (the
- * map sizes would be unreadable at a few pixels per tile). Letters stay upright.
+ * Operator: its chalk tiles as on the map, then port drops, letters and symbol sized for the
+ * bar (the map sizes would be unreadable at a few pixels per tile). Letters stay upright.
  */
 /** Where the Copieur's band of light stands on its pictures (card, build bar). */
 const COPIER_ICON_SCAN = 0.42;
@@ -141,30 +142,33 @@ function drawOperatorIcon(
   });
 
   const at = (x: number, y: number): { x: number; y: number } => ({ x: ox + x * s, y: oy + y * s });
-  let centre = at(box.w / 2, box.h / 2);
-  if (def.tiles.length < def.w * def.h) {
-    // L shapes: the symbol sits on the output tile, as on the map.
-    const o = def.tiles.find((t) => t.role === 'O');
-    if (o) {
-      const p = transformLocal(o.x, o.y, def.w, def.h, rot, false);
-      centre = at(p.x + 0.5, p.y + 0.5);
+  // The symbol where the map puts it: box centre, or the output tile of an L shape.
+  const anchor = symbolAnchor(type, rot);
+  const centre = at(anchor.x, anchor.y);
+  const marks = portMarks(type, rot);
+  const onOutput = marks.some((m) => m.size === 'symbol');
+  // Port drops as on the map, a little larger so they read at the bar's size.
+  const drops = (symbol: boolean): void => {
+    for (const m of marks) {
+      if ((m.size === 'symbol') !== symbol) continue;
+      const c = at(m.x, m.y);
+      const r = Math.max(ICON_DROP[m.size].min, ICON_DROP[m.size].k * s);
+      drawPortDrop(ctx, c.x, c.y, m, r, {
+        rim: Math.max(0.8, 0.04 * s),
+        font: m.letter === null ? 0 : Math.max(7, 0.4 * s),
+      });
     }
-  }
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.max(8, 0.5 * s)}px ${FONT_NUM}`;
-  for (const t of def.tiles) {
-    const letter = portLetter(type, t.role);
-    if (letter === null) continue;
-    const p = transformLocal(t.x, t.y, def.w, def.h, rot, false);
-    const c = at(p.x + 0.5, p.y + 0.5);
-    // Inputs in white, the divider's (and the Trieur's) two outputs in yellow.
-    ctx.fillStyle = t.role === 'A' || t.role === 'B' ? COLORS.text : CHALK.yellow;
-    ctx.fillText(letter, c.x, c.y + 0.5);
-  }
+  };
+  drops(false);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
   ctx.beginPath();
-  ctx.arc(centre.x, centre.y, Math.max(6, 0.4 * s), 0, Math.PI * 2);
+  ctx.arc(
+    centre.x,
+    centre.y,
+    onOutput ? Math.max(4.5, 0.3 * s) : Math.max(6, 0.4 * s),
+    0,
+    Math.PI * 2,
+  );
   ctx.fill();
   if (isSpecial(type)) {
     // The ring of a special building's symbol, as on the map.
@@ -174,10 +178,20 @@ function drawOperatorIcon(
     ctx.arc(centre.x, centre.y, Math.max(7.5, 0.5 * s), 0, Math.PI * 2);
     ctx.stroke();
   }
+  if (onOutput) drops(true);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
   ctx.fillStyle = COLORS.text;
-  ctx.font = `700 ${Math.max(11, 0.66 * s)}px ${FONT_NUM}`;
+  ctx.font = `700 ${onOutput ? Math.max(9, 0.54 * s) : Math.max(11, 0.66 * s)}px ${FONT_NUM}`;
   ctx.fillText(centreSymbol(type), centre.x, centre.y + 1);
 }
+
+/** Port drop radius on a bar picture: `k` × the tile size, `min` pixels at least. */
+const ICON_DROP = {
+  letter: { k: 0.28, min: 5 },
+  plain: { k: 0.2, min: 3.5 },
+  symbol: { k: 0.17, min: 2.6 },
+} as const;
 
 /** Notches on the 12 outer faces of a 3 × 3 block, as on an extractor. */
 function outerNotches(ctx: CanvasRenderingContext2D, x: number, y: number, s: number): void {

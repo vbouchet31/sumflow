@@ -254,7 +254,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 ## Barre de construction : bâtiments dans leur orientation
 
 - **Pourquoi** : au doigt, il n'y a pas de fantôme qui suit le curseur. On ne voyait l'orientation d'un bâtiment qu'une fois posé. La barre dessine maintenant chaque bâtiment tel qu'il sera posé. Maquettes validées avant le code.
-- **Le vrai dessin, en plus lisible** : les cases à la craie viennent du même code que sur la carte. Les lettres (A, B, Q, R) et le symbole sont agrandis pour la taille de la barre, les encoches des ports retirées. Les lettres restent droites quelle que soit la rotation.
+- **Le vrai dessin, en plus lisible** : les cases à la craie viennent du même code que sur la carte. Les gouttes des ports (avec leurs lettres A, B, Q, R) et le symbole sont agrandis pour la taille de la barre. Les lettres restent droites quelle que soit la rotation. (Avant l'issue 97 : lettres seules, sorties en jaune, encoches retirées.)
 - **Case carrée de taille fixe** : la taille d'une case de bâtiment suit son plus grand côté (3 pour le multiplicateur), donc ne change pas en tournant. Un bouton ne bouge jamais quand on pivote.
 - **Tous les bâtiments tournent ensemble** : le jeu n'a qu'une rotation pour tous les outils de construction. Après avoir tourné le multiplicateur, l'additionneur sera posé tourné lui aussi : la barre le montre. Quart de tour animé (180 ms), coupé si « Réduire les animations ».
 - **Tapis et pont animés** : les chevrons défilent dans le sens du transport, plus parlant qu'une flèche. Sous le pont, la voie croisée défile aussi, en plus pâle.
@@ -601,3 +601,17 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Mini-carte (#100) indépendante** : elle affichera les marqueurs posés sans exiger cette carte. Une fusion en carte « Cartographie » reste possible plus tard.
 - **Démo** : deux actions de démo, `write` (la note d'un marqueur, lettre par lettre, posée directement sur le plateau) et `zoom` (zoom relatif à celui qui cadre la scène, avec un glissement). La démo dézoome sous le seuil où seuls les marqueurs restent écrits.
 - **À surveiller** : 3 cartes de confort dans le tas (∑, Origine, Marqueurs). La visibilité des autres objets baisse un peu (Copieur 77 → 62 %, Filon éphémère 88 → 67 %), toujours au-dessus du plancher. Le critère 2 du Filon éphémère, déjà « à revoir » sur `main`, reste dans la marge de bruit.
+
+## Entrées et sorties : gouttes de craie (issue 97)
+
+- **Pourquoi** : les encoches et les teintes ne suffisaient pas, surtout dézoomé et sur les bâtiments aux ports moins habituels. Erreur fréquente : un tapis qui pousse dans une sortie. Cinq pistes maquettées avec le vrai code de rendu (`docs/ports`), synthèse dans l'issue.
+- **Retenu : la piste 2, étiquettes fléchées.** La lettre d'aujourd'hui devient la flèche : chaque tuile de port porte une goutte. **Sombre, pointée vers le symbole = entrée. Claire, pointée vers l'extérieur = sortie.** Aucune marque ajoutée, rôle et sens dans un seul signe. Les sorties sans lettre (O, copies du Copieur, entrées du Trieur) gardent une goutte plus petite. Les encoches des faces disparaissent ; les hachures plus sombres des entrées restent.
+- **Sortie sous le symbole (×, −, ^), réglage E4** : le disque passe de 0,36 à 0,28 tuile, le symbole de 0,62 à 0,5, et une petite goutte claire (0,135) pend vers chaque face de sortie, pointe au ras du cadre. Écartés après maquettes : le disque transformé en goutte (losange sur le ×), les gouttes sous le disque (on revoyait des triangles), le disque réduit à 0,21 (symbole trop petit), les gouttes posées sur le cadre (E3, débordent sur la case voisine et ses tapis).
+- **Géométrie pure** : `render/portMarks.ts` (`symbolAnchor`, `portMarks`, `symbolOnOutput`), testée sur chaque bâtiment, rotation et miroir ; la carte, le fantôme et la barre dessinent la même chose. Cache par forme (type, rotation, miroir).
+- **Dézoom, choix de l'auteur** : pas de taille minimale. Les lettres suivent `LOD.buildingText`, les gouttes seules restent jusqu'à `LOD.depositText`. On ne pose ni ne branche dézoomé, et les nombres qui circulent sur les tapis montrent le sens.
+- **Téléporteur** : quatre gouttes sur l'anneau, sombres vers le cœur au départ, claires vers l'extérieur à l'arrivée. Spirale et cœur inchangés.
+- **Totaliseur** : son badge « 2/5 » était au milieu de la tuile de sortie, là où va la goutte. Il passe sur le bord extérieur de cette tuile, à cheval sur le cadre, sur un fond presque opaque.
+- **Barre de construction** : les gouttes avec leurs lettres, un peu agrandies (`ICON_DROP`) ; plus de lettres jaunes pour les sorties.
+- **Hors périmètre** : Hub, Extracteur, Stockage, Satellite, Brûleur, Balise, Filon (toutes leurs faces font la même chose). Les encoches de l'Extracteur restent.
+- **Performance** : scénario de référence (1 000 bâtiments), build de production, temps de dessin par image : écart dans le bruit à ×1 et ×0,3, environ +0,5 ms à ×0,15.
+- **Plus tard** : la piste 5 (chevrons devant les faces libres quand l'outil Tapis est en main, idée de la PR 43), si les erreurs de branchement persistent.

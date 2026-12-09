@@ -571,7 +571,7 @@ Une ardoise verte sur laquelle on écrit à la craie. Ce que le joueur construit
 - Fond ardoise `#26332b`, grille à peine visible (craie à 4,5 %), poussière de craie et traces d'éponge par-dessus, cadre en bois autour de l'écran.
 - Gisements : léger voile de craie, contour à la craie, valeur blanche manuscrite.
 - Extracteurs : coloriés à la craie de leur valeur (la couleur de leurs items, 5.), valeur en blanc pour rester lisible sur les hachures.
-- Bâtiments : coloriés à la craie (hachures en diagonale, 3 motifs en cache vus sous 8 orientations), contour tremblé qui dépasse aux coins, symbole blanc au centre (`+ × − ÷ ^`), lettres `A`/`B`/`Q`/`R` sur les tuiles de port, tuiles d'entrée plus sombres, tuiles de sortie plus claires.
+- Bâtiments : coloriés à la craie (hachures en diagonale, 3 motifs en cache vus sous 8 orientations), contour tremblé qui dépasse aux coins, symbole blanc au centre (`+ × − ÷ ^`), tuiles d'entrée plus sombres, tuiles de sortie plus claires. Chaque tuile de port porte une **goutte de craie** (issue 97, `docs/ports`) : sombre et pointée vers le symbole pour une entrée, claire et pointée vers l'extérieur pour une sortie, avec sa lettre `A`/`B`/`Q`/`R` dedans. Quand le symbole est posé sur la tuile de sortie (`×`, `−`, `^`), son disque rétrécit et une petite goutte claire pend vers chaque face de sortie.
 - Hub : cadre blanc net doublé d'un cadre jaune, intérieur légèrement assombri, texte blanc.
 - Tapis : deux rails à la craie, chacun d'un seul trait sur toute la chaîne de tapis (virages serrés, `BELT_SHAPE`), flèches à la craie de travers. Contre un bâtiment, un trait ferme les rails ; un bout libre est fermé par un trait arrondi ; une jonction efface le morceau de rail traversé. Ponts : passerelle légère (deux poutres, quelques planches).
 - Items : cercle tracé à la main dans la couleur de l'item (5.), valeur de la même couleur.
@@ -597,6 +597,8 @@ Une ardoise verte sur laquelle on écrit à la craie. Ce que le joueur construit
 | 0,3 à 0,6 | disque sans texte | chevrons simplifiés | gisements, bâtiments |
 | 0,12 à 0,3 | point coloré 2 px | trait | gisements seulement |
 | < 0,12 | masqués | trait fin | marqueurs uniquement |
+
+Les gouttes des ports (10.1) suivent le texte pour leurs lettres et restent dessinées seules jusqu'à 0,12.
 
 ### 10.4 Performance
 - **Culling** : ne dessiner que les chunks visibles + 1 de marge.
