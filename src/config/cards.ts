@@ -3,7 +3,7 @@
  * here; the draw itself is in `sim/offers.ts`. No card-specific rule is written elsewhere.
  */
 import type { MessageKey } from '../i18n';
-import { BEACON_EDITION_STEP } from './beacon';
+import { BEACON_EDITION_STEP, MAX_BEACONS } from './beacon';
 import type { Feature, PlaceableType } from './balance';
 import type { BuildingType, SpecialType } from './buildings';
 import type { FilterMode } from './sorter';
@@ -530,13 +530,13 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.teleporter.text',
   },
   {
-    // Balise (docs/objets/beacon.md): one numbered balise per pick, three at most.
+    // Balise (docs/objets/beacon.md): one numbered balise per pick, five at most.
     id: 'beacon',
     drawable: true,
     effect: { kind: 'beacon' },
     requires: [{ building: 'subtractor' }],
     minLevel: 14,
-    maxPicks: 3,
+    maxPicks: MAX_BEACONS,
     weight: [
       { level: 14, w: 3 },
       { level: 18, w: 5 },

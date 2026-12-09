@@ -9,7 +9,7 @@ import type { SpecialEdition } from './cards';
 export const BEACON_CARD = 'beacon';
 
 /** Most balises a game can hold (the card has as many picks). */
-export const MAX_BEACONS = 3;
+export const MAX_BEACONS = 5;
 
 export const BEACON = {
   /**

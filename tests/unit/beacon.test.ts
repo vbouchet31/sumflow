@@ -66,7 +66,7 @@ describe('Balise (docs/objets/beacon.md)', () => {
     expect(faces.every((f) => f.kind === 'in')).toBe(true);
   });
 
-  it('one card is one balise, three at most, from level 14 once − is unlocked', () => {
+  it('one card is one balise, five at most, from level 14 once − is unlocked', () => {
     const card = CARDS.find((c) => c.id === 'beacon');
     if (!card) throw new Error();
     expect(card).toMatchObject({
@@ -127,6 +127,22 @@ describe('Balise (docs/objets/beacon.md)', () => {
     ]);
     // The next balise burns another number.
     expect(offerContext(world.state, 20, 2).beaconFuels).toEqual([found.value]);
+  });
+
+  it('five balises at most, each one placed and saved under its own index', () => {
+    expect(MAX_BEACONS).toBe(5);
+    const world = withBeacons(MAX_BEACONS + 1);
+    const own = ownedBeacons(world.state);
+    expect(own.map((b) => b.index)).toEqual([0, 1, 2, 3, 4]);
+    expect(new Set(own.map((b) => b.fuel)).size).toBe(MAX_BEACONS);
+    for (let i = 0; i < MAX_BEACONS; i++) place(world, i * 3, 0);
+    expect(freeBeacon(world.state)).toBeNull();
+    const back = deserialize(validateSave(JSON.parse(JSON.stringify(serialize(world, CAM)))));
+    const indices = [...back.state.buildings.values()]
+      .filter((b) => b.type === 'beacon')
+      .map((b) => b.beacon)
+      .sort();
+    expect(indices).toEqual([0, 1, 2, 3, 4]);
   });
 
   it('a tile counts when any part of it touches the circle: 88 tiles', () => {

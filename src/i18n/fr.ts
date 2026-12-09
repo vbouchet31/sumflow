@@ -178,7 +178,7 @@ export const fr = {
   'tip.editionBoost': 'Édition {edition} : accélération + {x}',
   'card.beacon.title': 'Balise',
   'card.beacon.text':
-    'Brûle des {n} : tant qu’elle en reçoit, les opérateurs et extracteurs qui touchent son cercle (rayon 5) vont plus vite. 3 au plus.',
+    'Brûle des {n} : tant qu’elle en reçoit, les opérateurs et extracteurs qui touchent son cercle (rayon 5) vont plus vite. 5 au plus.',
   'offer.gives.beacon': 'Une balise de plus',
   'offer.genre.beacon': 'Balise',
   'offer.effect.beacon': 'Accélération × {x}',
