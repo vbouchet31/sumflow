@@ -1,71 +1,63 @@
 import { HUB } from '../../config/balance';
-import { COLORS, FONT_NUM, FONT_UI, HUB_COLORS } from '../../config/colors';
+import { COLORS, FONT_NUM, FONT_TITLE, FONT_UI, HUB_COLORS } from '../../config/colors';
 import { formatCompact } from '../../core/format';
 import { t } from '../../i18n';
 import { levelPaliers } from '../../sim/progression';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
+import { chalkStroke, hatchRect } from '../chalk';
 import { LOD } from '../lod';
-import { roundRect } from '../shapes';
 
-/**
- * Tag on the top edge of the frame while offers wait to be chosen ("Récompense à choisir",
- * with their count): from far away, a yellow dot.
- */
-function drawPendingTag(
+/** A straight chalk line, ruled: no wobble, only the grain of the board breaking it. */
+function ruledLine(
   ctx: CanvasRenderingContext2D,
-  cam: Camera,
-  x: number,
-  y: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  color: string,
   w: number,
-  pending: number,
 ): void {
-  const s = cam.scale;
-  ctx.fillStyle = HUB_COLORS.pending;
-  if (cam.zoom < LOD.buildingText) {
-    const r = Math.max(3, 0.6 * s);
-    ctx.beginPath();
-    ctx.arc(x + w, y, r, 0, Math.PI * 2);
-    ctx.fill();
-    return;
-  }
-  const text = pending > 1 ? t('hub.pendingCount', { n: pending }) : t('hub.pending');
-  ctx.font = `700 ${0.42 * s}px ${FONT_UI}`;
-  const tw = ctx.measureText(text).width + 0.7 * s;
-  const th = 0.72 * s;
-  const tx = x + w / 2 - tw / 2;
-  roundRect(ctx, tx, y - th / 2, tw, th, th / 2);
-  ctx.fill();
-  ctx.fillStyle = HUB_COLORS.pendingText;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + w / 2, y + 0.03 * s);
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x1, y1);
+  chalkStroke(ctx, color, w);
 }
 
 /**
- * The ruled double frame of the hub (and of its satellites), `w` pixels wide, its corners
- * and lines scaled by the tile size `s`.
+ * The frame of the hub (and of its satellites), `w` pixels wide, its lines scaled by `k`
+ * (the tile size for the hub). Ruled in chalk (docs/hub/hub-iteration-2.html): sharp corners,
+ * the outer lines running a little past them like construction lines, a yellow inner line.
+ * Returns the inset of the inner line.
  */
 function drawFrame(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
-  s: number,
-): void {
+  k: number,
+): number {
   ctx.fillStyle = HUB_COLORS.fill;
-  roundRect(ctx, x, y, w, w, Math.max(2, 0.4 * s));
-  ctx.fill();
-  ctx.strokeStyle = HUB_COLORS.frame;
-  ctx.lineWidth = Math.max(2, 0.12 * s);
-  ctx.stroke();
-  roundRect(ctx, x + 0.22 * s, y + 0.22 * s, w - 0.44 * s, w - 0.44 * s, Math.max(2, 0.3 * s));
-  ctx.strokeStyle = HUB_COLORS.innerFrame;
-  ctx.lineWidth = Math.max(1, 0.05 * s);
-  ctx.stroke();
+  ctx.fillRect(x, y, w, w);
+  const o = 0.3 * k;
+  const lw = Math.max(1.2, 0.11 * k);
+  ruledLine(ctx, x - o, y, x + w + o, y, HUB_COLORS.frame, lw);
+  ruledLine(ctx, x - o, y + w, x + w + o, y + w, HUB_COLORS.frame, lw);
+  ruledLine(ctx, x, y - o, x, y + w + o, HUB_COLORS.frame, lw);
+  ruledLine(ctx, x + w, y - o, x + w, y + w + o, HUB_COLORS.frame, lw);
+  const inset = 0.24 * k;
+  ctx.beginPath();
+  ctx.rect(x + inset, y + inset, w - 2 * inset, w - 2 * inset);
+  chalkStroke(ctx, HUB_COLORS.innerFrame, Math.max(0.8, 0.05 * k));
+  return inset;
 }
 
-/** Progress bar of the level's requirement, with its palier marks (PLAN-paliers §4.3). */
+/**
+ * Progress bar of the level's requirement (PLAN-paliers §4.3): a ruled chalk outline, filled
+ * with yellow hatching, crossed by its palier marks (pink ahead, pale once passed). The
+ * hatching is drawn for the whole bar and clipped to the progress, so it does not move as the
+ * bar grows.
+ */
 function drawProgressBar(
   ctx: CanvasRenderingContext2D,
   state: GameState,
@@ -73,32 +65,67 @@ function drawProgressBar(
   barY: number,
   barW: number,
   barH: number,
-  s: number,
+  k: number,
 ): void {
   const req = state.levelRequirement;
   if (!req) return;
   const ratio = req.required > 0 ? Math.min(1, req.delivered / req.required) : 1;
-  ctx.fillStyle = HUB_COLORS.barTrack;
-  roundRect(ctx, barX, barY, barW, barH, barH / 2);
-  ctx.fill();
   if (ratio > 0) {
-    ctx.fillStyle = HUB_COLORS.barFill;
-    roundRect(ctx, barX, barY, Math.max(barH, barW * ratio), barH, barH / 2);
-    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(barX, barY, barW * ratio, barH);
+    ctx.clip();
+    hatchRect(ctx, barX, barY, barW, barH, 0x4855, HUB_COLORS.barFill, Math.max(1, 0.06 * k));
+    ctx.restore();
   }
-  // Palier marks: pink ahead, dark once passed.
-  const tickW = Math.max(1, 0.06 * s);
+  ctx.beginPath();
+  ctx.rect(barX, barY, barW, barH);
+  chalkStroke(ctx, HUB_COLORS.barLine, Math.max(1, 0.05 * k));
+  const over = 0.14 * k;
   for (const at of levelPaliers(state)) {
-    ctx.fillStyle = at <= req.delivered ? HUB_COLORS.palierTickReached : HUB_COLORS.palierTick;
     const tx = barX + (barW * at) / Math.max(1, req.required);
-    ctx.fillRect(tx - tickW / 2, barY - 0.08 * s, tickW, barH + 0.16 * s);
+    const color = at <= req.delivered ? HUB_COLORS.palierTickReached : HUB_COLORS.palierTick;
+    ruledLine(ctx, tx, barY - over, tx, barY + barH + over, color, Math.max(1.2, 0.08 * k));
   }
 }
 
 /**
+ * Far away, below the text threshold: a yellow line along the bottom of the frame shows the
+ * level's progress, where the bar can no longer be read.
+ */
+function drawFarProgress(
+  ctx: CanvasRenderingContext2D,
+  state: GameState,
+  x: number,
+  y: number,
+  w: number,
+  inset: number,
+  s: number,
+): void {
+  const req = state.levelRequirement;
+  if (!req || req.delivered <= 0) return;
+  const ratio = req.required > 0 ? Math.min(1, req.delivered / req.required) : 1;
+  const ly = y + w - inset * 2.2;
+  ruledLine(
+    ctx,
+    x + inset,
+    ly,
+    x + inset + (w - 2 * inset) * ratio,
+    ly,
+    HUB_COLORS.barFill,
+    Math.max(2, 0.16 * s),
+  );
+}
+
+/** Font size of the target, in tiles: smaller once it takes five characters ("12.3k"). */
+function targetSize(text: string, big: number, small: number): number {
+  return text.length >= 5 ? small : big;
+}
+
+/**
  * Hub satellite (docs/objets/satellite.md): the hub's ruled frame on 2×2 tiles, with the
- * level's target, its count and progress bar (no level number nor reward: no room). From far
- * away, the frame alone; once the game is finished, a tick.
+ * level's target, its count and progress bar (no level number: no room). From far away, the
+ * frame alone; once the game is finished, a tick.
  */
 export function drawSatellite(
   ctx: CanvasRenderingContext2D,
@@ -128,20 +155,51 @@ export function drawSatellite(
     } else {
       const text = formatCompact(req.value);
       ctx.fillStyle = COLORS.text;
-      ctx.font = `700 ${(text.length >= 4 ? 0.5 : 0.68) * s}px ${FONT_NUM}`;
-      ctx.fillText(text, cx, y + 0.68 * s);
+      ctx.font = `700 ${targetSize(text, 0.62, 0.46) * s}px ${FONT_NUM}`;
+      ctx.fillText(text, cx, y + 0.7 * s);
       ctx.fillStyle = HUB_COLORS.textMuted;
-      ctx.font = `600 ${0.24 * s}px ${FONT_NUM}`;
+      ctx.font = `600 ${0.22 * s}px ${FONT_NUM}`;
       ctx.fillText(
         `${formatCompact(req.delivered)} / ${formatCompact(req.required)}`,
         cx,
-        y + 1.2 * s,
+        y + 1.18 * s,
       );
-      const barH = 0.14 * s;
-      drawProgressBar(ctx, state, x + 0.3 * s, y + 1.44 * s, w - 0.6 * s, barH, s * 0.6);
+      drawProgressBar(ctx, state, x + 0.36 * s, y + 1.38 * s, w - 0.72 * s, 0.17 * s, s * 0.6);
     }
   }
   ctx.globalAlpha = 1;
+}
+
+/** The level's title in board lettering, underlined twice in yellow chalk. */
+function drawTitle(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  y: number,
+  s: number,
+): void {
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `400 ${0.5 * s}px ${FONT_TITLE}`;
+  ctx.fillText(text, cx, y);
+  const half = ctx.measureText(text).width / 2;
+  ruledLine(
+    ctx,
+    cx - half,
+    y + 0.4 * s,
+    cx + half,
+    y + 0.4 * s,
+    HUB_COLORS.underline,
+    Math.max(1, 0.045 * s),
+  );
+  ruledLine(
+    ctx,
+    cx - half + 0.2 * s,
+    y + 0.51 * s,
+    cx + half - 0.2 * s,
+    y + 0.51 * s,
+    HUB_COLORS.underline,
+    Math.max(1, 0.035 * s),
+  );
 }
 
 export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameState): void {
@@ -153,11 +211,11 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
   const y = tl.y + inset;
   const w = size - 2 * inset;
 
-  drawFrame(ctx, x, y, w, s);
-  const pending = state.pendingOffers.length;
-  if (pending > 0) drawPendingTag(ctx, cam, x, y, w, pending);
-
-  if (cam.zoom < LOD.buildingText) return;
+  const frameInset = drawFrame(ctx, x, y, w, s);
+  if (cam.zoom < LOD.buildingText) {
+    drawFarProgress(ctx, state, x, y, w, frameInset, s);
+    return;
+  }
 
   const cx = x + w / 2;
   const req = state.levelRequirement;
@@ -167,37 +225,28 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
   if (!req) {
     // Game finished: free play.
     ctx.fillStyle = COLORS.text;
-    ctx.font = `700 ${0.7 * s}px ${FONT_UI}`;
-    ctx.fillText(t('hub.finished'), cx, y + 2.3 * s);
-    ctx.fillStyle = HUB_COLORS.textMuted;
-    ctx.font = `500 ${0.45 * s}px ${FONT_UI}`;
-    ctx.fillText(t('hub.freePlay'), cx, y + 3.2 * s);
+    ctx.font = `400 ${0.6 * s}px ${FONT_TITLE}`;
+    ctx.fillText(t('hub.finished'), cx, y + 2.4 * s);
+    ctx.fillStyle = HUB_COLORS.barFill;
+    ctx.font = `500 ${0.46 * s}px ${FONT_UI}`;
+    ctx.fillText(t('hub.freePlay'), cx, y + 3.3 * s);
     return;
   }
 
   // Level number. No reward shown: it stays a surprise until the level is complete.
-  ctx.fillStyle = HUB_COLORS.textMuted;
-  ctx.font = `600 ${0.55 * s}px ${FONT_UI}`;
-  ctx.fillText(t('hub.level', { n: state.level }), cx, y + 1.2 * s);
+  drawTitle(ctx, t('hub.level', { n: state.level }), cx, y + 1.2 * s, s);
 
   // Target, large.
+  const text = formatCompact(req.value);
   ctx.fillStyle = COLORS.text;
-  ctx.font = `700 ${1.9 * s}px ${FONT_NUM}`;
-  ctx.fillText(formatCompact(req.value), cx, y + 2.8 * s);
+  ctx.font = `700 ${targetSize(text, 1.8, 1.4) * s}px ${FONT_NUM}`;
+  ctx.fillText(text, cx, y + 2.9 * s);
 
   // Quantity.
   ctx.fillStyle = HUB_COLORS.textMuted;
-  ctx.font = `600 ${0.5 * s}px ${FONT_NUM}`;
-  ctx.fillText(
-    `${formatCompact(req.delivered)} / ${formatCompact(req.required)}`,
-    cx,
-    y + 4.15 * s,
-  );
+  ctx.font = `600 ${0.46 * s}px ${FONT_NUM}`;
+  ctx.fillText(`${formatCompact(req.delivered)} / ${formatCompact(req.required)}`, cx, y + 4.1 * s);
 
   // Progress bar.
-  const barX = x + 0.6 * s;
-  const barW = w - 1.2 * s;
-  const barY = y + 4.6 * s;
-  const barH = 0.28 * s;
-  drawProgressBar(ctx, state, barX, barY, barW, barH, s);
+  drawProgressBar(ctx, state, x + 0.85 * s, y + 4.55 * s, w - 1.7 * s, 0.36 * s, s);
 }

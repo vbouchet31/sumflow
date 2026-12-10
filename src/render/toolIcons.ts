@@ -15,7 +15,7 @@ import {
 import type { Rot } from '../core/grid';
 import { buildingSize, OPERATOR_TYPES, type OperatorType } from '../sim/entities';
 import type { Camera } from './camera';
-import { chalkLine, chalkSquare, shade } from './chalk';
+import { chalkLine, chalkSquare, hatchRect, shade } from './chalk';
 import { editionFrame } from './editions';
 import { teleporterColor } from '../config/teleporter';
 import { drawTeleporterPiece } from './layers/teleporter';
@@ -299,35 +299,44 @@ function drawTeleporterIcon(ctx: CanvasRenderingContext2D, size: number): void {
   drawTeleporterPiece(ctx, b.x, b.y, r, 'tele-out', 0);
 }
 
-/** Hub satellite: the hub's ruled double frame in small, a half-full bar inside. */
+/**
+ * Hub satellite: the hub's ruled frame in small (sharp corners, the outer lines running past
+ * them, a yellow inner line) with a half-full hatched bar inside.
+ */
 function drawSatellite(ctx: CanvasRenderingContext2D, size: number): void {
-  const s = (size - 2) / 2;
-  const x = 1 + 0.08 * s;
-  const w = 2 * s - 0.16 * s;
+  const o = size * 0.06;
+  const x = 1 + o;
+  const w = size - 2 * x;
   ctx.fillStyle = HUB_COLORS.fill;
-  ctx.beginPath();
-  ctx.roundRect(x, x, w, w, 0.3 * s);
-  ctx.fill();
+  ctx.fillRect(x, x, w, w);
   ctx.strokeStyle = HUB_COLORS.frame;
-  ctx.lineWidth = Math.max(1.5, 0.1 * s);
-  ctx.stroke();
+  ctx.lineWidth = Math.max(1.5, size * 0.05);
+  ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.roundRect(x + 0.16 * s, x + 0.16 * s, w - 0.32 * s, w - 0.32 * s, 0.2 * s);
+  for (const at of [x, x + w]) {
+    ctx.moveTo(x - o, at);
+    ctx.lineTo(x + w + o, at);
+    ctx.moveTo(at, x - o);
+    ctx.lineTo(at, x + w + o);
+  }
+  ctx.stroke();
+  const i = size * 0.08;
   ctx.strokeStyle = HUB_COLORS.innerFrame;
-  ctx.lineWidth = Math.max(1, 0.05 * s);
-  ctx.stroke();
-  const bx = x + 0.4 * s;
-  const bw = w - 0.8 * s;
-  const by = x + w / 2 - 0.1 * s;
-  const bh = 0.2 * s;
-  ctx.fillStyle = HUB_COLORS.barTrack;
+  ctx.lineWidth = Math.max(1, size * 0.025);
+  ctx.strokeRect(x + i, x + i, w - 2 * i, w - 2 * i);
+  const bx = x + w * 0.2;
+  const bw = w * 0.6;
+  const bh = Math.max(3, w * 0.16);
+  const by = x + w / 2 - bh / 2;
+  ctx.save();
   ctx.beginPath();
-  ctx.roundRect(bx, by, bw, bh, bh / 2);
-  ctx.fill();
-  ctx.fillStyle = HUB_COLORS.barFill;
-  ctx.beginPath();
-  ctx.roundRect(bx, by, bw * 0.55, bh, bh / 2);
-  ctx.fill();
+  ctx.rect(bx, by, bw * 0.55, bh);
+  ctx.clip();
+  hatchRect(ctx, bx, by, bw, bh, 0x4855, HUB_COLORS.barFill, Math.max(1, size * 0.03));
+  ctx.restore();
+  ctx.strokeStyle = HUB_COLORS.barLine;
+  ctx.lineWidth = Math.max(1, size * 0.025);
+  ctx.strokeRect(bx, by, bw, bh);
 }
 
 function drawPriority(ctx: CanvasRenderingContext2D, size: number): void {

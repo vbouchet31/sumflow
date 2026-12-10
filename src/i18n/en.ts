@@ -573,8 +573,6 @@ export const en: Record<MessageKey, string> = {
   'card.eventail.text': 'The next shops show one more card.',
   'card.eventail2.title': 'Fan II',
   'card.eventail2.text': 'The next shops show one more card again (4 at most).',
-  'hub.pending': 'To choose',
-  'hub.pendingCount': '{n} to choose',
   'btn.reward': 'Reward to choose',
   'btn.rewardCount': '{n} rewards to choose',
   'offer.kicker': 'Shop · level {n} · milestone {i} / {m}',
