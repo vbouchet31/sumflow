@@ -150,6 +150,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
     'le modèle ne simule ni tapis ni sorties bloquées : un Brûleur (qui détruit les nombres inutiles) ne change aucun coût',
   reducer:
     'Σ m = n demande un m bien plus grand que n : le Réducteur recycle des sorties perdues, et le modèle ne simule pas de sorties perdues',
+  negate:
+    'le modèle ne fait une soustraction qu’en dernière étape, en retirant une valeur extraite : elle n’y sert presque jamais (0 à 1 % des recettes), et l’Opposé (une soustraction plus rapide) n’y change rien. Le modèle est à revoir (docs/objets/negate.md)',
   totalizer:
     'N × v demande N items de v pour un seul n, ce qu’un indice ne sait pas dire : le gain du Totaliseur (une seule ligne d’entrée au lieu de deux) tient au plan de l’usine, que le modèle ne simule pas',
   delivered: 'un panneau d’information : il montre les nombres livrés, il ne change aucun coût',

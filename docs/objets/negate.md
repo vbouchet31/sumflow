@@ -1,6 +1,6 @@
 # Opposé (`negate`)
 
-> **État** : codé (critère 2 ✗ dans le modèle : décision de l'auteur attendue ; partie de test à faire)
+> **État** : réglé (critère 2 sorti en attendant un modèle plus réaliste, issue #121 ; partie de test à faire)
 > Proposition de l'auteur (2026-12-12) : un bâtiment qui change le signe d'un nombre (12 → −12, −15 → 15). Envoyé dans un additionneur, l'opposé fait une soustraction (10 + −8 = 2), **plus vite** que le Soustracteur. Vérifié : aucune opération du registre ne change le signe (l'« Inverseur » existant retourne les chiffres en **gardant** le signe : −34 ⇆ −43). Le nom « Inverseur » étant pris, le bâtiment s'appelle **Opposé** (le terme mathématique : l'opposé de 12 est −12).
 
 ## 1. Idée et effet
@@ -54,16 +54,19 @@ Pas de bouton de vitesse : comme les autres opérateurs ordinaires, il suit sa p
 
 ## 6. Critères particuliers
 
-Aucun (les 4 critères standard, niveau repère 20). Le critère 1 (pas indispensable) est à lire de près : il dit si le Soustracteur reste utile.
+Critère 2 (pas inutile) **sorti pour le moment** (`UNMODELED`, décision de l'auteur) : le modèle n'utilise presque jamais la soustraction, il ne peut donc pas juger une soustraction plus rapide. À reprendre avec l'issue #121 (un modèle de coût plus proche d'un joueur humain). Les critères 1 et 3 restent jugés (niveau repère 20) ; le critère 1 dit si le Soustracteur reste utile.
 
 ## 7. Historique des simulations
 
-| Date       | Commande                                                        | Verdict (1 / 2 / 3 / 4)        | Valeurs                         | Remarque                                                                                                                  |
-| ---------- | --------------------------------------------------------------- | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-12 | `npm run sim -- --object negate`                                | ✓ 100 % / ✗ 4 % / ✓ 53 % / n/a | `weightScale` = 1               | 1re offre au niveau 19 en médiane. Indice médian 1,00 après la prise : le modèle n'utilise presque jamais la soustraction |
-| 2026-12-12 | sonde (cibles ± 8 % des niveaux 15 à 40)                        |                                |                                 | la soustraction sert dans 0 à 1 % des recettes ; l'Opposé améliore 0 à 17 % des cibles, d'un gain moyen de 0,2 à 3 %      |
-| 2026-12-12 | `npm run tune -- negate`                                        | ✓ 100 % / ✗ 5 % / ✓ 58 % / n/a | meilleure : `weightScale` = 1,2 | aucune valeur dans les bornes : le poids ne change pas l'utilité. Rien d'appliqué                                         |
-| 2026-12-12 | `npm run sim -- --object ephemeral-vein` (avec / sans l'Opposé) | critère 2 : ✗ 21 % / ✗ 23 %    | inchangées                      | le Filon échouait déjà sans l'Opposé : pas une régression (marge de bruit)                                                |
+| Date       | Commande                                                        | Verdict (1 / 2 / 3 / 4)        | Valeurs                         | Remarque                                                                                                                                                                           |
+| ---------- | --------------------------------------------------------------- | ------------------------------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | `npm run sim -- --object negate`                                | ✓ 100 % / ✗ 4 % / ✓ 53 % / n/a | `weightScale` = 1               | 1re offre au niveau 19 en médiane. Indice médian 1,00 après la prise : le modèle n'utilise presque jamais la soustraction                                                          |
+| 2026-12-12 | sonde (cibles ± 8 % des niveaux 15 à 40)                        |                                |                                 | la soustraction sert dans 0 à 1 % des recettes ; l'Opposé améliore 0 à 17 % des cibles, d'un gain moyen de 0,2 à 3 %                                                               |
+| 2026-12-12 | `npm run tune -- negate`                                        | ✓ 100 % / ✗ 5 % / ✓ 58 % / n/a | meilleure : `weightScale` = 1,2 | aucune valeur dans les bornes : le poids ne change pas l'utilité. Rien d'appliqué                                                                                                  |
+| 2026-12-12 | `npm run sim -- --object ephemeral-vein` (avec / sans l'Opposé) | critère 2 : ✗ 21 % / ✗ 23 %    | inchangées                      | le Filon échouait déjà sans l'Opposé : pas une régression (marge de bruit)                                                                                                         |
+| 2026-12-12 | `npm run sim -- --object negate` (critère 2 sorti)              | ✓ 100 % / n/a / ✓ 53 % / n/a   | `weightScale` = 1               | OK                                                                                                                                                                                 |
+| 2026-12-12 | `npm run tune -- negate` (critère 2 sorti)                      | ✓ 100 % / n/a / ✓ 58 % / n/a   | `weightScale` = 1 (inchangé)    | les valeurs de départ respectent déjà les critères : rien à appliquer                                                                                                              |
+| 2026-12-12 | `npm run sim` (tout le catalogue, avec / sans l'Opposé)         | 20 sur 22 / 20 sur 21 OK       | inchangées                      | Réducteur visible 55 % → 45 % (une carte de plus au tirage dès le niveau 15) : dans la marge de bruit (12,9 points), à surveiller. Filon éphémère : critère 2 déjà ✗ sans l'Opposé |
 
 ## 8. Décisions
 
@@ -71,8 +74,11 @@ Aucun (les 4 critères standard, niveau repère 20). Le critère 1 (pas indispen
 - 2026-12-12, **déblocage permanent plutôt que bâtiment spécial** (agent) : chaque ligne de soustraction rapide demande son Opposé ; en nombre limité, il ne servirait que sur une ou deux lignes et la carte dormirait (même constat que l'Inverseur, critère 2 à 6 %).
 - 2026-12-12, **arrivée après le Soustracteur (niveau 15, prérequis −)** (agent) : avant, il remplacerait la récompense du fil rouge du niveau 14. Après, il en est l'amélioration.
 - 2026-12-12, **barre de construction** : avec l'Opposé, la barre complète en icônes demande environ 1 490 px (1 310 px sans les objets à exemplaires). Plus étroite, elle se replie en familles, comme prévu. Les tests e2e qui débloquent tout passent à 1 366 × 768.
-- 2026-12-12, **modèle de coût** (agent) : le modèle ne connaît que les nombres de 1 à N, donc pas de −A. L'Opposé y est vu comme une soustraction moins chère : quand il est débloqué, le prix de `sub` devient `min(prix de −, prix de + + prix de l'Opposé)` (`pricedOperations`, `src/simtools/tools.ts`). Son critère 2 est donc mesuré, pas « n/a ».
+- 2026-12-12, **modèle de coût** (agent) : le modèle ne connaît que les nombres de 1 à N, donc pas de −A. L'Opposé y est vu comme une soustraction moins chère : quand il est débloqué, le prix de `sub` devient `min(prix de −, prix de + + prix de l'Opposé)` (`pricedOperations`, `src/simtools/tools.ts`). Sonde : la soustraction ne sert que dans 0 à 1 % des recettes, l'Opposé n'y change presque rien (critère 2 à 4 %).
+- 2026-12-12, **critère 2 sorti** (auteur) : le modèle n'est pas assez réaliste. Un humain n'optimise pas à fond et repart des lignes du niveau précédent (`18 × 22` devient `18 × (22 + 3) + 12`), ce qui rend la soustraction bien plus utile que dans le modèle. L'Opposé passe dans `UNMODELED` en attendant de revoir le modèle (issue #121).
 
 ## 9. Retours de parties de test
 
 -
+
+Captures : [`negate/scene-infobulle.jpg`](negate/scene-infobulle.jpg) (1 → Opposé → −1, puis 2 + −1 = 1 livré au hub ; infobulle sans ligne B), [`negate/barre.jpg`](negate/barre.jpg) (la barre complète en icônes, 1 536 px), [`negate/barre-familles.jpg`](negate/barre-familles.jpg) (1 280 px : la barre repliée, famille Calcul ouverte).

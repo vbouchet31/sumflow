@@ -512,6 +512,14 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Modèle de coût** : indice `down` `(√n, 0)` pour un carré parfait n ≥ 4, pas d'indice `up`. Monotonie vérifiée par un test.
 - **Barre** : `operatorButton` accepte un outil sans touche ; le Carré se range juste après l'Exposant (barre et famille « Calcul », qui passe à 9 outils).
 
+## Opposé (docs/objets/negate.md)
+
+- **Quatrième opérateur unaire** (`negate`, symbole `−x`, proposition de l'auteur) : −A, saturé (−INT_MIN donne INT_MAX). Envoyé dans un additionneur, il fait une soustraction. Même colonne 1×2 que l'Inverseur, **piste de l'additionneur** (ce qui le rend plus rapide que le Soustracteur, piste −/÷), éditions communes, craie lie-de-vin, pas de touche. Nom « Opposé » : « Inverseur » désigne déjà le retournement des chiffres.
+- **Déblocage permanent** par une carte tirable : − débloquée, **niveau 15** (après le Soustracteur, niveau 14), `flat(5)`, `maxPicks: 1`, sans filet, repère 20. Le régleur garde `weightScale` = 1.
+- **Modèle de coût** : pas d'indice (le modèle ne voit que les nombres de 1 à N) ; avec l'Opposé, une soustraction coûte au plus une négation plus une addition (`pricedOperations`).
+- **Critère 2 sorti** (`UNMODELED`, décision de l'auteur) : le modèle n'utilise presque jamais la soustraction (0 à 1 % des recettes), il ne peut pas juger une soustraction plus rapide. Le modèle n'est pas assez réaliste : un humain repart des lignes du niveau précédent et n'optimise pas à fond (issue #121).
+- **Barre** : tout débloqué, la barre en icônes demande environ 1 490 px (1 310 px sans les objets à exemplaires) ; plus étroite, elle se replie en familles. Les tests e2e qui débloquent tout passent à 1 366 × 768.
+
 ## Filon éphémère (docs/objets/ephemeral-vein.md)
 
 - **Un filon d'un nombre demandé, à durée limitée** (proposition de l'auteur, à la place des filons riches de la PR 35) : une carte de palier donne un filon doré 3×3 qui sort tout seul un nombre (pas d'extracteur), pendant 2 min de jeu après sa pose. Genre `vein`, à part (règle de diversité), niveau 12, sans limite de prises, sans filet, poids `[(12,3), (17,4), (30,4)]`, repère 18, **pas d'édition**.
