@@ -247,6 +247,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'reverse',
   'reducer',
   'square',
+  'negate',
   'storage',
   'sorter',
   'satellite',

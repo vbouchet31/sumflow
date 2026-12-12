@@ -10,6 +10,8 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
+  // Every tool unlocked: wide enough for the whole bar in line (since the Opposé, ~1 310 px).
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(gameUrl('', 'none'));
   await page.evaluate(() => {
     const s = window.__chalkflow;

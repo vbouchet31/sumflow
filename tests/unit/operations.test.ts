@@ -25,7 +25,7 @@ const SAMPLES = [INT_MIN, -100_000, -17, -5, -2, -1, 0, 1, 2, 3, 5, 7, 17, 31, 1
 
 /** The ordinary operators as they were before the registry (phase 1): computation, symbol, track. */
 const LEGACY: Record<
-  Exclude<BaseOperatorType, 'reverse' | 'reducer' | 'square'>,
+  Exclude<BaseOperatorType, 'reverse' | 'reducer' | 'square' | 'negate'>,
   { compute: (a: number, b: number) => OperationResult; symbol: string; track: Track }
 > = {
   adder: { compute: (a, b) => ({ O: add(a, b) }), symbol: '+', track: 'adder' },
@@ -54,10 +54,11 @@ describe('operations registry', () => {
       'reverse',
       'digitsum',
       'square',
+      'negate',
       'total',
       'copy',
     ]);
-    const unary = new Set(['reverse', 'digitsum', 'square', 'total']);
+    const unary = new Set(['reverse', 'digitsum', 'square', 'negate', 'total']);
     for (const id of OPERATION_IDS) {
       const op = OPERATIONS[id];
       expect(op.id).toBe(id);
@@ -300,6 +301,58 @@ describe('square (docs/objets/square.md)', () => {
     }
     expect(b.inB).toBeUndefined();
     expect(b.out).toEqual([324, 324]);
+  });
+});
+
+describe('negation (docs/objets/negate.md)', () => {
+  const neg = (a: number): number | undefined => OPERATIONS.negate.compute(a, 0).O;
+
+  it('changes the sign of A, 0 staying 0', () => {
+    expect(neg(12)).toBe(-12);
+    expect(neg(-15)).toBe(15);
+    expect(neg(0)).toBe(0);
+    expect(Object.is(neg(0), -0)).toBe(false);
+    for (const a of SAMPLES) if (a !== INT_MIN) expect(neg(neg(a) ?? 0)).toBe(a);
+  });
+
+  it('saturates only on INT_MIN', () => {
+    expect(neg(INT_MAX)).toBe(-INT_MAX);
+    expect(neg(INT_MIN)).toBe(INT_MAX);
+  });
+
+  it('fed into an adder, it subtracts', () => {
+    for (const a of SAMPLES) {
+      for (const b of SAMPLES) {
+        if (b === INT_MIN) continue;
+        expect(add(a, neg(b) ?? 0)).toBe(sub(a, b));
+      }
+    }
+  });
+
+  it('ignores B, on the adder track, in the same 1 × 2 column as the Inverseur', () => {
+    expect(OPERATIONS.negate).toMatchObject({
+      symbol: '−x',
+      inputs: ['A'],
+      outputs: ['O'],
+      track: 'adder',
+    });
+    expect(trackOf('negate')).toBe('adder');
+    expect(compute('negate', 12, 5)).toEqual(compute('negate', 12, -9));
+    expect(BUILDINGS.negate).toEqual(BUILDINGS.reverse);
+    expect(OPERATOR_BUILDINGS.negate).toEqual({ op: 'negate' });
+    expect(Object.keys(SPECIAL_BUILDINGS)).not.toContain('negate');
+  });
+
+  it('runs on its single input, never waiting for a B', () => {
+    const world = makeWorld();
+    const b = world.addBuilding('negate', 50, 0, 0);
+    for (let i = 0; i < 60 * 10; i++) {
+      while ((b.inA?.length ?? 4) < 4) b.inA?.push(8);
+      stepOperators(world);
+      if ((b.out?.length ?? 0) >= 2) break;
+    }
+    expect(b.inB).toBeUndefined();
+    expect(b.out).toEqual([-8, -8]);
   });
 });
 

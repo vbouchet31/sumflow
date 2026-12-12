@@ -74,6 +74,7 @@ const BUTTONS: readonly ToolButton[] = [
   operatorButton('divider', 'tool.divider', '6'),
   operatorButton('exponent', 'tool.exponent', '7'),
   operatorButton('square', 'tool.square'),
+  operatorButton('negate', 'tool.negate'),
   operatorButton('reverse', 'tool.reverse', 'I'),
   operatorButton('reducer', 'tool.reducer', 'M'),
   { tool: 'storage', label: 'tool.storage', key: '8', icon: '▦' },

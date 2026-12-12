@@ -479,6 +479,8 @@ export const en: Record<MessageKey, string> = {
     'Reducer: a single input, it adds up the digits (27 gives 9, 1,234 gives 10, 99 gives 18). Handy to recycle a number you no longer need into a small useful one. The input on top, the result below.',
   'help.square':
     'Square: a single input, it multiplies the number by itself (7 gives 49, −5 gives 25). Faster than the Exponent: it follows the Multiplier upgrades, and needs no line of 2. The input on top, the result below.',
+  'help.negate':
+    'Opposite: a single input, it changes the sign (12 gives −12, −15 gives 15). Fed into an Adder, it subtracts: 10 + −8 = 2, at the Adder’s speed, much faster than the Subtractor. The input on top, the result below.',
   'help.title.special': 'Special building',
   'help.special':
     'Special buildings are counted: their tool shows how many you have left. Demolishing one gives it back, edition included.',
@@ -550,6 +552,9 @@ export const en: Record<MessageKey, string> = {
   'card.square.title': 'Square',
   'card.square.text':
     'An operator placed without limit, with a single input: it squares the number (18 → 324), at the Multiplier’s speed.',
+  'card.negate.title': 'Opposite',
+  'card.negate.text':
+    'An operator placed without limit, with a single input: it changes the sign (8 → −8). With an Adder, a subtraction at the Adder’s speed.',
   'card.sorter.title': 'Sorter',
   'card.sorter.text':
     'A building placed without limit: ✓ for the numbers passing its filter (= n), ✗ for the rest.',
@@ -633,6 +638,7 @@ export const en: Record<MessageKey, string> = {
   'tool.reverse': 'Reverser',
   'tool.reducer': 'Reducer',
   'tool.square': 'Square',
+  'tool.negate': 'Opposite',
   'filter.title': 'Sorter filter',
   'filter.mode.eq': 'Equal to',
   'filter.mode.gt': 'Greater than',

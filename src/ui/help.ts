@@ -173,6 +173,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isBuildingUnlocked(s, 'square'),
   },
   {
+    // Opposé (docs/objets/negate.md).
+    id: 'negate',
+    title: 'tool.negate',
+    text: 'help.negate',
+    icon: '−x',
+    art: () => cardArt('building:negate', 'base'),
+    when: (s) => isBuildingUnlocked(s, 'negate'),
+  },
+  {
     id: 'storage',
     title: 'tool.storage',
     text: 'help.storage',

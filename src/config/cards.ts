@@ -151,6 +151,7 @@ export const EDITION_EFFECTS: Partial<
   reverse: operatorEdition,
   reducer: operatorEdition,
   square: operatorEdition,
+  negate: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
   storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
@@ -438,6 +439,21 @@ export const CARDS: readonly CardDef[] = [
     icon: 'building:square',
     title: 'card.square.title',
     text: 'card.square.text',
+  },
+  {
+    // Opposé (docs/objets/negate.md): unlocked for good once the subtractor is (level 14), on
+    // the adder's track: fed into an adder, a subtraction faster than the subtractor's.
+    id: 'negate',
+    drawable: true,
+    effect: { kind: 'unlock', building: 'negate' },
+    requires: [{ building: 'subtractor' }],
+    minLevel: 15,
+    maxPicks: 1,
+    weight: flat(5),
+    tip: 'negate',
+    icon: 'building:negate',
+    title: 'card.negate.title',
+    text: 'card.negate.text',
   },
   {
     // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter. No ×

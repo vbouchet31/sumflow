@@ -368,6 +368,7 @@ describe('tool set of a game state', () => {
       stateWith((s) => (s.maxExtraction = 9)),
       stateWith((s) => s.unlockedBuildings.push('subtractor')),
       stateWith((s) => s.unlockedBuildings.push('exponent')),
+      stateWith((s) => s.unlockedBuildings.push('subtractor', 'negate')),
       stateWith((s) => s.passives.push('operatorsBoost')),
       stateWith((s) => (s.editionCards.brillante = 1)),
       stateWith((s) => (s.editionCards.legendaire = 2)),
@@ -385,6 +386,21 @@ describe('tool set of a game state', () => {
     const [add] = pricedOperations({ add: 0.5 }, { add: 1 }, G);
     // 1 op/s of copies = 2 more ordinary buildings at 0.5 op/s.
     expect(add).toEqual({ op: 'add', price: (1 / 0.5) * (G / (G + 2)) });
+  });
+
+  it('with the Opposé, a subtraction costs at most a negation and an addition', () => {
+    // docs/objets/negate.md: a − b = a + (−b).
+    const price = (ordinary: Partial<Record<OperationId, number>>): number | undefined =>
+      pricedOperations(ordinary, {}, 20).find((o) => o.op === 'sub')?.price;
+    expect(price({ add: 1, sub: 0.2 })).toBe(5);
+    expect(price({ add: 1, sub: 0.2, negate: 1 })).toBe(2);
+    // Never dearer: a fast subtractor keeps its own price.
+    expect(price({ add: 1, sub: 1, negate: 1 })).toBe(1);
+    // Never a recipe step of its own (no hint), but enough for a subtraction with an adder.
+    expect(pricedOperations({ add: 1, negate: 1 }, {}, 20)).toEqual([
+      { op: 'add', price: 1 },
+      { op: 'sub', price: 2 },
+    ]);
   });
 
   it('an operation only limited buildings perform is priced on its own line', () => {

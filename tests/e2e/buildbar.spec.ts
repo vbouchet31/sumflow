@@ -37,8 +37,8 @@ test('names of the tools while they fit, icons only when they no longer do', asy
   expect(await toolsInView(page)).toBe(all);
 
   // Too narrow for the names, wide enough for the icons: still every tool in view. (Since the
-  // Brûleur, the full bar of icons needs about 1 380 px: narrower, it folds into families.)
-  await page.setViewportSize({ width: 1440, height: 768 });
+  // Opposé, the full bar of icons needs about 1 490 px: narrower, it folds into families.)
+  await page.setViewportSize({ width: 1536, height: 864 });
   await expect(bar).toHaveAttribute('data-labels', 'off');
   expect(await toolsInView(page)).toBe(all);
 });
@@ -161,7 +161,7 @@ test('a phone held upright folds the editing tools too; the panel stays on scree
   if (!panel) throw new Error('no panel');
   expect(panel.x).toBeGreaterThanOrEqual(0);
   expect(panel.x + panel.width).toBeLessThanOrEqual(390);
-  // Nine tools in two rows, five then four (offsets: the chosen tool is drawn a bit turned).
+  // Ten tools in two rows of five (offsets: the chosen tool is drawn a bit turned).
   const tops = await page
     .locator('.build-fly .build-btn:visible')
     .evaluateAll((buttons) =>
@@ -169,5 +169,5 @@ test('a phone held upright folds the editing tools too; the panel stays on scree
     );
   const rows = new Map<number, number>();
   for (const top of tops) rows.set(top, (rows.get(top) ?? 0) + 1);
-  expect([...rows.values()]).toEqual([5, 4]);
+  expect([...rows.values()]).toEqual([5, 5]);
 });

@@ -149,6 +149,10 @@ export const OPERATION_HINTS: Readonly<Record<OperationId, OperationHint>> = {
   // Totaliseur's gain (one input line instead of two) is about layout, which the model does
   // not see (docs/objets/totalizer.md, UNMODELED).
   total: {},
+  // No proposal: the search only knows the numbers 1 to N, never −A. The Opposé's gain is a
+  // cheaper subtraction (−B fed into an adder), modelled in `pricedOperations`
+  // (`simtools/tools.ts`, docs/objets/negate.md).
+  negate: {},
   // No proposal: a copy makes no new number, it makes two items of one. The Copieur's gain
   // (more items per second of a dear number) is a throughput, modelled apart in
   // `simtools/copier.ts` (docs/objets/copier.md).

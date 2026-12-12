@@ -1,6 +1,6 @@
 # Opposé (`negate`)
 
-> **État** : proposé
+> **État** : codé (critère 2 ✗ dans le modèle : décision de l'auteur attendue ; partie de test à faire)
 > Proposition de l'auteur (2026-12-12) : un bâtiment qui change le signe d'un nombre (12 → −12, −15 → 15). Envoyé dans un additionneur, l'opposé fait une soustraction (10 + −8 = 2), **plus vite** que le Soustracteur. Vérifié : aucune opération du registre ne change le signe (l'« Inverseur » existant retourne les chiffres en **gardant** le signe : −34 ⇆ −43). Le nom « Inverseur » étant pris, le bâtiment s'appelle **Opposé** (le terme mathématique : l'opposé de 12 est −12).
 
 ## 1. Idée et effet
@@ -14,26 +14,26 @@
 
 ## 2. Carte
 
-| Champ                     | Valeur                                                                  |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Genre                     | `unlock` tirable (débloque pour de bon, comme l'Inverseur et le Carré)  |
-| Filet de sécurité         | aucun                                                                   |
-| Exemplaires par carte     | sans objet : posé sans limite une fois débloqué                         |
-| Carte unique (`maxPicks`) | oui (1)                                                                 |
+| Champ                     | Valeur                                                                    |
+| ------------------------- | ------------------------------------------------------------------------- |
+| Genre                     | `unlock` tirable (débloque pour de bon, comme l'Inverseur et le Carré)    |
+| Filet de sécurité         | aucun                                                                     |
+| Exemplaires par carte     | sans objet : posé sans limite une fois débloqué                           |
+| Carte unique (`maxPicks`) | oui (1)                                                                   |
 | Prérequis                 | − débloquée (`requires: [{ building: 'subtractor' }]`, fil rouge niv. 14) |
-| Niveau minimum            | 15                                                                      |
-| Courbe de poids de départ | `flat(5)` (comme l'Inverseur et le Carré)                               |
-| **Niveau repère**         | 20 (`BENCHMARK_LEVELS`)                                                 |
+| Niveau minimum            | 15                                                                        |
+| Courbe de poids de départ | `flat(5)` (comme l'Inverseur et le Carré)                                 |
+| **Niveau repère**         | 20 (`BENCHMARK_LEVELS`)                                                   |
 
 ## 3. Bâtiment
 
-| Champ                | Valeur                                                                                                                                                                                             |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Champ                | Valeur                                                                                                                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Opération            | `negate` (registre, `inputs: ['A']`) : `neg(a) = clamp(−a)` dans `core/intmath.ts`. 0 → 0. −INT_MIN sature à INT_MAX (seul cas de saturation). Une sortie `O`, non commutatif. Opposé deux fois = A. |
-| Empreinte et ports   | 1×2 pivotable, la même colonne que l'Inverseur : A en haut (faces N, O, E), O en bas (faces O, S, E). Pas de port B.                                                                                |
-| Piste d'amélioration | **additionneur** : c'est ce qui le rend plus rapide que le Soustracteur (piste −/÷)                                                                                                               |
-| Vitesse de base      | celle de la piste (× 1) : le couple Opposé + additionneur va au rythme de l'additionneur                                                                                                           |
-| Dessin               | craie lie-de-vin (`#7a3a46`, cousine sombre du −), symbole `−x` ; pas de touche (toutes les lettres stables en QWERTY et AZERTY sont prises)                                                      |
+| Empreinte et ports   | 1×2 pivotable, la même colonne que l'Inverseur : A en haut (faces N, O, E), O en bas (faces O, S, E). Pas de port B.                                                                                 |
+| Piste d'amélioration | **additionneur** : c'est ce qui le rend plus rapide que le Soustracteur (piste −/÷)                                                                                                                  |
+| Vitesse de base      | celle de la piste (× 1) : le couple Opposé + additionneur va au rythme de l'additionneur                                                                                                             |
+| Dessin               | craie lie-de-vin (`#7a3a46`, cousine sombre du −), symbole `−x` ; pas de touche (toutes les lettres stables en QWERTY et AZERTY sont prises)                                                         |
 
 ## 4. Éditions
 
@@ -58,14 +58,19 @@ Aucun (les 4 critères standard, niveau repère 20). Le critère 1 (pas indispen
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3 / 4) | Valeurs | Remarque |
-| ---- | -------- | ----------------------- | ------- | -------- |
+| Date       | Commande                                                        | Verdict (1 / 2 / 3 / 4)        | Valeurs                         | Remarque                                                                                                                  |
+| ---------- | --------------------------------------------------------------- | ------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | `npm run sim -- --object negate`                                | ✓ 100 % / ✗ 4 % / ✓ 53 % / n/a | `weightScale` = 1               | 1re offre au niveau 19 en médiane. Indice médian 1,00 après la prise : le modèle n'utilise presque jamais la soustraction |
+| 2026-12-12 | sonde (cibles ± 8 % des niveaux 15 à 40)                        |                                |                                 | la soustraction sert dans 0 à 1 % des recettes ; l'Opposé améliore 0 à 17 % des cibles, d'un gain moyen de 0,2 à 3 %      |
+| 2026-12-12 | `npm run tune -- negate`                                        | ✓ 100 % / ✗ 5 % / ✓ 58 % / n/a | meilleure : `weightScale` = 1,2 | aucune valeur dans les bornes : le poids ne change pas l'utilité. Rien d'appliqué                                         |
+| 2026-12-12 | `npm run sim -- --object ephemeral-vein` (avec / sans l'Opposé) | critère 2 : ✗ 21 % / ✗ 23 %    | inchangées                      | le Filon échouait déjà sans l'Opposé : pas une régression (marge de bruit)                                                |
 
 ## 8. Décisions
 
 - 2026-12-12, **nom « Opposé », id `negate`** (agent) : « Inverseur » désigne déjà le retournement des chiffres (`reverse`).
 - 2026-12-12, **déblocage permanent plutôt que bâtiment spécial** (agent) : chaque ligne de soustraction rapide demande son Opposé ; en nombre limité, il ne servirait que sur une ou deux lignes et la carte dormirait (même constat que l'Inverseur, critère 2 à 6 %).
 - 2026-12-12, **arrivée après le Soustracteur (niveau 15, prérequis −)** (agent) : avant, il remplacerait la récompense du fil rouge du niveau 14. Après, il en est l'amélioration.
+- 2026-12-12, **barre de construction** : avec l'Opposé, la barre complète en icônes demande environ 1 490 px (1 310 px sans les objets à exemplaires). Plus étroite, elle se replie en familles, comme prévu. Les tests e2e qui débloquent tout passent à 1 366 × 768.
 - 2026-12-12, **modèle de coût** (agent) : le modèle ne connaît que les nombres de 1 à N, donc pas de −A. L'Opposé y est vu comme une soustraction moins chère : quand il est débloqué, le prix de `sub` devient `min(prix de −, prix de + + prix de l'Opposé)` (`pricedOperations`, `src/simtools/tools.ts`). Son critère 2 est donc mesuré, pas « n/a ».
 
 ## 9. Retours de parties de test

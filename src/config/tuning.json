@@ -28,6 +28,9 @@
     "square": {
       "weightScale": 1
     },
+    "negate": {
+      "weightScale": 1
+    },
     "sorter": {
       "weightScale": 1
     },

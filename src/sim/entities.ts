@@ -164,6 +164,7 @@ export const BASE_OPERATORS: readonly BaseOperatorType[] = [
   'reverse',
   'reducer',
   'square',
+  'negate',
 ];
 
 export const OPERATOR_TYPES: readonly OperatorType[] = [...BASE_OPERATORS, ...SPECIAL_TYPES];

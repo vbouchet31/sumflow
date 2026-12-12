@@ -204,6 +204,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   reducer: 22,
   // Carré (docs/objets/square.md): offered from level 12.
   square: 18,
+  // Opposé (docs/objets/negate.md): offered from level 15, after the subtractor.
+  negate: 20,
   // Filon éphémère (docs/objets/ephemeral-vein.md): offered from level 12.
   'ephemeral-vein': 18,
   // Totaliseur (docs/objets/totalizer.md): offered from level 9.

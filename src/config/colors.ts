@@ -85,6 +85,8 @@ export const BUILDING_COLORS = {
   reducer: '#b8607a',
   /** Carré (docs/objets/square.md): umber chalk, a dark cousin of the multiplier. */
   square: '#7a5236',
+  /** Opposé (docs/objets/negate.md): wine chalk, a dark cousin of the subtractor. */
+  negate: '#7a3a46',
   /** Brûleur (docs/objets/burner.md): orange chalk of its flame. */
   burner: '#ee8a4a',
 } as const;
