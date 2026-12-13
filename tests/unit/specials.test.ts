@@ -361,6 +361,26 @@ describe('special buildings in the save', () => {
     expect(back.buildingAt(20, 20)?.inB).toBeUndefined();
   });
 
+  it('round trip keeps an Opposé, without a B buffer (docs/objets/negate.md)', () => {
+    const s = setup({});
+    s.world.state.unlockedBuildings.push('negate');
+    const placed = s.world.addBuilding('negate', 20, 20, 1);
+    placed.inA?.push(-15);
+    placed.out?.push(-8);
+    const cam = { x: 0, y: 0, zoom: 1 };
+    const data = validateSave(JSON.parse(JSON.stringify(serialize(s.world, cam))));
+    const { state } = deserialize(data);
+    const back = new World(state, new DepositMap(state.seed));
+    expect(stateHash(back, cam)).toBe(stateHash(s.world, cam));
+    expect(back.buildingAt(20, 20)).toMatchObject({
+      type: 'negate',
+      rot: 1,
+      inA: [-15],
+      out: [-8],
+    });
+    expect(back.buildingAt(20, 20)?.inB).toBeUndefined();
+  });
+
   it('rejects a native edition on an ordinary building, more placed than obtained', () => {
     const good = serialize(world(), { x: 0, y: 0, zoom: 1 });
     expect(() => validateSave(structuredClone(good))).not.toThrow();

@@ -34,6 +34,7 @@ export const FAMILIES: readonly Family[] = [
       'divider',
       'exponent',
       'square',
+      'negate',
       'reverse',
       'reducer',
       // Special buildings compute too (PLAN-recompenses §4.5).

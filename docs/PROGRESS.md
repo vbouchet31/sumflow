@@ -70,6 +70,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Inverseur (`reverse`)                 | 🚧 codé, partie de test à faire |
 | Réducteur (`reducer`)                 | 🚧 codé, partie de test à faire |
 | Carré (`square`)                      | 🚧 codé, partie de test à faire |
+| Opposé (`negate`)                     | 🚧 codé, partie de test à faire |
 | Brûleur (`burner`)                    | 🚧 codé, partie de test à faire |
 | Totaliseur (`totalizer`)              | 🚧 codé, partie de test à faire |
 | Copieur (`copier`)                    | 🚧 codé, partie de test à faire |

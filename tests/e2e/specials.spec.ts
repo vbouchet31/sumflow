@@ -298,6 +298,29 @@ test('Square: no key, a 1 × 2 building that squares its input (docs/objets/squa
   expect(errors).toEqual([]);
 });
 
+test('Opposite: no key, a 1 × 2 building that changes the sign (docs/objets/negate.md)', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.goto(gameUrl());
+  const tool = page.locator('.build-btn[data-tool="negate"]');
+  await expect(tool).toBeHidden();
+  await page.evaluate(() => window.__chalkflow?.grant('negate'));
+  await expect(tool).toBeVisible();
+
+  await pickTool(page, 'negate');
+  expect((await state(page)).tool).toBe('negate');
+  await page.mouse.click(...tileCentre(page, 6, -6));
+  expect(await typeAt(page, 6, -6)).toBe('negate');
+  expect(await typeAt(page, 6, -5)).toBe('negate');
+  expect(await typeAt(page, 7, -6)).toBeNull();
+  // Placed without limit, like the other operators.
+  await page.mouse.click(...tileCentre(page, 8, -6));
+  expect(await typeAt(page, 8, -6)).toBe('negate');
+  expect(errors).toEqual([]);
+});
+
 test('Totalizer: key Y, a 1 × 2 special whose bubble sets N (docs/objets/totalizer.md)', async ({
   page,
 }) => {

@@ -118,3 +118,11 @@ export function digitSum(a: number): number {
 export function square(a: number): number {
   return mul(a, a);
 }
+
+/**
+ * `−a` (Opposé, docs/objets/negate.md): 0 gives 0 (never −0), −INT_MIN saturates to INT_MAX
+ * (the only saturating case). Twice gives `a` back, except for INT_MIN.
+ */
+export function negate(a: number): number {
+  return clamp(-a);
+}

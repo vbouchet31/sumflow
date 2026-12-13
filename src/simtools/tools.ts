@@ -149,7 +149,10 @@ export function throughputOf(
  * - an ordinary operation costs `1 / v` (its best ordinary speed `v`), lowered when limited
  *   copies perform it too: they add their throughput to the ordinary buildings;
  * - an operation only limited buildings perform costs `G / lim` on their own line, which
- *   works in parallel with the ordinary factory (mixing, `cost.ts`).
+ *   works in parallel with the ordinary factory (mixing, `cost.ts`);
+ * - with the Opposé (docs/objets/negate.md), `a − b` is also `a + (−b)`: one negation and
+ *   one addition, so the subtraction costs at most their two prices together. The search
+ *   never sees a negative number, hence this price rather than a hint.
  */
 export function pricedOperations(
   ordinary: Throughput['ordinary'],
@@ -157,6 +160,13 @@ export function pricedOperations(
   G: number,
 ): PricedOperation[] {
   const ops: PricedOperation[] = [];
+  const ordinaryPrice = (op: OperationId): number => {
+    const v = ordinary[op];
+    if (v === undefined || v <= 0) return Infinity;
+    return (1 / v) * (G / (G + (limited[op] ?? 0) / v));
+  };
+  // a − b = a + (−b): the Opposé then the adder (docs/objets/negate.md).
+  const viaNegate = ordinaryPrice('negate') + ordinaryPrice('add');
   for (const op of OPERATION_IDS) {
     // An operation without a hint is never part of a recipe (the Totaliseur, the Copieur):
     // listing it would only split the cache.
@@ -164,7 +174,9 @@ export function pricedOperations(
     if (!hint.down && !hint.up) continue;
     const v = ordinary[op];
     const lim = limited[op] ?? 0;
-    if (v !== undefined && v > 0) ops.push({ op, price: (1 / v) * (G / (G + lim / v)) });
+    if (op === 'sub' && viaNegate < ordinaryPrice('sub')) {
+      ops.push({ op, price: viaNegate });
+    } else if (v !== undefined && v > 0) ops.push({ op, price: ordinaryPrice(op) });
     else if (lim > 0) ops.push({ op, price: G / lim, limited: true });
   }
   return ops;

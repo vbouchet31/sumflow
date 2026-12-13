@@ -36,6 +36,8 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
 }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
+  // Every tool unlocked: wide enough for the whole bar in line (since the Opposé, ~1 310 px).
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto(gameUrl());
   const button = page.locator('.build-btn[data-tool="edition"]');
   await page.evaluate(() => {

@@ -42,6 +42,7 @@ describe('card catalogue', () => {
       reverse: [{ building: 'multiplier' }],
       reducer: [{ building: 'multiplier' }],
       square: [{ building: 'multiplier' }],
+      negate: [{ building: 'subtractor' }],
       sorter: [],
       'sorter-compare': [{ card: 'sorter' }],
       'sorter-multiple': [{ card: 'sorter' }],
@@ -96,6 +97,11 @@ describe('card catalogue', () => {
     expect(card('square').effect).toEqual({ kind: 'unlock', building: 'square' });
     expect(card('square').pity).toBeUndefined();
     expect(at('square', 30)).toBe(5);
+    // Opposé (docs/objets/negate.md): unlocked for good from level 15, after the subtractor.
+    expect(card('negate')).toMatchObject({ drawable: true, minLevel: 15, maxPicks: 1 });
+    expect(card('negate').effect).toEqual({ kind: 'unlock', building: 'negate' });
+    expect(card('negate').pity).toBeUndefined();
+    expect(at('negate', 30)).toBe(5);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
     expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 6, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });

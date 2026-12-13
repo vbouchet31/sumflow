@@ -250,6 +250,7 @@ describe('criteria', () => {
       'reverse',
       'reducer',
       'square',
+      'negate',
       'sorter',
       'sorter-compare',
       'sorter-multiple',

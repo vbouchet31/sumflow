@@ -13,6 +13,7 @@ import {
   digitSum,
   divmod,
   mul,
+  negate,
   pow,
   reverseDigits,
   square,
@@ -30,6 +31,7 @@ export type OperationId =
   | 'reverse'
   | 'digitsum'
   | 'square'
+  | 'negate'
   | 'total'
   | 'copy';
 
@@ -162,6 +164,17 @@ export const OPERATIONS: Readonly<Record<OperationId, OperationDef>> = {
     commutative: false,
     // The multiplier's track, upgraded long before the Exposant's: faster than A ^ 2.
     track: 'multiplier',
+  },
+  negate: {
+    id: 'negate',
+    symbol: '−x',
+    inputs: ['A'],
+    outputs: ['O'],
+    // −A, saturating like `sub` (docs/objets/negate.md): fed into an adder, a subtraction.
+    compute: (a) => ({ O: negate(a) }),
+    commutative: false,
+    // The adder's track, upgraded long before the subtractor's: Opposé + adder is a faster −.
+    track: 'adder',
   },
   total: {
     id: 'total',
