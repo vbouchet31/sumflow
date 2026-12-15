@@ -36,14 +36,14 @@ export function isVeinTool(tool: string): tool is VeinTool {
 /** What a vein serves: a level's target or an upgrade term (named by its track). */
 export type VeinGoal = { kind: 'level'; level: number } | { kind: 'upgrade'; track: Track };
 
-/** Chalk of a vein. */
+/** Chalk of a vein: an extractor in golden chalk (`wash`, `hatch`, `outline` of `chalkSquare`). */
 export const VEIN_CHALK = {
-  gold: '#f2c65a',
-  /** Outline of the vein itself, under the timer ring. */
-  outline: 'rgba(242, 198, 90, 0.4)',
-  wash: 'rgba(242, 198, 90, 0.09)',
+  gold: { wash: '#e0b44a', hatch: '#866c2c', outline: '#e5bf65' },
+  /** In its last seconds. */
+  warn: { wash: '#d9786b', hatch: '#a8574c', outline: '#f29b8f' },
+  /** Opacity of the square when its time is out (the number stays sharp). */
+  fadeTo: 0.08,
+  /** Ribbon of its card (the goal under the vein). */
+  ribbon: 'rgba(242, 198, 90, 0.4)',
   text: '#fbe7b0',
-  /** The part of the ring already worn away. */
-  worn: 'rgba(242, 239, 230, 0.1)',
-  warn: '#f29b8f',
 } as const;

@@ -7,7 +7,8 @@ import { placeVein, planVein } from '../../src/build/placement';
 import { TICK_RATE } from '../../src/config/balance';
 import { BUILDINGS } from '../../src/config/buildings';
 import { CARDS } from '../../src/config/cards';
-import { EPHEMERAL_VEIN, VEIN_CARD, VEIN_TOOLS } from '../../src/config/vein';
+import { EPHEMERAL_VEIN, VEIN_CARD, VEIN_CHALK, VEIN_TOOLS } from '../../src/config/vein';
+import { veinFade } from '../../src/render/layers/vein';
 import { W } from '../../src/core/grid';
 import { mulberry32 } from '../../src/core/rng';
 import { validateSave } from '../../src/save/schema';
@@ -261,5 +262,15 @@ describe('Filon éphémère (docs/objets/ephemeral-vein.md)', () => {
     const b = drawOffer(ctx);
     expect(a.cards).toEqual(b.cards);
     expect(mulberry32(1)()).toBe(mulberry32(1)());
+  });
+});
+
+describe('Vein: drawing (#127)', () => {
+  it('fades its square with its time, down to a trace, and not before it is placed', () => {
+    expect(veinFade(undefined)).toBe(1);
+    expect(veinFade(1)).toBe(1);
+    expect(veinFade(0.5)).toBeCloseTo((1 + VEIN_CHALK.fadeTo) / 2);
+    expect(veinFade(0)).toBe(VEIN_CHALK.fadeTo);
+    expect(veinFade(-1)).toBe(VEIN_CHALK.fadeTo);
   });
 });

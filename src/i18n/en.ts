@@ -198,9 +198,7 @@ export const en: Record<MessageKey, string> = {
   'hint.veinStale':
     'Place the vein of {value}: it is no longer asked for. The hourglass starts when it is placed.',
   'tip.vein': 'Fleeting vein of {value}',
-  'tip.veinStale': 'This number is no longer asked for',
   'tip.veinLeft': 'Time left: {time}',
-  'tip.veinMade': 'Numbers given: {n} of {total}',
   'tip.veinGone': 'Demolished, it does not come back',
   'toast.veinSpent': 'The vein of {value} faded away',
   'card.vein.title': 'Fleeting vein',

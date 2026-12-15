@@ -193,7 +193,7 @@ export function drawBuildings(
       continue;
     }
     if (b.type === 'vein') {
-      // Filon éphémère (docs/objets/ephemeral-vein.md): golden, its ring wearing away.
+      // Filon éphémère (docs/objets/ephemeral-vein.md): an extractor in golden chalk, fading.
       drawVeinBuilding(ctx, cam, b.x, b.y, veinOf(state, b)?.value, secondsLeft(state, b));
       continue;
     }

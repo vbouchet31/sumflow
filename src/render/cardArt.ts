@@ -133,7 +133,7 @@ function drawVeinCard(
   ctx.fill();
   ctx.beginPath();
   ctx.roundRect(w / 2 - tw / 2, ry - ribbon / 2 + 1, tw, ribbon - 2, ribbon * 0.25);
-  chalkStroke(ctx, VEIN_CHALK.outline, 1.4);
+  chalkStroke(ctx, VEIN_CHALK.ribbon, 1.4);
   ctx.fillStyle = VEIN_CHALK.text;
   ctx.fillText(caption, w / 2, ry + 1, w - 8);
   ctx.restore();

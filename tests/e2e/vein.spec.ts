@@ -50,6 +50,10 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
   await page.mouse.move(...tileCentre(page, 10, 0));
   await page.mouse.move(...tileCentre(page, 9, -1));
   await expect(page.locator('.tooltip')).toContainText(/2:00|1:59/);
+  // Nothing more: not its goal, its outputs or how many numbers it has given (#128).
+  await expect(page.locator('.tooltip')).not.toContainText(
+    /Numbers given|Nombres sortis|Gives|Donne|output|sortie|belt|tapis/i,
+  );
 
   // At its time, it fades for good.
   await page.evaluate(() => window.__chalkflow?.step(121));
