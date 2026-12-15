@@ -1,7 +1,7 @@
 /**
  * Pictures of the objects of the board (docs/obstacles/obstacles-visuels.html): yellow
  * painted wood chipped on its edges, sticks of chalk, an eraser and the wipe it left. Each
- * picture is an SVG drawn once into an image (like the slate grain of `boardMarks.ts`), at a
+ * picture is an SVG drawn once into a bitmap (like the slate grain of `boardMarks.ts`), at a
  * few resolutions, then blitted turned on the map. Its shadow is a separate image, cast
  * after the turn so it always falls down and to the right.
  */
@@ -300,10 +300,9 @@ export function traceHeight(width: number, bend: number): number {
 
 // ---- sprites -------------------------------------------------------------------
 
-/** A picture being loaded or ready. */
+/** A picture being loaded, or ready as a bitmap. */
 interface Sprite {
-  img: HTMLImageElement;
-  ready: boolean;
+  img: CanvasImageSource | null;
 }
 
 const sprites = new Map<string, Sprite>();
@@ -317,20 +316,39 @@ export function resolutionFor(devicePxPerTile: number): number {
   return RESOLUTIONS.find((r) => r >= devicePxPerTile) ?? 160;
 }
 
+/**
+ * Copy a loaded SVG picture into a canvas of its own size. Drawing an SVG image makes the
+ * browser render it again, blur filters included, on every `drawImage`: on a zoomed-out map
+ * that was most of the frame (issue #130). A canvas is drawn as a plain bitmap. Falls back to
+ * the image itself if no canvas can be made.
+ */
+export function rasterize(img: HTMLImageElement): CanvasImageSource {
+  const w = img.naturalWidth;
+  const h = img.naturalHeight;
+  if (typeof document === 'undefined' || w === 0 || h === 0) return img;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return img;
+  ctx.drawImage(img, 0, 0, w, h);
+  return canvas;
+}
+
 function sprite(id: string, svg: () => string): Sprite | null {
   let s = sprites.get(id);
   if (!s) {
     if (typeof Image === 'undefined') return null;
     const img = new Image();
-    const entry: Sprite = { img, ready: false };
+    const entry: Sprite = { img: null };
     img.onload = () => {
-      entry.ready = true;
+      entry.img = rasterize(img);
     };
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg())}`;
     sprites.set(id, entry);
     s = entry;
   }
-  return s.ready ? s : null;
+  return s.img ? s : null;
 }
 
 /** Seed of the chips of paint of an object: one of a few variants of its kind. */
@@ -339,7 +357,7 @@ function variantSeed(o: Obstacle): number {
 }
 
 /** The picture of an object at resolution `res` (null while it loads). */
-export function obstacleImage(o: Obstacle, res: number): HTMLImageElement | null {
+export function obstacleImage(o: Obstacle, res: number): CanvasImageSource | null {
   const seed = variantSeed(o);
   const tint = o.kind === 'chalk' ? o.tint : 'white';
   return (
@@ -349,7 +367,7 @@ export function obstacleImage(o: Obstacle, res: number): HTMLImageElement | null
 }
 
 /** The shadow of an object at resolution `res` (null while it loads). */
-export function obstacleShadow(o: Obstacle, res: number): HTMLImageElement | null {
+export function obstacleShadow(o: Obstacle, res: number): CanvasImageSource | null {
   const seed = variantSeed(o);
   const tint = o.kind === 'chalk' ? o.tint : 'white';
   return (
@@ -360,7 +378,7 @@ export function obstacleShadow(o: Obstacle, res: number): HTMLImageElement | nul
 }
 
 /** The wipe trace of an eraser at resolution `res` (null while it loads, or none). */
-export function traceImage(o: Obstacle, width: number, res: number): HTMLImageElement | null {
+export function traceImage(o: Obstacle, width: number, res: number): CanvasImageSource | null {
   const t = o.trace;
   if (!t) return null;
   return (
