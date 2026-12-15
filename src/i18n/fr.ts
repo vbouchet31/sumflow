@@ -196,7 +196,6 @@ export const fr = {
   'hint.veinStale':
     'Pose le filon de {value} : il n’est plus demandé. Le sablier démarre à la pose.',
   'tip.vein': 'Filon éphémère de {value}',
-  'tip.veinStale': 'Ce nombre n’est plus demandé',
   'tip.veinLeft': 'Temps restant : {time}',
   'tip.veinGone': 'Démoli, il ne revient pas',
   'toast.veinSpent': 'Le filon de {value} s’est effacé',
