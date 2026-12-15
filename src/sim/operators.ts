@@ -4,15 +4,10 @@ import { operationOf, trackOf } from '../config/buildings';
 import { isUnary, type OperationResult } from '../config/operations';
 import { operatorSpeedFactor } from '../config/tuning';
 import { EPS } from './belts';
-import {
-  type Building,
-  isOperator,
-  OPERATOR_TYPES,
-  type OperatorType,
-  OUTPUT_BUFFER,
-} from './entities';
+import { type Building, OPERATOR_TYPES, type OperatorType, OUTPUT_BUFFER } from './entities';
 import { editionEffect } from './inventory';
 import { beaconSpeed } from './beacon';
+import { simLists } from './order';
 import { outputGroup, pushOut } from './outputs';
 import { totalSizeOf } from './totalizer';
 import { trackValue } from './upgrades';
@@ -102,8 +97,7 @@ function finishCycle(world: World, b: Building, type: OperatorType): void {
 
 /** Step 3 of the tick: buildings empty their output buffers (PLAN §11.2), Trieurs too. */
 export function stepOutputs(world: World): void {
-  for (const b of world.state.buildings.values()) {
-    if (!isOperator(b.type) && b.type !== 'sorter') continue;
+  for (const b of simLists(world).buffered) {
     drain(world, b, b.out, 'O');
     drain(world, b, b.outQ, 'Q');
     drain(world, b, b.outR, 'R');
@@ -127,9 +121,8 @@ function drain(world: World, b: Building, buf: number[] | undefined, kind: 'O' |
  * operation) are consumed and the result pushed. Leftover time carries into the next cycle so the cadence stays exact.
  */
 export function stepOperators(world: World): void {
-  for (const b of world.state.buildings.values()) {
-    if (!isOperator(b.type)) continue;
-    const type = b.type;
+  for (const b of simLists(world).operators) {
+    const type = b.type as OperatorType;
     let cycle = b.cycle ?? -1;
     if (cycle < 0) {
       if (!canStart(b, type)) continue;

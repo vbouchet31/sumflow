@@ -13,6 +13,7 @@ import { beaconBoost, TUNED } from '../config/tuning';
 import type { Rng } from '../core/rng';
 import { buildingSize, type Building, isOperator } from './entities';
 import { ensureLevels } from './levels';
+import { simLists } from './order';
 import type { GameState } from './state';
 import { ensureSequence } from './upgrades';
 import type { World } from './world';
@@ -199,10 +200,9 @@ export function buildingDistance(
 export function beaconCoverage(world: World): ReadonlyMap<number, readonly Building[]> {
   if (world.beaconCover) return world.beaconCover;
   const out = new Map<number, Building[]>();
-  const beacons = [...world.state.buildings.values()].filter((b) => b.type === 'beacon');
+  const { beacons, extractors, operators } = simLists(world);
   if (beacons.length > 0) {
-    for (const b of world.state.buildings.values()) {
-      if (!isAccelerable(b.type)) continue;
+    for (const b of [...extractors, ...operators]) {
       for (const bc of beacons) {
         if (buildingDistance(beaconCentre(bc), b) < BEACON.radius) {
           const list = out.get(b.id);
@@ -262,8 +262,8 @@ export function feedBeacon(b: Building): void {
 
 /** Each tick, lit balises burn `TICK_DT` seconds of light. */
 export function stepBeacons(world: World): void {
-  for (const b of world.state.buildings.values()) {
-    if (b.type !== 'beacon' || !b.fuel) continue;
+  for (const b of simLists(world).beacons) {
+    if (!b.fuel) continue;
     b.fuel = Math.max(0, b.fuel - TICK_DT);
   }
 }
