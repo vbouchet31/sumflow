@@ -158,7 +158,6 @@ function describeObject(world: World, x: number, y: number): string[] {
       t('tip.vein', { value }),
       open ? t('offer.gives.vein', { value, goal: veinGoalLabel(vein.goal) }) : t('tip.veinStale'),
       t('tip.veinLeft', { time }),
-      t('tip.veinMade', { n: num(b.veinMade ?? 0), total: num(vein.amount) }),
       outs > 0 ? t('tip.outputs', { n: outs }) : t('tip.noOutput'),
       t('tip.veinGone'),
     ];

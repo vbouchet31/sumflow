@@ -198,7 +198,6 @@ export const fr = {
   'tip.vein': 'Filon éphémère de {value}',
   'tip.veinStale': 'Ce nombre n’est plus demandé',
   'tip.veinLeft': 'Temps restant : {time}',
-  'tip.veinMade': 'Nombres sortis : {n} sur {total}',
   'tip.veinGone': 'Démoli, il ne revient pas',
   'toast.veinSpent': 'Le filon de {value} s’est effacé',
   'card.vein.title': 'Filon éphémère',

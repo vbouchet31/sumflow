@@ -106,7 +106,7 @@ export function drawGhosts(
       continue;
     }
     if (g.type === 'vein') {
-      // Filon éphémère (docs/objets/ephemeral-vein.md): the vein and its number, no ring yet.
+      // Filon éphémère (docs/objets/ephemeral-vein.md): the vein and its number, not fading yet.
       const p = cam.worldToScreen(g.x, g.y);
       drawVeinShape(ctx, p.x, p.y, 3 * s, {
         value: g.value,
