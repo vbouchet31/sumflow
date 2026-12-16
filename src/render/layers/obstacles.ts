@@ -1,11 +1,13 @@
 import type { Camera } from '../camera';
 import {
+  beginTraceFrame,
   obstacleImage,
   obstacleShadow,
   resolutionFor,
   SHADOW_PAD,
   traceHeight,
   traceImage,
+  traceResolutionFor,
 } from '../obstacleArt';
 import { OBSTACLE_SHAPES, type Obstacle } from '../../world/obstacles';
 
@@ -27,7 +29,9 @@ export function drawObstacleTraces(
   cam: Camera,
   obstacles: readonly Obstacle[],
 ): void {
-  const res = resolutionFor(devicePx(ctx, cam));
+  // Called once per frame: the traces drawn now are on screen and stay cached.
+  beginTraceFrame();
+  const res = traceResolutionFor(devicePx(ctx, cam));
   const s = cam.scale;
   for (const o of obstacles) {
     const t = o.trace;

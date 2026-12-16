@@ -19,6 +19,7 @@ import { type OwnedVein, ownedVeins } from '../sim/vein';
 import { FEATURES, PLACEABLE_TYPES, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import type { Edition, SpecialEdition } from '../config/cards';
 import { CHUNK_SIZE, type Dir, normalizeRot, rotateDir } from '../core/grid';
+import { traceCacheStats } from '../render/obstacleArt';
 import type { Camera } from '../render/camera';
 import type { Effects } from '../render/layers/effects';
 import { dirMask, type FreeBuildingType } from '../sim/entities';
@@ -222,6 +223,8 @@ export interface DebugApi {
   lookAt: (x: number, y: number, zoom?: number) => void;
   /** Chalk effects alive (sponge traces and dust puffs) and their dust grains. */
   effects: () => { effects: number; grains: number };
+  /** Eraser wipe traces held in memory and the bytes of their bitmaps (issue #138). */
+  traces: () => { traces: number; bytes: number };
 }
 
 declare global {
@@ -387,6 +390,7 @@ export function installDebugApi(ctx: DebugContext): void {
       effects.prune(performance.now());
       return { effects: effects.size, grains: effects.grains };
     },
+    traces: () => ({ ...traceCacheStats() }),
     lookAt: (x, y, zoom) => {
       camera.centerOn(x, y);
       if (zoom !== undefined) camera.zoomAt(camera.viewW / 2, camera.viewH / 2, zoom / camera.zoom);

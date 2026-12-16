@@ -8,6 +8,7 @@
 import type { ChalkTint, ObstacleKind } from '../config/obstacles';
 import { OBSTACLE_EDGE, OBSTACLE_INK } from '../config/colors';
 import { OBSTACLE_SHAPES, type Obstacle, type ObstacleShape } from '../world/obstacles';
+import { TraceCache } from './traceCache';
 
 /** SVG units per tile. */
 const U = 100;
@@ -309,11 +310,21 @@ const sprites = new Map<string, Sprite>();
 
 /** Resolutions kept, in device pixels per tile: the first one at least as fine as asked. */
 const RESOLUTIONS = [24, 64, 160] as const;
-/** Traces are soft smudges: a coarse picture is enough, and keeps them small. */
-const TRACE_MAX_RES = 48;
+/**
+ * Resolutions of the traces: they are soft smudges, a coarse picture is enough and keeps them
+ * small. The coarsest one serves the zoomed-out map, where dozens of traces are on screen.
+ */
+const TRACE_RESOLUTIONS = [8, 24, 48] as const;
+/** Most bytes of trace bitmaps kept (issue #138): each eraser has its own trace. */
+export const TRACE_BUDGET_BYTES = 32 * 1024 * 1024;
 
 export function resolutionFor(devicePxPerTile: number): number {
   return RESOLUTIONS.find((r) => r >= devicePxPerTile) ?? 160;
+}
+
+/** Resolution of a trace drawn at `devicePxPerTile`: the first one at least as fine. */
+export function traceResolutionFor(devicePxPerTile: number): number {
+  return TRACE_RESOLUTIONS.find((r) => r >= devicePxPerTile) ?? 48;
 }
 
 /**
@@ -377,13 +388,31 @@ export function obstacleShadow(o: Obstacle, res: number): CanvasImageSource | nu
   );
 }
 
-/** The wipe trace of an eraser at resolution `res` (null while it loads, or none). */
+const traces = new TraceCache(TRACE_BUDGET_BYTES, (svg, done) => {
+  const img = new Image();
+  img.onload = () => {
+    const bitmap = rasterize(img);
+    done({ img: bitmap, width: img.naturalWidth, height: img.naturalHeight });
+  };
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+});
+
+/** A new frame of traces: those drawn from now on are on screen and are never released. */
+export function beginTraceFrame(): void {
+  traces.beginFrame();
+}
+
+/** Traces held and bytes of their bitmaps (debugging). */
+export function traceCacheStats(): { traces: number; bytes: number } {
+  return traces.stats;
+}
+
+/**
+ * The wipe trace of an eraser at trace resolution `res` (see `traceResolutionFor`), or null
+ * while it loads or when the eraser has none.
+ */
 export function traceImage(o: Obstacle, width: number, res: number): CanvasImageSource | null {
   const t = o.trace;
-  if (!t) return null;
-  return (
-    sprite(`trace:${o.id}:${Math.min(res, TRACE_MAX_RES)}`, () =>
-      traceSvg(o.seed, t.length, width, t.bend, Math.min(res, TRACE_MAX_RES)),
-    )?.img ?? null
-  );
+  if (!t || typeof Image === 'undefined') return null;
+  return traces.get(`${o.id}:${res}`, () => traceSvg(o.seed, t.length, width, t.bend, res));
 }
