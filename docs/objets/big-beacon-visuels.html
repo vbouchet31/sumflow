@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Balises dans la barre d'outils, propositions visuelles</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #26332b;
+        --card: #2c3b32;
+        --line: rgba(242, 239, 230, 0.16);
+        --text: #f2efe6;
+        --muted: #c9cfc2;
+        --yellow: #f3e08a;
+        --pearl: #e8ecff;
+        --gold: #f2c65a;
+        --wood: #9a6434;
+        --tile: #22302a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Patrick Hand', 'Comic Sans MS', cursive;
+        font-size: 18px;
+        line-height: 1.35;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 1440px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h3 {
+        font-size: 19px;
+        margin: 18px 0 8px;
+        font-weight: 400;
+        color: var(--yellow);
+      }
+      p,
+      li {
+        color: var(--muted);
+      }
+      p {
+        margin: 0 0 10px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 20px 0;
+      }
+      .reco {
+        border-color: rgba(243, 224, 138, 0.55);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f2a24;
+        background: var(--yellow);
+        border-radius: 6px;
+        padding: 0 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      /* the bar */
+      .stage {
+        background: #2f3d34
+          repeating-linear-gradient(0deg, transparent 0 31px, rgba(255, 255, 255, 0.03) 31px 32px);
+        border-radius: 10px;
+        padding: 16px 12px 12px;
+        overflow-x: auto;
+      }
+      .bar,
+      .panel {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding: 8px 10px;
+        background: linear-gradient(#a8703e, #8a5528);
+        border-radius: 6px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+      }
+      .panel {
+        position: relative;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        margin: 0 0 14px 70px;
+      }
+      .panel .row {
+        display: flex;
+        gap: 6px;
+      }
+      .panel .title {
+        font-size: 16px;
+        color: #f6ead6;
+      }
+      .panel::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: var(--arrow, 140px);
+        border: 10px solid transparent;
+        border-top-color: #8a5528;
+        border-bottom: 0;
+      }
+      .sep {
+        width: 2px;
+        align-self: stretch;
+        background: rgba(0, 0, 0, 0.25);
+        margin: 0 4px;
+      }
+      .tile {
+        position: relative;
+        width: 58px;
+        height: 64px;
+        background: var(--tile);
+        border: 2px solid #cfd3c8;
+        border-radius: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: var(--text);
+      }
+      .tile.wide {
+        width: 92px;
+      }
+      .tile.sel {
+        border-color: var(--yellow);
+        box-shadow: 0 0 0 3px rgba(243, 224, 138, 0.35);
+      }
+      .tile.dim {
+        opacity: 0.45;
+      }
+      .tile .key {
+        position: absolute;
+        top: 1px;
+        right: 4px;
+        font-size: 12px;
+        color: #e9e6dc;
+      }
+      .tile .badge {
+        position: absolute;
+        top: 1px;
+        left: 4px;
+        font-size: 13px;
+        color: var(--yellow);
+      }
+      .tile .label {
+        font-size: 14px;
+        margin-top: -2px;
+        white-space: nowrap;
+      }
+      .tile .fold {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        width: 0;
+        height: 0;
+        border-left: 9px solid transparent;
+        border-bottom: 9px solid #d9d6cb;
+      }
+      .glyph {
+        font-size: 22px;
+        line-height: 1;
+      }
+      .note {
+        font-size: 15px;
+        color: var(--muted);
+        margin: 8px 0 0;
+      }
+      .callout {
+        color: var(--yellow);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      @media (max-width: 800px) {
+        .grid2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Balises dans la barre d'outils</h1>
+      <p>
+        Issue 123. Chaque balise a <b>son nombre</b> : il faut voir et choisir laquelle on pose.
+        Stock de l'exemple : petites balises n° 1 (brûle 565) et n° 2 (brûle 282, brillante), grande
+        balise n° 3 (brûle 1 204), plus un filon éphémère (3 357) pour comparer.
+      </p>
+      <p>
+        Repère : <b>petite</b> = disque et un anneau, cadre 2×2 ; <b>grande</b> = disque et deux
+        anneaux, cadre 3×3 tracé en pointillés. Le nombre brûlé est écrit dans le disque, comme sur
+        la balise posée. Craie de l'édition : jaune (base), nacrée (brillante), dorée (légendaire).
+        Pastille = numéro de la balise sur la carte.
+      </p>
+
+      <section class="card reco" id="opt-a">
+        <h2>A. Une case par balise en stock <span class="tag">recommandée</span></h2>
+        <p>
+          Comme les filons éphémères : chaque balise libre a son bouton, avec son nombre. Une balise
+          posée disparaît de la barre ; démolie, elle revient.
+        </p>
+        <h3>Barre dépliée (avec noms)</h3>
+        <div class="stage"><div class="bar" data-bar="a-full"></div></div>
+        <h3>Barre dépliée, noms masqués (premier pas de repli)</h3>
+        <div class="stage"><div class="bar" data-bar="a-nolabel"></div></div>
+        <h3>Barre repliée en familles : le panneau Production</h3>
+        <div class="stage">
+          <div class="panel" data-panel="a-panel" style="--arrow: 150px"></div>
+          <div class="bar" data-bar="folded"></div>
+        </div>
+        <ul>
+          <li>
+            <b>Touches</b> : O prend la première petite libre, O encore la suivante ; Q fait de même
+            pour les grandes.
+          </li>
+          <li><b>Un clic</b> pour poser la bonne balise, le nombre est visible sans survol.</li>
+          <li>
+            <b>Place</b> : jusqu'à 5 cases de plus. La barre se replie un peu plus tôt quand on a
+            beaucoup de balises en stock (mais le stock se vide vite : on les pose).
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" id="opt-b">
+        <h2>B. Un bouton par taille, choix dans une bulle</h2>
+        <p>
+          Deux boutons fixes (Petite, Grande) avec le stock. Le bouton prend la première libre ; une
+          petite bulle au-dessus permet d'en choisir une autre.
+        </p>
+        <h3>Barre dépliée, outil Petite balise choisi</h3>
+        <div class="stage">
+          <div class="panel" data-panel="b-bubble" style="--arrow: 46px; margin-left: 430px"></div>
+          <div class="bar" data-bar="b-full"></div>
+        </div>
+        <h3>Barre repliée : panneau Production</h3>
+        <div class="stage">
+          <div class="panel" data-panel="b-panel" style="--arrow: 150px"></div>
+          <div class="bar" data-bar="folded"></div>
+        </div>
+        <ul>
+          <li><b>Place</b> : toujours 2 cases, quel que soit le stock.</li>
+          <li>
+            <b>Mais</b> deux étages de choix une fois replié (famille, puis bulle), et le nombre
+            n'est visible que pour la balise proposée.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" id="opt-c">
+        <h2>C. Un seul bouton « Balises », bandeau de choix</h2>
+        <p>
+          Un bouton unique avec le stock total. Il prend la dernière balise choisie ; un bandeau
+          au-dessus de la barre montre toutes les balises libres, petites et grandes.
+        </p>
+        <h3>Barre dépliée, outil Balises choisi</h3>
+        <div class="stage">
+          <div class="panel" data-panel="c-strip" style="--arrow: 46px; margin-left: 430px"></div>
+          <div class="bar" data-bar="c-full"></div>
+        </div>
+        <ul>
+          <li><b>Place</b> : 1 case.</li>
+          <li>
+            <b>Mais</b> la grande et la petite ne se distinguent plus dans la barre, et c'est une
+            interface nouvelle (le bandeau) à faire et à tester au tactile.
+          </li>
+        </ul>
+      </section>
+
+      <section class="card" id="sizes">
+        <h2>Détail des cases (option A)</h2>
+        <div class="grid2">
+          <div>
+            <h3>Petite et grande, trois éditions</h3>
+            <div class="stage"><div class="bar" data-bar="editions"></div></div>
+          </div>
+          <div>
+            <h3>Grands nombres (fin de partie)</h3>
+            <div class="stage"><div class="bar" data-bar="big-numbers"></div></div>
+            <p class="note">
+              Même format abrégé que le filon : 48 512 → « 48,5 k » sur la case, nombre complet dans
+              le nom et l'info-bulle.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const CHALK = { base: '#f3e08a', brillante: '#e8ecff', legendaire: '#f2c65a' };
+      function pulsar({ size, value, edition = 'base', num, dim }) {
+        const c = CHALK[edition];
+        const big = size === 'big';
+        const frame = big
+          ? `<rect x="3" y="3" width="42" height="42" rx="3" fill="none" stroke="${c}" stroke-opacity=".55" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+             <path d="M17 3v42M31 3v42M3 17h42M3 31h42" stroke="${c}" stroke-opacity=".18" stroke-width="1"/>`
+          : `<rect x="8" y="8" width="32" height="32" rx="3" fill="none" stroke="#cfd3c8" stroke-opacity=".45" stroke-width="1.4"/>`;
+        const rings = big
+          ? `<circle cx="24" cy="24" r="17" fill="none" stroke="${c}" stroke-width="1.8"/>
+             <circle cx="24" cy="24" r="13" fill="none" stroke="${c}" stroke-width="1.8"/>`
+          : `<circle cx="24" cy="24" r="13" fill="none" stroke="${c}" stroke-width="1.8"/>`;
+        const fs = value.length > 4 ? 7.5 : value.length > 3 ? 8.5 : 10;
+        const edFrame =
+          edition === 'base'
+            ? ''
+            : `<rect x="0.8" y="0.8" width="46.4" height="46.4" rx="4" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+        const pin =
+          num === undefined
+            ? ''
+            : `<circle cx="7" cy="41" r="5.6" fill="#22302a" stroke="${c}" stroke-width="1.3"/><text x="7" y="44.3" font-size="9" text-anchor="middle" fill="${c}">${num}</text>`;
+        return `<svg width="44" height="44" viewBox="0 0 48 48" style="${dim ? 'opacity:.45' : ''}">
+          ${frame}${edFrame}${rings}
+          <circle cx="24" cy="24" r="9.5" fill="#1b2620" stroke="${c}" stroke-width="1.6"/>
+          <text x="24" y="${24 + fs * 0.36}" font-size="${fs}" text-anchor="middle" fill="${c}">${value}</text>
+          ${pin}
+        </svg>`;
+      }
+      const veinIcon = `<svg width="44" height="44" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="36" fill="#7a6430" stroke="#e5bf65" stroke-width="2"/><path d="M6 14l8-8M6 24l18-18M6 34l28-28M10 42l32-32M20 42l22-22M30 42l12-12" stroke="#a88a40" stroke-width="1.4"/><text x="24" y="28" font-size="11" text-anchor="middle" fill="#f2efe6">3357</text></svg>`;
+      const T = (o) => o;
+      const base = {
+        belt: T({ glyph: '⋙', label: 'Tapis', key: '1' }),
+        bridge: T({ glyph: '⫸', label: 'Pont', key: '9' }),
+        sorter: T({ glyph: '⑂', label: 'Trieur', key: 'T' }),
+        extractor: T({ glyph: '▨', label: 'Extracteur', key: '2' }),
+        storage: T({ glyph: '☷', label: 'Stockage', key: '8' }),
+        satellite: T({ glyph: '▣', label: 'Hub satellite', key: 'J', wide: true }),
+        burner: T({ glyph: '🔥', label: 'Brûleur', key: 'V' }),
+        vein: T({ svg: veinIcon, label: 'Filon 3 357', wide: true }),
+        adder: T({ glyph: '+', label: 'Additionneur', key: '3', wide: true }),
+        mul: T({ glyph: '×', label: 'Multiplicateur', key: '4', wide: true }),
+        more: T({ glyph: '…', label: 'Calcul…' }),
+        prio: T({ glyph: '◆', label: 'Priorité', key: 'P' }),
+        select: T({ glyph: '⬚', label: '' }),
+        demolish: T({ glyph: '✕', label: '', key: 'X' }),
+      };
+      const stock = [
+        { size: 'small', value: '565', num: 1, edition: 'base' },
+        { size: 'small', value: '282', num: 2, edition: 'brillante' },
+        { size: 'big', value: '1204', num: 3, edition: 'base' },
+      ];
+      const beaconTile = (b, opts = {}) => ({
+        svg: pulsar(b),
+        label: opts.nolabel
+          ? ''
+          : `${b.size === 'big' ? 'Grande' : 'Petite'} ${b.value.replace(/(\d)(\d{3})$/, '$1 $2')}`,
+        key: opts.key,
+        wide: !opts.nolabel,
+        sel: opts.sel,
+        hint: opts.hint,
+      });
+      function tile(t, nolabel) {
+        const el = document.createElement('div');
+        el.className =
+          'tile' +
+          (t.wide && !nolabel ? ' wide' : '') +
+          (t.sel ? ' sel' : '') +
+          (t.dim ? ' dim' : '');
+        el.innerHTML = `${t.svg ?? `<span class="glyph">${t.glyph}</span>`}${nolabel || !t.label ? '' : `<span class="label">${t.label}</span>`}${t.key ? `<span class="key">${t.key}</span>` : ''}${t.badge ? `<span class="badge">${t.badge}</span>` : ''}${t.fold ? '<span class="fold"></span>' : ''}`;
+        return el;
+      }
+      const SEP = 'sep';
+      const bars = {
+        'a-full': [
+          base.belt,
+          base.bridge,
+          SEP,
+          base.extractor,
+          base.storage,
+          base.burner,
+          beaconTile(stock[0], { key: 'O' }),
+          beaconTile(stock[1]),
+          beaconTile(stock[2], { key: 'Q' }),
+          base.vein,
+          SEP,
+          base.adder,
+          base.mul,
+          base.more,
+          SEP,
+          base.prio,
+          SEP,
+          base.select,
+          base.demolish,
+        ],
+        'a-nolabel': [
+          base.belt,
+          base.bridge,
+          base.sorter,
+          SEP,
+          base.extractor,
+          base.storage,
+          base.satellite,
+          base.burner,
+          beaconTile(stock[0], { key: 'O', nolabel: true }),
+          beaconTile(stock[1], { nolabel: true }),
+          beaconTile(stock[2], { key: 'Q', nolabel: true }),
+          base.vein,
+          SEP,
+          base.adder,
+          base.mul,
+          base.more,
+          SEP,
+          base.prio,
+          SEP,
+          base.select,
+          base.demolish,
+        ].map((t) =>
+          t === SEP
+            ? t
+            : { ...t, label: t.svg && t.label?.startsWith('Filon') ? '' : t.label, nolabel: true },
+        ),
+        folded: [
+          { glyph: '⋙', label: 'Transport', wide: true, fold: true },
+          { glyph: '▨', label: 'Production', wide: true, fold: true, sel: true },
+          { glyph: '+', label: 'Calcul', wide: true, fold: true },
+          { glyph: '◆', label: 'Réglages', wide: true },
+          SEP,
+          base.select,
+          base.demolish,
+        ],
+        'b-full': [
+          base.belt,
+          base.bridge,
+          SEP,
+          base.extractor,
+          base.storage,
+          base.burner,
+          {
+            svg: pulsar({ size: 'small', value: '565', num: 1 }),
+            label: 'Petite',
+            key: 'O',
+            badge: '×2',
+            wide: true,
+            sel: true,
+          },
+          {
+            svg: pulsar({ size: 'big', value: '1204', num: 3 }),
+            label: 'Grande',
+            key: 'Q',
+            badge: '×1',
+            wide: true,
+          },
+          base.vein,
+          SEP,
+          base.adder,
+          base.mul,
+          base.more,
+          SEP,
+          base.select,
+          base.demolish,
+        ],
+        'c-full': [
+          base.belt,
+          base.bridge,
+          SEP,
+          base.extractor,
+          base.storage,
+          base.burner,
+          {
+            svg: pulsar({ size: 'small', value: '565', num: 1 }),
+            label: 'Balises',
+            key: 'O',
+            badge: '×3',
+            wide: true,
+            sel: true,
+          },
+          base.vein,
+          SEP,
+          base.adder,
+          base.mul,
+          base.more,
+          SEP,
+          base.select,
+          base.demolish,
+        ],
+        editions: [
+          beaconTile({ size: 'small', value: '565', num: 1, edition: 'base' }),
+          beaconTile({ size: 'small', value: '282', num: 2, edition: 'brillante' }),
+          beaconTile({ size: 'small', value: '417', num: 4, edition: 'legendaire' }),
+        ]
+          .concat([
+            beaconTile({ size: 'big', value: '1204', num: 3, edition: 'base' }),
+            beaconTile({ size: 'big', value: '988', num: 5, edition: 'brillante' }),
+            beaconTile({ size: 'big', value: '2071', num: 5, edition: 'legendaire' }),
+          ])
+          .map((t) => ({ ...t, label: '', wide: false })),
+        'big-numbers': [
+          {
+            svg: pulsar({ size: 'small', value: '48,5k', num: 4 }),
+            label: 'Petite 48 512',
+            wide: true,
+          },
+          {
+            svg: pulsar({ size: 'big', value: '1,2M', num: 5, edition: 'legendaire' }),
+            label: 'Grande 1 204 377',
+            wide: true,
+          },
+        ],
+      };
+      const panels = {
+        'a-panel': {
+          title: 'Production',
+          rows: [
+            [
+              base.extractor,
+              base.storage,
+              base.satellite,
+              base.burner,
+              beaconTile(stock[0], { key: 'O' }),
+              beaconTile(stock[1]),
+              beaconTile(stock[2], { key: 'Q' }),
+              base.vein,
+            ],
+          ],
+        },
+        'b-panel': {
+          title: 'Production',
+          rows: [
+            [
+              base.extractor,
+              base.storage,
+              base.satellite,
+              base.burner,
+              {
+                svg: pulsar({ size: 'small', value: '565', num: 1 }),
+                label: 'Petite',
+                key: 'O',
+                badge: '×2',
+                wide: true,
+              },
+              {
+                svg: pulsar({ size: 'big', value: '1204', num: 3 }),
+                label: 'Grande',
+                key: 'Q',
+                badge: '×1',
+                wide: true,
+              },
+              base.vein,
+            ],
+          ],
+        },
+        'b-bubble': {
+          title: 'Petite balise : laquelle ?',
+          rows: [[beaconTile(stock[0], { sel: true }), beaconTile(stock[1])]],
+        },
+        'c-strip': {
+          title: 'Balises : laquelle ?',
+          rows: [[beaconTile(stock[0], { sel: true }), beaconTile(stock[1]), beaconTile(stock[2])]],
+        },
+      };
+      for (const el of document.querySelectorAll('[data-bar]')) {
+        for (const t of bars[el.dataset.bar]) {
+          if (t === SEP) {
+            const s = document.createElement('div');
+            s.className = 'sep';
+            el.append(s);
+          } else el.append(tile(t, t.nolabel));
+        }
+      }
+      for (const el of document.querySelectorAll('[data-panel]')) {
+        const p = panels[el.dataset.panel];
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = p.title;
+        el.append(title);
+        for (const r of p.rows) {
+          const row = document.createElement('div');
+          row.className = 'row';
+          for (const t of r) row.append(tile(t));
+          el.append(row);
+        }
+      }
+    </script>
+  </body>
+</html>
