@@ -260,7 +260,7 @@ Voir 6.5.
 
 **Ordre de traitement** (essentiel pour le débit) : traiter les tuiles **de l'aval vers l'amont**. Recalculer un ordre topologique inverse du graphe des tapis à chaque modification du réseau (pas à chaque tick). Les cycles sont cassés à un point arbitraire mais déterministe (plus petite clé).
 
-**Fusion** : une tuile avec plusieurs voisins entrants accepte en tourniquet (`rrIn`) parmi ceux qui ont un item prêt. Chaque flux entrant a ainsi une part égale.
+**Fusion** : une tuile avec plusieurs voisins entrants accepte en tourniquet (`rrIn`) parmi ceux qui ont un item prêt. Chaque flux entrant a ainsi une part égale. Les faces de sortie des bâtiments qui donnent sur la tuile comptent comme des voisins entrants, après les tapis, par id de bâtiment (voir `docs/DECISIONS.md`, issue 132).
 
 **Division** : une tuile avec plusieurs sorties distribue en tourniquet parmi les sorties qui ont de la place.
 

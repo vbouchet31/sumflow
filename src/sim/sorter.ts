@@ -15,6 +15,7 @@ import {
 import { EPS } from './belts';
 import type { Building } from './entities';
 import { editionEffect } from './inventory';
+import { simLists } from './order';
 import type { GameState } from './state';
 import type { World } from './world';
 
@@ -59,8 +60,7 @@ function canStart(b: Building): boolean {
 /** Step of the tick after the operators: every Trieur advances its item. */
 export function stepSorters(world: World): void {
   const { state } = world;
-  for (const b of state.buildings.values()) {
-    if (b.type !== 'sorter') continue;
+  for (const b of simLists(world).sorters) {
     let cycle = b.cycle ?? -1;
     if (cycle < 0) {
       if (!canStart(b)) continue;

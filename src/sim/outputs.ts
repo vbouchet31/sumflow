@@ -79,7 +79,7 @@ export function pushOut(
       if (last !== undefined && state.tick - last < interval - EPS) continue;
       if (!offer(world, target, value, 0, null, src)) continue;
       world.directTransfers.set(pk, state.tick);
-    } else if (!offer(world, target, value, 0, null, src)) {
+    } else if (!offer(world, target, value, 0, null, src, g.keys[idx])) {
       continue;
     }
     if (idx !== prio) b.rrOut = (idx + 1) % n;

@@ -4,6 +4,7 @@ import { EPS } from './belts';
 import { editionEffect } from './inventory';
 import { beaconSpeed } from './beacon';
 import type { Building } from './entities';
+import { simLists } from './order';
 import { pushOut } from './outputs';
 import { currentExtractorRate } from './upgrades';
 import type { World } from './world';
@@ -21,8 +22,8 @@ export function extractorRate(world: World, b: Building): number {
 /** Extractors produce (PLAN §11.2 step 1). At most one pending item: no internal stock. */
 export function stepExtractors(world: World): void {
   const rate = currentExtractorRate(world.state);
-  for (const b of world.state.buildings.values()) {
-    if (b.type !== 'extractor' || b.extractValue === undefined) continue;
+  for (const b of simLists(world).extractors) {
+    if (b.extractValue === undefined) continue;
     const own =
       (b.edition === undefined ? rate : rate * (editionEffect(b).rate ?? 1)) *
       beaconSpeed(world, b.id);
@@ -46,8 +47,7 @@ export function stepExtractors(world: World): void {
 export function stepVeins(world: World): void {
   const { state } = world;
   let spent: Building[] | null = null;
-  for (const b of state.buildings.values()) {
-    if (b.type !== 'vein') continue;
+  for (const b of simLists(world).veins) {
     if (state.tick >= (b.veinEnd ?? 0)) {
       (spent ??= []).push(b);
       continue;

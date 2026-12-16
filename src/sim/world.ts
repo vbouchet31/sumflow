@@ -58,6 +58,7 @@ import {
   specialKey,
 } from './inventory';
 import { computeNetwork, type BeltNetwork } from './network';
+import type { Merge, SimLists } from './order';
 import type { OutputGroup } from './outputs';
 import type { Emit, ProgressionEvents } from './progression';
 import type { GameState } from './state';
@@ -176,6 +177,10 @@ export class World {
    * lazily after any layout change (runtime only).
    */
   beaconCover: Map<number, Building[]> | null = null;
+  /** Buildings by type in id order (`sim/order.ts`); rebuilt lazily after any layout change. */
+  simLists: SimLists | null = null;
+  /** Belt nodes with several sources (`sim/order.ts`); rebuilt lazily likewise. */
+  merges: Map<number, Merge> | null = null;
 
   constructor(
     readonly state: GameState,
@@ -201,6 +206,8 @@ export class World {
   private invalidate(): void {
     this.network = null;
     this.beaconCover = null;
+    this.simLists = null;
+    this.merges = null;
     this.outputGroups.clear();
     this.events.emit('networkChanged', {});
   }

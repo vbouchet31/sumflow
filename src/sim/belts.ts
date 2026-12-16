@@ -13,6 +13,7 @@ import { pushOut } from './outputs';
 import { deliver } from './progression';
 import { partnerOf } from './teleporter';
 import { acceptsFuel, feedBeacon } from './beacon';
+import { beltMerges, type Feeder, feederWaiting } from './order';
 import { currentBeltSpeed } from './upgrades';
 import type { World } from './world';
 
@@ -114,8 +115,13 @@ function isReady(src: Belt, tick: number, step: number): boolean {
 
 /**
  * Try to hand an item over to `target`. Merge fairness: a belt with several incoming
- * neighbours accepts them in round-robin among those that have an item ready (PLAN §6.4).
+ * neighbours (belts, and building faces) accepts them in round-robin among those that have
+ * an item ready (PLAN §6.4, issue #132): the belts first, in N, E, S, W order, then the
+ * building faces by building id. A belt is ready when its item will reach the end this tick,
+ * a building face when its building holds an item waiting (`feederWaiting`).
+ * `sourceKey`: node key of the belt handing the item over, null for a building.
  * `src`: id of the building the item comes from (-1 if unknown), carried along to the hub.
+ * `port`: port key of the building face handing the item over (-1 for a belt or unknown).
  */
 export function offer(
   world: World,
@@ -124,6 +130,7 @@ export function offer(
   carry: number,
   sourceKey: number | null,
   src: number,
+  port = -1,
 ): boolean {
   const { state } = world;
   switch (target.kind) {
@@ -166,17 +173,34 @@ export function offer(
     case 'belt': {
       const t = target.belt;
       if (t.item) return false;
-      const inputs = world.getNetwork().inputs.get(target.node);
-      if (inputs && inputs.length > 1 && sourceKey !== null) {
-        const step = currentBeltSpeed(state) * TICK_DT;
-        const turn = t.rrIn % inputs.length;
-        const designated = inputs[turn];
-        if (designated !== sourceKey && designated !== undefined) {
-          const d = world.nodeBelt(designated);
-          if (d && isReady(d, state.tick, step)) return false;
+      const merge = beltMerges(world).get(target.node);
+      if (merge) {
+        const { belts, feeders } = merge;
+        const nIn = belts.length;
+        const total = nIn + feeders.length;
+        // Who hands the item over, as an index in belts-then-faces order (-1: unknown).
+        let idx = -1;
+        if (sourceKey !== null) idx = belts.indexOf(sourceKey);
+        else if (port >= 0) {
+          for (let i = 0; i < feeders.length; i++) {
+            if ((feeders[i] as Feeder).port === port) {
+              idx = nIn + i;
+              break;
+            }
+          }
         }
-        const idx = inputs.indexOf(sourceKey);
-        if (idx >= 0) t.rrIn = (idx + 1) % inputs.length;
+        if (idx >= 0) {
+          const turn = t.rrIn % total;
+          if (turn !== idx) {
+            if (turn < nIn) {
+              const d = world.nodeBelt(belts[turn] as number);
+              if (d && isReady(d, state.tick, currentBeltSpeed(state) * TICK_DT)) return false;
+            } else if (feederWaiting(world, feeders[turn - nIn] as Feeder)) {
+              return false;
+            }
+          }
+          t.rrIn = (idx + 1) % total;
+        }
       }
       // Items handed over by a belt already moved this tick. Items from buildings (which run
       // before belts in the tick) still get this tick's belt movement, and start where the
