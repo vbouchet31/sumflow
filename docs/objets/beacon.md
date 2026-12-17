@@ -1,4 +1,6 @@
-# Balise (`beacon`)
+# Petite balise (`beacon`)
+
+> Renommée « Petite balise » le 2026-12-17, à l'arrivée de la Grande balise (`docs/objets/big-beacon.md`) : 5 balises en tout, petites et grandes, une seule numérotation, un seul outil « Balises » avec bandeau de choix.
 
 > **État** : codé, partie de test en cours (2026-12-09 : limite portée de 3 à 5 balises après le premier retour)
 > Proposition de l'auteur (2026-11-29), reprise de la PR 31 (proposition 09) : une balise brûle des nombres pour accélérer les opérateurs et les extracteurs autour d'elle. Changements demandés : elle brûle un nombre **que rien d'autre ne demande** (ni objectif du Hub, ni amélioration) ; zone **ronde** (une case touchée, même en partie, compte) ; les éditions augmentent l'accélération (brillante +75 %, légendaire +100 %) ; nouvelle interface dans la DA « tableau noir » (celle de la PR 31 est écartée).
