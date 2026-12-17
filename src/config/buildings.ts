@@ -34,6 +34,7 @@ export type BuildingType =
   | 'burner'
   | TeleporterType
   | 'beacon'
+  | 'big-beacon'
   | 'vein'
   | SpecialType;
 
@@ -42,6 +43,13 @@ export type BuildingType =
  * arrival gives them out. A pair is its two pieces, linked by `Building.pair`.
  */
 export type TeleporterType = 'tele-in' | 'tele-out';
+
+/** The two balise buildings: the Petite (2×2) and the Grande (3×3, docs/objets/big-beacon.md). */
+export type BeaconType = 'beacon' | 'big-beacon';
+
+export function isBeaconType(type: string): type is BeaconType {
+  return type === 'beacon' || type === 'big-beacon';
+}
 
 export function isTeleporter(type: string): type is TeleporterType {
   return type === 'tele-in' || type === 'tele-out';
@@ -96,6 +104,8 @@ const ORDINARY: Record<Exclude<BuildingType, SpecialType>, BuildingDef> = {
   'tele-out': { w: 1, h: 1, tiles: block(1), anyRole: 'output', rotatable: false },
   /** Balise (docs/objets/beacon.md): 2×2, takes its number in on every outer face. */
   beacon: { w: 2, h: 2, tiles: block(2), anyRole: 'input', rotatable: false },
+  /** Grande balise (docs/objets/big-beacon.md): 3×3, takes its number in on every outer face. */
+  'big-beacon': { w: 3, h: 3, tiles: block(3), anyRole: 'input', rotatable: false },
   /** Filon éphémère (docs/objets/ephemeral-vein.md): 3×3, gives out on every outer face. */
   vein: { w: 3, h: 3, tiles: block(3), anyRole: 'output', rotatable: false },
   adder: {

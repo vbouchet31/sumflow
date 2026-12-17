@@ -32,6 +32,7 @@ import {
 import { TUNED, type TuningValues, weightScale } from '../config/tuning';
 import { hash2, mulberry32, type Rng } from '../core/rng';
 import { drawFuel } from './beacon';
+import { beaconPicks, MAX_BEACONS } from '../config/beacon';
 import { EPHEMERAL_VEIN } from '../config/vein';
 import type { VeinCandidate } from './vein';
 
@@ -244,6 +245,8 @@ export function isAvailable(card: CardDef, ctx: OfferContext): boolean {
   if (card.maxPicks !== undefined && (ctx.picks[card.id] ?? 0) >= card.maxPicks) return false;
   const e = card.effect;
   if ((e.kind === 'unlock' || e.kind === 'feature') && isObtained(card, ctx)) return false;
+  // Balises (docs/objets/big-beacon.md): five in all, Petites and Grandes together.
+  if (e.kind === 'beacon' && beaconPicks(ctx.picks) >= MAX_BEACONS) return false;
   // Filon éphémère: not while the hand is full, nor without a number to give.
   if (
     e.kind === 'vein' &&
@@ -402,7 +405,13 @@ export function drawOffer(ctx: OfferContext, cat: Catalogue = DEFAULT_CATALOGUE)
 
   for (let i = 0; i < size; i++) {
     const rng = mulberry32(hash2(ctx.seed ^ OFFER_SALT, ctx.level, ctx.palier * 8 + i));
-    const left = available.filter((c) => !taken.includes(c));
+    // A card of a group already taken never joins it (docs/objets/big-beacon.md).
+    const left = available.filter(
+      (c) =>
+        !taken.includes(c) &&
+        (c.exclusiveGroup === undefined ||
+          !taken.some((t) => t.exclusiveGroup === c.exclusiveGroup)),
+    );
     const perGenre = new Map<string, number>();
     for (const c of taken) perGenre.set(genreOf(c), (perGenre.get(genreOf(c)) ?? 0) + 1);
     const fresh = left.filter((c) => (perGenre.get(genreOf(c)) ?? 0) < OFFERS.maxPerGenre);

@@ -3,7 +3,7 @@
  * here; the draw itself is in `sim/offers.ts`. No card-specific rule is written elsewhere.
  */
 import type { MessageKey } from '../i18n';
-import { BEACON_EDITION_STEP, MAX_BEACONS } from './beacon';
+import { BEACON_EDITION_STEP, MAX_BEACONS, MAX_BIG_BEACONS } from './beacon';
 import type { Feature, PlaceableType } from './balance';
 import type { BuildingType, SpecialType } from './buildings';
 import type { FilterMode } from './sorter';
@@ -50,9 +50,10 @@ export type CardEffect =
   | { kind: 'teleporter' }
   /**
    * One numbered balise (docs/objets/beacon.md), read from the picks: its native edition and
-   * the number it burns (`value`) are drawn with the offer.
+   * the number it burns (`value`) are drawn with the offer. `size` 'big': a Grande balise
+   * (docs/objets/big-beacon.md).
    */
-  | { kind: 'beacon' }
+  | { kind: 'beacon'; size?: 'big' }
   /**
    * One filon éphémère (docs/objets/ephemeral-vein.md), read from the picks: the number it
    * gives (`value`) is drawn with the offer among the numbers something asks for.
@@ -92,6 +93,11 @@ export interface CardDef {
    * copies left in the game on its back. Only for a card with `maxPicks`.
    */
   limited?: boolean;
+  /**
+   * Cards of one group never share an offer, even when the diversity rule gives way (the
+   * Petite and the Grande balise, docs/objets/big-beacon.md).
+   */
+  exclusiveGroup?: string;
 }
 
 /** Palier offer settings (PLAN-paliers §3.4): what each magasin (shop) shows. */
@@ -139,6 +145,12 @@ export interface EditionEffect {
 
 const operatorEdition = { brillante: { speed: 1.25 }, legendaire: { speed: 1.5 } } as const;
 
+/** Both balise sizes take the same edition steps (docs/objets/big-beacon.md). */
+const beaconEdition = {
+  brillante: { boost: BEACON_EDITION_STEP.brillante },
+  legendaire: { boost: BEACON_EDITION_STEP.legendaire },
+} as const;
+
 /** Provisional edition effects by building type (§3.4). Absent = visual only, to be defined. */
 export const EDITION_EFFECTS: Partial<
   Record<BuildingType, Readonly<Record<SpecialEdition, EditionEffect>>>
@@ -158,10 +170,8 @@ export const EDITION_EFFECTS: Partial<
   concat: operatorEdition,
   totalizer: operatorEdition,
   copier: operatorEdition,
-  beacon: {
-    brillante: { boost: BEACON_EDITION_STEP.brillante },
-    legendaire: { boost: BEACON_EDITION_STEP.legendaire },
-  },
+  beacon: beaconEdition,
+  'big-beacon': beaconEdition,
 };
 
 /**
@@ -546,10 +556,12 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.teleporter.text',
   },
   {
-    // Balise (docs/objets/beacon.md): one numbered balise per pick, five at most.
+    // Petite balise (docs/objets/beacon.md): one numbered balise per pick, five balises at
+    // most with the Grandes (`isAvailable`).
     id: 'beacon',
     drawable: true,
     effect: { kind: 'beacon' },
+    exclusiveGroup: 'beacon',
     requires: [{ building: 'subtractor' }],
     minLevel: 14,
     maxPicks: MAX_BEACONS,
@@ -564,6 +576,27 @@ export const CARDS: readonly CardDef[] = [
     icon: 'beacon:beacon',
     title: 'card.beacon.title',
     text: 'card.beacon.text',
+  },
+  {
+    // Grande balise (docs/objets/big-beacon.md): a 3×3 with a wider circle, two at most, in
+    // the same five balises as the Petites. Never in the same offer as the Petite.
+    id: 'big-beacon',
+    drawable: true,
+    effect: { kind: 'beacon', size: 'big' },
+    exclusiveGroup: 'beacon',
+    requires: [{ card: 'beacon' }],
+    minLevel: 20,
+    maxPicks: MAX_BIG_BEACONS,
+    weight: [
+      { level: 20, w: 2 },
+      { level: 24, w: 4 },
+      { level: 30, w: 4 },
+      { level: 40, w: 3 },
+    ],
+    tip: 'big-beacon',
+    icon: 'beacon:big-beacon',
+    title: 'card.bigBeacon.title',
+    text: 'card.bigBeacon.text',
   },
   {
     // Filon éphémère (docs/objets/ephemeral-vein.md): one vein per pick, no limit, but the card

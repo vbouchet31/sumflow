@@ -1,6 +1,6 @@
 import { EDIT } from '../config/balance';
 import { key } from '../core/grid';
-import { isTeleporter } from '../config/buildings';
+import { isBeaconType, isTeleporter } from '../config/buildings';
 import { type Building, footprintTiles } from '../sim/entities';
 import type { World } from '../sim/world';
 
@@ -72,7 +72,7 @@ export function demolishArea(
   let n = 0;
   for (const b of buildingsInArea(world, r)) {
     // A cut copies neither téléporteurs, balises nor filons éphémères: it leaves them in place.
-    if (opts.keepTeleporters && (isTeleporter(b.type) || b.type === 'beacon' || b.type === 'vein'))
+    if (opts.keepTeleporters && (isTeleporter(b.type) || isBeaconType(b.type) || b.type === 'vein'))
       continue;
     if (world.removeBuilding(b.id)) n++;
   }

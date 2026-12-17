@@ -52,6 +52,7 @@ describe('card catalogue', () => {
       totalizer: [{ building: 'multiplier' }],
       copier: [{ building: 'divider' }],
       beacon: [{ building: 'subtractor' }],
+      'big-beacon': [{ card: 'beacon' }],
       'ephemeral-vein': [],
       delivered: [],
       sources: [{ feature: 'delivered' }],

@@ -84,6 +84,8 @@ export function drawToolIcon(
   size: number,
   time = 0,
   edition?: SpecialEdition,
+  /** Balise: a Grande (docs/objets/big-beacon.md). */
+  big = false,
 ): void {
   ctx.clearRect(0, 0, size, size);
   const phase = (time / CHEVRON_PERIOD_S) % 1;
@@ -98,7 +100,8 @@ export function drawToolIcon(
   else if (tool === 'burner') drawBurnerTile(ctx, 1, 1, size - 2);
   else if (tool === 'teleporter') drawTeleporterIcon(ctx, size);
   // Balise (docs/objets/beacon.md): its pulsar, lit, with fixed rings.
-  else if (tool === 'beacon') drawPulsar(ctx, 1, 1, size - 2, { lit: true, edition, text: false });
+  else if (tool === 'beacon')
+    drawPulsar(ctx, 1, 1, size - 2, { lit: true, edition, text: false, big });
   else drawOperatorIcon(ctx, tool, rot, size, edition);
 }
 

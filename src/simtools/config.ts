@@ -78,8 +78,10 @@ export const COST = {
    * that makes `1 / burnSeconds` items per second of its number. A balise that would cost more
    * than it gives is left unfed (the player would not feed it). `maxShare` 1: with their five
    * balises the player may cover the whole factory (the worst case, 4 are enough).
+   * `bigShare`: a Grande balise (docs/objets/big-beacon.md) covers 12 buildings where a Petite
+   * covers 8 in a measured factory, so 0.25 × 12 / 8.
    */
-  beacon: { share: 0.25, maxShare: 1 },
+  beacon: { share: 0.25, bigShare: 0.375, maxShare: 1 },
   /** The cost table of a tool set is computed up to `margin × target` (cache reuse only). */
   margin: 1.3,
   /** Cached cost tables are dropped beyond this many numbers in total (memory only). */
@@ -202,6 +204,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   teleporter: 24,
   // Balise (docs/objets/beacon.md).
   beacon: 20,
+  // Grande balise (docs/objets/big-beacon.md): from level 20, after a Petite.
+  'big-beacon': 26,
   // Réducteur (docs/objets/reducer.md): offered from level 16.
   reducer: 22,
   // Carré (docs/objets/square.md): offered from level 12.

@@ -6,7 +6,7 @@ import { buildingSize, footprintTiles, type FreeBuildingType } from '../sim/enti
 import type { Building } from '../sim/entities';
 import { canPlaceType, freeSpecials, specialKey } from '../sim/inventory';
 import { ownedPairs, placedPairs } from '../sim/teleporter';
-import { canRestoreBeacon, freeBeacon, ownedBeacon } from '../sim/beacon';
+import { beaconType, canRestoreBeacon, freeBeaconList, ownedBeacon } from '../sim/beacon';
 import { heldVein, startVein } from '../sim/vein';
 import { HUB_ID } from '../sim/state';
 import type { World } from '../sim/world';
@@ -108,18 +108,26 @@ export function planTeleporterPiece(
 }
 
 /**
- * Ghost of the next free balise centred on the cursor (docs/objets/beacon.md): valid if one is
- * free and its footprint is in bounds and free of buildings. It is drawn with its native
+ * Ghost of a free balise centred on the cursor (docs/objets/beacon.md): the one of index
+ * `chosen` when it is free, else the lowest free one. Valid if one is free and its footprint
+ * (2×2 Petite, 3×3 Grande) is in bounds and free of buildings. It is drawn with its native
  * edition and its number.
  */
-export function planBeacon(world: World, tx: number, ty: number): BuildingPlan {
-  const { x, y } = centredOrigin('beacon', tx, ty, 0);
-  const next = freeBeacon(world.state);
+export function planBeacon(
+  world: World,
+  tx: number,
+  ty: number,
+  chosen: number | null = null,
+): BuildingPlan {
+  const free = freeBeaconList(world.state);
+  const next = free.find((b) => b.index === chosen) ?? free[0] ?? null;
+  const type = beaconType(next?.size ?? 'small');
+  const { x, y } = centredOrigin(type, tx, ty, 0);
   const ok =
     next !== null &&
-    footprintTiles('beacon', x, y, 0).every((t) => isInBounds(t.x, t.y)) &&
-    world.isFootprintFree('beacon', x, y, 0);
-  const plan: BuildingPlan = { type: 'beacon', x, y, rot: 0, ok };
+    footprintTiles(type, x, y, 0).every((t) => isInBounds(t.x, t.y)) &&
+    world.isFootprintFree(type, x, y, 0);
+  const plan: BuildingPlan = { type, x, y, rot: 0, ok };
   if (next) {
     plan.beacon = next.index;
     plan.fuel = next.fuel;
@@ -172,8 +180,9 @@ export function placeBeacon(world: World, plan: BuildingPlan): Building | null {
   if (!plan.ok || plan.beacon === undefined) return null;
   const own = ownedBeacon(world.state, plan.beacon);
   if (!own || !canRestoreBeacon(world.state, plan.beacon)) return null;
-  if (!world.isFootprintFree('beacon', plan.x, plan.y, 0)) return null;
-  return world.addBuilding('beacon', plan.x, plan.y, 0, {
+  const type = beaconType(own.size);
+  if (!world.isFootprintFree(type, plan.x, plan.y, 0)) return null;
+  return world.addBuilding(type, plan.x, plan.y, 0, {
     beacon: own.index,
     ...(own.edition !== 'base' ? { native: own.edition } : {}),
   });

@@ -18,7 +18,8 @@ import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
 import { drawTeleporterLink } from './layers/teleporter';
 import { drawBeaconMarks, drawBeaconWaves, drawBeaconZone } from './layers/beacon';
-import { BEACON } from '../config/beacon';
+import { BEACON, BIG_BEACON } from '../config/beacon';
+import { isBeaconType } from '../config/buildings';
 import { drawGrid } from './layers/grid';
 import { clearItemSprites, drawItems } from './layers/items';
 import { drawMarkers } from './layers/markers';
@@ -64,7 +65,7 @@ export class Renderer {
    */
   xray: ReadonlySet<string> = new Set();
   /** The selected balise, to draw its exact zone (docs/objets/beacon.md). */
-  beaconZone: { x: number; y: number; chalk: string } | null = null;
+  beaconZone: { x: number; y: number; radius: number; chalk: string } | null = null;
   /** Building pointed out by the delivered panel: where a number comes from. */
   sourceMark: SourceMark | null = null;
   private dpr = 1;
@@ -196,13 +197,13 @@ export class Renderer {
     // Balises (docs/objets/beacon.md): their zone under the buildings, the echoes over them.
     // Sim time: the waves stop with the game, as the belt chevrons do.
     const simTime = this.reducedMotion ? undefined : state.tick * TICK_DT;
-    const reach = BEACON.radius + 2;
+    const reach = Math.max(BEACON.radius, BIG_BEACON.radius) + 2;
     const beacons = [
       ...world.buildingsInRect(v.x0 - reach, v.y0 - reach, v.x1 + reach, v.y1 + reach),
-    ].filter((b) => b.type === 'beacon');
+    ].filter((b) => isBeaconType(b.type));
     if (this.beaconZone) {
       const z = this.beaconZone;
-      drawBeaconZone(ctx, camera, z.x, z.y, z.chalk);
+      drawBeaconZone(ctx, camera, z.x, z.y, z.chalk, z.radius);
     }
     if (beacons.length > 0) drawBeaconWaves(ctx, camera, beacons, simTime);
     drawBuildings(ctx, camera, buildings, state, this.reducedMotion);

@@ -4,7 +4,7 @@
  * (an undo or a redo puts a building back at its end, a reload sorts the map by id). Lists
  * by type are built once after each structural change, so a step only walks its own kind.
  */
-import { operationOf } from '../config/buildings';
+import { isBeaconType, operationOf } from '../config/buildings';
 import { EPS } from './belts';
 import { type Building, isOperator, type PortKind } from './entities';
 import { outputGroup } from './outputs';
@@ -45,7 +45,7 @@ export function simLists(world: World): SimLists {
     else if (t === 'vein') lists.veins.push(b);
     else if (t === 'sorter') lists.sorters.push(b);
     else if (t === 'storage') lists.storages.push(b);
-    else if (t === 'beacon') lists.beacons.push(b);
+    else if (isBeaconType(t)) lists.beacons.push(b);
     else if (isOperator(t)) lists.operators.push(b);
     if (isOperator(t) || t === 'sorter') lists.buffered.push(b);
     if (outputKinds(b).length > 0) lists.pushers.push(b);

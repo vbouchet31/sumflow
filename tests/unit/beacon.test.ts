@@ -123,7 +123,7 @@ describe('Balise (docs/objets/beacon.md)', () => {
     // Same context, same card: a reload shows the same number.
     obtainCard(world.state, found, 20, 1);
     expect(ownedBeacons(world.state)).toEqual([
-      { index: 0, fuel: found.value, edition: found.edition },
+      { index: 0, fuel: found.value, edition: found.edition, size: 'small' },
     ]);
     // The next balise burns another number.
     expect(offerContext(world.state, 20, 2).beaconFuels).toEqual([found.value]);

@@ -9,12 +9,20 @@ import { type Building, OUTPUT_BUFFER } from '../sim/entities';
 import { extractorRate } from '../sim/extractor';
 import { editionEffect } from '../sim/inventory';
 import { partnerOf } from '../sim/teleporter';
-import { beaconCoverage, beaconFactor, bestBeacon, coveredBy, fuelOf, isLit } from '../sim/beacon';
+import {
+  beaconCoverage,
+  beaconFactor,
+  beaconSize,
+  bestBeacon,
+  coveredBy,
+  fuelOf,
+  isLit,
+} from '../sim/beacon';
 import { connectedOutputs } from '../sim/outputs';
 import { secondsLeft, veinOf } from '../sim/vein';
 import { isOperator } from '../sim/entities';
 import { cycleDuration, passiveSpeed } from '../sim/operators';
-import { isSpecial, isTeleporter, operationOf } from '../config/buildings';
+import { isBeaconType, isSpecial, isTeleporter, operationOf } from '../config/buildings';
 import { isUnary, type OutputPort } from '../config/operations';
 import { type MessageKey } from '../i18n';
 import type { World } from '../sim/world';
@@ -133,10 +141,11 @@ function describeObject(world: World, x: number, y: number): string[] {
     }
     return lines;
   }
-  if (b?.type === 'beacon') {
-    // Balise (docs/objets/beacon.md): its number, lit or not, what it speeds up.
+  if (b && isBeaconType(b.type)) {
+    // Balise (docs/objets/beacon.md): its size and number, lit or not, what it speeds up.
     const fuel = num(fuelOf(world.state, b));
-    const lines = [t('tip.beacon', { n: (b.beacon ?? 0) + 1, fuel })];
+    const name = t(`beacon.name.${beaconSize(b)}`);
+    const lines = [t('tip.beacon', { name, n: (b.beacon ?? 0) + 1, fuel })];
     if (isLit(b)) {
       const count = coveredBy(world, b).filter((o) => bestBeacon(world, o.id) === b).length;
       lines.push(t('tip.beaconLit', { count, x: factor(beaconFactor(b)) }));

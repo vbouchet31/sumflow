@@ -6,8 +6,16 @@
  * state is the index of each placed balise and the seconds of light it holds.
  */
 import { LEVELS, TICK_DT, TRACKS } from '../config/balance';
-import { BEACON, BEACON_CARD, MAX_BEACONS } from '../config/beacon';
-import { BUILDINGS } from '../config/buildings';
+import {
+  BEACON,
+  BEACON_CARD,
+  type BeaconSize,
+  beaconSpec,
+  BIG_BEACON_CARD,
+  MAX_BEACONS,
+  MAX_BIG_BEACONS,
+} from '../config/beacon';
+import { type BeaconType, BUILDINGS, isBeaconType } from '../config/buildings';
 import { type Edition, EDITION_EFFECTS } from '../config/cards';
 import { beaconBoost, TUNED } from '../config/tuning';
 import type { Rng } from '../core/rng';
@@ -86,14 +94,34 @@ export interface OwnedBeacon {
   fuel: number;
   /** Its native edition. */
   edition: Edition;
+  /** Petite (2×2) or Grande (3×3, docs/objets/big-beacon.md). */
+  size: BeaconSize;
 }
 
-/** Balises obtained so far, in the order of the picks (the card stops at the max). */
+/** Building type of a balise of `size`. */
+export function beaconType(size: BeaconSize): BeaconType {
+  return size === 'big' ? 'big-beacon' : 'beacon';
+}
+
+/** Size of a placed balise, read from its type. */
+export function beaconSize(b: Pick<Building, 'type'>): BeaconSize {
+  return b.type === 'big-beacon' ? 'big' : 'small';
+}
+
+/**
+ * Balises obtained so far, both sizes, in the order of the picks: one numbering for all
+ * (1 to 5), at most `MAX_BEACONS` in all and `MAX_BIG_BEACONS` big ones.
+ */
 export function ownedBeacons(state: Pick<GameState, 'picks'>): OwnedBeacon[] {
   const out: OwnedBeacon[] = [];
+  let big = 0;
   for (const p of state.picks) {
-    if (p.card !== BEACON_CARD || out.length >= MAX_BEACONS) continue;
-    out.push({ index: out.length, fuel: p.value ?? 0, edition: p.edition });
+    if (out.length >= MAX_BEACONS) break;
+    const size: BeaconSize | null =
+      p.card === BEACON_CARD ? 'small' : p.card === BIG_BEACON_CARD ? 'big' : null;
+    if (size === null || (size === 'big' && big >= MAX_BIG_BEACONS)) continue;
+    if (size === 'big') big++;
+    out.push({ index: out.length, fuel: p.value ?? 0, edition: p.edition, size });
   }
   return out;
 }
@@ -112,22 +140,25 @@ export function ownedBeacon(state: GameState, index: number): OwnedBeacon | unde
 export function placedBeacons(state: GameState): Set<number> {
   const out = new Set<number>();
   for (const b of state.buildings.values()) {
-    if (b.type === 'beacon' && b.beacon !== undefined) out.add(b.beacon);
+    if (isBeaconType(b.type) && b.beacon !== undefined) out.add(b.beacon);
   }
   return out;
 }
 
+/** Balises owned and not on the map, lowest index first. */
+export function freeBeaconList(state: GameState): OwnedBeacon[] {
+  const placed = placedBeacons(state);
+  return ownedBeacons(state).filter((b) => !placed.has(b.index));
+}
+
 /** The lowest balise owned and not on the map, or null when every one is placed. */
 export function freeBeacon(state: GameState): OwnedBeacon | null {
-  const placed = placedBeacons(state);
-  for (const b of ownedBeacons(state)) if (!placed.has(b.index)) return b;
-  return null;
+  return freeBeaconList(state)[0] ?? null;
 }
 
 /** Balises owned and still free to place. */
 export function freeBeacons(state: GameState): number {
-  const placed = placedBeacons(state);
-  return ownedBeacons(state).filter((b) => !placed.has(b.index)).length;
+  return freeBeaconList(state).length;
 }
 
 /** Balise `index` may be put back (undo, redo): owned and not on the map. */
@@ -142,8 +173,19 @@ export function fuelOf(state: GameState, b: Pick<Building, 'beacon'>): number {
 
 // ---- light and acceleration -----------------------------------------------
 
-/** Seconds of light a balise holds at most. */
-export const MAX_LIGHT = BEACON.reserveItems * BEACON.burnSeconds;
+/** Seconds of light a balise of `size` holds at most (8 s for both sizes). */
+export function maxLight(size: BeaconSize): number {
+  const spec = beaconSpec(size);
+  return spec.reserveItems * spec.burnSeconds;
+}
+
+/** Seconds of light a balise holds at most, whatever its size (the save checks it). */
+export const MAX_LIGHT = Math.max(maxLight('small'), maxLight('big'));
+
+/** Radius of the zone of a placed balise, from the centre of its footprint. */
+export function beaconRadius(b: Pick<Building, 'type'>): number {
+  return beaconSpec(beaconSize(b)).radius;
+}
 
 /** A balise is lit while it holds some light. */
 export function isLit(b: Pick<Building, 'fuel'>): boolean {
@@ -164,9 +206,15 @@ export function isAccelerable(type: Building['type']): boolean {
   return type === 'extractor' || isOperator(type);
 }
 
-/** Centre of a placed balise, in tile coordinates (a 2×2: the corner between its tiles). */
-export function beaconCentre(b: Pick<Building, 'x' | 'y'>): { x: number; y: number } {
-  const def = BUILDINGS.beacon;
+/**
+ * Centre of a placed balise, in tile coordinates (a 2×2: the corner between its tiles; a
+ * 3×3: the middle of its centre tile). Without a type, a Petite.
+ */
+export function beaconCentre(b: Pick<Building, 'x' | 'y'> & { type?: Building['type'] }): {
+  x: number;
+  y: number;
+} {
+  const def = BUILDINGS[b.type !== undefined && isBeaconType(b.type) ? b.type : 'beacon'];
   return { x: b.x + def.w / 2, y: b.y + def.h / 2 };
 }
 
@@ -178,8 +226,14 @@ export function tileDistance(cx: number, cy: number, x: number, y: number): numb
 }
 
 /** Tile `(x, y)` is in the zone of a balise centred at `(cx, cy)`: any part of it. */
-export function inZone(cx: number, cy: number, x: number, y: number): boolean {
-  return tileDistance(cx, cy, x, y) < BEACON.radius;
+export function inZone(
+  cx: number,
+  cy: number,
+  x: number,
+  y: number,
+  radius: number = BEACON.radius,
+): boolean {
+  return tileDistance(cx, cy, x, y) < radius;
 }
 
 /** Closest distance from the centre `c` to the rectangle of a building, in tiles. */
@@ -204,7 +258,7 @@ export function beaconCoverage(world: World): ReadonlyMap<number, readonly Build
   if (beacons.length > 0) {
     for (const b of [...extractors, ...operators]) {
       for (const bc of beacons) {
-        if (buildingDistance(beaconCentre(bc), b) < BEACON.radius) {
+        if (buildingDistance(beaconCentre(bc), b) < beaconRadius(bc)) {
           const list = out.get(b.id);
           if (list) list.push(bc);
           else out.set(b.id, [bc]);
@@ -252,12 +306,17 @@ export function coveredBy(world: World, beacon: Building): Building[] {
 
 /** A balise takes `value` now: its own number, with room left in its reserve. */
 export function acceptsFuel(state: GameState, b: Building, value: number): boolean {
-  return value === fuelOf(state, b) && (b.fuel ?? 0) + BEACON.burnSeconds <= MAX_LIGHT + 1e-9;
+  const size = beaconSize(b);
+  return (
+    value === fuelOf(state, b) &&
+    (b.fuel ?? 0) + beaconSpec(size).burnSeconds <= maxLight(size) + 1e-9
+  );
 }
 
-/** Burn one number: `burnSeconds` more of light. */
+/** Burn one number: `burnSeconds` more of light (1 s for a Grande, 2 s for a Petite). */
 export function feedBeacon(b: Building): void {
-  b.fuel = Math.min(MAX_LIGHT, (b.fuel ?? 0) + BEACON.burnSeconds);
+  const size = beaconSize(b);
+  b.fuel = Math.min(maxLight(size), (b.fuel ?? 0) + beaconSpec(size).burnSeconds);
 }
 
 /** Each tick, lit balises burn `TICK_DT` seconds of light. */

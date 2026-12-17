@@ -30,7 +30,7 @@ import {
   removeEdition,
   specialStock,
 } from '../sim/inventory';
-import { SPECIAL_TYPES } from '../config/buildings';
+import { isBeaconType, SPECIAL_TYPES } from '../config/buildings';
 import type { SimLoop } from '../sim/loop';
 import { type CardDraw, drawOffer, nextValue, type OfferCard } from '../sim/offers';
 import { chooseCard, deliver, ensureOffer, levelPaliers, setLevel } from '../sim/progression';
@@ -137,10 +137,11 @@ export interface DebugApi {
    */
   placeTeleporter: (x1: number, y1: number, x2: number, y2: number) => boolean;
   /**
-   * Place the next free balise centred on tile (x, y), as one undoable action
-   * (docs/objets/beacon.md). False when none is free or the footprint is taken.
+   * Place a free balise centred on tile (x, y), as one undoable action: the one of `index`
+   * if free, else the lowest (docs/objets/beacon.md). False when none is free or the
+   * footprint is taken.
    */
-  placeBeacon: (x: number, y: number) => boolean;
+  placeBeacon: (x: number, y: number, index?: number) => boolean;
   /** The balises owned: index, number burnt, native edition (docs/objets/beacon.md). */
   beacons: () => OwnedBeacon[];
   /**
@@ -326,7 +327,8 @@ export function installDebugApi(ctx: DebugContext): void {
         history.run(() => placeTeleporterPair(world, { x: x1, y: y1 }, { x: x2, y: y2 }, pair))
       );
     },
-    placeBeacon: (x, y) => history.run(() => placeBeacon(world, planBeacon(world, x, y)) !== null),
+    placeBeacon: (x, y, index) =>
+      history.run(() => placeBeacon(world, planBeacon(world, x, y, index ?? null)) !== null),
     beacons: () => ownedBeacons(world.state).map((b) => ({ ...b })),
     placeVein: (slot, x, y) => placeVein(world, planVein(world, slot, x, y)) !== null,
     veins: () =>
@@ -336,7 +338,7 @@ export function installDebugApi(ctx: DebugContext): void {
       })),
     feedBeacon: (x, y, count = 1) => {
       const b = world.buildingAt(x, y);
-      if (b?.type !== 'beacon') return false;
+      if (!b || !isBeaconType(b.type)) return false;
       for (let i = 0; i < count; i++) feedBeacon(b);
       return true;
     },

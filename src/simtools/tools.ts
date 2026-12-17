@@ -34,7 +34,7 @@ import {
 import { passiveSpeed } from '../sim/operators';
 import { trackValue } from '../sim/upgrades';
 import { beaconFactor, ownedBeacons } from '../sim/beacon';
-import { BEACON } from '../config/beacon';
+import { beaconSpec } from '../config/beacon';
 import type { GameState } from '../sim/state';
 import { COST } from './config';
 import type { CostTools, PricedOperation } from './cost';
@@ -194,20 +194,23 @@ export function beaconCapacity(
   cost: (n: number) => number,
   tuning: TuningValues = TUNED,
 ): number {
+  // A Grande (docs/objets/big-beacon.md) covers `bigShare` and burns a number a second.
   const owned = ownedBeacons(state)
     .map((b) => ({
       fuel: b.fuel,
       factor: beaconFactor(b.edition === 'base' ? {} : { edition: b.edition }, tuning),
+      share: b.size === 'big' ? COST.beacon.bigShare : COST.beacon.share,
+      burn: beaconSpec(b.size).burnSeconds,
     }))
-    .sort((a, b) => b.factor - a.factor);
+    .sort((a, b) => b.factor - a.factor || b.share - a.share);
   let left = COST.beacon.maxShare;
   let best = capacity;
   let total = capacity;
   for (const b of owned) {
-    const share = Math.min(COST.beacon.share, left);
+    const share = Math.min(b.share, left);
     if (share <= 0) break;
     left -= share;
-    total += capacity * share * (b.factor - 1) - cost(b.fuel) / BEACON.burnSeconds;
+    total += capacity * share * (b.factor - 1) - cost(b.fuel) / b.burn;
     best = Math.max(best, total);
   }
   return best;
