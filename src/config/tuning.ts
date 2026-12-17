@@ -54,7 +54,8 @@ function cardKnobs(card: CardDef): ObjectKnobs {
   const kinds: KnobId[] = [];
   if (card.drawable) kinds.push('weightScale');
   if (card.effect.kind === 'special') kinds.push('speed');
-  if (card.effect.kind === 'beacon') kinds.push('boost');
+  // One acceleration for both sizes: tuned on the Petite's card (docs/objets/big-beacon.md).
+  if (card.effect.kind === 'beacon' && card.effect.size === undefined) kinds.push('boost');
   if (card.effect.kind === 'vein') kinds.push('share');
   const over = KNOB_OVERRIDES[card.id] ?? {};
   return Object.fromEntries(kinds.map((k) => [k, { ...KNOB_KINDS[k], ...over[k] }]));

@@ -1,6 +1,7 @@
 import {
   BUILDINGS,
   type BuildingType,
+  isBeaconType,
   isSpecial,
   isTeleporter,
   type SpecialType,
@@ -33,7 +34,7 @@ import { ownedFilterModes } from '../sim/sorter';
 import { totalSizeOf } from '../sim/totalizer';
 import { clampTotalSize, TOTALIZER_SIZE } from '../config/totalizer';
 import { freePair, freePairs, ownedPairs, partnerOf } from '../sim/teleporter';
-import { freeBeacon, freeBeacons, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
+import { freeBeaconList, type OwnedBeacon, ownedBeacons } from '../sim/beacon';
 import { heldVein, isGoalOpen, type OwnedVein } from '../sim/vein';
 import { isVeinTool, type VeinTool, VEIN_TOOLS } from '../config/vein';
 import { isBuildingUnlocked, isFeatureUnlocked } from '../sim/state';
@@ -198,6 +199,8 @@ export class ToolController {
   private variant: SpecialEdition = 'brillante';
   /** Special building tools: the native edition placed by each (PLAN-recompenses §4.5). */
   private readonly specialVariants: Partial<Record<SpecialType, Edition>> = {};
+  /** Index of the balise the balise tool places, picked in the choice strip or by O. */
+  private beaconChoice: number | null = null;
   /**
    * Filter of the last Trieur set or placed (docs/objets/sorter.md): a new Trieur takes it.
    * Null until then: the first one filters « = target of the level ».
@@ -607,7 +610,7 @@ export class ToolController {
       b !== null &&
       b.type !== 'hub' &&
       !isTeleporter(b.type) &&
-      b.type !== 'beacon' &&
+      !isBeaconType(b.type) &&
       b.type !== 'vein'
     );
   }
@@ -930,7 +933,8 @@ export class ToolController {
       return;
     }
     if (tool === 'beacon') {
-      if (run(() => placeBeacon(this.world, planBeacon(this.world, x, y)))) this.built();
+      if (run(() => placeBeacon(this.world, planBeacon(this.world, x, y, this.beaconChoice))))
+        this.built();
       else this.events.onError?.();
       return;
     }
@@ -1024,12 +1028,47 @@ export class ToolController {
   /** Balises owned and still free to place (the bar counter, docs/objets/beacon.md). */
   get beaconStock(): { owned: number; free: number } {
     const { state } = this.world;
-    return { owned: ownedBeacons(state).length, free: freeBeacons(state) };
+    return { owned: ownedBeacons(state).length, free: freeBeaconList(state).length };
   }
 
-  /** The balise the tool places next, or null when every one is placed. */
+  /** Balises free to place, lowest index first (the choice strip, docs/objets/big-beacon.md). */
+  get beaconChoices(): OwnedBeacon[] {
+    return freeBeaconList(this.world.state);
+  }
+
+  /** The balise the tool places next: the one chosen if still free, else the lowest free. */
   get nextBeacon(): OwnedBeacon | null {
-    return freeBeacon(this.world.state);
+    const free = this.beaconChoices;
+    return free.find((b) => b.index === this.beaconChoice) ?? free[0] ?? null;
+  }
+
+  /** Take the balise tool with balise `index` (a click in the choice strip). */
+  chooseBeacon(index: number): void {
+    if (!this.beaconChoices.some((b) => b.index === index)) return;
+    this.beaconChoice = index;
+    if (this.tool === 'beacon') this.notify();
+    else this.forceTool('beacon');
+  }
+
+  /**
+   * The O key: takes the balise tool, then goes to the next free balise; with a single one
+   * free, it puts the tool down (as the key of a special building).
+   */
+  beaconKey(): boolean {
+    if (!this.isAvailable('beacon')) return false;
+    if (this.tool !== 'beacon') {
+      this.setTool('beacon');
+      return true;
+    }
+    const free = this.beaconChoices;
+    if (free.length <= 1) {
+      this.setTool('none');
+      return true;
+    }
+    const i = free.findIndex((b) => b.index === this.nextBeacon?.index);
+    this.beaconChoice = free[(i + 1) % free.length]?.index ?? null;
+    this.notify();
+    return true;
   }
 
   // ---- téléporteur -------------------------------------------------------
@@ -1355,7 +1394,10 @@ export class ToolController {
     if (tool === 'belt') return { ...empty, belts: this.beltPlan(drag) };
     if (tool === 'edition') return this.editionGhost(this.hover.x, this.hover.y);
     if (tool === 'beacon') {
-      return { ...empty, buildings: [planBeacon(this.world, this.hover.x, this.hover.y)] };
+      return {
+        ...empty,
+        buildings: [planBeacon(this.world, this.hover.x, this.hover.y, this.beaconChoice)],
+      };
     }
     if (isVeinTool(tool)) {
       const plan = planVein(this.world, VEIN_TOOLS.indexOf(tool), this.hover.x, this.hover.y);
@@ -1393,6 +1435,7 @@ export class ToolController {
 function toolOf(type: BuildingType): ToolId | null {
   // A filon éphémère is placed from the vein held, never picked from the map.
   if (type === 'hub' || type === 'vein') return null;
+  if (isBeaconType(type)) return 'beacon';
   return isTeleporter(type) ? 'teleporter' : type;
 }
 

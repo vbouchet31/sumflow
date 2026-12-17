@@ -5,11 +5,11 @@ import { DX, DY } from '../../core/grid';
 import type { Ghost } from '../../build/tools';
 import { buildingSize, isOperator } from '../../sim/entities';
 import { drawOperator } from './operators';
-import { isTeleporter } from '../../config/buildings';
+import { BUILDINGS, isBeaconType, isTeleporter } from '../../config/buildings';
 import { drawTeleporterLink, drawTeleporterTile } from './teleporter';
 import type { Camera } from '../camera';
 import type { GameState } from '../../sim/state';
-import { beaconCentre } from '../../sim/beacon';
+import { beaconCentre, beaconRadius } from '../../sim/beacon';
 import { beaconChalk, drawBeaconZone, drawPulsar } from './beacon';
 import { drawVeinShape } from './vein';
 import { drawBurnerTile } from './burner';
@@ -90,12 +90,13 @@ export function drawGhosts(
   if (ghost.link)
     drawTeleporterLink(ctx, cam, ghost.link.from, ghost.link.to, ghost.link.pair, { alpha: 0.7 });
   for (const g of ghost.buildings) {
-    if (g.type === 'beacon') {
+    if (isBeaconType(g.type)) {
       // Balise (docs/objets/beacon.md): its exact zone, then the pulsar, number and badge.
       const c = beaconCentre(g);
-      if (g.ok) drawBeaconZone(ctx, cam, c.x, c.y, beaconChalk(g.edition, true));
+      if (g.ok) drawBeaconZone(ctx, cam, c.x, c.y, beaconChalk(g.edition, true), beaconRadius(g));
       const p = cam.worldToScreen(g.x, g.y);
-      drawPulsar(ctx, p.x, p.y, 2 * s, {
+      drawPulsar(ctx, p.x, p.y, BUILDINGS[g.type].w * s, {
+        big: g.type === 'big-beacon',
         lit: true,
         edition: g.edition,
         fuel: g.fuel,

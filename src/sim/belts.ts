@@ -1,3 +1,4 @@
+import { isBeaconType } from '../config/buildings';
 import { INPUT_BUFFER_SIZE, STORAGE_CAPACITY, TICK_DT } from '../config/balance';
 import { type Dir, DX, DY, key, opposite } from '../core/grid';
 import {
@@ -59,7 +60,7 @@ export function resolveTarget(world: World, x: number, y: number, d: Dir): Targe
   if (ref && isInputKind(ref.port.kind)) {
     // The hub and its satellites take everything (docs/objets/satellite.md).
     if (ref.building.type === 'hub' || ref.building.type === 'satellite') return { kind: 'hub' };
-    if (ref.building.type === 'beacon') return { kind: 'beacon', building: ref.building };
+    if (isBeaconType(ref.building.type)) return { kind: 'beacon', building: ref.building };
     if (ref.building.type === 'burner') return { kind: 'burner', building: ref.building };
     if (ref.building.type === 'tele-in') {
       const arrival = partnerOf(world.state, ref.building);

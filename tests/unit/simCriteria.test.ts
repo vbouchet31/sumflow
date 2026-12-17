@@ -258,6 +258,7 @@ describe('criteria', () => {
       'burner',
       'teleporter',
       'beacon',
+      'big-beacon',
       'ephemeral-vein',
       'delivered',
       'sources',

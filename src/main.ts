@@ -2,9 +2,9 @@ import './ui/styles.css';
 import { Sfx } from './audio/sfx';
 import { ToolController } from './build/tools';
 import { CATCH_UP, HUB } from './config/balance';
-import { isSpecial } from './config/buildings';
+import { isBeaconType, isSpecial } from './config/buildings';
 import { ownedPairs } from './sim/teleporter';
-import { beaconCentre, ownedBeacons } from './sim/beacon';
+import { beaconCentre, beaconRadius, ownedBeacons } from './sim/beacon';
 import { beaconChalk } from './render/layers/beacon';
 import { heldVeins } from './sim/vein';
 import { formatFull } from './core/format';
@@ -601,6 +601,9 @@ async function bootstrap(): Promise<void> {
         // A special building's key: its tool, then its next native edition.
         if (isSpecial(tool)) {
           if (!tools.specialKey(tool)) sfx.error();
+        } else if (tool === 'beacon') {
+          // O: the balise tool, then the next free balise (docs/objets/big-beacon.md).
+          if (!tools.beaconKey()) sfx.error();
         } else if (tool === 'paste' && !tools.isAvailable('paste')) sfx.error();
         // Ctrl+C / Ctrl+X on a selected zone or building copy it at once.
         else if ((tool === 'copy' || tool === 'cut') && tools.copyTarget) {
@@ -733,9 +736,14 @@ async function bootstrap(): Promise<void> {
 
     // A selected balise shows its exact zone (docs/objets/beacon.md).
     const picked = tools.isMoving ? null : tools.selectedBuilding;
-    if (picked?.type === 'beacon') {
+    if (picked && isBeaconType(picked.type)) {
       const c = beaconCentre(picked);
-      renderer.beaconZone = { x: c.x, y: c.y, chalk: beaconChalk(picked.edition, true) };
+      renderer.beaconZone = {
+        x: c.x,
+        y: c.y,
+        radius: beaconRadius(picked),
+        chalk: beaconChalk(picked.edition, true),
+      };
     } else renderer.beaconZone = null;
 
     // Looking through an object of the board or a building (a tunnel under it): the one under

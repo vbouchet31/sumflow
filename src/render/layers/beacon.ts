@@ -8,12 +8,14 @@
  *   lights up a moment when the wave goes over it.
  */
 import { BEACON, BEACON_CHALK, BEACON_WAVE_SECONDS } from '../../config/beacon';
+import { BUILDINGS, isBeaconType } from '../../config/buildings';
 import type { SpecialEdition } from '../../config/cards';
 import { CHALK, COLORS, FONT_NUM } from '../../config/colors';
 import { formatCompact } from '../../core/format';
 import {
   beaconCentre,
   beaconCoverage,
+  beaconRadius,
   bestBeacon,
   buildingDistance,
   inZone,
@@ -51,6 +53,8 @@ export interface PulsarOptions {
   alpha?: number;
   /** A colour washed over the picture (a blocked ghost). */
   tint?: string;
+  /** A Grande balise (docs/objets/big-beacon.md): a second ring around the disc. */
+  big?: boolean;
 }
 
 /**
@@ -118,6 +122,8 @@ export function drawPulsar(
   }
   ctx.globalAlpha = alpha;
   sketchCircle(ctx, cx, cy, core, seed + 3, chalk, Math.max(1.2, side * 0.035));
+  // The Grande: a double ring, a second chalk circle just around the disc.
+  if (opts.big) sketchCircle(ctx, cx, cy, core * 1.28, seed + 5, chalk, Math.max(1, side * 0.02));
   if (opts.text !== false && opts.fuel !== undefined) {
     const text = formatCompact(opts.fuel);
     ctx.fillStyle = opts.lit ? COLORS.text : BEACON_CHALK.off;
@@ -175,7 +181,9 @@ export function drawBeaconBuilding(
 ): void {
   const p = cam.worldToScreen(b.x, b.y);
   const text = cam.zoom >= LOD.buildingText;
-  drawPulsar(ctx, p.x, p.y, 2 * cam.scale, {
+  const big = b.type === 'big-beacon';
+  drawPulsar(ctx, p.x, p.y, BUILDINGS[big ? 'big-beacon' : 'beacon'].w * cam.scale, {
+    big,
     lit: isLit(b),
     edition: b.edition,
     fuel,
@@ -186,8 +194,8 @@ export function drawBeaconBuilding(
 }
 
 /**
- * The exact zone of a balise centred at `(cx, cy)` (tiles): the tiles that count, hatched,
- * and the compass circle, in `chalk`. Shown while placing or selecting one.
+ * The exact zone of a balise centred at `(cx, cy)` (tiles) of radius `R`: the tiles that
+ * count, hatched, and the compass circle, in `chalk`. Shown while placing or selecting one.
  */
 export function drawBeaconZone(
   ctx: CanvasRenderingContext2D,
@@ -195,14 +203,14 @@ export function drawBeaconZone(
   cx: number,
   cy: number,
   chalk: string,
+  R: number = BEACON.radius,
 ): void {
   const s = cam.scale;
-  const R = BEACON.radius;
   ctx.save();
   ctx.beginPath();
   for (let y = Math.floor(cy - R); y < Math.ceil(cy + R); y++) {
     for (let x = Math.floor(cx - R); x < Math.ceil(cx + R); x++) {
-      if (!inZone(cx, cy, x, y)) continue;
+      if (!inZone(cx, cy, x, y, R)) continue;
       const p = cam.worldToScreen(x, y);
       ctx.rect(p.x, p.y, s, s);
     }
@@ -236,10 +244,10 @@ export function drawBeaconZone(
   ctx.restore();
 }
 
-/** Radius (tiles) of the big wave at `time`, and its opacity. */
-function wave(time: number): { r: number; a: number; f: number } {
+/** Radius (tiles) of the big wave at `time` for a zone of radius `R`, and its opacity. */
+function wave(time: number, R: number = BEACON.radius): { r: number; a: number; f: number } {
   const f = (time % BEACON_WAVE_SECONDS) / BEACON_WAVE_SECONDS;
-  const r = 1 + (BEACON.radius - 1) * f;
+  const r = 1 + (R - 1) * f;
   const a = f < 0.1 ? f / 0.1 : f > 0.8 ? (1 - f) / 0.2 : 1;
   return { r, a, f };
 }
@@ -255,11 +263,11 @@ export function drawBeaconWaves(
   time: number | undefined,
 ): void {
   if (time === undefined || cam.zoom < LOD.depositText) return;
-  const w = wave(time);
   ctx.save();
   ctx.lineWidth = Math.max(1.2, cam.scale * 0.07);
   for (const b of beacons) {
-    if (b.type !== 'beacon' || !isLit(b)) continue;
+    if (!isBeaconType(b.type) || !isLit(b)) continue;
+    const w = wave(time, beaconRadius(b));
     const c = beaconCentre(b);
     const p = cam.worldToScreen(c.x, c.y);
     ctx.globalAlpha = 0.45 * w.a;
@@ -314,11 +322,11 @@ export function drawBeaconMarks(
   const cover = beaconCoverage(world);
   if (cover.size === 0) return;
   const s = cam.scale;
-  const w = time === undefined ? null : wave(time);
   for (const b of buildings) {
     if (!cover.has(b.id)) continue;
     const best = bestBeacon(world, b.id);
     if (!best) continue;
+    const w = time === undefined ? null : wave(time, beaconRadius(best));
     const chalk = beaconChalk(best.edition, true);
     const size = buildingSize(b.type, b.rot);
     const p = cam.worldToScreen(b.x, b.y);

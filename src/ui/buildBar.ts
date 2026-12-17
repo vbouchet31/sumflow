@@ -16,6 +16,8 @@ import { drawCardArt } from '../render/cardArt';
 import type { Clip } from '../sim/clip';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { veinGoalLabel } from './labels';
+import { ChoiceStrip, type StripItem } from './choiceStrip';
+import { drawPulsar } from '../render/layers/beacon';
 import {
   FAMILIES,
   type Family,
@@ -290,6 +292,8 @@ export class BuildBar {
   /** Panel of a folded family's tools, above its button. */
   private readonly fly = document.createElement('div');
   private readonly flyTitle = document.createElement('span');
+  /** Choice strip of the balise tool: which free balise to place (docs/objets/big-beacon.md). */
+  private readonly strip: ChoiceStrip;
   private open: FamilyState | null = null;
   private press: Press | null = null;
   /** The click that ends a press which opened or chose is not a new press. */
@@ -367,6 +371,7 @@ export class BuildBar {
     this.flyTitle.setAttribute('aria-hidden', 'true');
     fly.append(this.flyTitle);
     root.append(fly);
+    this.strip = new ChoiceStrip(root, (id) => tools.chooseBeacon(Number(id)));
     for (const state of this.families) this.bindHead(state);
     // A press anywhere else closes the open family (the press itself goes on: it may build).
     document.addEventListener(
@@ -747,14 +752,17 @@ export class BuildBar {
     }
     if (!isIconTool(tool)) return;
     const rot = iconRotates(tool) ? this.rot : 0;
-    const variant = isSpecial(tool) ? this.tools.specialVariant(tool) : 'base';
-    const key = `${size}|${tool}|${rot}|${variant}|${devicePixelRatio}`;
+    // A balise: the one the tool places next, its edition and size (docs/objets/big-beacon.md).
+    const beacon = tool === 'beacon' ? this.tools.nextBeacon : null;
+    const variant = isSpecial(tool) ? this.tools.specialVariant(tool) : (beacon?.edition ?? 'base');
+    const big = beacon?.size === 'big';
+    const key = `${size}|${tool}|${rot}|${variant}|${big}|${devicePixelRatio}`;
     if (!force && key === head.drawn) return;
     head.drawn = key;
     const ctx = prepareCanvas(head.canvas, size);
     if (!ctx) return;
     const time = this.reducedMotion ? 0 : performance.now() / 1000;
-    drawToolIcon(ctx, tool, rot, size, time, variant === 'base' ? undefined : variant);
+    drawToolIcon(ctx, tool, rot, size, time, variant === 'base' ? undefined : variant, big);
   }
 
   private runTray(action: TrayAction): void {
@@ -837,7 +845,51 @@ export class BuildBar {
     this.updateBeacon();
     this.updateVeins();
     this.updateHeads();
+    this.updateStrip();
     this.updateTray();
+  }
+
+  /**
+   * The balise tool taken: the free balises in a strip above its button (or above its
+   * family's button when folded), each with its number and the number it burns; the one the
+   * tool places is pressed (docs/objets/big-beacon.md). Hidden while a family panel is open.
+   */
+  private updateStrip(): void {
+    const { tools } = this;
+    const choices = tools.tool === 'beacon' && !this.open ? tools.beaconChoices : [];
+    const anchor = this.toolAnchor('beacon');
+    if (choices.length === 0 || !anchor) {
+      this.strip.hide();
+      return;
+    }
+    const next = tools.nextBeacon;
+    const items = choices.map((b): StripItem => {
+      const fuel = formatFull(b.fuel, getLocale());
+      return {
+        id: String(b.index),
+        label: `${t(`beacon.short.${b.size}`)} ${fuel}`,
+        title: t('tip.beacon', { name: t(`beacon.name.${b.size}`), n: b.index + 1, fuel }),
+        pressed: b.index === next?.index,
+        draw: (ctx, size) =>
+          drawPulsar(ctx, 1, 1, size - 2, {
+            lit: true,
+            edition: b.edition === 'base' ? undefined : b.edition,
+            fuel: b.fuel,
+            index: b.index,
+            big: b.size === 'big',
+          }),
+      };
+    });
+    this.strip.show(anchor, t('beacon.choose'), items, true);
+  }
+
+  /** The button `tool` shows on now: its own, or its folded family's. Null if hidden. */
+  private toolAnchor(tool: ToolId): HTMLElement | null {
+    const own = this.buttons.get(tool);
+    if (own && !own.hidden && own.offsetParent !== null) return own;
+    const state = this.families.find((f) => f.family.tools.includes(tool));
+    const head = state?.head.btn;
+    return head && !head.hidden && !state.group.hidden ? head : null;
   }
 
   /**
@@ -845,17 +897,27 @@ export class BuildBar {
    * every frame once the action bar is up to date.
    */
   updateTrayLift(): void {
-    let lift = false;
-    const hint = this.tray.hidden ? null : this.root.querySelector<HTMLElement>('.tool-hint');
-    if (hint && !hint.hidden) {
-      // Only the horizontal extents: the lift itself never changes them.
-      const a = this.tray.getBoundingClientRect();
+    const hint = this.root.querySelector<HTMLElement>('.tool-hint');
+    const shown = hint !== null && !hint.hidden;
+    // Only the horizontal extents: the lift itself never changes them.
+    const crosses = (el: HTMLElement): boolean => {
+      if (!shown || el.hidden) return false;
+      const a = el.getBoundingClientRect();
       const b = hint.getBoundingClientRect();
-      lift = b.width > 0 && a.left < b.right && b.left < a.right;
+      return b.width > 0 && a.left < b.right && b.left < a.right;
+    };
+    const lift = crosses(this.tray);
+    if (lift !== this.trayLift) {
+      this.trayLift = lift;
+      this.root.classList.toggle('tray-lift', lift);
     }
-    if (lift === this.trayLift) return;
-    this.trayLift = lift;
-    this.root.classList.toggle('tray-lift', lift);
+    // The choice strip lifts the action bar by its own height (docs/objets/big-beacon.md).
+    const strip = crosses(this.strip.el) ? this.strip.el.offsetHeight + 10 : 0;
+    const value = strip > 0 ? `${Math.max(strip, lift ? 60 : 0)}px` : '';
+    if (this.root.style.getPropertyValue('--tray-lift') !== value) {
+      if (value) this.root.style.setProperty('--tray-lift', value);
+      else this.root.style.removeProperty('--tray-lift');
+    }
   }
 
   /**
@@ -932,12 +994,15 @@ export class BuildBar {
       const bp = p.beacon;
       if (!bp || p.btn.hidden) continue;
       const { owned, free } = this.tools.beaconStock;
-      const key = `${owned}|${free}`;
+      const next = this.tools.nextBeacon;
+      const key = `${owned}|${free}|${next?.index}`;
       if (key === bp.key) continue;
       bp.key = key;
       bp.badge.textContent = `×${free}`;
       p.btn.title = `${t('tool.beacon')} (O) · ${t('tool.beaconFree', { n: free, total: owned })}`;
       p.btn.classList.toggle('build-btn-empty', free === 0);
+      // The picture follows the balise the tool places next.
+      this.draw(p, performance.now() / 1000);
     }
   }
 
@@ -1023,9 +1088,14 @@ export class BuildBar {
     if (!ctx) return;
     const rot = iconRotates(p.tool) ? this.rot : 0;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const native = p.special ? this.tools.specialVariant(p.special.type) : 'base';
+    const native = p.special
+      ? this.tools.specialVariant(p.special.type)
+      : p.beacon
+        ? (this.tools.nextBeacon?.edition ?? 'base')
+        : 'base';
     const edition = native === 'base' ? undefined : native;
-    drawToolIcon(ctx, p.tool, rot, size, this.reducedMotion ? 0 : time, edition);
+    const big = p.beacon !== undefined && this.tools.nextBeacon?.size === 'big';
+    drawToolIcon(ctx, p.tool, rot, size, this.reducedMotion ? 0 : time, edition, big);
     p.drawn = `${size}|${rot}|${devicePixelRatio}`;
   }
 

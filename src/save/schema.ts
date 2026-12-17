@@ -1,10 +1,16 @@
 import type { Feature, PlaceableType, Track } from '../config/balance';
 import { EDIT, FEATURES, PLACEABLE_TYPES, TRACKS } from '../config/balance';
-import { type BuildingType, isSpecial, isTeleporter, SPECIAL_TYPES } from '../config/buildings';
+import {
+  type BuildingType,
+  isBeaconType,
+  isSpecial,
+  isTeleporter,
+  SPECIAL_TYPES,
+} from '../config/buildings';
 import { MAX_TELEPORTERS, TELEPORTER_CARD } from '../config/teleporter';
 import { MAX_BEACONS } from '../config/beacon';
 import { VEIN_CARD } from '../config/vein';
-import { MAX_LIGHT, ownedBeacons } from '../sim/beacon';
+import { beaconType, MAX_LIGHT, ownedBeacons } from '../sim/beacon';
 import { FILTER_MODES, filterMin, type SorterFilter } from '../config/sorter';
 import { TOTALIZER_SIZE } from '../config/totalizer';
 import {
@@ -255,6 +261,7 @@ const BUILDING_TYPES: readonly BuildingType[] = [
   'tele-in',
   'tele-out',
   'beacon',
+  'big-beacon',
   'vein',
   ...SPECIAL_TYPES,
 ];
@@ -417,7 +424,7 @@ function building(v: unknown, path: string): SavedBuilding {
   }
   if (isTeleporter(b.type)) b.pair = int(o['pair'], `${path}.pair`, 0, MAX_TELEPORTERS - 1);
   else if (o['pair'] !== undefined) fail(`${path}.pair`);
-  if (b.type === 'beacon') {
+  if (isBeaconType(b.type)) {
     b.beacon = int(o['beacon'], `${path}.beacon`, 0, MAX_BEACONS - 1);
     if (o['fuel'] !== undefined) {
       b.fuel = num(o['fuel'], `${path}.fuel`);
@@ -468,7 +475,7 @@ export function validateClip(v: unknown, path: string): Clip {
         type: oneOf(
           b['type'],
           BUILDING_TYPES.filter(
-            (t) => t !== 'hub' && !isTeleporter(t) && t !== 'beacon' && t !== 'vein',
+            (t) => t !== 'hub' && !isTeleporter(t) && !isBeaconType(t) && t !== 'vein',
           ) as Exclude<BuildingType, 'hub'>[],
           `${p}.type`,
         ),
@@ -735,13 +742,15 @@ export function validateSave(raw: unknown): SaveData {
     if (!spent.has(b.vein) || onMap.has(b.vein)) fail(`$.buildings.vein.${b.vein}`);
     onMap.add(b.vein);
   }
-  // Balises: each index once at most, owned, with the native edition of its pick.
+  // Balises: each index once at most, owned, of the size of its pick (docs/objets/big-beacon.md),
+  // with the native edition of its pick.
   const beacons = ownedBeacons(data);
   const seen = new Set<number>();
   for (const b of data.buildings) {
-    if (b.type !== 'beacon' || b.beacon === undefined) continue;
+    if (!isBeaconType(b.type) || b.beacon === undefined) continue;
     const own = beacons[b.beacon];
-    if (!own || seen.has(b.beacon)) fail(`$.buildings.beacon.${b.beacon}`);
+    if (!own || seen.has(b.beacon) || beaconType(own.size) !== b.type)
+      fail(`$.buildings.beacon.${b.beacon}`);
     seen.add(b.beacon);
     const native = b.edition !== undefined && b.editionApplied !== true ? b.edition : 'base';
     if (own && b.editionApplied !== true && native !== own.edition)

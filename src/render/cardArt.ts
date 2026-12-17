@@ -39,7 +39,7 @@ export type CardArt =
   | { kind: 'passive' }
   | { kind: 'eventail' }
   /** A balise (docs/objets/beacon.md): its pulsar, in its edition, with the number it burns. */
-  | { kind: 'beacon'; edition: Edition; value?: number }
+  | { kind: 'beacon'; edition: Edition; value?: number; big?: boolean }
   /** A filter card of the Trieur (docs/objets/sorter.md): its filters written in a funnel. */
   | { kind: 'filter'; glyph: string }
   /**
@@ -82,7 +82,12 @@ export function cardArt(icon: string, edition: Edition, value?: number, caption?
       return { kind: 'unknown' };
     }
     case 'beacon':
-      return value === undefined ? { kind: 'beacon', edition } : { kind: 'beacon', edition, value };
+      return {
+        kind: 'beacon',
+        edition,
+        ...(value === undefined ? {} : { value }),
+        ...(name === 'big-beacon' ? { big: true } : {}),
+      };
     case 'vein':
       return {
         kind: 'vein',
@@ -195,6 +200,7 @@ export function drawCardArt(
         lit: true,
         edition: art.edition === 'base' ? undefined : art.edition,
         fuel: art.value,
+        ...(art.big ? { big: true } : {}),
       });
       break;
     case 'unknown':

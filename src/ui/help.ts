@@ -235,6 +235,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => ownedBeacons(s).length > 0,
   },
   {
+    // Grande balise (docs/objets/big-beacon.md).
+    id: 'big-beacon',
+    title: 'beacon.name.big',
+    text: 'help.bigBeacon',
+    icon: '◎',
+    art: () => cardArt('beacon:big-beacon', 'base'),
+    when: (s) => ownedBeacons(s).some((b) => b.size === 'big'),
+  },
+  {
     // Filon éphémère (docs/objets/ephemeral-vein.md).
     id: 'vein',
     title: 'card.vein.title',

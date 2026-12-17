@@ -1,6 +1,7 @@
 import {
   BUILDINGS,
   type BuildingType,
+  isBeaconType,
   isSpecial,
   isTeleporter,
   operationOf,
@@ -587,7 +588,7 @@ export class World {
   private canRestore(s: BuildingSnap): boolean {
     if (isTeleporter(s.type))
       return s.pair !== undefined && canRestorePiece(this.state, s.type, s.pair);
-    if (s.type === 'beacon')
+    if (isBeaconType(s.type))
       return s.beacon !== undefined && canRestoreBeacon(this.state, s.beacon);
     // A filon éphémère is spent once placed: no undo or redo brings one back.
     if (s.type === 'vein') return false;
@@ -862,7 +863,7 @@ export class World {
     }
     if (isTeleporter(s.type) && s.pair !== undefined) b.pair = s.pair;
     if (s.type === 'vein' && s.vein !== undefined) b.vein = s.vein;
-    if (s.type === 'beacon' && s.beacon !== undefined) {
+    if (isBeaconType(s.type) && s.beacon !== undefined) {
       b.beacon = s.beacon;
       b.fuel = 0;
     }

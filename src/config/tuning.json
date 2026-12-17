@@ -53,6 +53,9 @@
       "weightScale": 1,
       "boost": 1.5
     },
+    "big-beacon": {
+      "weightScale": 1
+    },
     "ephemeral-vein": {
       "weightScale": 1,
       "share": 0.15

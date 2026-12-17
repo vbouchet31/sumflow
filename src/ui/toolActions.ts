@@ -274,7 +274,11 @@ export class ToolActions {
       case 'beacon': {
         const next = tools.nextBeacon;
         return next
-          ? t('hint.beacon', { n: next.index + 1, fuel: formatFull(next.fuel, getLocale()) })
+          ? t('hint.beacon', {
+              name: t(`beacon.the.${next.size}`),
+              n: next.index + 1,
+              fuel: formatFull(next.fuel, getLocale()),
+            })
           : t('hint.beaconNone');
       }
       case 'vein-0':

@@ -3,7 +3,7 @@ import { BUILDING_COLORS, CHALK, COLORS, FONT_NUM } from '../../config/colors';
 import { filterLabel } from '../../config/sorter';
 import { formatCompact } from '../../core/format';
 import { DEFAULT_SORTER_FILTER } from '../../sim/sorter';
-import { isTeleporter } from '../../config/buildings';
+import { isBeaconType, isTeleporter } from '../../config/buildings';
 import { buildingSize, type Building, isOperator } from '../../sim/entities';
 import { totalSizeOf } from '../../sim/totalizer';
 import type { GameState } from '../../sim/state';
@@ -110,7 +110,7 @@ export function drawBuilding(
   state?: GameState,
 ): void {
   if (b.type === 'extractor') drawExtractor(ctx, cam, b);
-  else if (b.type === 'beacon') drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
+  else if (isBeaconType(b.type)) drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
   else if (b.type === 'burner') drawBurner(ctx, cam, b.x, b.y, 0, time);
   else if (isTeleporter(b.type)) {
     // Moving chalk only when animations are on and the spiral is big enough to show it.
@@ -181,7 +181,7 @@ export function drawBuildings(
       );
       continue;
     }
-    if (b.type === 'beacon') {
+    if (isBeaconType(b.type)) {
       // Balise (docs/objets/beacon.md): its pulsar, with the number it burns.
       drawBeaconBuilding(
         ctx,

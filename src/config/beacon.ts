@@ -5,11 +5,28 @@
  */
 import type { SpecialEdition } from './cards';
 
-/** Id of the reward card: one card = one numbered balise. */
+/** Id of the reward card of the Petite balise: one card = one numbered balise. */
 export const BEACON_CARD = 'beacon';
 
-/** Most balises a game can hold (the card has as many picks). */
+/** Id of the reward card of the Grande balise (docs/objets/big-beacon.md). */
+export const BIG_BEACON_CARD = 'big-beacon';
+
+/** Both balise cards, in the order of their sizes. */
+export const BEACON_CARDS: readonly string[] = [BEACON_CARD, BIG_BEACON_CARD];
+
+/** Size of a balise: the Petite (2×2) or the Grande (3×3, docs/objets/big-beacon.md). */
+export type BeaconSize = 'small' | 'big';
+
+/** Most balises a game can hold, small and big together (one numbering, 1 to 5). */
 export const MAX_BEACONS = 5;
+
+/** Most Grandes balises among them (docs/objets/big-beacon.md). */
+export const MAX_BIG_BEACONS = 2;
+
+/** Balises picked so far, both sizes: one per pick of either card. */
+export function beaconPicks(picks: Readonly<Record<string, number>>): number {
+  return BEACON_CARDS.reduce((n, id) => n + (picks[id] ?? 0), 0);
+}
 
 export const BEACON = {
   /**
@@ -27,6 +44,26 @@ export const BEACON = {
    */
   fuel: { min: 30, low: 0.15, high: 0.35 },
 } as const;
+
+/**
+ * Grande balise (docs/objets/big-beacon.md): a 3×3 whose circle reaches 6 tiles beyond its
+ * edge (radius 7.5 from its centre, 201 tiles), and each number gives 1 s of light only. Its
+ * reserve holds 8 s of light, as the Petite's. Its number is drawn as the Petite's (`fuel`).
+ */
+export const BIG_BEACON = {
+  radius: 7.5,
+  burnSeconds: 1,
+  reserveItems: 8,
+} as const;
+
+/** Radius, light per number and reserve of a balise of `size`. */
+export function beaconSpec(size: BeaconSize): {
+  radius: number;
+  burnSeconds: number;
+  reserveItems: number;
+} {
+  return size === 'big' ? BIG_BEACON : BEACON;
+}
 
 /** Acceleration added by the native or applied edition of a balise, on top of its `boost`. */
 export const BEACON_EDITION_STEP: Readonly<Record<SpecialEdition, number>> = {

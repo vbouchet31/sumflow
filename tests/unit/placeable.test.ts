@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLACEABLE_TYPES } from '../../src/config/balance';
-import { BUILDINGS, isSpecial, isTeleporter } from '../../src/config/buildings';
+import { BUILDINGS, isBeaconType, isSpecial, isTeleporter } from '../../src/config/buildings';
 
 describe('placeable buildings', () => {
   it('the single list holds every ordinary building but the hub, the bridge and the tunnel', () => {
@@ -9,7 +9,7 @@ describe('placeable buildings', () => {
     // gives one, docs/objets/beacon.md), the filons éphémères too (docs/objets/ephemeral-vein.md),
     // not by unlocking.
     const ordinary = Object.keys(BUILDINGS).filter(
-      (t) => t !== 'hub' && !isSpecial(t) && !isTeleporter(t) && t !== 'beacon' && t !== 'vein',
+      (t) => t !== 'hub' && !isSpecial(t) && !isTeleporter(t) && !isBeaconType(t) && t !== 'vein',
     );
     expect([...PLACEABLE_TYPES].sort()).toEqual([...ordinary, 'bridge', 'tunnel'].sort());
   });

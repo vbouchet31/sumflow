@@ -5,7 +5,13 @@
  * counted. The only stored adjustment is `editionsLost`, for permanent editions.
  */
 import type { PlaceableType } from '../config/balance';
-import { type BuildingType, isSpecial, isTeleporter, type SpecialType } from '../config/buildings';
+import {
+  type BuildingType,
+  isBeaconType,
+  isSpecial,
+  isTeleporter,
+  type SpecialType,
+} from '../config/buildings';
 import {
   EDITION_EFFECTS,
   type Edition,
@@ -17,12 +23,12 @@ import {
 import type { Building } from './entities';
 import { type GameState, isBuildingUnlocked } from './state';
 import { freePair } from './teleporter';
-import { freeBeacon } from './beacon';
+import { freeBeaconList } from './beacon';
 import type { World } from './world';
 
 /** Types that may carry a native edition: special buildings and balises (docs/objets/beacon.md). */
 export function hasNativeEdition(type: string): boolean {
-  return isSpecial(type) || type === 'beacon';
+  return isSpecial(type) || isBeaconType(type);
 }
 
 /** Edition of a building that never leaves it (special buildings), base otherwise. */
@@ -138,8 +144,11 @@ export function canPlaceType(
   if (isSpecial(type)) return freeSpecials(state, specialKey(type, edition)) > 0;
   // A téléporteur piece goes by pairs (docs/objets/teleporter.md): one must be free.
   if (isTeleporter(type)) return freePair(state) !== null;
-  // A balise goes by its index (docs/objets/beacon.md): one must be free.
-  if (type === 'beacon') return freeBeacon(state) !== null;
+  // A balise goes by its index (docs/objets/beacon.md): one of its size must be free.
+  if (isBeaconType(type)) {
+    const size = type === 'big-beacon' ? 'big' : 'small';
+    return freeBeaconList(state).some((b) => b.size === size);
+  }
   // A filon éphémère is placed by its own tool only (docs/objets/ephemeral-vein.md).
   if (type === 'vein') return false;
   return isBuildingUnlocked(state, type satisfies PlaceableType);
