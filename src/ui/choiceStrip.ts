@@ -1,8 +1,8 @@
 /**
- * Choice strip: a row of variants above a tool button, in the style of an open family panel
- * (`.build-fly`). The tool stays taken while the strip is open; a click on a variant chooses
- * it. First used by the balises (docs/objets/big-beacon.md: which free balise to place), meant
- * for other tools that hold variants (the belt tools, issue #141).
+ * Choice strip (`.choice-strip`): a row of variants above a tool button, styled as an open
+ * family panel (`.build-fly`). The tool stays taken while the strip is open; a click on a
+ * variant chooses it. First used by the balises (docs/objets/big-beacon.md: which free balise
+ * to place), meant for other tools that hold variants (the belt tools, issue #141).
  */
 
 /** One variant of the strip. */
@@ -34,7 +34,7 @@ export class ChoiceStrip {
     private readonly onChoose: (id: string) => void,
   ) {
     const el = this.el;
-    el.className = 'build-fly choice-strip';
+    el.className = 'choice-strip';
     el.setAttribute('role', 'group');
     el.hidden = true;
     this.title.className = 'build-fly-title';
@@ -54,11 +54,12 @@ export class ChoiceStrip {
   show(anchor: HTMLElement, title: string, items: readonly StripItem[], labels: boolean): void {
     const key = `${title}|${labels}|${items.map((i) => `${i.id}:${i.label}:${i.pressed}`).join()}`;
     const rebuilt = key !== this.key;
+    if (this.el.hidden) this.el.hidden = false;
     if (rebuilt) {
       this.key = key;
       this.build(title, items, labels);
+      this.fitWidth();
     }
-    if (this.el.hidden) this.el.hidden = false;
     if (rebuilt || anchor !== this.anchor) this.place(anchor);
   }
 
@@ -112,6 +113,29 @@ export class ChoiceStrip {
         }
       }
     }
+  }
+
+  /**
+   * As wide as its buttons: the title takes a whole line (`flex-basis: 100%`), but an
+   * absolute box shrinks to the width of everything on one line, title included.
+   */
+  private fitWidth(): void {
+    const el = this.el;
+    el.style.width = '';
+    const buttons = [...el.querySelectorAll<HTMLElement>('.build-btn')];
+    if (buttons.length === 0) return;
+    const cs = getComputedStyle(el);
+    const px = (v: string): number => parseFloat(v) || 0;
+    const row =
+      buttons.reduce((w, b) => w + b.offsetWidth, 0) + px(cs.columnGap) * (buttons.length - 1);
+    const frame =
+      px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
+    // The title's text, not its box (a whole line wide).
+    const range = document.createRange();
+    range.selectNodeContents(this.title);
+    const title = range.getBoundingClientRect().width;
+    const width = Math.ceil(Math.max(row, title) + frame) + 1;
+    el.style.width = `${Math.min(width, window.innerWidth - 2 * MARGIN)}px`;
   }
 
   /** Centre the strip over `anchor`, its arrow on the anchor's middle. */

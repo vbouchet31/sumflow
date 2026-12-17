@@ -1266,7 +1266,8 @@ body::before {
 }
 
 /* The tools of a folded family, above its button (wrapped when the screen is narrow). */
-.build-fly {
+.build-fly,
+.choice-strip {
   z-index: 16;
   position: absolute;
   bottom: var(--above-bar);
@@ -1282,7 +1283,8 @@ body::before {
   box-shadow: 0 10px 24px rgb(0 0 0 / 50%);
 }
 
-.build-fly::after {
+.build-fly::after,
+.choice-strip::after {
   content: '';
   position: absolute;
   left: var(--arrow-x, 50%);
@@ -2677,7 +2679,8 @@ body::before {
   padding-left: 6px;
 }
 
-.ui-compact .build-fly {
+.ui-compact .build-fly,
+.ui-compact .choice-strip {
   gap: 4px;
 }
 

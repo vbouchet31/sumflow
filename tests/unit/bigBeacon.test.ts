@@ -67,10 +67,8 @@ describe('Grande balise (docs/objets/big-beacon.md)', () => {
     expect(isAvailable(big, offerContext(world.state, 19, 1))).toBe(false);
     expect(isAvailable(big, offerContext(world.state, 22, 1))).toBe(true);
     // Never in the same offer, even with four cards and the Petite overdue (forced first).
-    world.state.picks.push(
-      { card: 'eventail', edition: 'base' },
-      { card: 'eventail-2', edition: 'base' },
-    );
+    grantCard(world.state, 'eventail');
+    grantCard(world.state, 'eventail-2');
     let both = 0;
     let seen = 0;
     for (let palier = 1; palier < 300; palier++) {
