@@ -248,7 +248,6 @@ export const en: Record<MessageKey, string> = {
   'toolbar.selection': 'Selection',
   'btn.undo': 'Undo (Ctrl+Z)',
   'btn.redo': 'Redo (Ctrl+Y)',
-  'btn.marker': 'Marker (B)',
   'hint.demolish': 'One object, or drag for an area (128 × 128 max)',
   'hint.clear': 'Drag: remove the numbers in an area (buildings stay)',
   'hint.copy': 'Drag: copy an area (128 × 128 max)',

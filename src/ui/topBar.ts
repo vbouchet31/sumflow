@@ -2,10 +2,10 @@ import { type MessageKey, t } from '../i18n';
 import { el } from './dom';
 
 export type TopAction =
-  'pause' | 'undo' | 'redo' | 'home' | 'marker' | 'delivered' | 'upgrades' | 'menu' | 'reward';
+  'pause' | 'undo' | 'redo' | 'home' | 'delivered' | 'upgrades' | 'menu' | 'reward';
 
 /** Buttons folded behind the "more" button on a narrow screen. */
-const FOLDED: readonly TopAction[] = ['marker', 'delivered'];
+const FOLDED: readonly TopAction[] = ['delivered'];
 
 /** Text symbols (U+FE0E keeps the triangle from turning into an emoji on phones). */
 const PAUSE_ICON = '❚❚';
@@ -77,7 +77,6 @@ export class TopBar {
     add('undo', 'btn.undo', '↶');
     add('redo', 'btn.redo', '↷');
     add('home', 'btn.home', '⌂');
-    add('marker', 'btn.marker', '⚑');
     add('delivered', 'btn.delivered', '∑');
     add('upgrades', 'btn.upgrades', '⇧');
     add('menu', 'btn.menu', '⋮');
@@ -89,7 +88,7 @@ export class TopBar {
     if (!btn || btn.hidden === !visible) return;
     btn.hidden = !visible;
     if (!FOLDED.includes(id)) return;
-    // Nothing behind "more" (before the Marqueurs and Nombres livrés cards): no empty menu.
+    // Nothing behind "more" (before the Nombres livrés card): no empty menu.
     const empty = FOLDED.every((f) => this.buttons.get(f)?.hidden !== false);
     this.more.hidden = empty;
     if (empty) {
@@ -112,11 +111,6 @@ export class TopBar {
     btn.title = label;
     btn.setAttribute('aria-label', label);
     btn.setAttribute('aria-pressed', String(paused));
-  }
-
-  /** Pressed state (toggle buttons such as the marker tool). */
-  setPressed(id: TopAction, pressed: boolean): void {
-    this.buttons.get(id)?.setAttribute('aria-pressed', String(pressed));
   }
 
   /** The "Reward to choose" button, for `pending` offers waiting (hidden at 0). */

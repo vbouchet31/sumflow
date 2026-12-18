@@ -534,7 +534,7 @@ Sans outil, un clic (ou un appui) sur un objet le **sélectionne** : un cadre l'
 ### 9.1 Disposition
 - **Canvas plein écran** pour le monde. **UI en DOM** par-dessus (`#ui-root`), CSS maison.
 - **Haut gauche** : niveau, cible, barre de progression, prochaine récompense, débit actuel du nombre cible (/s).
-- **Haut droit** : boutons Annuler, Rétablir, Retour au Hub, Marqueur, Nombres livrés, Niveaux, Améliorations (badge), Menu.
+- **Haut droit** : boutons Annuler, Rétablir, Retour au Hub, Nombres livrés, Niveaux, Améliorations (badge), Menu.
 - **Bas centre** : barre de construction (bâtiments débloqués dessinés dans l'orientation où ils seront posés, avec touche ; outils d'édition dont Sélection). Bâtiments verrouillés masqués. Copier, Couper et Coller sont dans un petit plateau au-dessus de l'extrémité droite de la barre, affiché seulement quand ils peuvent servir.
 - **Bas gauche** : info-bulle contextuelle de l'objet survolé (type, valeur, tampons A/B/sortie, cycle en cours, débit).
 - **Bas droit** : indicateur de pause. En mode debug (`?debug=1`) seulement : indicateur de sauvegarde (« Sauvegardé il y a 12 s ») et coordonnées du curseur.

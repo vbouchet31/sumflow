@@ -1,7 +1,7 @@
 # Marqueurs (`markers`)
 
 > **État** : codé
-> Issue 108. L'outil Marqueur (bouton ⚑ de la barre du haut, touche `B`, outil `marker` de la famille Retouche) n'est plus là dès le début : il arrive par cette carte.
+> Issue 108. L'outil Marqueur (⚑, touche `B`, outil `marker` de la famille Réglages de la barre de construction, à côté de Priorité depuis l'issue 144) n'est plus là dès le début : il arrive par cette carte.
 
 ## 1. Idée et effet
 
@@ -58,7 +58,8 @@ Sans objet.
 - 2026-12-08 **pas de migration** (comme l'issue 107) : des marqueurs déjà posés restent affichés et cliquables, mais on n'en pose pas de nouveaux sans la carte.
 - 2026-12-08 mini-carte (#100) indépendante : elle affichera les marqueurs s'il y en a, sans exiger cette carte. Une fusion en carte « Cartographie » reste possible plus tard.
 - 2026-12-08 démo animée : l'outil Marqueur, un clic sur une case, le texte « ligne des 47 » qui s'écrit lettre à lettre, puis un dézoom où seul le drapeau reste lisible. Un cercle de craie entoure ⚑ jusqu'au premier marqueur posé.
+- 2026-12-18 (issue 144, capture `markers/jeu-barre-reglages.jpg`) le bouton ⚑ quitte la barre du haut, qui ne garde que les actions globales. Le Marqueur se pose sur une case comme une priorité : il rejoint la famille Réglages (priorité, édition, marqueur) de la barre de construction. Le cercle de craie entoure son bouton, et le bouton de la famille quand la barre est repliée. Le bouton ⋯ (écran étroit) ne regroupe plus que ∑.
 
 ## 9. Retours de parties de test
 
-- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(12)` et `__chalkflow.forceOffer(['markers'])`. Vérifier la démo, la craie sur ⚑, puis `B` et un marqueur posé loin du Hub.
+- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(12)` et `__chalkflow.forceOffer(['markers'])`. Vérifier la démo, la craie sur l'outil ⚑ de la barre de construction, puis `B` et un marqueur posé loin du Hub.

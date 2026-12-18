@@ -138,8 +138,8 @@ export class SelectionBubble {
   private readonly stepUp = el('button', 'sel-stepper-btn', '+');
   private last = '';
   private size = { w: 0, h: 0 };
-  /** Lowest y the bubble may reach (top of the bars at the bottom), measured on show. */
-  private floor = 0;
+  /** The bars at the bottom (build bar, action bar), measured on show. */
+  private blocks: { left: number; right: number; top: number }[] = [];
   private pos = '';
   /** The Filter button was pressed on the selected Trieur (its building id). */
   onFilter: ((id: number) => void) | null = null;
@@ -247,7 +247,7 @@ export class SelectionBubble {
       void this.box.offsetWidth;
       this.box.classList.add('sel-bubble-in');
       this.size = { w: this.box.offsetWidth, h: this.box.offsetHeight };
-      this.floor = this.measureFloor();
+      this.blocks = this.measureBlocks();
       this.pos = '';
     }
 
@@ -255,18 +255,19 @@ export class SelectionBubble {
     const z = camera.worldToScreen(rect.x1 + 1, rect.y1 + 1);
     const { w, h } = this.size;
     const viewW = camera.viewW;
-    // The building left the screen: nothing to point at.
-    if (z.x < 0 || a.x > viewW || z.y < 0 || a.y > this.floor) {
+    // The building left the screen, or went under a bar: nothing to point at. A bar beside
+    // it does not count (the action bar may sit high, lifted over the selection tray).
+    if (z.x < 0 || a.x > viewW || z.y < 0 || a.y > this.floorUnder(a.x, z.x)) {
       this.box.style.visibility = 'hidden';
       this.pos = '';
       return;
     }
     const cx = (a.x + z.x) / 2;
+    const left = Math.max(MARGIN, Math.min(viewW - MARGIN - w, cx - w / 2));
     const fitsAbove = a.y - GAP - h >= MARGIN;
-    const fitsBelow = z.y + GAP + h <= this.floor;
+    const fitsBelow = z.y + GAP + h <= this.floorUnder(left, left + w);
     const above = fitsAbove || !fitsBelow;
     const top = above ? Math.max(MARGIN, a.y - GAP - h) : z.y + GAP;
-    const left = Math.max(MARGIN, Math.min(viewW - MARGIN - w, cx - w / 2));
     const arrow = Math.max(14, Math.min(w - 14, cx - left));
     const pos = `${Math.round(left)}|${Math.round(top)}|${Math.round(arrow)}|${above}`;
     if (pos === this.pos) return;
@@ -278,14 +279,23 @@ export class SelectionBubble {
     this.box.classList.toggle('sel-bubble-below', !above);
   }
 
-  /** Top of whatever sits at the bottom of the screen (build bar, action bar). */
-  private measureFloor(): number {
-    let floor = this.camera.viewH - MARGIN;
+  /** Whatever sits at the bottom of the screen (build bar, action bar). */
+  private measureBlocks(): { left: number; right: number; top: number }[] {
+    const blocks: { left: number; right: number; top: number }[] = [];
     for (const sel of ['.build-bar', '.tool-hint']) {
       const node = document.querySelector(sel);
       if (!(node instanceof HTMLElement) || node.hidden) continue;
       const r = node.getBoundingClientRect();
-      if (r.height > 0) floor = Math.min(floor, r.top - MARGIN);
+      if (r.height > 0) blocks.push({ left: r.left, right: r.right, top: r.top });
+    }
+    return blocks;
+  }
+
+  /** Lowest y the bubble may reach between x0 and x1: the top of the bars under that span. */
+  private floorUnder(x0: number, x1: number): number {
+    let floor = this.camera.viewH - MARGIN;
+    for (const b of this.blocks) {
+      if (b.right > x0 && b.left < x1) floor = Math.min(floor, b.top - MARGIN);
     }
     return floor;
   }

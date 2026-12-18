@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-/** Marqueurs (docs/objets/markers.md): the card brings its demo, then a chalk circle on ⚑. */
-test('the Marqueurs card brings its tutorial demo, then a chalk circle on ⚑', async ({ page }) => {
+/** Marqueurs (docs/objets/markers.md): the card brings its demo, then a chalk circle on the ⚑ tool. */
+test('the Marqueurs card brings its tutorial demo, then a chalk circle on the ⚑ tool', async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto('./?debug=1&seed=42');
@@ -9,7 +11,7 @@ test('the Marqueurs card brings its tutorial demo, then a chalk circle on ⚑', 
   await expect(card).toHaveAttribute('data-tip', 'start');
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
-  const button = page.locator('.top-btn[data-action="marker"]');
+  const button = page.locator('.build-bar .build-btn[data-tool="marker"]');
   await expect(button).toBeHidden();
 
   await page.evaluate(() => window.__chalkflow?.grant('markers'));
