@@ -75,4 +75,4 @@ Aucun (les 4 critères standard, niveau repère 18).
 
 -
 
-Capture : [`square/offre.jpg`](square/offre.jpg) (la carte dans une offre de palier, à côté de l'Inverseur).
+Image de référence : [`square/offre.jpg`](square/offre.jpg) (la carte dans une offre de palier, à côté de l'Inverseur).

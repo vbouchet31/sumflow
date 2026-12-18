@@ -44,7 +44,7 @@ Deux types de bâtiment, `teleport-in` (départ) et `teleport-out` (arrivée), l
 
 ### Visuels
 
-Maquettes d'origine : `docs/objets/teleporter-visuels.html` (3 styles). **Le style B, la spirale, a été retenu** par l'auteur (2026-11-29), avec des couleurs plus pastel que celles des maquettes. Ensuite : spirale de la couleur des chevrons des tapis plutôt que blanche (comparaison dans `docs/objets/teleporter/variante-b/`), effet d'aspiration, rails qui épousent le rond.
+Maquettes d'origine : `docs/objets/teleporter-visuels.html` (3 styles). **Le style B, la spirale, a été retenu** par l'auteur (2026-11-29), avec des couleurs plus pastel que celles des maquettes. Ensuite : spirale de la couleur des chevrons des tapis plutôt que blanche (comparaison de près, de loin et mélangée, retirée du dépôt avec l'issue 143), effet d'aspiration, rails qui épousent le rond.
 
 ## 4. Éditions
 

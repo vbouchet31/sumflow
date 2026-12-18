@@ -41,6 +41,8 @@
 | Barre d'outils       | **Un bouton « Balises »** (touche O, badge = balises libres) et un **bandeau de choix** au-dessus de lui : chaque balise libre, avec son numéro et son nombre (« Petite 565 », « Grande 1 204 »). O à nouveau passe à la suivante ; un clic dans le bandeau la choisit ; la balise posée en sort. Le bouton montre la balise choisie. Barre repliée : le bandeau se place au-dessus du bouton Production. Composant réutilisable `ChoiceStrip` (`src/ui/choiceStrip.ts`), prévu aussi pour les tapis (issue #141). |
 | Renommage            | « Balise » devient « Petite balise » (« Beacon » devient « Small beacon ») ; la nouvelle : « Grande balise » (« Large beacon »). Textes FR/EN, aide, cartes, fiche `beacon.md`.                                                                                                                                                                                                                                                                                                                                    |
 
+Image de référence (jeu réel) : [`big-beacon/jeu-pose-grande.jpg`](big-beacon/jeu-pose-grande.jpg) (pose d'une grande balise depuis le bandeau de choix, zone hachurée et cercle au compas).
+
 ## 4. Éditions
 
 Mêmes pas que la petite (`BEACON_EDITION_STEP`), ajoutés à l'accélération de base (`boost`, 1,5) :
@@ -76,7 +78,7 @@ L'accélération (`boost`) reste un seul bouton, sur la carte `beacon`, commun a
 
 ## 8. Décisions
 
-- 2026-12-17, troisième retour de l'auteur : avec plusieurs balises en stock, le joueur choisit **laquelle** poser. Option C retenue : un seul bouton « Balises » et un **bandeau de choix** au-dessus (captures `docs/objets/big-beacon/bandeau-*.jpg`). Remplace les deux outils séparés.
+- 2026-12-17, troisième retour de l'auteur : avec plusieurs balises en stock, le joueur choisit **laquelle** poser. Option C retenue : un seul bouton « Balises » et un **bandeau de choix** au-dessus (maquettes du bandeau sous la barre, au-dessus des tapis et repliée, retirées du dépôt avec l'issue 143 ; voir la PR 142). Remplace les deux outils séparés.
 
 - 2026-12-16, second retour de l'auteur : **3×3** (lisible de loin) plutôt que 2×2 ; **jamais dans le même magasin** que la petite ; **outils séparés** dans la barre. Portée gardée à 6 au-delà du bord, donc rayon 7,5 depuis le centre. Mesure dans l'usine de test : 12 bâtiments accélérés (13 pour une 2×2).
 - 2026-12-16, choix de l'auteur (issue 123) : **portée 6** (rayon 7), **1 s par nombre**, **mêmes pas d'édition**, **plafond partagé de 5 balises dont 2 grandes au plus**. Portée 8 écartée : moins chère par bâtiment que la petite à 1 s par nombre, et trop forte avec une carte Édition légendaire (9,5 bâtiments gagnés).

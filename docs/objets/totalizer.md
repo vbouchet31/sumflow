@@ -75,4 +75,4 @@ Aucun seuil adapté. **Critère 2 n/a** : le Totaliseur est listé dans `UNMODEL
 
 -
 
-Captures : [`totalizer/01-offre-recto.jpg`](totalizer/01-offre-recto.jpg), [`totalizer/02-offre-verso.jpg`](totalizer/02-offre-verso.jpg) (la carte dans une offre de palier, niveau 12), [`totalizer/03-scene.jpg`](totalizer/03-scene.jpg) (cinq 2 → 10 et trois 3 → 9 jusqu'au Hub), [`totalizer/04-bulle.jpg`](totalizer/04-bulle.jpg) (bulle « − N = 5 + »), [`totalizer/06-regler-N.jpg`](totalizer/06-regler-N.jpg) (régler N en 3 étapes), [`totalizer/05-infobulle.jpg`](totalizer/05-infobulle.jpg).
+Image de référence : [`totalizer/03-scene.jpg`](totalizer/03-scene.jpg) (cinq 2 → 10 et trois 3 → 9 jusqu'au Hub). Les autres captures (carte d'offre recto et verso au niveau 12, bulle « − N = 5 + », réglage de N en 3 étapes, infobulle) ont été retirées du dépôt (issue 143).
