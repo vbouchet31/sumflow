@@ -87,6 +87,8 @@ npm run lint && npm run typecheck && npm test && npm run build && npm run test:e
 
 Chromium est déjà installé : ne jamais lancer `playwright install`. Le test `smoke.spec.ts` « draws the hub » échoue parfois au hasard : le relancer seul une fois.
 
+**Captures** (issue 143) : les captures de discussion (pistes, itérations, avant et après) sont prises dans le dossier temporaire de la session, puis **montrées dans la conversation Claude**. Elles ne sont jamais commitées, ni dans `docs/`, ni sur la branche de travail, et la PR n'en contient pas : sa description dit ce qu'elles montrent. Seule l'**image de référence** du rendu retenu entre dans `docs/objets/<id>/`, une par objet au plus, citée dans la fiche, en JPEG qualité 80 et 1 200 px de large au plus (`convert in.png -resize '1200x>' -strip -quality 80 out.jpg`). Pas de GIF.
+
 ## 3. Simulation et réglage
 
 ```bash

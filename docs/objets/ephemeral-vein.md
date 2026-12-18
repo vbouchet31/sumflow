@@ -1,7 +1,7 @@
 # Filon éphémère (`ephemeral-vein`)
 
 > **État** : réglé (codé et simulé le 2026-12-01 ; partie de test à faire)
-> Proposition de l'auteur (2026-12-01), en réponse à la PR 35 (filons riches ×2, jugés peu utiles : on est rarement limité par la vitesse des filons). À la place : une carte d'offre qui donne **un filon d'une valeur précise**, choisie au moment de l'offre selon les objectifs ; **durée limitée**, le minuteur part **à la pose** ; on n'est pas obligé de le poser tout de suite ; la carte peut revenir plusieurs fois avec d'autres valeurs. Maquettes (`01` à `08`) et captures du jeu (`jeu-1` à `jeu-6`) : `docs/objets/ephemeral-vein/`.
+> Proposition de l'auteur (2026-12-01), en réponse à la PR 35 (filons riches ×2, jugés peu utiles : on est rarement limité par la vitesse des filons). À la place : une carte d'offre qui donne **un filon d'une valeur précise**, choisie au moment de l'offre selon les objectifs ; **durée limitée**, le minuteur part **à la pose** ; on n'est pas obligé de le poser tout de suite ; la carte peut revenir plusieurs fois avec d'autres valeurs. Les maquettes (`01` à `11` : offre, tirages, pose, minuteurs, fin, fondu, infobulle) et les captures du jeu (`jeu-1` à `jeu-6`) ont été retirées du dépôt (issue 143) ; les choix qu'elles ont permis sont notés ci-dessous.
 
 ## 1. Idée et effet
 
@@ -57,7 +57,7 @@
 | Vitesse              | quantité / 120 s. Repères : niveau 18, 4,7/s (1 tapis) ; niveau 22, 8,4/s (2 tapis à partir d'ici) ; niveau 30, 12,7/s ; niveau 40, 14,8/s.                                                                                                                                                                                                                                                                                        |
 | Dessin               | Un **extracteur posé sur son gisement**, en **craie dorée** (carré esquissé, hachures, encoches de sortie), nombre en blanc (#127). Minuteur : voir §3.1. En main : un bouton par filon dans la barre de construction (« Filon 622 »). Détails (survol ou clic, comme les autres bâtiments) : valeur, **temps restant** et « Démoli, il ne revient pas », rien de plus (ni objectif, ni sorties reliées, ni nombres sortis, #128). |
 
-### 3.1 Minuteur sur le tableau (3 variantes, capture `06-minuteurs`)
+### 3.1 Minuteur sur le tableau (3 variantes)
 
 | Variante                     | Idée                                                                              | Pour                                      | Contre                                         |
 | ---------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- |

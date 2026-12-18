@@ -81,4 +81,4 @@ Critère 2 (pas inutile) **sorti pour le moment** (`UNMODELED`, décision de l'a
 
 -
 
-Captures : [`negate/scene-infobulle.jpg`](negate/scene-infobulle.jpg) (1 → Opposé → −1, puis 2 + −1 = 1 livré au hub ; infobulle sans ligne B), [`negate/barre.jpg`](negate/barre.jpg) (la barre complète en icônes, 1 536 px), [`negate/barre-familles.jpg`](negate/barre-familles.jpg) (1 280 px : la barre repliée, famille Calcul ouverte).
+Image de référence : [`negate/scene-infobulle.jpg`](negate/scene-infobulle.jpg) (1 → Opposé → −1, puis 2 + −1 = 1 livré au hub ; infobulle sans ligne B). Les captures de la barre (complète en icônes à 1 536 px, repliée avec la famille Calcul ouverte à 1 280 px) ont été retirées du dépôt (issue 143).

@@ -77,4 +77,4 @@ Aucun (les 4 critères standard, niveau repère 15).
 
 -
 
-Captures : [`reverse/scene-infobulle.jpg`](reverse/scene-infobulle.jpg) (3 ^ 3 = 27, puis ⇆ donne 72 ; infobulle sans ligne B), [`reverse/offre.jpg`](reverse/offre.jpg) (la carte dans une offre de palier).
+Image de référence : [`reverse/scene-infobulle.jpg`](reverse/scene-infobulle.jpg) (3 ^ 3 = 27, puis ⇆ donne 72 ; infobulle sans ligne B). La capture de la carte dans une offre de palier a été retirée du dépôt (issue 143).

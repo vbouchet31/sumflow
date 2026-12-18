@@ -86,6 +86,6 @@ Les 4 critères standard ; le critère 4 est « n/a » (prises limitées).
 
 -
 
-Captures (jeu réel) : [`copier/01-offre-recto.jpg`](copier/01-offre-recto.jpg), [`copier/02-offre-verso.jpg`](copier/02-offre-verso.jpg) (niveau 24), [`copier/03-scene-cycle.jpg`](copier/03-scene-cycle.jpg) (six instants d'un cycle : la barre descend, les deux 2 sortent ensemble), [`copier/04-infobulle.jpg`](copier/04-infobulle.jpg).
+Image de référence (jeu réel) : [`copier/03-scene-cycle.jpg`](copier/03-scene-cycle.jpg) (six instants d'un cycle : la barre descend, les deux 2 sortent ensemble). Les autres captures (carte d'offre recto et verso au niveau 24, infobulle) ont été retirées du dépôt (issue 143).
 
 Partie de test proposée : `?debug=1`, `setLevel(24)`, puis `forceOffer(['copier'])` ; poser le Copieur au bout d'une ligne, un extracteur de 1 sur B, et comparer le débit au Hub avec et sans.

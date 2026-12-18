@@ -73,4 +73,4 @@ Aucun seuil adapté. **Critère 2 n/a** : le Réducteur est listé dans `UNMODEL
 
 -
 
-Captures : [`reducer/scene-infobulle.jpg`](reducer/scene-infobulle.jpg) (3 ^ 3 = 27, puis Σ donne 9 ; infobulle sans ligne B), [`reducer/offre.jpg`](reducer/offre.jpg) (la carte dans une offre de palier, niveau 18).
+Image de référence : [`reducer/scene-infobulle.jpg`](reducer/scene-infobulle.jpg) (3 ^ 3 = 27, puis Σ donne 9 ; infobulle sans ligne B). La capture de la carte dans une offre de palier (niveau 18) a été retirée du dépôt (issue 143).
