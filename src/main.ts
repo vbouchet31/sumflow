@@ -259,7 +259,6 @@ async function bootstrap(): Promise<void> {
     pause: togglePause,
     undo,
     redo,
-    marker: () => tools.setTool('marker'),
     home: goHome,
     delivered: toggleDelivered,
     upgrades: toggleUpgrades,
@@ -777,12 +776,10 @@ async function bootstrap(): Promise<void> {
     // A state without the panel (a debug reset): nothing of it stays on screen.
     if (!deliveredOn && deliveredPanel.isOpen) deliveredPanel.close();
     if (!isFeatureUnlocked(state, 'sources') && sourceNav.isOpen) sourceNav.close();
-    // The ⚑ button comes with the Marqueurs card (docs/objets/markers.md); the tool and its
+    // The Marqueur tool comes with its card (docs/objets/markers.md): the build bar and the
     // B key follow `tools.isAvailable`.
-    const markerOn = tools.isAvailable('marker');
-    topBar.setVisible('marker', markerOn);
-    if (!markerOn && tools.tool === 'marker') tools.setTool('none');
-    topBar.setHint('marker', markersHint(state));
+    if (!tools.isAvailable('marker') && tools.tool === 'marker') tools.setTool('none');
+    buildBar.setHint('marker', markersHint(state));
     topBar.setReward(choiceScreen && !offerScreen.isOpen ? state.pendingOffers.length : 0);
     topBar.setBadge(
       'upgrades',
@@ -800,7 +797,6 @@ async function bootstrap(): Promise<void> {
     }
     topBar.setEnabled('undo', tools.history.canUndo);
     topBar.setEnabled('redo', tools.history.canRedo);
-    topBar.setPressed('marker', tools.tool === 'marker');
     topBar.setPaused(loop.paused);
     buildBar.reducedMotion = settings.reduceMotion;
     buildBar.update(now);

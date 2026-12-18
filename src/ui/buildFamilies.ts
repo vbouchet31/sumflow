@@ -41,8 +41,9 @@ export const FAMILIES: readonly Family[] = [
       ...SPECIAL_TYPES,
     ],
   },
-  { id: 'settings', label: 'family.settings', tools: ['priority', 'edition'] },
-  { id: 'edit', label: 'family.edit', tools: ['select', 'demolish', 'clear', 'marker'] },
+  // The marker is set on a tile like a priority: neither is a real building (issue 144).
+  { id: 'settings', label: 'family.settings', tools: ['priority', 'edition', 'marker'] },
+  { id: 'edit', label: 'family.edit', tools: ['select', 'demolish', 'clear'] },
 ];
 
 /** The family of a tool, if it has one (`none` and `paste` have none). */

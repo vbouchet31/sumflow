@@ -91,10 +91,10 @@ const BUTTONS: readonly ToolButton[] = [
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },
+  { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
   { tool: 'select', label: 'tool.select', icon: '⬚' },
   { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '✕' },
   { tool: 'clear', label: 'tool.clear', key: 'C', icon: '○' },
-  { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
 ];
 
 type TrayAction = 'copy' | 'cut' | 'savePlan' | 'paste' | 'plans';
@@ -810,6 +810,23 @@ export class BuildBar {
     }
     this.fit();
     this.drawPictures(true);
+  }
+
+  /**
+   * A pulsing chalk circle on a tool's button, and on its family button for a folded bar:
+   * "this is the new tool" (the Marqueurs card, docs/objets/markers.md).
+   */
+  setHint(tool: ToolId, on: boolean): void {
+    const btn = this.buttons.get(tool);
+    if (!btn || btn.classList.contains('has-hint') === on) return;
+    btn.classList.toggle('has-hint', on);
+    for (const state of this.families) {
+      if (!state.family.tools.includes(tool)) continue;
+      const hinted = state.family.tools.some((id) =>
+        this.buttons.get(id)?.classList.contains('has-hint'),
+      );
+      state.head.btn.classList.toggle('has-hint', hinted);
+    }
   }
 
   /**

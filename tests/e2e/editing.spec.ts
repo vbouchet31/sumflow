@@ -58,14 +58,18 @@ test('placing, editing and deleting a marker', async ({ page }) => {
   const y = viewport.height / 2 + 16;
   const input = page.locator('.marker-input');
 
-  // Before the Marqueurs card (docs/objets/markers.md): no ⚑, B does nothing.
-  const flag = page.locator('.top-btn[data-action="marker"]');
+  // Before the Marqueurs card (docs/objets/markers.md): no ⚑ tool, B does nothing.
+  // The tool lives in the build bar, with Priorité, not in the top bar (issue 144).
+  const flag = page.locator('.build-bar .build-btn[data-tool="marker"]');
   await expect(flag).toBeHidden();
   await page.keyboard.press('b');
   await page.mouse.click(x, y);
   await expect(input).toBeHidden();
   await page.evaluate(() => window.__chalkflow?.grant('markers'));
   await expect(flag).toBeVisible();
+  await expect(page.locator('.top-btn[data-action="marker"]')).toHaveCount(0);
+  const inSettings = '.build-group[data-family="settings"] .build-btn[data-tool="marker"]';
+  await expect(page.locator(inSettings)).toHaveCount(1);
 
   await page.keyboard.press('b');
   await page.mouse.click(x, y);
@@ -87,16 +91,18 @@ test('placing, editing and deleting a marker', async ({ page }) => {
   expect(await page.evaluate(() => window.__chalkflow?.getState().markers.length)).toBe(1);
 });
 
-test('a phone held upright: no empty "more" menu before ⚑ and ∑', async ({ page }) => {
+test('a phone held upright: no empty "more" menu before ∑', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const more = page.locator('.top-more-btn');
   await expect(more).toBeHidden();
+  // The Marqueurs card brings a build bar tool, nothing behind "more" (issue 144).
   await page.evaluate(() => window.__chalkflow?.grant('markers'));
+  await expect(more).toBeHidden();
+  await page.evaluate(() => window.__chalkflow?.grant('delivered'));
   await expect(more).toBeVisible();
   await more.click();
-  await expect(page.locator('.top-btn[data-action="marker"]')).toBeVisible();
-  await expect(page.locator('.top-btn[data-action="delivered"]')).toBeHidden();
+  await expect(page.locator('.top-btn[data-action="delivered"]')).toBeVisible();
 });
 
 test('without a tool, dragging a building moves it with its belts; R rotates it', async ({

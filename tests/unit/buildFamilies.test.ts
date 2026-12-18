@@ -15,6 +15,8 @@ describe('build bar families', () => {
     for (const type of SPECIAL_TYPES) expect(familyOf(type)?.id).toBe('calc');
     for (const tool of ['belt', 'teleporter', 'beacon', 'priority', 'edition', 'marker'] as const)
       expect(familyOf(tool), tool).toBeDefined();
+    // The marker is set on a tile like a priority (issue 144).
+    expect(familyOf('marker')?.id).toBe('settings');
     expect(familyOf('none')).toBeUndefined();
     expect(familyOf('paste')).toBeUndefined();
   });

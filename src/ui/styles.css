@@ -920,6 +920,17 @@ body::before {
   animation: top-hint-ring 1.6s ease-out infinite;
 }
 
+/* Inside the button: the build bar scrolls and would cut a ring drawn outside. */
+.build-btn.has-hint::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 2.5px solid var(--chalk-yellow);
+  border-radius: 52% 48% 55% 45% / 48% 54% 46% 52%;
+  pointer-events: none;
+  animation: top-hint-ring 1.6s ease-out infinite;
+}
+
 .top-hint {
   position: absolute;
   top: calc(100% + 8px);
