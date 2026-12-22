@@ -1,5 +1,5 @@
 import { CARDS, type CardDef, type Edition, PASSIVE_EFFECTS } from '../config/cards';
-import { buildingCode, RULE_BUILDINGS, type Rules, type RulesError } from '../config/rules';
+import type { Rules, RulesError } from '../config/rules';
 import { type Family, multipleOf } from '../core/families';
 import { getLocale, t } from '../i18n';
 import { cardDef } from '../sim/rewards';
@@ -46,7 +46,7 @@ export function cardLabel(card: { card: string; edition?: Edition; value?: numbe
 }
 
 /** Name of a family of numbers (docs/themes.md): "nombres pairs", "multiples de 7". */
-function familyLabel(f: Exclude<Family, 'all'>): string {
+export function familyLabel(f: Exclude<Family, 'all'>): string {
   if (f === 'even' || f === 'odd' || f === 'prime' || f === 'palindrome') return t(`family.${f}`);
   return t('family.multiple', { n: multipleOf(f) ?? 1 });
 }
@@ -61,20 +61,6 @@ export function rulesLines(rules: Rules): string[] {
   if (rules.ban.length > 0) out.push(t('rule.ban', { list: list(rules.ban) }));
   if (rules.end !== null) out.push(t('rule.end', { n: rules.end }));
   return out;
-}
-
-/** Every rule and what it accepts, for the help of the new game form: `[text, meaning]`. */
-export function rulesHelp(): [string, string][] {
-  const codes = RULE_BUILDINGS.map(buildingCode).join(', ');
-  return [
-    ['mine=even', t('rulesHelp.mine')],
-    ['goal=odd', t('rulesHelp.goal')],
-    ['start=add+div', t('rulesHelp.start')],
-    ['ban=mul', t('rulesHelp.ban')],
-    ['end=10', t('rulesHelp.end')],
-    ['mine, goal', t('rulesHelp.families')],
-    ['start, ban', codes],
-  ];
 }
 
 /** Why a text of rules is refused, in a sentence. */

@@ -724,3 +724,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Le `+` d'un lien est lu comme une espace** par le navigateur : les deux séparent les bâtiments.
 - **L'amélioration − / ÷ s'ouvre avec l'un ou l'autre**, celle du + disparaît si le + est interdit.
 - **`::` est réservé** : une graine qui en contenait n'est plus acceptée telle quelle.
+
+## Parties à thème : éditeur et vérificateur (issue 158, docs/themes.md)
+
+- **Le champ de la graine est le seul état du formulaire.** Pas de modèle à part à tenir d'accord avec le texte partagé.
+- **Le vérificateur joue la vraie progression** (`createInitialState`, `completeLevel`) et lit le registre des opérations : une nouvelle récompense ou une nouvelle opération y compte sans rien ajouter.
+- **Seul le fil rouge compte**, pas les magasins : « jouable » reste vrai quels que soient les choix.
+- **Avertir, ne pas interdire** : la recherche peut manquer une solution, le joueur garde le dernier mot.
+- **Six thèmes, chacun testé sur 25 graines.** Les exemples de la documentation et du jeu ne citent personne : la graine d'exemple est `chalkflow`.

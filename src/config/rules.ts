@@ -27,9 +27,6 @@ export const NO_RULES: Rules = { mine: 'all', goal: 'all', start: [], ban: [], e
 export const RULE_KEYS = ['mine', 'goal', 'start', 'ban', 'end'] as const;
 export type RuleKey = (typeof RULE_KEYS)[number];
 
-/** A theme that uses three of the rules, shown as an example. */
-export const RULES_EXAMPLE = 'chalkflow::mine=even,goal=odd,start=add+div';
-
 /** Highest level `end` accepts. */
 export const MAX_END = 999;
 /** Between the seed and the rules. */
@@ -116,6 +113,32 @@ export function rulesText(rules: Rules): string {
   return parts.join(',');
 }
 
+/** `rules` with `building` given at the start, banned, or neither (null). */
+export function withBuilding(
+  rules: Rules,
+  building: PlaceableType,
+  as: 'start' | 'ban' | null,
+): Rules {
+  const put = (list: readonly PlaceableType[], on: boolean): PlaceableType[] =>
+    RULE_BUILDINGS.filter((b) => (b === building ? on : list.includes(b)));
+  return { ...rules, start: put(rules.start, as === 'start'), ban: put(rules.ban, as === 'ban') };
+}
+
+/**
+ * Themes offered in the menu (docs/themes.md), as texts of rules. Each one can be finished
+ * whatever the seed (tested). The names are the `theme.*` messages.
+ */
+export const THEMES = {
+  parity: 'mine=even,goal=odd,start=add+div',
+  primes: 'goal=prime,start=add',
+  mirror: 'goal=palindrome',
+  seven: 'mine=x7,goal=x7',
+  noMul: 'ban=mul',
+  sprint: 'end=10',
+} as const;
+export type ThemeId = keyof typeof THEMES;
+export const THEME_IDS = Object.keys(THEMES) as ThemeId[];
+
 // ---- a game: seed and rules --------------------------------------------------
 
 /** A game chosen by the player: its seed, the text typed for it, and its rules. */
@@ -132,6 +155,15 @@ export function withRules(seed: string, rules: Rules): string {
 /** Text that gives this game again, in the menu or in a link. */
 export function gameText(choice: GameChoice): string {
   return withRules(choice.name ?? String(choice.seed), choice.rules);
+}
+
+/**
+ * Link that opens this game from the address `page` (without its query). Written by hand to
+ * stay readable: only the seed needs escaping, the rules are made of plain characters.
+ */
+export function gameLink(page: string, choice: GameChoice): string {
+  const seed = encodeURIComponent(choice.name ?? String(choice.seed));
+  return `${page}?seed=${withRules(seed, choice.rules)}`;
 }
 
 /**
