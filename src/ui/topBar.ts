@@ -2,10 +2,10 @@ import { type MessageKey, t } from '../i18n';
 import { el } from './dom';
 
 export type TopAction =
-  'pause' | 'undo' | 'redo' | 'home' | 'delivered' | 'upgrades' | 'menu' | 'reward';
+  'pause' | 'undo' | 'redo' | 'home' | 'delivered' | 'magnifier' | 'upgrades' | 'menu' | 'reward';
 
 /** Buttons folded behind the "more" button on a narrow screen. */
-const FOLDED: readonly TopAction[] = ['delivered'];
+const FOLDED: readonly TopAction[] = ['delivered', 'magnifier'];
 
 /** Text symbols (U+FE0E keeps the triangle from turning into an emoji on phones). */
 const PAUSE_ICON = '❚❚';
@@ -78,6 +78,7 @@ export class TopBar {
     add('redo', 'btn.redo', '↷');
     add('home', 'btn.home', '⌂');
     add('delivered', 'btn.delivered', '∑');
+    add('magnifier', 'btn.magnifier', '⌕');
     add('upgrades', 'btn.upgrades', '⇧');
     add('menu', 'btn.menu', '⋮');
     root.append(bar);
@@ -88,7 +89,7 @@ export class TopBar {
     if (!btn || btn.hidden === !visible) return;
     btn.hidden = !visible;
     if (!FOLDED.includes(id)) return;
-    // Nothing behind "more" (before the Nombres livrés card): no empty menu.
+    // Nothing behind "more" (before the Nombres livrés and Loupe cards): no empty menu.
     const empty = FOLDED.every((f) => this.buttons.get(f)?.hidden !== false);
     this.more.hidden = empty;
     if (empty) {

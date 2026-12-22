@@ -57,6 +57,7 @@ describe('card catalogue', () => {
       delivered: [],
       sources: [{ feature: 'delivered' }],
       markers: [],
+      magnifier: [],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -133,6 +134,15 @@ describe('card catalogue', () => {
     expect(card('markers')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1, pity: 5 });
     expect(card('markers').effect).toEqual({ kind: 'feature', feature: 'markers' });
     expect(at('markers', 30)).toBe(4);
+    // Loupe (docs/objets/magnifier.md): from the first values that never fit on one screen.
+    expect(card('magnifier')).toMatchObject({
+      drawable: true,
+      minLevel: 20,
+      maxPicks: 1,
+      pity: 5,
+    });
+    expect(card('magnifier').effect).toEqual({ kind: 'feature', feature: 'magnifier' });
+    expect(at('magnifier', 30)).toBe(4);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

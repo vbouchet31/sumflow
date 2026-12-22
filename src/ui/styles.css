@@ -1160,8 +1160,9 @@ body::before {
   cursor: default;
 }
 
-/* Sources of a delivered number: a pill above the action bar. */
-.source-nav {
+/* Sources of a delivered number, and the Loupe: a pill above the action bar. */
+.source-nav,
+.magnifier {
   position: absolute;
   z-index: 15;
   left: 50%;
@@ -1180,7 +1181,8 @@ body::before {
   white-space: nowrap;
 }
 
-.source-nav[hidden] {
+.source-nav[hidden],
+.magnifier[hidden] {
   display: none;
 }
 
@@ -1229,6 +1231,46 @@ body::before {
 .source-nav-btn:focus-visible {
   border-color: var(--chalk-yellow);
   outline: none;
+}
+
+.top-btn[data-action='magnifier'] {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.magnifier-icon {
+  padding: 0 2px 0 6px;
+  color: var(--chalk-yellow);
+  font-size: 26px;
+  line-height: 1;
+}
+
+.magnifier-input {
+  box-sizing: border-box;
+  width: 56px;
+  height: 36px;
+  padding: 0 4px;
+  border: 2px solid var(--chalk-stroke);
+  border-radius: var(--hand-drawn);
+  background: transparent;
+  color: var(--chalk-yellow);
+  font: 700 18px var(--font-num);
+  text-align: center;
+}
+
+.magnifier-input:focus-visible {
+  border-color: var(--chalk-yellow);
+  outline: none;
+}
+
+.magnifier-status:empty {
+  display: none;
+}
+
+.magnifier-status {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .build-group {
@@ -2815,6 +2857,7 @@ body::before {
 
   .hint-btn,
   .source-nav-btn,
+  .magnifier-input,
   .panel-close {
     min-width: 44px;
     width: auto;

@@ -32,6 +32,7 @@ Spécification complète dans [`PLAN.md`](PLAN.md), avancement dans [`docs/PROGR
 | Copier / couper / coller                         | `Ctrl+C` / `Ctrl+X` puis glisser ; `Ctrl+V` : clic ou glisser, `R` pivoter, `F` miroir, `Shift+molette` historique                 |
 | Sélection d'une zone                             | outil Sélection puis glisser : Copier et Couper apparaissent au-dessus de la barre (ou `Ctrl+C` / `Ctrl+X`)                        |
 | Plans partagés                                   | outil Sélection, glisser, « Créer un plan » ; bouton « Plans » ou Menu › Plans partagés (nom, code à partager, aperçu zoomable)    |
+| Loupe (chercher un gisement)                     | `L` (dès la carte Loupe), une valeur puis `Entrée` ; `‹` `›` pour les suivants                                                     |
 | Marqueur, pipette                                | `B` puis clic (dès la carte Marqueurs) ; `E` sur un objet                                                                          |
 | Éditions                                         | `G` (dès la première carte Édition) puis clic sur un bâtiment ; `G` de nouveau : l'autre variante (Brillante, Légendaire)          |
 | Bâtiment sélectionné                             | clic sans outil : une bulle à côté propose Pivoter, Copier (même orientation), les éditions libres, Retirer l'édition et Supprimer |

@@ -36,6 +36,8 @@ export type CardArt =
   | { kind: 'sources' }
   /** Marqueurs (docs/objets/markers.md): the game's pin, its note in a pill above. */
   | { kind: 'markers' }
+  /** Loupe (docs/objets/magnifier.md): a magnifying glass over a deposit circled in yellow. */
+  | { kind: 'magnifier' }
   | { kind: 'passive' }
   | { kind: 'eventail' }
   /** A balise (docs/objets/beacon.md): its pulsar, in its edition, with the number it burns. */
@@ -76,7 +78,13 @@ export function cardArt(icon: string, edition: Edition, value?: number, caption?
     case 'feature': {
       const tool = FEATURE_TOOL[name];
       if (tool) return { kind: 'building', tool, edition: 'base' };
-      if (name === 'upgrades' || name === 'delivered' || name === 'sources' || name === 'markers') {
+      if (
+        name === 'upgrades' ||
+        name === 'delivered' ||
+        name === 'sources' ||
+        name === 'markers' ||
+        name === 'magnifier'
+      ) {
         return { kind: name };
       }
       return { kind: 'unknown' };
@@ -185,6 +193,9 @@ export function drawCardArt(
       break;
     case 'markers':
       drawMarkerCard(ctx, size);
+      break;
+    case 'magnifier':
+      drawMagnifierCard(ctx, size);
       break;
     case 'passive':
       drawPassive(ctx, size);
@@ -433,6 +444,38 @@ function drawMarkerCard(ctx: CanvasRenderingContext2D, size: number): void {
   ctx.textBaseline = 'middle';
   ctx.font = `700 ${h * 0.7}px ${FONT_NUM}`;
   ctx.fillText('47', c.x, ly + 1);
+}
+
+/** Loupe (docs/objets/magnifier.md): a chalk magnifying glass over a deposit of 19. */
+function drawMagnifierCard(ctx: CanvasRenderingContext2D, size: number): void {
+  const s = size;
+  const lw = Math.max(2, s * 0.04);
+  // Faint deposits around, the one found in the lens.
+  sketchRect(ctx, 0.08 * s, 0.1 * s, 0.18 * s, 0.18 * s, 120, CHALK.markFaint, lw * 0.7);
+  sketchRect(ctx, 0.72 * s, 0.08 * s, 0.18 * s, 0.18 * s, 121, CHALK.markFaint, lw * 0.7);
+  sketchRect(ctx, 0.08 * s, 0.74 * s, 0.18 * s, 0.18 * s, 122, CHALK.markFaint, lw * 0.7);
+  const c = { x: 0.44 * s, y: 0.44 * s };
+  const r = 0.25 * s;
+  const d = 0.26 * s;
+  sketchRect(ctx, c.x - d / 2, c.y - d / 2, d, d, 123, CHALK.outline, lw * 0.8);
+  ctx.fillStyle = CHALK.yellow;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${d * 0.55}px ${FONT_NUM}`;
+  ctx.fillText('19', c.x, c.y + 1);
+  sketchCircle(ctx, c.x, c.y, r, 124, CHALK.yellow, lw * 1.2);
+  // The handle, down to the right.
+  const k = Math.SQRT1_2;
+  chalkLine(
+    ctx,
+    c.x + r * k,
+    c.y + r * k,
+    c.x + (r + 0.2 * s) * k,
+    c.y + (r + 0.2 * s) * k,
+    125,
+    CHALK.yellow,
+    lw * 2,
+  );
 }
 
 /** A filter card: a chalk funnel, its filters written in its mouth, two drops below (✓, ✗). */

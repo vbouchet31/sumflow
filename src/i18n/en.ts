@@ -120,6 +120,7 @@ export const en: Record<MessageKey, string> = {
   'tip.priority': 'Priority output',
   'btn.upgrades': 'Upgrades (U)',
   'btn.delivered': 'Delivered numbers (N)',
+  'btn.magnifier': 'Magnifier: find a deposit (L)',
   'upg.title': 'Upgrades',
   'upg.autoBuy': 'Buy upgrades automatically',
   'upg.buy': 'Upgrade',
@@ -153,6 +154,12 @@ export const en: Record<MessageKey, string> = {
   'src.from': '{name} · {rate}/s',
   'src.prev': 'Previous source',
   'src.next': 'Next source',
+  'mag.title': 'Find a deposit',
+  'mag.value': 'Deposit value',
+  'mag.prev': 'Previous deposit',
+  'mag.next': 'Next deposit',
+  'mag.none': 'No deposit of {value} found',
+  'mag.forbidden': 'There is no 10 on the map',
   'tool.teleporter': 'Teleporter',
   'hint.teleporterStart': 'Place the teleporter start',
   'hint.teleporterEnd': 'Place the arrival (Esc: cancel, the start is taken back)',
@@ -452,6 +459,8 @@ export const en: Record<MessageKey, string> = {
     'The ∑ button (N key) opens the numbers delivered to your hub: the level one in yellow, the upgrade ones, and the others in grey. A grey number is of no use any more: its line can be demolished or put to use elsewhere.',
   'help.sources':
     'In the ∑ panel, click a number: the view goes to the building that makes it, framed in chalk. When there are several, ‹ and › go from one to the next.',
+  'help.magnifier':
+    'Magnifier: click ⌕ (L key) and type a value. The view goes to the deposit nearest to the Hub, ‹ and › go to the next ones. While the magnifier is open, those deposits stay circled and readable even fully zoomed out.',
   'help.markers':
     'Markers: with the Marker tool (B key), click a tile and write a note. It stays readable even fully zoomed out. Without a tool, click a marker to edit or delete it.',
   'help.priorities':
@@ -581,6 +590,9 @@ export const en: Record<MessageKey, string> = {
   'card.delivered.text': 'The ∑ panel (N key): every delivered number, what it is for, its rate.',
   'card.sources.title': 'Number origins',
   'card.sources.text': 'In the ∑ panel, click a number to see the buildings that make it.',
+  'card.magnifier.title': 'Magnifier',
+  'card.magnifier.text':
+    'Type a value (L key): the view goes to the nearest deposit. Those deposits stay readable even zoomed out.',
   'card.markers.title': 'Markers',
   'card.markers.text': 'Plant a flag with a note on a tile (B key). It stays readable from afar.',
   'card.eventail.title': 'Fan',

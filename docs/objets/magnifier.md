@@ -1,6 +1,6 @@
 # Loupe (`magnifier`)
 
-> **État** : proposé
+> **État** : codé
 > Issue 151. Retrouver un gisement d'une valeur donnée quand la carte devient trop grande pour le chercher à l'œil (pistes A et C retenues).
 
 ## 1. Idée et effet
@@ -13,15 +13,15 @@
 
 ## 2. Carte
 
-| Champ                     | Valeur                                                                  |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Genre                     | `feature` tirable (`drawable: true`), effet `{ feature: 'magnifier' }`  |
-| Filet de sécurité         | `pity: 5`                                                               |
-| Carte unique (`maxPicks`) | oui (1)                                                                 |
-| Prérequis                 | aucun                                                                   |
-| Niveau minimum            | 20                                                                      |
-| Courbe de poids de départ | `flat(4)`                                                               |
-| **Niveau repère**         | 25                                                                      |
+| Champ                     | Valeur                                                                 |
+| ------------------------- | ---------------------------------------------------------------------- |
+| Genre                     | `feature` tirable (`drawable: true`), effet `{ feature: 'magnifier' }` |
+| Filet de sécurité         | `pity: 5`                                                              |
+| Carte unique (`maxPicks`) | oui (1)                                                                |
+| Prérequis                 | aucun                                                                  |
+| Niveau minimum            | 20                                                                     |
+| Courbe de poids de départ | `flat(4)`                                                              |
+| **Niveau repère**         | 25                                                                     |
 
 **Pourquoi le niveau 20** (règles de `MAPGEN` et `LOD`) :
 
@@ -36,12 +36,12 @@ Sans objet : la carte débloque une interface.
 
 **Interface** :
 
-- **Bouton** `⌕` dans la barre du haut, à côté de ∑ (replié dans « ⋯ » sur écran étroit), touche `L`. Absent tant que la carte n'est pas prise.
-- **Pastille** (même gabarit que celle des sources, en bas au centre) : champ de valeur, `‹`, `›`, `✕`. Pas de distance ni de compteur. Le champ s'ouvre sur la dernière valeur cherchée, sinon sur `maxExtraction`.
-- **Recherche** : gisements de la valeur exacte, triés par distance au Hub (égalité : `y` puis `x`). Entrée ou `›` va au suivant, `‹` au précédent, en boucle. La vue se centre sans changer le zoom, sauf s'il est au-dessus de 0,6 (ramené à 0,6 pour voir les alentours). Le gisement visé est cerclé à la craie jaune quelques secondes (même marque que les sources).
-- **Portée** : anneau de `(v - 2) × 22` à `(v - 2) × 22 + 400` tuiles, plus les gisements garantis. Les chunks sont générés à la demande (comme `findNearest`). Aucun résultat : la pastille dit « Aucun gisement de v trouvé ».
-- **Surlignage** : tant que la pastille est ouverte, les gisements de la valeur cherchée gardent leur valeur et un cercle jaune à tous les zooms, y compris sous 0,12 ; les autres ne changent pas.
-- **Valeurs** : de 1 à 999, sauf 10 (refusé avec le message « Le 10 n'existe pas sur la carte »). Une valeur non débloquée se cherche aussi (pour préparer), avec son cadenas.
+- **Bouton** `⌕` dans la barre du haut, entre ∑ et ⇧ (replié dans « ⋯ » sur écran étroit), touche `L`. Absent tant que la carte n'est pas prise.
+- **Pastille** (même gabarit que celle des sources, en bas au centre) : champ de valeur, `‹`, `›`, `✕`. Pas de distance ni de compteur. Le champ s'ouvre sur la dernière valeur cherchée, sinon sur `maxExtraction`. Une seule pastille à la fois : la Loupe ferme celle des sources, et inversement.
+- **Recherche** : gisements de la valeur exacte, triés par distance au Hub (égalité : `y` puis `x`). Entrée ou `›` va au suivant, `‹` au précédent, en boucle. La vue se centre sans changer le zoom, sauf s'il est au-dessus de 0,6 (ramené à 0,6 pour voir les alentours). Le gisement visé garde un cadre jaune (même marque que les sources).
+- **Portée** : anneau de `(v - 2) × 22` à `(v - 2) × 22 + 400` tuiles, plus les gisements garantis dans cette limite. Les chunks sont générés à la demande : environ 10 ms pour un 19 ou un 34, 0,4 s pour un 999.
+- **Surlignage** : tant que la pastille est ouverte, les gisements de la valeur cherchée ont un cercle jaune à tous les zooms, et leur valeur dans une étiquette sous le zoom 0,12 ; les autres ne changent pas.
+- **Valeurs** : de 1 à 999, sauf 10 (refusé avec le message « Le 10 n'existe pas sur la carte »). Une valeur non débloquée se cherche aussi (pour préparer).
 - `Échap` ferme la pastille et le surlignage.
 
 ## 4. Éditions
@@ -62,8 +62,9 @@ Sans objet.
 
 ## 7. Historique des simulations
 
-| Date | Commande | Verdict (1 / 2 / 3) | Valeurs | Remarque |
-| ---- | -------- | ------------------- | ------- | -------- |
+| Date       | Commande                                                                      | Verdict (1 / 2 / 3) | Valeurs            | Remarque                                                                                                                                               |
+| ---------- | ----------------------------------------------------------------------------- | ------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-22 | `npm run sim -- --object magnifier`, puis `npm run sim` avec et sans la carte | ✓ / n/a / ✓         | facteur de poids 1 | Première offre au niveau 22 (médiane), vue avant le niveau 25 dans 100 % des parties. Verdicts des autres objets inchangés. Aucun réglage à appliquer. |
 
 ## 8. Décisions
 

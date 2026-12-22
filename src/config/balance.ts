@@ -30,10 +30,18 @@ export type PlaceableType = (typeof PLACEABLE_TYPES)[number];
 /**
  * Features a card can unlock (same rule as `PLACEABLE_TYPES`). `delivered` (the delivered
  * numbers panel), `sources` (where a delivered number comes from) and `markers` (the marker
- * tool) are drawn in the palier offers (docs/objets/delivered.md, sources.md, markers.md),
+ * tool) and `magnifier` (the deposit search) are drawn in the palier offers
+ * (docs/objets/delivered.md, sources.md, markers.md, magnifier.md),
  * the others are fil rouge rewards.
  */
-export const FEATURES = ['upgrades', 'priorities', 'delivered', 'sources', 'markers'] as const;
+export const FEATURES = [
+  'upgrades',
+  'priorities',
+  'delivered',
+  'sources',
+  'markers',
+  'magnifier',
+] as const;
 
 export type Feature = (typeof FEATURES)[number];
 

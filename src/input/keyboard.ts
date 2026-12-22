@@ -34,6 +34,7 @@ export interface KeyboardHandlers {
   onTogglePause: () => void;
   onUpgrades: () => void;
   onDelivered: () => void;
+  onMagnifier: () => void;
   onTogglePerf: () => void;
 }
 
@@ -113,6 +114,9 @@ export class Keyboard {
         break;
       case ACTION_KEYS.delivered:
         this.handlers.onDelivered();
+        break;
+      case ACTION_KEYS.magnifier:
+        this.handlers.onMagnifier();
         break;
       case ACTION_KEYS.clear:
         this.handlers.onTool('clear');

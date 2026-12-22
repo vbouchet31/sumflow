@@ -40,6 +40,7 @@ import { TopBar } from './ui/topBar';
 import { UpgradesPanel } from './ui/panels/upgrades';
 import { DeliveredPanel } from './ui/panels/delivered';
 import { SourceNavigator } from './ui/sourceNavigator';
+import { Magnifier } from './ui/magnifier';
 import { TRACKS } from './config/balance';
 import { isTrackUnlocked, isUpgradeReady } from './sim/upgrades';
 import { StatusBar } from './ui/statusBar';
@@ -227,6 +228,7 @@ async function bootstrap(): Promise<void> {
       sfx.error();
       return;
     }
+    magnifier.close();
     // A sheet on a phone hides the map: it gives way to the pill.
     if (compactLayout) {
       deliveredPanel.close();
@@ -238,6 +240,13 @@ async function bootstrap(): Promise<void> {
     if (!isFeatureUnlocked(state, 'delivered')) return;
     deliveredPanel.toggle();
     if (deliveredPanel.isOpen) markSeen(state, DELIVERED_OPENED_ID);
+  };
+  // Loupe (docs/objets/magnifier.md): the ⌕ button and its L key come with the card.
+  const magnifier = new Magnifier(uiRoot, world, camera);
+  const toggleMagnifier = (): void => {
+    if (!isFeatureUnlocked(state, 'magnifier')) return;
+    if (!magnifier.isOpen) sourceNav.close();
+    magnifier.toggle();
   };
   const upgradesAvailable = (): boolean => TRACKS.some((tr) => isTrackUnlocked(state, tr));
   const toggleUpgrades = (): void => {
@@ -261,6 +270,7 @@ async function bootstrap(): Promise<void> {
     redo,
     home: goHome,
     delivered: toggleDelivered,
+    magnifier: toggleMagnifier,
     upgrades: toggleUpgrades,
     menu: () => menu.toggle(),
     reward: () => reopenOffer(),
@@ -595,6 +605,7 @@ async function bootstrap(): Promise<void> {
       onHome: goHome,
       onUpgrades: toggleUpgrades,
       onDelivered: toggleDelivered,
+      onMagnifier: toggleMagnifier,
       onTogglePerf: () => perfOverlay.toggle(),
       onTool: (tool) => {
         // A special building's key: its tool, then its next native edition.
@@ -623,6 +634,7 @@ async function bootstrap(): Promise<void> {
         else if (endScreen.isOpen) endScreen.hide();
         else if (open) open.close();
         else if (sourceNav.isOpen) sourceNav.close();
+        else if (magnifier.isOpen) magnifier.close();
         else if (tools.tool !== 'none') tools.cancel();
         else if (tools.selection) tools.clearSelection();
         else menu.open();
@@ -750,7 +762,8 @@ async function bootstrap(): Promise<void> {
     const looked = pointer.inside ? hover : tools.selectionTile;
     const seen = looked ? objectSeenFrom(world, looked.x, looked.y) : null;
     renderer.xray = seen === null ? NO_XRAY : new Set([seen]);
-    renderer.sourceMark = sourceNav.mark();
+    renderer.sourceMark = sourceNav.mark() ?? magnifier.mark();
+    renderer.depositHighlight = magnifier.highlighted;
 
     const simStart = performance.now();
     const ticks = loop.advance(dt, () => performance.now() - simStart > CATCH_UP.frameBudgetMs);
@@ -776,6 +789,9 @@ async function bootstrap(): Promise<void> {
     // A state without the panel (a debug reset): nothing of it stays on screen.
     if (!deliveredOn && deliveredPanel.isOpen) deliveredPanel.close();
     if (!isFeatureUnlocked(state, 'sources') && sourceNav.isOpen) sourceNav.close();
+    const magnifierOn = isFeatureUnlocked(state, 'magnifier');
+    topBar.setVisible('magnifier', magnifierOn);
+    if (!magnifierOn && magnifier.isOpen) magnifier.close();
     // The Marqueur tool comes with its card (docs/objets/markers.md): the build bar and the
     // B key follow `tools.isAvailable`.
     if (!tools.isAvailable('marker') && tools.tool === 'marker') tools.setTool('none');

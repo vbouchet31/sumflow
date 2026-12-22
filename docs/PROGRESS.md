@@ -77,6 +77,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Nombres livrés (`delivered`)          | 🚧 codé, partie de test à faire |
 | Origine des nombres (`sources`)       | 🚧 codé, partie de test à faire |
 | Marqueurs (`markers`)                 | 🚧 codé, partie de test à faire |
+| Loupe (`magnifier`)                   | 🚧 codé, partie de test à faire |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
 ## Obstacles et tunnels (docs/obstacles)

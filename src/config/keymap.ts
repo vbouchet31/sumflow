@@ -15,6 +15,8 @@ export const ACTION_KEYS = {
   demolish: 'x',
   upgrades: 'u',
   delivered: 'n',
+  /** Loupe (docs/objets/magnifier.md): search the deposits of one value. */
+  magnifier: 'l',
   priority: 'p',
   clear: 'c',
   marker: 'b',

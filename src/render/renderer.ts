@@ -13,7 +13,7 @@ import { beltInputs, type BeltLinks, beltLinks, NO_BELT_LINKS } from './beltLink
 import { drawBridges, drawPriorities } from './layers/bridges';
 import { priorityTiles } from '../sim/priority';
 import { drawBuildings } from './layers/buildings';
-import { drawDeposits } from './layers/deposits';
+import { drawDepositHighlight, drawDeposits } from './layers/deposits';
 import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
 import { drawTeleporterLink } from './layers/teleporter';
@@ -68,6 +68,8 @@ export class Renderer {
   beaconZone: { x: number; y: number; radius: number; chalk: string } | null = null;
   /** Building pointed out by the delivered panel: where a number comes from. */
   sourceMark: SourceMark | null = null;
+  /** Value whose deposits the Loupe highlights (docs/objets/magnifier.md). */
+  depositHighlight: number | null = null;
   private dpr = 1;
   private reduced = false;
   private readonly depositCache = new RegionCache();
@@ -245,6 +247,8 @@ export class Renderer {
         ...(this.reducedMotion ? {} : { nowMs }),
       });
     }
+    if (this.depositHighlight !== null)
+      drawDepositHighlight(ctx, camera, world.deposits, this.depositHighlight);
     if (this.sourceMark) drawSourceMark(ctx, camera, this.sourceMark, nowMs, this.reducedMotion);
     this.effects.drawOver(ctx, camera, nowMs);
     drawMarkers(ctx, camera, state.markers.values());
