@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { copyArea } from '../../src/build/clipboard';
 import { selectionRect } from '../../src/build/area';
 import { E, S, W } from '../../src/core/grid';
@@ -14,8 +14,6 @@ import {
   encodeSave,
   encodeSaveSync,
   exportFileName,
-  importSave,
-  readStorage,
   SAVE_KEY,
   writeStorage,
 } from '../../src/save/persist';
@@ -150,28 +148,8 @@ describe('invalid saves', () => {
 });
 
 describe('storage', () => {
-  const store = new Map<string, string>();
-  beforeEach(() => {
-    store.clear();
-    (globalThis as { localStorage?: unknown }).localStorage = {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
-    };
-  });
   afterEach(() => {
     delete (globalThis as { localStorage?: unknown }).localStorage;
-  });
-
-  it('an invalid import changes nothing; a valid one replaces the save', async () => {
-    writeStorage(SAVE_KEY, 'previous');
-    await expect(importSave('{"version":1}')).rejects.toBeInstanceOf(SaveError);
-    expect(readStorage(SAVE_KEY)).toBe('previous');
-    const data = serialize(busyWorld(), CAM);
-    await importSave(JSON.stringify(data, null, 1));
-    const stored = readStorage(SAVE_KEY);
-    expect(stored).not.toBe('previous');
-    expect((await decodeSave(stored ?? '')).tick).toBe(data.tick);
   });
 
   it('reports a full quota instead of throwing', () => {

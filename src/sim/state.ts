@@ -58,6 +58,8 @@ export function offerKey(p: PendingOffer): number {
 export interface GameState {
   /** 32-bit game seed: the whole map and every random target derive from it (PLAN §4.4). */
   seed: number;
+  /** Text typed as seed ("Vincent"), to name the game; absent for a number. */
+  seedName?: string;
   tick: number;
   level: number;
   /** Generated levels, index 0 = level 1, up to current + lookahead (PLAN §7.2). */
@@ -136,7 +138,7 @@ export function requirementFor(state: GameState, level: number): Requirement | n
 }
 
 /** Fresh game state with the hub in place. */
-export function createInitialState(seed: number): GameState {
+export function createInitialState(seed: number, seedName?: string): GameState {
   const buildings = new Map<number, Building>();
   buildings.set(HUB_ID, {
     id: HUB_ID,
@@ -149,6 +151,7 @@ export function createInitialState(seed: number): GameState {
   });
   const state: GameState = {
     seed: toSeed(seed),
+    ...(seedName === undefined ? {} : { seedName }),
     tick: 0,
     level: 1,
     levels: [],

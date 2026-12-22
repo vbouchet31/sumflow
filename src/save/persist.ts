@@ -2,7 +2,7 @@ import { isOutdated, migrate } from './migrations';
 import { type SaveData, SaveError, validateSave } from './schema';
 import { deserialize } from './serialize';
 
-/** localStorage keys (PLAN §11.3). */
+/** The single save of earlier versions, adopted by `save/library.ts`. */
 export const SAVE_KEY = 'chalkflow.save.v1';
 export const SETTINGS_KEY = 'chalkflow.settings';
 /** Where an unreadable save is kept instead of being overwritten. */
@@ -24,11 +24,7 @@ export function migrateLegacyStorage(): void {
     const text = readStorage(from);
     if (text === null) continue;
     if (readStorage(to) === null && writeStorage(to, text) !== 'ok') continue;
-    try {
-      localStorage.removeItem(from);
-    } catch {
-      // Storage unavailable: the old key stays, harmless.
-    }
+    removeStorage(from);
   }
 }
 
@@ -67,7 +63,15 @@ async function pipe(
 
 /** Compressed text of a save (PLAN §11.3), or plain JSON when compression is missing. */
 export async function encodeSave(data: SaveData): Promise<string> {
-  const json = JSON.stringify(data);
+  return compressSave(JSON.stringify(data));
+}
+
+export function isCompressed(text: string): boolean {
+  return text.startsWith(COMPRESSED_PREFIX);
+}
+
+/** Compress the plain JSON text of a save, or return it as is when compression is missing. */
+export async function compressSave(json: string): Promise<string> {
   if (!hasCompression()) return json;
   const packed = await pipe(new TextEncoder().encode(json), new CompressionStream('deflate-raw'));
   return COMPRESSED_PREFIX + toBase64(packed);
@@ -137,6 +141,23 @@ export function readStorage(storageKey: string): string | null {
   }
 }
 
+export function removeStorage(storageKey: string): void {
+  try {
+    localStorage.removeItem(storageKey);
+  } catch {
+    // Storage unavailable: nothing to remove.
+  }
+}
+
+/** Every key of the storage; empty when it is unavailable. */
+export function storageKeys(): string[] {
+  try {
+    return Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? '');
+  } catch {
+    return [];
+  }
+}
+
 /** Export file name: `chalkflow-AAAAMMJJ-HHMM.json` (local time). */
 export function exportFileName(date: Date): string {
   const p = (n: number): string => String(n).padStart(2, '0');
@@ -146,17 +167,6 @@ export function exportFileName(date: Date): string {
 /** Readable export (uncompressed, indented). */
 export function exportText(data: SaveData): string {
   return JSON.stringify(data, null, 1);
-}
-
-/**
- * Import a save file's text (PLAN §11.3): decode, migrate and validate it first, and only
- * then write it as the current save. On any error nothing is overwritten.
- */
-export async function importSave(text: string): Promise<SaveData> {
-  const data = await decodeSave(text);
-  const result = writeStorage(SAVE_KEY, await encodeSave(data));
-  if (result !== 'ok') throw new SaveError(`storage (${result})`);
-  return data;
 }
 
 /**

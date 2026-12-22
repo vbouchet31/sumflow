@@ -627,7 +627,7 @@ Les gouttes des ports (10.1) suivent le texte pour leurs lettres et restent dess
 7. Statistiques.
 
 ### 11.3 Sauvegarde
-- `localStorage` clé `chalkflow.save.v1` (sauvegarde unique) + `chalkflow.settings`.
+- `localStorage` : une sauvegarde par graine (`chalkflow.game.<graine>`, voir [`docs/parties.md`](docs/parties.md)) + `chalkflow.settings`.
 - Sauvegarde auto selon l'option (défaut 60 s), à `visibilitychange → hidden` et à `beforeunload`.
 - Format : JSON compressé via `CompressionStream('deflate-raw')` puis base64. Repli sans compression si l'API manque.
 - Si l'écriture échoue (quota), toast d'erreur + proposition d'export fichier.

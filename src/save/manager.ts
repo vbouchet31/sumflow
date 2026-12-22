@@ -1,6 +1,7 @@
 import { EventBus } from '../core/events';
 import type { World } from '../sim/world';
-import { encodeSave, encodeSaveSync, SAVE_KEY, type WriteResult, writeStorage } from './persist';
+import { SHARED_KEY, sharedText, withoutShared, writeGame } from './library';
+import { encodeSave, encodeSaveSync, type WriteResult, writeStorage } from './persist';
 import { type CameraState, serialize } from './serialize';
 
 export type SaveEvents = {
@@ -8,9 +9,9 @@ export type SaveEvents = {
 };
 
 /**
- * Writes the game to localStorage (PLAN §11.3): on demand, on a timer, when the tab is
- * hidden and when the page closes. Compressed when possible; the closing save is plain
- * JSON because it must be synchronous.
+ * Writes the game to its slot in localStorage (PLAN §11.3, `save/library.ts`): on demand, on a
+ * timer, when the tab is hidden and when the page closes. Compressed when possible; the
+ * closing save is plain JSON because it must be synchronous.
  */
 export class SaveManager {
   readonly events = new EventBus<SaveEvents>();
@@ -19,8 +20,10 @@ export class SaveManager {
   /** Autosave interval in seconds (0 = never). */
   intervalSec = 60;
   private suspended = false;
-  private writing = false;
+  private writing: Promise<WriteResult> | null = null;
   private nextAuto = 0;
+  /** Shared data as last written or loaded: only a change here overwrites another tab's. */
+  private shared: string;
 
   constructor(
     private readonly world: World,
@@ -28,9 +31,10 @@ export class SaveManager {
     private readonly now: () => number = () => performance.now(),
   ) {
     this.nextAuto = this.now() + this.intervalSec * 1000;
+    this.shared = sharedText(world.state);
   }
 
-  /** Stop all writes (before a reload that replaces the save). */
+  /** Stop all writes (before leaving for another game). */
   suspend(): void {
     this.suspended = true;
   }
@@ -40,24 +44,45 @@ export class SaveManager {
     this.nextAuto = this.now() + sec * 1000;
   }
 
-  async save(manual = false): Promise<WriteResult> {
-    if (this.suspended || this.writing) return 'ok';
-    this.writing = true;
-    try {
-      const data = serialize(this.world, this.camera, new Date().toISOString());
-      const result = writeStorage(SAVE_KEY, await encodeSave(data));
-      this.done(result, manual);
-      return result;
-    } finally {
-      this.writing = false;
-    }
+  /** Save now. A save already being written is the one returned. */
+  save(manual = false): Promise<WriteResult> {
+    if (this.suspended) return Promise.resolve('ok');
+    this.writing ??= this.write(manual).finally(() => {
+      this.writing = null;
+    });
+    return this.writing;
+  }
+
+  /** Save the game as it is at this moment, after any save already being written. */
+  async flush(): Promise<WriteResult> {
+    await this.writing;
+    return this.save();
+  }
+
+  private async write(manual: boolean): Promise<WriteResult> {
+    const data = withoutShared(serialize(this.world, this.camera, new Date().toISOString()));
+    const text = await encodeSave(data);
+    // Suspended while compressing: the slot may belong to a new game by now.
+    if (this.suspended) return 'ok';
+    const result = this.store(data, text);
+    this.done(result, manual);
+    return result;
   }
 
   /** Synchronous save (page closing). */
   saveSync(): void {
     if (this.suspended) return;
-    const data = serialize(this.world, this.camera, new Date().toISOString());
-    this.done(writeStorage(SAVE_KEY, encodeSaveSync(data)), false);
+    const data = withoutShared(serialize(this.world, this.camera, new Date().toISOString()));
+    this.done(this.store(data, encodeSaveSync(data)), false);
+  }
+
+  private store(data: ReturnType<typeof withoutShared>, text: string): WriteResult {
+    const result = writeGame(data, text);
+    const shared = sharedText(this.world.state);
+    if (shared === this.shared) return result;
+    const sharedResult = writeStorage(SHARED_KEY, shared);
+    if (sharedResult === 'ok') this.shared = shared;
+    return result === 'ok' ? sharedResult : result;
   }
 
   private done(result: WriteResult, manual: boolean): void {

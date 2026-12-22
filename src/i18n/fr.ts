@@ -311,8 +311,27 @@ export const fr = {
   'menu.back': 'Retour',
   'new.seedLabel': 'Graine : un nombre ou un mot (ton prénom, ton pseudo…)',
   'new.seedPlaceholder': 'Vide = aléatoire',
-  'new.warning': 'La partie en cours sera remplacée. Exporte-la d’abord si tu veux la garder.',
+  'new.warning': 'Ta partie en cours est gardée dans « Mes parties ».',
   'new.start': 'Lancer la partie',
+  'games.title': 'Mes parties',
+  'games.note':
+    'Une partie par graine. Les plans et les fiches d’aide déjà vues sont communs à toutes.',
+  'games.current': 'En cours',
+  'games.level': 'Niveau {n}',
+  'games.levelUnknown': 'Niveau inconnu',
+  'games.restart': 'Recommencer',
+  'games.delete': 'Supprimer',
+  'games.replace': 'Remplacer',
+  'games.cancel': 'Annuler',
+  'games.action': '{action} : {name}',
+  'games.already': 'Graine déjà jouée',
+  'games.askAlready':
+    'Tu as déjà une partie «\u00a0{name}\u00a0» ({level}). La reprendre, ou la recommencer du début\u00a0?',
+  'games.askRestart':
+    'Recommencer «\u00a0{name}\u00a0» du début\u00a0? L’usine actuelle ({level}) sera perdue.',
+  'games.askDelete': 'Supprimer «\u00a0{name}\u00a0» ({level})\u00a0? Cette partie sera perdue.',
+  'games.askImport':
+    'Tu as déjà une partie «\u00a0{name}\u00a0» ({level}). La remplacer par celle du fichier\u00a0?',
   'opt.language': 'Langue',
   'opt.languageNote': 'Changer de langue recharge la page (la partie est sauvegardée avant).',
   'opt.fullscreen': 'Plein écran',

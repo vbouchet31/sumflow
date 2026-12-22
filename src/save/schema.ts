@@ -23,6 +23,7 @@ import {
   type SpecialEdition,
 } from '../config/cards';
 import { editionCapable, hasNativeEdition, snapNative, specialKey } from '../sim/inventory';
+import { parseSeedChoice } from '../core/seed';
 import { COORD_MAX, COORD_MIN, type Dir, type Rot } from '../core/grid';
 import type { Clip } from '../sim/clip';
 import { MAX_PALIERS, offerKey } from '../sim/state';
@@ -130,6 +131,8 @@ export interface SavedOfferCard {
 export interface SaveData {
   version: number;
   seed: number;
+  /** Text typed as seed. Absent for a number, and in saves made before it was kept. */
+  seedName?: string;
   tick: number;
   /** Informative (play time is derived from the tick counter). */
   playTimeMs: number;
@@ -564,9 +567,13 @@ export function validateSave(raw: unknown): SaveData {
   const version = int(o['version'], '$.version', 1);
   if (version !== SAVE_VERSION) fail('$.version');
   const cam = obj(o['camera'], '$.camera');
+  const seed = int(o['seed'], '$.seed', 0, 2 ** 32 - 1);
+  // Only a label: a text that does not give this seed is dropped, the save is still good.
+  const seedName = typeof o['seedName'] === 'string' ? parseSeedChoice(o['seedName']) : null;
   const data: SaveData = {
     version,
-    seed: int(o['seed'], '$.seed', 0, 2 ** 32 - 1),
+    seed,
+    ...(seedName?.seed === seed && seedName.name !== undefined ? { seedName: seedName.name } : {}),
     tick: int(o['tick'], '$.tick', 0),
     playTimeMs: num(o['playTimeMs'], '$.playTimeMs'),
     savedAt: str(o['savedAt'], '$.savedAt'),
