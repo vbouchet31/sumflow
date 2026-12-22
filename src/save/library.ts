@@ -7,7 +7,7 @@
  * - `chalkflow.current`: the game last played, also kept per tab (sessionStorage), so two tabs
  *   can each play their own game and reload it.
  *
- * The id is the 32-bit seed as text: "Vincent", "vincent" and the number they hash to are one
+ * The id is the 32-bit seed as text: "Chalkflow", "chalkflow" and the number they hash to are one
  * map, so one game. The text typed only names it. The rules of a themed game follow the seed
  * (docs/themes.md): `42::mine=even`.
  */

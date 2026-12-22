@@ -1,6 +1,6 @@
 /**
  * Rules of a themed game (docs/themes.md, issue 157): a few settings written after the seed,
- * `Vincent::mine=even,goal=odd,start=add+div`. Data only, never code. Without rules a seed
+ * `chalkflow::mine=even,goal=odd,start=add+div`. Data only, never code. Without rules a seed
  * gives the normal game. Rules are part of the game's identity: they never change once it is
  * started, and equal rules always have the same text (`rulesText`).
  */
@@ -28,7 +28,7 @@ export const RULE_KEYS = ['mine', 'goal', 'start', 'ban', 'end'] as const;
 export type RuleKey = (typeof RULE_KEYS)[number];
 
 /** A theme that uses three of the rules, shown as an example. */
-export const RULES_EXAMPLE = 'Vincent::mine=even,goal=odd,start=add+div';
+export const RULES_EXAMPLE = 'chalkflow::mine=even,goal=odd,start=add+div';
 
 /** Highest level `end` accepts. */
 export const MAX_END = 999;

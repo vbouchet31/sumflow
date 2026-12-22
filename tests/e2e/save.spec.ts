@@ -198,16 +198,16 @@ test('New game from the menu accepts a word as seed, such as a name', async ({ p
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.keyboard.press('Escape');
   await page.locator('.menu-card .menu-btn').nth(1).click(); // New game
-  await page.locator('#new-seed').fill('Vincent');
+  await page.locator('#new-seed').fill('Chalkflow');
   await Promise.all([page.waitForEvent('load'), page.locator('#new-seed').press('Enter')]);
   await page.waitForFunction(() => window.__chalkflow); // the save is unpacked after `load`
   const s = await page.evaluate(() => window.__chalkflow?.getState());
-  // Frozen value: same as `parseSeed('vincent')` in the unit tests.
-  expect(s?.seed).toBe(3201794912);
+  // Frozen value: same as `parseSeed('chalkflow')` in the unit tests.
+  expect(s?.seed).toBe(3394863374);
   expect(s?.level).toBe(1);
 });
 
 test('?seed= accepts a word as well as a number', async ({ page }) => {
-  await page.goto('./?debug=1&seed=Vincent&tutorial=0');
-  expect((await page.evaluate(() => window.__chalkflow?.getState()))?.seed).toBe(3201794912);
+  await page.goto('./?debug=1&seed=chalkflow&tutorial=0');
+  expect((await page.evaluate(() => window.__chalkflow?.getState()))?.seed).toBe(3394863374);
 });

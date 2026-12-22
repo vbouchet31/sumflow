@@ -2,14 +2,14 @@
 
 Quelques règles écrites après la graine (issue 157, étape 2 de l'issue 155). Des données, jamais du code.
 
-`Vincent::mine=even,goal=odd,start=add+div`
+`chalkflow::mine=even,goal=odd,start=add+div`
 
 ## Pour le joueur
 
-- **Où l'écrire** : champ « Graine » de « Nouvelle partie », ou lien `?seed=Vincent::mine=even`.
+- **Où l'écrire** : champ « Graine » de « Nouvelle partie », ou lien `?seed=chalkflow::mine=even`.
 - **Sans graine** (`::mine=even`) : la graine est tirée au hasard.
 - **Texte invalide** : refusé, avec la règle en cause. Un lien refusé ouvre la dernière partie.
-- **Mes parties** : `Vincent` et `Vincent::mine=even` sont deux parties. Les règles y sont écrites en clair.
+- **Mes parties** : `chalkflow` et `chalkflow::mine=even` sont deux parties. Les règles y sont écrites en clair.
 
 ## Les règles
 

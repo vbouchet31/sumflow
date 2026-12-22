@@ -16,7 +16,7 @@ const INTEGER = /^-?\d+$/;
 
 /**
  * Canonical form of a text seed: Unicode NFC, spaces trimmed and collapsed, lower case.
- * So "Vincent", "vincent" and " VINCENT " share a map; accents still count ("élodie" ≠ "elodie").
+ * So "Chalkflow", "chalkflow" and " CHALKFLOW " share a map; accents still count ("élodie" ≠ "elodie").
  */
 export function normalizeSeedText(text: string): string {
   return text.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();

@@ -59,7 +59,7 @@ export function offerKey(p: PendingOffer): number {
 export interface GameState {
   /** 32-bit game seed: the whole map and every random target derive from it (PLAN §4.4). */
   seed: number;
-  /** Text typed as seed ("Vincent"), to name the game; absent for a number. */
+  /** Text typed as seed ("Chalkflow"), to name the game; absent for a number. */
   seedName?: string;
   /** Rules of a themed game (docs/themes.md); `NO_RULES` for a normal one. */
   rules: Rules;

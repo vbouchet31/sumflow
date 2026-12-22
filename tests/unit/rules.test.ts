@@ -104,9 +104,9 @@ describe('text of the rules', () => {
   });
 
   it('follows the seed', () => {
-    const g = parseGame('Vincent::goal=odd,mine=even', () => 1);
-    expect(g.name).toBe('Vincent');
-    expect(gameText(g)).toBe('Vincent::mine=even,goal=odd');
+    const g = parseGame('chalkflow::goal=odd,mine=even', () => 1);
+    expect(g.name).toBe('chalkflow');
+    expect(gameText(g)).toBe('chalkflow::mine=even,goal=odd');
     expect(parseGame(gameText(g), () => 1)).toEqual(g);
     expect(parseGame('42::', () => 1)).toEqual({ seed: 42, rules: NO_RULES });
     expect(gameText(parseGame('::end=5', () => 7))).toBe('7::end=5');
@@ -306,7 +306,7 @@ describe('saves of themed games', () => {
       setItem: (k: string, v: string) => void map.set(k, v),
       removeItem: (k: string) => void map.delete(k),
     };
-    for (const [i, text] of ['Vincent', 'Vincent::mine=even', '5::end=3'].entries()) {
+    for (const [i, text] of ['Chalkflow', 'chalkflow::mine=even', '5::end=3'].entries()) {
       const g = parseGame(text, () => 0);
       const w = new World(createInitialState(g.seed, g.name, g.rules), new DepositMap(0));
       const data = serialize(w, CAM, `2026-01-0${i + 1}T00:00:00.000Z`);
@@ -314,8 +314,8 @@ describe('saves of themed games', () => {
     }
     expect(listGames().map((g) => gameText(choiceOf(g)))).toEqual([
       '5::end=3',
-      'Vincent::mine=even',
-      'Vincent',
+      'chalkflow::mine=even',
+      'Chalkflow',
     ]);
     expect(gameInfo('5::end=3')).toMatchObject({ name: '5', rules: { end: 3 } });
     // Rules of a later version: kept, but not listed nor opened.

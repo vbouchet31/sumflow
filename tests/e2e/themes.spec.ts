@@ -24,7 +24,7 @@ const deposits = (page: Page) =>
   });
 
 test('a link with rules opens a themed game, with the "+" as typed', async ({ page }) => {
-  await page.goto(`./?debug=1&tutorial=0&seed=Vincent::${RULES}`);
+  await page.goto(`./?debug=1&tutorial=0&seed=chalkflow::${RULES}`);
   await expect
     .poll(async () => (await state(page))?.unlockedBuildings)
     .toEqual(['extractor', 'adder', 'divider']);

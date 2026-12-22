@@ -141,7 +141,7 @@ function loadErrorOf(e: unknown): LoadError {
 }
 
 /**
- * The game of a link, `?seed=` (a seed, `Vincent`, or a seed and rules, `Vincent::mine=even`);
+ * The game of a link, `?seed=` (a seed, `chalkflow`, or a seed and rules, `chalkflow::mine=even`);
  * null without one. Throws `RulesError`. The seed drawn for a link without one is written in the
  * address: a reload keeps the same game.
  */

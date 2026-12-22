@@ -710,7 +710,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 ## Mes parties : une sauvegarde par graine (issue 156, docs/parties.md)
 
 - **Une partie par graine** (proposition de l'auteur), au lieu d'un second emplacement réservé aux défis. Compromis accepté : pas deux parties sur la même graine, « Recommencer » couvre le besoin.
-- **Identité : le nombre, pas le texte tapé.** Le texte n'est qu'un nom (`GameState.seedName`, champ facultatif, `SAVE_VERSION` inchangée). Une partie commencée avec « Vincent » avant ce changement est donc retrouvée par ce mot, et prend alors son nom.
+- **Identité : le nombre, pas le texte tapé.** Le texte n'est qu'un nom (`GameState.seedName`, champ facultatif, `SAVE_VERSION` inchangée). Une partie commencée avec « Chalkflow » avant ce changement est donc retrouvée par ce mot, et prend alors son nom.
 - **Détails de la liste dans une clé à part** (`chalkflow.meta.<id>`) : afficher la liste ne décompresse aucune sauvegarde. S'ils manquent, la partie reste listée par son nombre. Pas d'index commun, que deux onglets pourraient se disputer.
 - **Plans et fiches vues communs** : l'état du jeu les garde en mémoire comme avant, `SaveManager` les écrit à part, et seulement s'ils ont changé dans cet onglet. L'export les contient toujours ; l'import les ajoute aux tiens.
 - **`?seed=` ouvre sa partie**, même si une autre sauvegarde existe (il était ignoré). Changer de partie depuis le menu retire `seed` de l'adresse, sinon un rechargement ramènerait à l'ancienne.
