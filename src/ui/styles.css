@@ -2512,6 +2512,77 @@ body::before {
   font: 13px/1.5 var(--font-ui);
 }
 
+.menu-question {
+  margin: 0 0 16px;
+}
+
+.menu-answers,
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.danger-btn {
+  color: var(--chalk-red);
+}
+
+/* My games (docs/parties.md). */
+.games-list {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-item {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid var(--chalk-line);
+  border-radius: var(--hand-drawn);
+  background: color-mix(in srgb, var(--board-deep) 55%, transparent);
+}
+
+.game-item.is-current {
+  border-color: var(--chalk-yellow);
+}
+
+.game-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.game-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 600 19px var(--font-ui);
+}
+
+.game-tag {
+  flex: none;
+  color: var(--chalk-yellow);
+  font: 600 13px var(--font-ui);
+}
+
+.game-meta {
+  color: var(--muted);
+  font: 14px var(--font-num);
+}
+
+.game-actions {
+  margin-top: 2px;
+}
+
+.game-actions button {
+  padding: 5px 14px;
+  font-size: 15px;
+}
+
 .opt-list {
   display: grid;
   gap: 10px;

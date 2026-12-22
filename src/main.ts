@@ -11,7 +11,8 @@ import { formatFull } from './core/format';
 import { FONT_NUM, FONT_TITLE } from './config/colors';
 import { CAMERA } from './config/keymap';
 import { toSeed } from './core/rng';
-import { parseSeed } from './core/seed';
+import { TICK_RATE } from './config/balance';
+import { parseSeedChoice, type SeedChoice } from './core/seed';
 import { installDebugApi, isDebugEnabled } from './debug/debugApi';
 import { PerfMeter } from './debug/perfMeter';
 import { countItems } from './debug/reference';
@@ -60,18 +61,34 @@ import type { GameState, StoredOffer } from './sim/state';
 import { SaveManager } from './save/manager';
 import {
   decodeSave,
-  encodeSaveSync,
+  encodeSave,
   exportFileName,
   exportText,
-  importSave,
   migrateLegacyStorage,
   readStorage,
   requestPersistence,
   CORRUPT_KEY,
-  SAVE_KEY,
   writeStorage,
 } from './save/persist';
-import { SaveError } from './save/schema';
+import {
+  adoptSingleSave,
+  choiceOf,
+  compactGames,
+  currentGame,
+  deleteGame,
+  gameId,
+  type GameInfo,
+  gameInfo,
+  gameKey,
+  hasGame,
+  listGames,
+  mergeShared,
+  readShared,
+  setCurrentGame,
+  withoutShared,
+  writeGame,
+} from './save/library';
+import { type SaveData, SaveError } from './save/schema';
 import { type CameraState, deserialize, serialize } from './save/serialize';
 import { defaultSettings, loadSettings, storeSettings } from './save/settings';
 import {
@@ -99,34 +116,46 @@ const MAX_FRAME_DT = 0.25;
 /** Wheel pixels per clipboard step with Shift+wheel in paste mode. */
 const WHEEL_STEP = 50;
 
-/**
- * Seed from `?seed=` when given (a number or any text, e.g. `?seed=Vincent`), otherwise
- * random (outside the simulation, so allowed).
- */
-function initialSeed(search: string): number {
-  const param = new URLSearchParams(search).get('seed');
-  return (param === null ? null : parseSeed(param)) ?? toSeed(Math.random() * 2 ** 32);
+/** A random seed (outside the simulation, so allowed). */
+function randomSeed(): SeedChoice {
+  return { seed: toSeed(Math.random() * 2 ** 32) };
 }
 
 /** Why the saved game could not be loaded, if it could not. */
 type LoadError = 'invalid' | 'outdated' | null;
 type Loaded = { state: GameState; camera: CameraState | null; error: LoadError };
 
-/** The saved game if there is a readable one, else a new game (PLAN §11.3). */
+function loadErrorOf(e: unknown): LoadError {
+  if (e === null) return null;
+  return e instanceof SaveError && e.reason === 'outdated' ? 'outdated' : 'invalid';
+}
+
+/**
+ * The game of `?seed=` when given (a number or any text, e.g. `?seed=Vincent`), saved or new;
+ * else the game last played; else a new one with a random seed (docs/parties.md).
+ */
 async function loadGame(search: string): Promise<Loaded> {
-  const text = readStorage(SAVE_KEY);
-  if (text) {
+  let error = loadErrorOf(await adoptSingleSave());
+  const asked = parseSeedChoice(new URLSearchParams(search).get('seed') ?? '');
+  const id = asked ? gameId(asked.seed) : currentGame();
+  const choice = asked ?? (id === null ? randomSeed() : choiceOf(gameInfo(id)));
+  let state = createInitialState(choice.seed, choice.name);
+  let camera: CameraState | null = null;
+  const text = id === null ? null : readStorage(gameKey(id));
+  if (text !== null) {
     try {
-      const { state, camera } = deserialize(await decodeSave(text));
-      return { state, camera, error: null };
+      ({ state, camera } = deserialize(await decodeSave(text)));
+      // A game made before names were kept gets its own when opened by it.
+      if (state.seedName === undefined && choice.name !== undefined) state.seedName = choice.name;
     } catch (e) {
       // Keep the unreadable (or too old) save aside rather than overwrite it.
       writeStorage(CORRUPT_KEY, text);
-      const error = e instanceof SaveError && e.reason === 'outdated' ? 'outdated' : 'invalid';
-      return { state: createInitialState(initialSeed(search)), camera: null, error };
+      error = loadErrorOf(e);
     }
   }
-  return { state: createInitialState(initialSeed(search)), camera: null, error: null };
+  Object.assign(state, readShared());
+  setCurrentGame(gameId(state.seed));
+  return { state, camera, error };
 }
 
 async function bootstrap(): Promise<void> {
@@ -463,20 +492,70 @@ async function bootstrap(): Promise<void> {
   const perfOverlay = new PerfOverlay(uiRoot);
   const perf = new PerfMeter();
 
-  /** Replace the save and reload: the page starts again on the new game. */
-  const reloadWith = (text: string | null): void => {
+  /** Leave this page for game `seed` (the last one played if null), without saving. */
+  const leaveFor = (choice: SeedChoice | null): void => {
     saves.suspend();
-    if (text !== null) writeStorage(SAVE_KEY, text);
+    const url = new URL(location.href);
+    url.searchParams.delete('seed');
+    // Without storage, the address is the only way to say which game to open.
+    if (choice && setCurrentGame(gameId(choice.seed)) !== 'ok')
+      url.searchParams.set('seed', choice.name ?? String(choice.seed));
+    // Always a real load, even when the address does not change.
+    history.replaceState(null, '', url);
     location.reload();
   };
+  /**
+   * Save this game, then leave it for another one. Not when the storage is full: the player
+   * would lose what was built since the last save (the `saved` event tells them).
+   */
+  const switchTo = async (choice: SeedChoice): Promise<void> => {
+    if ((await saves.flush()) !== 'quota') leaveFor(choice);
+  };
+  /** Put `data` in its slot, in place of any game there, and open it. */
+  const openSave = async (data: SaveData, shared = false): Promise<void> => {
+    // The game being replaced does not have to fit any more.
+    if ((await saves.flush()) === 'quota' && data.seed !== state.seed) return;
+    const text = await encodeSave(withoutShared(data));
+    // No pause from here on: an autosave must not slip in between the write and the exit.
+    if (writeGame(data, text) === 'quota') {
+      toasts.show(t('toast.saveQuota'));
+      return;
+    }
+    if (shared) mergeShared(data);
+    leaveFor({ seed: data.seed, ...(data.seedName === undefined ? {} : { name: data.seedName }) });
+  };
+  /** Start `choice` from scratch, in place of its saved game if there is one. */
+  const startAfresh = (choice: SeedChoice): Promise<void> => {
+    const fresh = new World(createInitialState(choice.seed, choice.name), new DepositMap(0));
+    return openSave(serialize(fresh, { x: 0, y: 0, zoom: 1 }, new Date().toISOString()));
+  };
+  /** The game being played, as it is now (its save may be a minute old). */
+  const currentInfo = (): GameInfo => ({
+    id: gameId(state.seed),
+    name: state.seedName ?? gameId(state.seed),
+    level: state.level,
+    playTimeMs: (state.tick * 1000) / TICK_RATE,
+    savedAt: new Date().toISOString(),
+  });
+  /** The game already started with a seed, or null. */
+  const startedGame = (seed: number): GameInfo | null => {
+    const id = gameId(seed);
+    if (seed === state.seed) return currentInfo();
+    return hasGame(id) ? gameInfo(id) : null;
+  };
   const menu = new GameMenu(uiRoot, {
-    newGame: (seed) => {
-      const fresh = new World(
-        createInitialState(seed ?? toSeed(Math.random() * 2 ** 32)),
-        new DepositMap(0),
-      );
-      reloadWith(encodeSaveSync(serialize(fresh, { x: 0, y: 0, zoom: 1 })));
+    games: () => [currentInfo(), ...listGames().filter((g) => g.id !== gameId(state.seed))],
+    openGame: (game) => void switchTo(choiceOf(game)),
+    restartGame: (game) => void startAfresh(choiceOf(game)),
+    deleteGame: (id) => {
+      const current = id === gameId(state.seed);
+      if (current) saves.suspend();
+      deleteGame(id);
+      // The next page opens the most recent game left, or a new one.
+      if (current) leaveFor(null);
     },
+    startedGame,
+    newGame: (choice) => void startAfresh(choice ?? randomSeed()),
     save: () => void saves.save(true),
     exportGame: () => {
       const name = exportFileName(new Date());
@@ -494,8 +573,14 @@ async function bootstrap(): Promise<void> {
     importGame: (file) => {
       void file
         .text()
-        .then((text) => importSave(text))
-        .then(() => reloadWith(null))
+        .then((text) => decodeSave(text))
+        .then((data) => {
+          const open = (): void =>
+            void openSave({ ...data, savedAt: new Date().toISOString() }, true);
+          const started = startedGame(data.seed);
+          if (started) menu.confirmImport(started, open);
+          else open();
+        })
         .catch((e: unknown) => {
           sfx.error();
           const outdated = e instanceof SaveError && e.reason === 'outdated';
@@ -511,7 +596,8 @@ async function bootstrap(): Promise<void> {
       applySettings();
       if (localeChanged) {
         saves.saveSync();
-        reloadWith(null);
+        saves.suspend();
+        location.reload();
       }
     },
     autoBuy: () => state.autoBuyUpgrades,
@@ -838,6 +924,7 @@ async function bootstrap(): Promise<void> {
     });
   };
   requestAnimationFrame(frame);
+  void compactGames(gameId(state.seed));
 }
 
 void bootstrap();

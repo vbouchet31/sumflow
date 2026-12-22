@@ -706,3 +706,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Décision** : deux filons garantis par valeur de 11 à 80, entre `25 + 7v` et `40 + 9v`. Médianes : 11 à 114 tuiles, 16 à 153, 20 à 184, 28 à 242. Prolonger exactement la règle des 4 à 9 (`10 + 7v` à `18 + 9v`, 11 vers 96) a été écarté : il faut encore explorer un peu.
 - **Inchangé** : les valeurs de 1 à 9, la règle des filons aléatoires et l'ordre des déblocages.
 - **Anciennes parties** : non prises en compte (accord de l'auteur). La carte est recalculée depuis la graine, donc des filons et des objets du tableau changent de place. Un extracteur déjà posé garde son nombre (`extractValue`) et continue de produire.
+
+## Mes parties : une sauvegarde par graine (issue 156, docs/parties.md)
+
+- **Une partie par graine** (proposition de l'auteur), au lieu d'un second emplacement réservé aux défis. Compromis accepté : pas deux parties sur la même graine, « Recommencer » couvre le besoin.
+- **Identité : le nombre, pas le texte tapé.** Le texte n'est qu'un nom (`GameState.seedName`, champ facultatif, `SAVE_VERSION` inchangée). Une partie commencée avec « Vincent » avant ce changement est donc retrouvée par ce mot, et prend alors son nom.
+- **Détails de la liste dans une clé à part** (`chalkflow.meta.<id>`) : afficher la liste ne décompresse aucune sauvegarde. S'ils manquent, la partie reste listée par son nombre. Pas d'index commun, que deux onglets pourraient se disputer.
+- **Plans et fiches vues communs** : l'état du jeu les garde en mémoire comme avant, `SaveManager` les écrit à part, et seulement s'ils ont changé dans cet onglet. L'export les contient toujours ; l'import les ajoute aux tiens.
+- **`?seed=` ouvre sa partie**, même si une autre sauvegarde existe (il était ignoré). Changer de partie depuis le menu retire `seed` de l'adresse, sinon un rechargement ramènerait à l'ancienne.
+- **Stockage plein** : on ne quitte pas une partie qui n'a pas pu être sauvegardée.

@@ -6,6 +6,12 @@
  */
 import { mix32, toSeed } from './rng';
 
+/** A seed chosen by the player; `name` is the text typed, when it is not a number. */
+export interface SeedChoice {
+  seed: number;
+  name?: string;
+}
+
 /** Longest seed text accepted by the menu field. */
 export const SEED_MAX_LENGTH = 32;
 
@@ -37,4 +43,12 @@ export function parseSeed(text: string): number | null {
   if (canonical === '') return null;
   if (INTEGER.test(canonical)) return toSeed(Number(canonical));
   return hashSeedText(canonical);
+}
+
+/** `parseSeed`, keeping the text typed to name the game with. */
+export function parseSeedChoice(text: string): SeedChoice | null {
+  const seed = parseSeed(text);
+  if (seed === null) return null;
+  const name = text.normalize('NFC').trim().replace(/\s+/g, ' ');
+  return INTEGER.test(name) ? { seed } : { seed, name };
 }

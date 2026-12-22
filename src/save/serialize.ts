@@ -136,6 +136,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
   return {
     version: SAVE_VERSION,
     seed: s.seed,
+    ...(s.seedName === undefined ? {} : { seedName: s.seedName }),
     tick: s.tick,
     playTimeMs: Math.round((s.tick * 1000) / TICK_RATE),
     savedAt,
@@ -194,7 +195,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
  * under a building: a tunnel (docs/obstacles/tunnel-visuels.html).
  */
 export function deserialize(data: SaveData): { state: GameState; camera: CameraState } {
-  const state = createInitialState(data.seed);
+  const state = createInitialState(data.seed, data.seedName);
   state.tick = data.tick;
   state.level = data.level;
   state.levels = data.levels.map(([target, quantity, final]) => ({ target, quantity, final }));

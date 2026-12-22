@@ -244,8 +244,8 @@ test('menu, options and the marker editor fit and are finger sized', async ({ pa
   const menu = page.locator('.menu-card');
   await expect(menu).toBeVisible();
   await controls('menu');
-  // New game, options, help, about: buttons 1, 6, 7, 8 of the main view.
-  for (const index of [1, 6, 7, 8]) {
+  // New game, my games, options, help, about: buttons 1, 2, 7, 8, 9 of the main view.
+  for (const index of [1, 2, 7, 8, 9]) {
     await menu.locator('.menu-btn').nth(index).tap();
     await controls(`menu view ${index}`);
     await menu.locator('.menu-header .secondary-btn').tap();
@@ -261,7 +261,7 @@ test('menu, options and the marker editor fit and are finger sized', async ({ pa
   });
   await page.locator('.hint-btn[data-action="quit"]').tap();
   await page.locator('.top-btn[data-action="menu"]').tap();
-  await menu.locator('.menu-btn').nth(5).tap();
+  await menu.locator('.menu-btn').nth(6).tap();
   await expect(page.locator('.plans-card')).toBeVisible();
   await controls('plans');
   await page.locator('.plan-btn').first().tap();
@@ -273,7 +273,7 @@ test('menu, options and the marker editor fit and are finger sized', async ({ pa
 
   // Every tutorial card can be replayed from the Help view, and fits.
   await page.locator('.top-btn[data-action="menu"]').tap();
-  await menu.locator('.menu-btn').nth(7).tap();
+  await menu.locator('.menu-btn').nth(8).tap();
   const tips = menu.locator('.help-tip');
   expect(await tips.count()).toBeGreaterThan(5);
   for (const tip of ['start', 'divider', 'upgrades']) {
@@ -284,7 +284,7 @@ test('menu, options and the marker editor fit and are finger sized', async ({ pa
     await card.locator('.tut-ok').tap();
     await expect(card).toBeHidden();
     await page.locator('.top-btn[data-action="menu"]').tap();
-    await menu.locator('.menu-btn').nth(7).tap();
+    await menu.locator('.menu-btn').nth(8).tap();
   }
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');

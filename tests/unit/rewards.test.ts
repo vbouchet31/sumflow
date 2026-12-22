@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PASSIVE_EFFECTS } from '../../src/config/cards';
-import { decodeSave, encodeSave, encodeSaveSync, importSave } from '../../src/save/persist';
+import { decodeSave, encodeSave, encodeSaveSync } from '../../src/save/persist';
 import { SAVE_VERSION, SaveError } from '../../src/save/schema';
 import { deserialize, serialize, stateHash } from '../../src/save/serialize';
 import {
@@ -594,7 +594,6 @@ describe('save version 3', () => {
       const error = await decodeSave(JSON.stringify(d)).catch((e: unknown) => e);
       expect(error).toBeInstanceOf(SaveError);
       expect((error as SaveError).reason).toBe('outdated');
-      await expect(importSave(JSON.stringify(d))).rejects.toMatchObject({ reason: 'outdated' });
     }
     // A broken save keeps its own reason.
     const broken = await decodeSave('{"version":3}').catch((e: unknown) => e);

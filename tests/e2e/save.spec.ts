@@ -35,7 +35,9 @@ test('a game survives a save and a reload', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('a game and options saved under the old name (Sumflow) are picked up', async ({ page }) => {
+test('a game and options saved in one slot under the old name (Sumflow) are picked up', async ({
+  page,
+}) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.evaluate(async () => {
     const api = window.__chalkflow;
@@ -46,12 +48,12 @@ test('a game and options saved under the old name (Sumflow) are picked up', asyn
   });
   // Rename the keys as an older version of the game wrote them, then reload in English.
   await page.evaluate(() => {
-    const save = localStorage.getItem('chalkflow.save.v1');
+    const save = localStorage.getItem('chalkflow.game.42');
     if (save === null) throw new Error('no save');
     localStorage.setItem('sumflow.save.v1', save);
     localStorage.setItem('sumflow.settings', JSON.stringify({ locale: 'en' }));
-    localStorage.removeItem('chalkflow.save.v1');
-    localStorage.removeItem('chalkflow.settings');
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith('chalkflow.')) localStorage.removeItem(k);
   });
   await page.reload();
   await expect(page.locator('.build-btn[data-tool="belt"] .build-label')).toHaveText('Belt');
@@ -61,7 +63,8 @@ test('a game and options saved under the old name (Sumflow) are picked up', asyn
   const keys = await page.evaluate(() => Object.keys(localStorage).sort());
   expect(keys).not.toContain('sumflow.save.v1');
   expect(keys).not.toContain('sumflow.settings');
-  expect(keys).toContain('chalkflow.save.v1');
+  expect(keys).not.toContain('chalkflow.save.v1');
+  expect(keys).toContain('chalkflow.game.42');
 });
 
 test('the menu opens with Escape; an invalid import changes nothing', async ({ page }) => {
@@ -86,7 +89,7 @@ test('options: switching to English reloads in English and keeps the game', asyn
   await page.goto('./?debug=1&seed=7&tutorial=0');
   await page.evaluate(() => window.__chalkflow?.place('belt', 12, 12, 0));
   await page.locator('.top-btn[data-action="menu"]').click();
-  await page.locator('.menu-card .menu-btn').nth(6).click(); // Options
+  await page.locator('.menu-card .menu-btn').nth(7).click(); // Options
   await page.locator('#opt-lang').selectOption('en');
   await page.waitForLoadState('load');
   await expect(page.locator('.build-btn[data-tool="belt"] .build-label')).toHaveText('Belt');
@@ -96,7 +99,7 @@ test('options: switching to English reloads in English and keeps the game', asyn
 
   // Grid option is stored too.
   await page.keyboard.press('Escape');
-  await page.locator('.menu-card .menu-btn').nth(6).click();
+  await page.locator('.menu-card .menu-btn').nth(7).click();
   await page.locator('#opt-grid').uncheck();
   const stored = await page.evaluate(() => localStorage.getItem('chalkflow.settings'));
   expect(JSON.parse(stored ?? '{}')).toMatchObject({ locale: 'en', showGrid: false });
@@ -159,7 +162,7 @@ test('the Help menu replays any card already met', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   await page.evaluate(() => window.__chalkflow?.unlockAll());
   await page.keyboard.press('Escape');
-  await page.locator('.menu-card .menu-btn').nth(7).click(); // Help
+  await page.locator('.menu-card .menu-btn').nth(8).click(); // Help
   const tips = page.locator('.menu-card .help-tip');
   await expect(tips).toHaveCount(23); // the start, the buildings, the features and the first value
   await tips.filter({ hasText: 'Divider' }).click();
@@ -184,6 +187,7 @@ test('New game from the menu starts a fresh game with the chosen seed', async ({
   await page.locator('.menu-card .menu-btn').nth(1).click(); // New game
   await page.locator('#new-seed').fill('123');
   await Promise.all([page.waitForEvent('load'), page.locator('#new-seed').press('Enter')]);
+  await page.waitForFunction(() => window.__chalkflow); // the save is unpacked after `load`
   const s = await page.evaluate(() => window.__chalkflow?.getState());
   expect(s?.seed).toBe(123);
   expect(s?.belts).toBe(0);
@@ -196,6 +200,7 @@ test('New game from the menu accepts a word as seed, such as a name', async ({ p
   await page.locator('.menu-card .menu-btn').nth(1).click(); // New game
   await page.locator('#new-seed').fill('Vincent');
   await Promise.all([page.waitForEvent('load'), page.locator('#new-seed').press('Enter')]);
+  await page.waitForFunction(() => window.__chalkflow); // the save is unpacked after `load`
   const s = await page.evaluate(() => window.__chalkflow?.getState());
   // Frozen value: same as `parseSeed('vincent')` in the unit tests.
   expect(s?.seed).toBe(3201794912);

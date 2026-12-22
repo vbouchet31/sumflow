@@ -1,12 +1,22 @@
 import { LINKS } from '../config/links';
-import { parseSeed, SEED_MAX_LENGTH } from '../core/seed';
-import { LOCALES, type Locale, type MessageKey, t } from '../i18n';
+import { parseSeedChoice, SEED_MAX_LENGTH, type SeedChoice } from '../core/seed';
+import { getLocale, LOCALES, type Locale, type MessageKey, t } from '../i18n';
+import type { GameInfo } from '../save/library';
 import { AUTOSAVE_CHOICES, type AutosaveSeconds, type Settings } from '../save/settings';
 import { el, releaseFocus, trapTab } from './dom';
 import type { HelpTip } from './help';
+import { formatDuration } from './labels';
 
 export interface MenuActions {
-  newGame: (seed: number | null) => void;
+  /** My games (docs/parties.md): the one being played first, then the last played. */
+  games: () => GameInfo[];
+  openGame: (game: GameInfo) => void;
+  restartGame: (game: GameInfo) => void;
+  deleteGame: (id: string) => void;
+  /** The game already started with this seed, or null. */
+  startedGame: (seed: number) => GameInfo | null;
+  /** Start a game from scratch, in place of the one of the same seed; null = random seed. */
+  newGame: (choice: SeedChoice | null) => void;
   save: () => void;
   exportGame: () => void;
   importGame: (file: File) => void;
@@ -23,7 +33,7 @@ export interface MenuActions {
   reshowHelp: () => void;
 }
 
-type View = 'main' | 'newGame' | 'options' | 'help' | 'about';
+type View = 'main' | 'games' | 'newGame' | 'options' | 'help' | 'about';
 
 /** Rows of the read-only controls list (PLAN §9.4). */
 const CONTROLS = [
@@ -62,15 +72,40 @@ const TOUCH_CONTROLS = [
   'pick',
 ] as const;
 
+/** A question asked in the menu card before something is lost. */
+interface Question {
+  title: MessageKey;
+  text: string;
+  answers: { label: MessageKey; run: () => void; cls?: string }[];
+  /** View shown again by Back, Cancel and Escape. */
+  back: View;
+}
+
+function levelText(game: GameInfo): string {
+  return game.level === null ? t('games.levelUnknown') : t('games.level', { n: game.level });
+}
+
+/** The level in the middle of a sentence. */
+function levelInline(game: GameInfo): string {
+  return levelText(game).toLocaleLowerCase(getLocale());
+}
+
+/** Date and time of the last save, in the player's language. */
+function dateText(iso: string): string {
+  return new Date(iso).toLocaleString(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 /**
- * Game menu (PLAN §9.4, Escape): resume, new game, save, export, import, options, help,
+ * Game menu (PLAN §9.4, Escape): resume, new game, my games, save, export, import, options, help,
  * about. A modal card whose content switches between views; Escape goes back, then closes.
  */
 export class GameMenu {
   private readonly overlay: HTMLElement;
   private readonly card = el('section', 'menu-card');
   private readonly fileInput = el('input');
-  private view: View = 'main';
+  private view: View | 'question' = 'main';
+  /** Where Escape and Back go from the current view. */
+  private backTo: View = 'main';
 
   constructor(
     root: HTMLElement,
@@ -101,7 +136,7 @@ export class GameMenu {
       e.preventDefault();
       e.stopPropagation();
       if (this.view === 'main') this.close();
-      else this.show('main');
+      else this.show(this.backTo);
     });
     root.append(this.overlay);
   }
@@ -135,26 +170,54 @@ export class GameMenu {
   private header(title: MessageKey, back: boolean): HTMLElement {
     const h = el('h2', undefined, t(title));
     if (!back) return el('header', 'menu-header', h);
-    const b = this.button('menu.back', () => this.show('main'), 'secondary-btn');
+    const b = this.button('menu.back', () => this.show(this.backTo), 'secondary-btn');
     return el('header', 'menu-header', h, b);
   }
 
   private show(view: View): void {
-    this.view = view;
-    const content =
-      view === 'main'
-        ? this.mainView()
-        : view === 'newGame'
-          ? this.newGameView()
-          : view === 'options'
-            ? this.optionsView()
-            : view === 'help'
-              ? this.helpView()
-              : this.aboutView();
-    this.card.dataset['view'] = view;
-    this.card.replaceChildren(...content);
+    this.backTo = 'main';
+    const views: Record<View, () => HTMLElement[]> = {
+      main: () => this.mainView(),
+      games: () => this.gamesView(),
+      newGame: () => this.newGameView(),
+      options: () => this.optionsView(),
+      help: () => this.helpView(),
+      about: () => this.aboutView(),
+    };
+    this.render(view, views[view]());
     const focus = this.card.querySelector<HTMLElement>('input, select, button.menu-btn, button');
     focus?.focus();
+  }
+
+  private render(view: View | 'question', content: HTMLElement[]): void {
+    this.view = view;
+    this.card.dataset['view'] = view;
+    this.card.replaceChildren(...content);
+    this.card.scrollTop = 0;
+  }
+
+  /** Ask before something is lost: the answers, then Cancel, which has the focus. */
+  private ask(q: Question): void {
+    this.backTo = q.back;
+    const cancel = this.button('games.cancel', () => this.show(q.back), 'secondary-btn');
+    const answers = q.answers.map((a) => this.button(a.label, a.run, a.cls ?? 'primary-btn'));
+    this.render('question', [
+      this.header(q.title, false),
+      el('p', 'menu-question', q.text),
+      el('div', 'menu-answers', ...answers, cancel),
+    ]);
+    cancel.focus();
+  }
+
+  /** An imported file holds a game whose seed is already played. */
+  confirmImport(game: GameInfo, replace: () => void): void {
+    this.overlay.hidden = false;
+    this.ask({
+      title: 'menu.import',
+      text: t('games.askImport', { name: game.name, level: levelInline(game) }),
+      answers: [{ label: 'games.replace', run: replace, cls: 'secondary-btn danger-btn' }],
+      back: 'main',
+    });
   }
 
   private mainView(): HTMLElement[] {
@@ -166,6 +229,7 @@ export class GameMenu {
         'menu-list',
         this.button('menu.resume', () => this.close()),
         this.button('menu.newGame', () => this.show('newGame')),
+        this.button('games.title', () => this.show('games')),
         this.button('menu.save', () => {
           this.close();
           a.save();
@@ -184,6 +248,80 @@ export class GameMenu {
         this.button('menu.about', () => this.show('about')),
       ),
     ];
+  }
+
+  /** Go on with a game: the one being played is right behind the menu. */
+  private resume(game: GameInfo): void {
+    if (game.id === this.actions.games()[0]?.id) this.close();
+    else this.actions.openGame(game);
+  }
+
+  private gamesView(): HTMLElement[] {
+    const list = el('ul', 'games-list');
+    this.actions.games().forEach((game, i) => {
+      const current = i === 0;
+      const name = el('strong', 'game-name', game.name);
+      const details = [
+        levelText(game),
+        ...(game.playTimeMs === null ? [] : [formatDuration(game.playTimeMs)]),
+        ...(current || game.savedAt === null ? [] : [dateText(game.savedAt)]),
+      ];
+      const act = (label: MessageKey, run: () => void, cls: string): HTMLButtonElement => {
+        const b = this.button(label, run, cls);
+        b.setAttribute('aria-label', t('games.action', { action: t(label), name: game.name }));
+        return b;
+      };
+      const restart = (): void =>
+        this.ask({
+          title: 'games.restart',
+          text: t('games.askRestart', { name: game.name, level: levelInline(game) }),
+          answers: [
+            {
+              label: 'games.restart',
+              run: () => this.actions.restartGame(game),
+              cls: 'secondary-btn danger-btn',
+            },
+          ],
+          back: 'games',
+        });
+      const remove = (): void =>
+        this.ask({
+          title: 'games.delete',
+          text: t('games.askDelete', { name: game.name, level: levelInline(game) }),
+          answers: [
+            {
+              label: 'games.delete',
+              run: () => {
+                this.actions.deleteGame(game.id);
+                if (!current) this.show('games');
+              },
+              cls: 'secondary-btn danger-btn',
+            },
+          ],
+          back: 'games',
+        });
+      const item = el(
+        'li',
+        current ? 'game-item is-current' : 'game-item',
+        el(
+          'div',
+          'game-top',
+          name,
+          ...(current ? [el('span', 'game-tag', t('games.current'))] : []),
+        ),
+        el('div', 'game-meta', details.join(' · ')),
+        el(
+          'div',
+          'game-actions',
+          act('menu.resume', () => this.resume(game), 'primary-btn'),
+          act('games.restart', restart, 'secondary-btn'),
+          act('games.delete', remove, 'secondary-btn danger-btn'),
+        ),
+      );
+      item.dataset['game'] = game.id;
+      list.append(item);
+    });
+    return [this.header('games.title', true), el('p', 'menu-note', t('games.note')), list];
   }
 
   private newGameView(): HTMLElement[] {
@@ -208,7 +346,25 @@ export class GameMenu {
     if (start) start.type = 'submit';
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      this.actions.newGame(parseSeed(input.value));
+      const choice = parseSeedChoice(input.value);
+      const started = choice ? this.actions.startedGame(choice.seed) : null;
+      if (!started) {
+        this.actions.newGame(choice);
+        return;
+      }
+      this.ask({
+        title: 'games.already',
+        text: t('games.askAlready', { name: started.name, level: levelInline(started) }),
+        answers: [
+          { label: 'menu.resume', run: () => this.resume(started) },
+          {
+            label: 'games.restart',
+            run: () => this.actions.newGame(choice),
+            cls: 'secondary-btn danger-btn',
+          },
+        ],
+        back: 'newGame',
+      });
     });
     return [this.header('menu.newGame', true), form];
   }
