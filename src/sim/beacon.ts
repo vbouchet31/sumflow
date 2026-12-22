@@ -18,6 +18,7 @@ import {
 import { type BeaconType, BUILDINGS, isBeaconType } from '../config/buildings';
 import { type Edition, EDITION_EFFECTS } from '../config/cards';
 import { beaconBoost, TUNED } from '../config/tuning';
+import { NO_RULES, type Rules } from '../config/rules';
 import type { Rng } from '../core/rng';
 import { buildingSize, type Building, isOperator } from './entities';
 import { ensureLevels } from './levels';
@@ -39,15 +40,20 @@ export function fuelRange(target: number): { lo: number; hi: number } {
  * Numbers something else asks for, up to `hi`: every level target of the game (past, current
  * and generated ahead; later ones are larger) and every term of every upgrade sequence.
  */
-export function demandedNumbers(seed: number, level: number, hi: number): Set<number> {
+export function demandedNumbers(
+  seed: number,
+  level: number,
+  hi: number,
+  rules: Rules = NO_RULES,
+): Set<number> {
   const out = new Set<number>();
-  for (const l of ensureLevels(seed, [], level + LEVELS.lookahead)) out.add(l.target);
+  for (const l of ensureLevels(seed, [], level + LEVELS.lookahead, rules)) out.add(l.target);
   for (const track of TRACKS) {
     const seq: number[] = [];
     // Terms grow: stop once one is above the range.
     while ((seq[seq.length - 1] ?? 0) <= hi) {
       const before = seq.length;
-      ensureSequence(seed, track, seq, before + 1);
+      ensureSequence(seed, track, seq, before + 1, rules);
       if (seq.length === before) break;
     }
     for (const t of seq) out.add(t);
@@ -63,11 +69,17 @@ const FUEL_SCAN_MAX = 1_000_000;
  * level's target, never a number a level or an upgrade asks for, nor one another balise
  * burns. An empty range is widened upwards by 10 % steps.
  */
-export function drawFuel(seed: number, level: number, taken: readonly number[], rng: Rng): number {
-  const target = ensureLevels(seed, [], level)[level - 1]?.target ?? 1;
+export function drawFuel(
+  seed: number,
+  level: number,
+  taken: readonly number[],
+  rng: Rng,
+  rules: Rules = NO_RULES,
+): number {
+  const target = ensureLevels(seed, [], level, rules)[level - 1]?.target ?? 1;
   let { lo, hi } = fuelRange(target);
   for (;;) {
-    const demanded = demandedNumbers(seed, level, hi);
+    const demanded = demandedNumbers(seed, level, hi, rules);
     // A huge range (the targets of the last levels): demanded numbers are sparse in it, a
     // random draw lands on a free one at once. Listing it would not fit in memory.
     if (hi - lo + 1 > FUEL_SCAN_MAX) {

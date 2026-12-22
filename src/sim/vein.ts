@@ -10,7 +10,9 @@
  */
 import { LEVELS, TICK_RATE, type Track, TRACKS } from '../config/balance';
 import { veinShare } from '../config/tuning';
+import { NO_RULES, type Rules, rulesText } from '../config/rules';
 import { EPHEMERAL_VEIN, VEIN_CARD, type VeinGoal } from '../config/vein';
+import { isMember } from '../core/families';
 import type { Building } from './entities';
 import { ensureLevels, type GeneratedLevel, quantityFor } from './levels';
 import type { GameState } from './state';
@@ -25,22 +27,23 @@ export interface VeinCandidate {
   weight: number;
 }
 
-/** Levels of a seed, generated once (pure: never the game's own list). */
-const levelCache = new Map<number, GeneratedLevel[]>();
+/** Levels of a seed and rules, generated once (pure: never the game's own list). */
+const levelCache = new Map<string, GeneratedLevel[]>();
 
-function levelsOf(seed: number, upTo: number): readonly GeneratedLevel[] {
-  let levels = levelCache.get(seed);
+function levelsOf(seed: number, upTo: number, rules: Rules): readonly GeneratedLevel[] {
+  const k = `${seed}::${rulesText(rules)}`;
+  let levels = levelCache.get(k);
   if (!levels) {
     if (levelCache.size > 16) levelCache.clear();
     levels = [];
-    levelCache.set(seed, levels);
+    levelCache.set(k, levels);
   }
-  return ensureLevels(seed, levels, upTo);
+  return ensureLevels(seed, levels, upTo, rules);
 }
 
 /** Target of level `n` of a seed, or undefined past the last level. */
-function targetOf(seed: number, n: number): number | undefined {
-  return levelsOf(seed, n)[n - 1]?.target;
+function targetOf(seed: number, n: number, rules: Rules): number | undefined {
+  return levelsOf(seed, n, rules)[n - 1]?.target;
 }
 
 /** Upgrade terms still to deliver: the open window of every unlocked track not maxed. */
@@ -66,14 +69,15 @@ export function veinCandidates(state: GameState): VeinCandidate[] {
   const taken = new Set(veinValuesInPlay(state));
   const out: VeinCandidate[] = [];
   const add = (value: number, goal: VeinGoal, weight: number): void => {
-    if (weight <= 0 || value <= state.maxExtraction || taken.has(value)) return;
+    const mined = value <= state.maxExtraction && isMember(state.rules.mine, value);
+    if (weight <= 0 || mined || taken.has(value)) return;
     if (out.some((c) => c.value === value)) return;
     out.push({ value, goal, weight });
   };
   const levelWeights = [sources.current, sources.next, sources.afterNext];
   levelWeights.forEach((w, i) => {
     const level = state.level + i;
-    const target = targetOf(state.seed, level);
+    const target = targetOf(state.seed, level, state.rules);
     if (target !== undefined) add(target, { kind: 'level', level }, w);
   });
   const terms = openUpgradeTerms(state);
@@ -88,15 +92,20 @@ export function veinCandidates(state: GameState): VeinCandidate[] {
  * target it was drawn among (the offer may have waited a few levels: the search goes up to the
  * lookahead), else the first track whose sequence holds it.
  */
-export function goalOf(seed: number, value: number, level: number): VeinGoal | null {
+export function goalOf(
+  seed: number,
+  value: number,
+  level: number,
+  rules: Rules = NO_RULES,
+): VeinGoal | null {
   for (let i = 0; i <= LEVELS.lookahead; i++) {
-    if (targetOf(seed, level + i) === value) return { kind: 'level', level: level + i };
+    if (targetOf(seed, level + i, rules) === value) return { kind: 'level', level: level + i };
   }
   for (const track of TRACKS) {
     const seq: number[] = [];
     while ((seq[seq.length - 1] ?? 0) < value) {
       const before = seq.length;
-      ensureSequence(seed, track, seq, before + 1);
+      ensureSequence(seed, track, seq, before + 1, rules);
       if (seq.length === before) break;
     }
     if (seq.includes(value)) return { kind: 'upgrade', track };
@@ -127,7 +136,7 @@ export interface OwnedVein {
   amount: number;
 }
 
-type VeinState = Pick<GameState, 'picks' | 'seed'>;
+type VeinState = Pick<GameState, 'picks' | 'seed' | 'rules'>;
 
 const ownedCache = new WeakMap<object, { n: number; share: number; veins: OwnedVein[] }>();
 
@@ -138,7 +147,7 @@ export function ownedVeins(state: VeinState, share = veinShare()): readonly Owne
   const veins: OwnedVein[] = [];
   for (const p of state.picks) {
     if (p.card !== VEIN_CARD || p.value === undefined) continue;
-    const goal = goalOf(state.seed, p.value, p.level);
+    const goal = goalOf(state.seed, p.value, p.level, state.rules);
     veins.push({
       index: veins.length,
       value: p.value,
@@ -152,7 +161,9 @@ export function ownedVeins(state: VeinState, share = veinShare()): readonly Owne
 }
 
 /** The veins held: obtained and never placed, in pick order. */
-export function heldVeins(state: Pick<GameState, 'picks' | 'seed' | 'veinsPlaced'>): OwnedVein[] {
+export function heldVeins(
+  state: Pick<GameState, 'picks' | 'seed' | 'rules' | 'veinsPlaced'>,
+): OwnedVein[] {
   const placed = new Set(state.veinsPlaced);
   return ownedVeins(state).filter((v) => !placed.has(v.index));
 }

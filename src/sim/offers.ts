@@ -8,13 +8,7 @@
  * (shop, boutique), the screen where one card is chosen among several (`ui/offerScreen.ts`).
  * "The 3rd magasin" is the 3rd palier offer of the game. The code keeps the word `offer`.
  */
-import {
-  LEVEL_TABLE,
-  MAPGEN,
-  type Reward,
-  START_BUILDINGS,
-  START_MAX_EXTRACTION,
-} from '../config/balance';
+import { LEVEL_TABLE, type Reward, START_BUILDINGS, START_MAX_EXTRACTION } from '../config/balance';
 import {
   CARDS,
   type CardDef,
@@ -30,6 +24,7 @@ import {
   SPECIAL_EDITION_ODDS,
 } from '../config/cards';
 import { TUNED, type TuningValues, weightScale } from '../config/tuning';
+import { minedValue, NO_RULES, nextMined, type Rules } from '../config/rules';
 import { hash2, mulberry32, type Rng } from '../core/rng';
 import { drawFuel } from './beacon';
 import { beaconPicks, MAX_BEACONS } from '../config/beacon';
@@ -39,6 +34,8 @@ import type { VeinCandidate } from './vein';
 /** Everything a draw reads from the game. */
 export interface OfferContext extends GuardView {
   seed: number;
+  /** Rules of the game (docs/themes.md); absent = none. */
+  rules?: Rules;
   /** Level whose offer is drawn (the level of the palier). */
   level: number;
   /** Palier of the offer, 1-based (PLAN-paliers §3.2); 0 outside a palier (debug table). */
@@ -127,11 +124,12 @@ export function curveAt(points: readonly CurvePoint[], level: number): number {
   return points[points.length - 1]?.w ?? 0;
 }
 
-/** Next extractable value after `maxExtraction`, skipping the forbidden value (9 → 11). */
-export function nextValue(maxExtraction: number): number {
-  let v = maxExtraction + 1;
-  if (v === MAPGEN.forbiddenValue) v += 1;
-  return v;
+/**
+ * Next extractable value after `maxExtraction`, skipping the forbidden value (9 → 11): the
+ * next one of the `mine` family of the rules.
+ */
+export function nextValue(maxExtraction: number, { mine }: Rules = NO_RULES): number {
+  return nextMined(mine, maxExtraction);
 }
 
 /** The card whose effect gives `reward` (the LEVEL_TABLE kind), or undefined. */
@@ -201,9 +199,21 @@ export function isNaturalOwned(
   );
 }
 
+/** The number that stands for the normal number `value` in this game (docs/themes.md). */
+function themed(value: number, ctx: OfferContext): number {
+  return minedValue(ctx.rules?.mine ?? 'all', value);
+}
+
+/** Does `card` unlock a building the rules ban? */
+function isBanned(card: CardDef, ctx: OfferContext): boolean {
+  const e = card.effect;
+  return e.kind === 'unlock' && (ctx.rules?.ban.includes(e.building) ?? false);
+}
+
 function isStepOwned(step: NaturalStep, card: CardDef | undefined, ctx: OfferContext): boolean {
-  if (step.value !== undefined) return ctx.maxExtraction >= step.value;
+  if (step.value !== undefined) return ctx.maxExtraction >= themed(step.value, ctx);
   if (!card) return false;
+  if (isBanned(card, ctx)) return true; // never given: the next step comes instead
   return isObtained(card, ctx);
 }
 
@@ -219,17 +229,18 @@ function isObtained(card: CardDef, ctx: OfferContext): boolean {
 export function naturalAt(ctx: OfferContext, cat: Catalogue = DEFAULT_CATALOGUE): NaturalStep {
   for (const step of naturalSequence(cat)) {
     const card = cat.cards.find((c) => c.id === step.card);
-    if (!isStepOwned(step, card, ctx)) return step;
+    if (isStepOwned(step, card, ctx)) continue;
+    return step.value === undefined ? step : { ...step, value: themed(step.value, ctx) };
   }
   const value = cat.cards.find((c) => c.effect.kind === 'value');
   if (!value) throw new Error('The catalogue has no value card');
-  return { card: value.id, value: nextValue(ctx.maxExtraction) };
+  return { card: value.id, value: nextValue(ctx.maxExtraction, ctx.rules) };
 }
 
 function isPrereqMet(p: Prereq, ctx: OfferContext): boolean {
   if ('building' in p) return ctx.unlockedBuildings.includes(p.building);
   if ('feature' in p) return ctx.unlockedFeatures.includes(p.feature);
-  if ('value' in p) return ctx.maxExtraction >= p.value;
+  if ('value' in p) return ctx.maxExtraction >= themed(p.value, ctx);
   if ('card' in p) return (ctx.picks[p.card] ?? 0) > 0;
   return ctx.level >= p.level;
 }
@@ -240,7 +251,7 @@ function isPrereqMet(p: Prereq, ctx: OfferContext): boolean {
  * be obtained already.
  */
 export function isAvailable(card: CardDef, ctx: OfferContext): boolean {
-  if (!card.drawable) return false;
+  if (!card.drawable || isBanned(card, ctx)) return false;
   if (card.minLevel !== undefined && ctx.level < card.minLevel) return false;
   if (card.maxPicks !== undefined && (ctx.picks[card.id] ?? 0) >= card.maxPicks) return false;
   const e = card.effect;
@@ -355,14 +366,14 @@ function toOfferCard(card: CardDef, ctx: OfferContext, rng: Rng): OfferCard {
   if (e.kind === 'special') return { card: card.id, edition: drawSpecialEdition(rng) };
   if (e.kind === 'edition') return { card: card.id, edition: e.edition };
   if (e.kind === 'value')
-    return { card: card.id, edition: 'base', value: nextValue(ctx.maxExtraction) };
+    return { card: card.id, edition: 'base', value: nextValue(ctx.maxExtraction, ctx.rules) };
   if (e.kind === 'beacon') {
     // Balise (docs/objets/beacon.md): a native edition, then the number it will burn.
     const edition = drawSpecialEdition(rng);
     return {
       card: card.id,
       edition,
-      value: drawFuel(ctx.seed, ctx.level, ctx.beaconFuels ?? [], rng),
+      value: drawFuel(ctx.seed, ctx.level, ctx.beaconFuels ?? [], rng, ctx.rules),
     };
   }
   if (e.kind === 'vein') {

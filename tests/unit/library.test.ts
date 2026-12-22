@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { NO_RULES } from '../../src/config/rules';
 import { parseSeed, parseSeedChoice } from '../../src/core/seed';
 import {
   adoptSingleSave,
@@ -120,8 +121,11 @@ describe('one save per seed', () => {
       expect(writeGame(d, encodeSaveSync(d))).toBe('ok');
     expect(listGames().map((x) => x.name)).toEqual(['Vincent', '3', '1']);
     expect(gameInfo('1')).toMatchObject({ level: 1, playTimeMs: 0 });
-    expect(choiceOf(gameInfo(String(vincent.seed)))).toEqual(vincent);
-    expect(choiceOf(gameInfo('3'))).toEqual({ seed: 3 });
+    expect(choiceOf(gameInfo(String(vincent.seed)))).toEqual({
+      ...vincent,
+      rules: NO_RULES,
+    });
+    expect(choiceOf(gameInfo('3'))).toEqual({ seed: 3, rules: NO_RULES });
     deleteGame('3');
     expect(listGames().map((x) => x.name)).toEqual(['Vincent', '1']);
     expect([...store.map.keys()].some((k) => k.endsWith('.3'))).toBe(false);
@@ -131,7 +135,7 @@ describe('one save per seed', () => {
     store.setItem(gameKey('7'), 'x');
     store.setItem('chalkflow.meta.7', '{broken');
     expect(listGames()).toEqual([
-      { id: '7', name: '7', level: null, playTimeMs: null, savedAt: null },
+      { id: '7', name: '7', rules: NO_RULES, level: null, playTimeMs: null, savedAt: null },
     ]);
   });
 

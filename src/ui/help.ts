@@ -1,4 +1,5 @@
 import { START_MAX_EXTRACTION, TRACKS } from '../config/balance';
+import { minedValue } from '../config/rules';
 import { TUNNEL } from '../config/obstacles';
 import type { Edition, SpecialEdition } from '../config/cards';
 import type { MessageKey } from '../i18n';
@@ -87,7 +88,7 @@ export const HELP_TIPS: readonly HelpTip[] = [
     icon: '#',
     art: (s) => cardArt('value', 'base', s.maxExtraction),
     params: (s) => ({ n: s.maxExtraction }),
-    when: (s) => s.maxExtraction > START_MAX_EXTRACTION,
+    when: (s) => s.maxExtraction > minedValue(s.rules.mine, START_MAX_EXTRACTION),
   },
   {
     id: 'bridge',

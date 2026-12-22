@@ -1,3 +1,4 @@
+import type { Family } from '../core/families';
 import { firstDistance, isSearchable, MAGNIFIER } from '../config/magnifier';
 import { MAPGEN } from '../config/balance';
 import { getLocale, type MessageKey, t } from '../i18n';
@@ -98,7 +99,7 @@ export class Magnifier {
     if (!this.isOpen) {
       this.root.hidden = false;
       const start = this.last ?? this.world.state.maxExtraction;
-      this.input.value = isSearchable(start) ? String(start) : '';
+      this.input.value = isSearchable(start, this.mine) ? String(start) : '';
       this.statusEl.textContent = '';
       this.value = null;
       this.found = [];
@@ -126,16 +127,16 @@ export class Magnifier {
   go(delta: number): void {
     if (!this.isOpen) return;
     const typed = Number(this.input.value);
-    if (this.input.value === '' || !isSearchable(typed)) {
+    if (this.input.value === '' || !isSearchable(typed, this.mine)) {
       this.found = [];
       this.value = null;
-      this.statusEl.textContent = typed === MAPGEN.forbiddenValue ? t('mag.forbidden') : '';
+      this.statusEl.textContent = this.refusal(typed);
       return;
     }
     if (typed !== this.value) {
       this.value = typed;
       this.last = typed;
-      const from = firstDistance(typed);
+      const from = firstDistance(typed, this.mine);
       this.found = this.world.deposits.findAll(typed, from, from + MAGNIFIER.searchSpan);
       this.index = delta < 0 ? this.found.length - 1 : 0;
     } else if (this.found.length > 0) {
@@ -143,6 +144,18 @@ export class Magnifier {
       this.index = (((this.index + delta) % n) + n) % n;
     }
     this.show();
+  }
+
+  /** Family of the deposits of this game (docs/themes.md). */
+  private get mine(): Family {
+    return this.world.deposits.mine;
+  }
+
+  /** Why no deposit has `typed`; empty for a number nobody would look for. */
+  private refusal(typed: number): string {
+    if (typed === MAPGEN.forbiddenValue) return t('mag.forbidden');
+    const normal = Number.isInteger(typed) && typed >= 1 && typed <= MAGNIFIER.maxValue;
+    return normal ? t('mag.notMined', { value: typed.toLocaleString(getLocale()) }) : '';
   }
 
   /** Yellow frame around the deposit in view, or null. */

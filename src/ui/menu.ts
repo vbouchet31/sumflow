@@ -1,11 +1,18 @@
 import { LINKS } from '../config/links';
-import { parseSeedChoice, SEED_MAX_LENGTH, type SeedChoice } from '../core/seed';
+import {
+  GAME_TEXT_MAX_LENGTH,
+  type GameChoice,
+  parseGame,
+  RULES_EXAMPLE,
+  RulesError,
+  withRules,
+} from '../config/rules';
 import { getLocale, LOCALES, type Locale, type MessageKey, t } from '../i18n';
 import type { GameInfo } from '../save/library';
 import { AUTOSAVE_CHOICES, type AutosaveSeconds, type Settings } from '../save/settings';
 import { el, releaseFocus, trapTab } from './dom';
 import type { HelpTip } from './help';
-import { formatDuration } from './labels';
+import { formatDuration, rulesHelp, rulesLines, rulesProblem } from './labels';
 
 export interface MenuActions {
   /** My games (docs/parties.md): the one being played first, then the last played. */
@@ -13,10 +20,11 @@ export interface MenuActions {
   openGame: (game: GameInfo) => void;
   restartGame: (game: GameInfo) => void;
   deleteGame: (id: string) => void;
-  /** The game already started with this seed, or null. */
-  startedGame: (seed: number) => GameInfo | null;
-  /** Start a game from scratch, in place of the one of the same seed; null = random seed. */
-  newGame: (choice: SeedChoice | null) => void;
+  /** The game already started with this seed and these rules, or null. */
+  startedGame: (choice: GameChoice) => GameInfo | null;
+  /** Start a game from scratch, in place of the same one if it is already started. */
+  newGame: (choice: GameChoice) => void;
+  randomSeed: () => number;
   save: () => void;
   exportGame: () => void;
   importGame: (file: File) => void;
@@ -83,6 +91,11 @@ interface Question {
 
 function levelText(game: GameInfo): string {
   return game.level === null ? t('games.levelUnknown') : t('games.level', { n: game.level });
+}
+
+/** Name of a game with its rules, as typed: two games may differ by their rules only. */
+function fullName(game: GameInfo): string {
+  return withRules(game.name, game.rules);
 }
 
 /** The level in the middle of a sentence. */
@@ -214,7 +227,7 @@ export class GameMenu {
     this.overlay.hidden = false;
     this.ask({
       title: 'menu.import',
-      text: t('games.askImport', { name: game.name, level: levelInline(game) }),
+      text: t('games.askImport', { name: fullName(game), level: levelInline(game) }),
       answers: [{ label: 'games.replace', run: replace, cls: 'secondary-btn danger-btn' }],
       back: 'main',
     });
@@ -268,13 +281,13 @@ export class GameMenu {
       ];
       const act = (label: MessageKey, run: () => void, cls: string): HTMLButtonElement => {
         const b = this.button(label, run, cls);
-        b.setAttribute('aria-label', t('games.action', { action: t(label), name: game.name }));
+        b.setAttribute('aria-label', t('games.action', { action: t(label), name: fullName(game) }));
         return b;
       };
       const restart = (): void =>
         this.ask({
           title: 'games.restart',
-          text: t('games.askRestart', { name: game.name, level: levelInline(game) }),
+          text: t('games.askRestart', { name: fullName(game), level: levelInline(game) }),
           answers: [
             {
               label: 'games.restart',
@@ -287,7 +300,7 @@ export class GameMenu {
       const remove = (): void =>
         this.ask({
           title: 'games.delete',
-          text: t('games.askDelete', { name: game.name, level: levelInline(game) }),
+          text: t('games.askDelete', { name: fullName(game), level: levelInline(game) }),
           answers: [
             {
               label: 'games.delete',
@@ -310,6 +323,7 @@ export class GameMenu {
           ...(current ? [el('span', 'game-tag', t('games.current'))] : []),
         ),
         el('div', 'game-meta', details.join(' · ')),
+        ...rulesLines(game.rules).map((line) => el('div', 'game-rule', line)),
         el(
           'div',
           'game-actions',
@@ -328,17 +342,27 @@ export class GameMenu {
     const input = el('input', 'marker-input');
     input.type = 'text';
     input.id = 'new-seed';
-    input.maxLength = SEED_MAX_LENGTH;
+    input.maxLength = GAME_TEXT_MAX_LENGTH;
     input.placeholder = t('new.seedPlaceholder');
     input.autocomplete = 'off';
     input.spellcheck = false;
     const label = el('label', 'menu-label', t('new.seedLabel'));
     label.htmlFor = input.id;
+    const problem = el('p', 'form-error');
+    problem.id = 'new-seed-error';
+    problem.setAttribute('role', 'alert');
+    input.setAttribute('aria-describedby', problem.id);
+    input.addEventListener('input', () => {
+      problem.textContent = '';
+      input.removeAttribute('aria-invalid');
+    });
     const form = el(
       'form',
       'menu-form',
       label,
       input,
+      problem,
+      this.rulesHelpView(),
       el('p', 'menu-note', t('new.warning')),
       this.button('new.start', () => undefined, 'primary-btn'),
     );
@@ -346,15 +370,24 @@ export class GameMenu {
     if (start) start.type = 'submit';
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const choice = parseSeedChoice(input.value);
-      const started = choice ? this.actions.startedGame(choice.seed) : null;
+      let choice: GameChoice;
+      try {
+        choice = parseGame(input.value, this.actions.randomSeed);
+      } catch (err) {
+        if (!(err instanceof RulesError)) throw err;
+        problem.textContent = rulesProblem(err);
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      const started = this.actions.startedGame(choice);
       if (!started) {
         this.actions.newGame(choice);
         return;
       }
       this.ask({
         title: 'games.already',
-        text: t('games.askAlready', { name: started.name, level: levelInline(started) }),
+        text: t('games.askAlready', { name: fullName(started), level: levelInline(started) }),
         answers: [
           { label: 'menu.resume', run: () => this.resume(started) },
           {
@@ -367,6 +400,26 @@ export class GameMenu {
       });
     });
     return [this.header('menu.newGame', true), form];
+  }
+
+  /** How to write rules after the seed (docs/themes.md), folded. */
+  private rulesHelpView(): HTMLElement {
+    const rows = rulesHelp().map(([text, meaning]) =>
+      el(
+        'tr',
+        undefined,
+        el('td', undefined, el('code', undefined, text)),
+        el('td', undefined, meaning),
+      ),
+    );
+    return el(
+      'details',
+      'rules-help',
+      el('summary', undefined, t('rulesHelp.title')),
+      el('p', 'menu-note', t('rulesHelp.intro')),
+      el('code', 'rules-example', RULES_EXAMPLE),
+      el('table', 'controls-table', ...rows),
+    );
   }
 
   private optionsView(): HTMLElement[] {

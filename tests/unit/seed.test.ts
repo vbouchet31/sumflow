@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toSeed } from '../../src/core/rng';
-import { hashSeedText, normalizeSeedText, parseSeed, SEED_MAX_LENGTH } from '../../src/core/seed';
+import { hashSeedText, normalizeSeedText, parseSeed } from '../../src/core/seed';
 import { DepositMap } from '../../src/world/chunks';
 
 describe('seed from typed text', () => {
@@ -64,7 +64,7 @@ describe('seed from typed text', () => {
   });
 
   it('hashes the full length the menu accepts', () => {
-    const long = 'x'.repeat(SEED_MAX_LENGTH);
+    const long = 'x'.repeat(200);
     expect(parseSeed(long)).not.toBe(parseSeed(long.slice(1)));
   });
 

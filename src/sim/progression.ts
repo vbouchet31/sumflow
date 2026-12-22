@@ -190,7 +190,7 @@ export function isFinished(state: GameState): boolean {
  * obtained yet), and dropping the pending offers.
  */
 export function setLevel(state: GameState, level: number): void {
-  const target = Math.max(1, Math.floor(level));
+  const target = Math.min(state.rules.end ?? Infinity, Math.max(1, Math.floor(level)));
   for (let n = 1; n < target; n++) {
     const step = naturalStep(n);
     if (!isNaturalOwned(step, offerContext(state, n))) grantCard(state, step.card, 'base', n);

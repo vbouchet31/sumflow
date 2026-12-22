@@ -1,5 +1,5 @@
 /**
- * "My games" (docs/parties.md): one save per seed, in localStorage.
+ * "My games" (docs/parties.md): one save per seed and rules, in localStorage.
  *
  * - `chalkflow.game.<id>`: the save, without what every game shares;
  * - `chalkflow.meta.<id>`: what the list shows, so that it never has to unpack a save;
@@ -8,10 +8,18 @@
  *   can each play their own game and reload it.
  *
  * The id is the 32-bit seed as text: "Vincent", "vincent" and the number they hash to are one
- * map, so one game. The text typed only names it.
+ * map, so one game. The text typed only names it. The rules of a themed game follow the seed
+ * (docs/themes.md): `42::mine=even`.
  */
 import { pushClip } from '../build/clipboard';
-import type { SeedChoice } from '../core/seed';
+import {
+  type GameChoice,
+  NO_RULES,
+  parseRules,
+  type Rules,
+  RULES_SEPARATOR,
+  withRules,
+} from '../config/rules';
 import type { Clip } from '../sim/clip';
 import type { GameState } from '../sim/state';
 import {
@@ -39,32 +47,56 @@ export interface GameInfo {
   id: string;
   /** Text typed as seed, or the seed number. */
   name: string;
+  rules: Rules;
   level: number | null;
   playTimeMs: number | null;
   /** ISO date of the last save, or null. */
   savedAt: string | null;
 }
 
-export function gameId(seed: number): string {
-  return String(seed);
+export function gameId(game: { seed: number; rules: Rules }): string {
+  return withRules(String(game.seed), game.rules);
+}
+
+/** The game a save belongs to. */
+export function idOfSave(data: Pick<SaveData, 'seed' | 'rules'>): string {
+  return gameId({ seed: data.seed, rules: parseRules(data.rules ?? '') });
+}
+
+/** Seed and rules of an id, or null when this version cannot read its rules. */
+function parseId(id: string): { seed: number; rules: Rules } | null {
+  const [seed = '', ...rules] = id.split(RULES_SEPARATOR);
+  try {
+    return { seed: Number(seed), rules: parseRules(rules.join(RULES_SEPARATOR)) };
+  } catch {
+    return null;
+  }
 }
 
 export function gameKey(id: string): string {
   return GAME_PREFIX + id;
 }
 
-/** The seed of a game of the list, to start it again. */
-export function choiceOf(game: Pick<GameInfo, 'id' | 'name'>): SeedChoice {
-  const seed = Number(game.id);
-  return game.name === game.id ? { seed } : { seed, name: game.name };
+/** The seed and rules of a game of the list, to start it again. */
+export function choiceOf({ id, name, rules }: GameInfo): GameChoice {
+  const seed = parseId(id)?.seed ?? 0;
+  return name === String(seed) ? { seed, rules } : { seed, name, rules };
 }
 
 export function hasGame(id: string): boolean {
-  return readStorage(gameKey(id)) !== null;
+  return parseId(id) !== null && readStorage(gameKey(id)) !== null;
 }
 
 export function gameInfo(id: string): GameInfo {
-  const info: GameInfo = { id, name: id, level: null, playTimeMs: null, savedAt: null };
+  const { seed, rules } = parseId(id) ?? { seed: id, rules: NO_RULES };
+  const info: GameInfo = {
+    id,
+    name: String(seed),
+    rules,
+    level: null,
+    playTimeMs: null,
+    savedAt: null,
+  };
   try {
     const o = JSON.parse(readStorage(META_PREFIX + id) ?? '{}') as Record<string, unknown> | null;
     if (typeof o?.['name'] === 'string' && o['name'] !== '') info.name = o['name'];
@@ -78,11 +110,13 @@ export function gameInfo(id: string): GameInfo {
   return info;
 }
 
-/** Every saved game, the last played first. */
+/** Every saved game this version can read, the last played first. */
 export function listGames(): GameInfo[] {
   return storageKeys()
     .filter((k) => k.startsWith(GAME_PREFIX))
-    .map((k) => gameInfo(k.slice(GAME_PREFIX.length)))
+    .map((k) => k.slice(GAME_PREFIX.length))
+    .filter((id) => parseId(id) !== null)
+    .map(gameInfo)
     .sort((a, b) => ((a.savedAt ?? '') < (b.savedAt ?? '') ? 1 : -1)); // ISO dates
 }
 
@@ -93,7 +127,7 @@ export function withoutShared(data: SaveData): SaveData {
 
 /** Write a game's save (already encoded), then its details for the list. */
 export function writeGame(data: SaveData, text: string): WriteResult {
-  const id = gameId(data.seed);
+  const id = idOfSave(data);
   const result = writeStorage(gameKey(id), text);
   if (result !== 'ok') return result;
   const { seedName: name, level, playTimeMs, savedAt } = data;
@@ -191,7 +225,7 @@ export async function adoptSingleSave(): Promise<unknown> {
     if (writeStorage(CORRUPT_KEY, text) !== 'ok') writeStorage(SAVE_KEY, text);
     return e;
   }
-  const id = gameId(data.seed);
+  const id = idOfSave(data);
   // Written since by an older tab: the most recent of the two wins.
   if (hasGame(id) && (gameInfo(id).savedAt ?? '') >= data.savedAt) {
     removeStorage(SAVE_KEY);

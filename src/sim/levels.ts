@@ -5,6 +5,8 @@ import {
   QUANTITY_FACTOR,
   QUANTITY_ROUNDING,
 } from '../config/balance';
+import { NO_RULES, type Rules } from '../config/rules';
+import { nextMember } from '../core/families';
 import { hash2, mulberry32 } from '../core/rng';
 
 /** A generated level (PLAN §7.2). Stored in the save up to current level + lookahead. */
@@ -81,8 +83,16 @@ export function palierThresholds(fractions: readonly number[], quantity: number)
   return fractions.map((f) => Math.max(1, Math.ceil(f * quantity - 1e-9)));
 }
 
-/** Generate level `n` from the previous level's target. */
-export function generateLevel(seed: number, n: number, previousTarget: number): GeneratedLevel {
+/**
+ * Generate level `n` from the previous level's target. Rules (docs/themes.md): the target is
+ * the first number of the `goal` family from the normal one on, `end` is the last level.
+ */
+export function generateLevel(
+  seed: number,
+  n: number,
+  previousTarget: number,
+  rules: Rules = NO_RULES,
+): GeneratedLevel {
   const def = LEVEL_TABLE[n - 1];
   let target: number;
   if (def && n <= LEVELS.fixedUntil) {
@@ -95,12 +105,12 @@ export function generateLevel(seed: number, n: number, previousTarget: number): 
     target = Math.round(previousTarget * (min + (max - min) * levelDraw(seed, n)));
   }
   if (n > 1 && target <= previousTarget) target = previousTarget + 1;
-  let final = false;
+  let final = n === rules.end;
   if (!def && target > LEVELS.maxTarget) {
     target = Math.max(previousTarget + 1, LEVELS.maxTarget);
     final = true;
   }
-  return { target, quantity: quantityFor(n), final };
+  return { target: nextMember(rules.goal, target), quantity: quantityFor(n), final };
 }
 
 /**
@@ -111,11 +121,12 @@ export function ensureLevels(
   seed: number,
   levels: GeneratedLevel[],
   upTo: number,
+  rules: Rules = NO_RULES,
 ): GeneratedLevel[] {
   while (levels.length < upTo) {
     const last = levels[levels.length - 1];
     if (last?.final) break;
-    levels.push(generateLevel(seed, levels.length + 1, last?.target ?? 0));
+    levels.push(generateLevel(seed, levels.length + 1, last?.target ?? 0, rules));
   }
   return levels;
 }

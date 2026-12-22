@@ -12,9 +12,6 @@ export interface SeedChoice {
   name?: string;
 }
 
-/** Longest seed text accepted by the menu field. */
-export const SEED_MAX_LENGTH = 32;
-
 const INTEGER = /^-?\d+$/;
 
 /**

@@ -184,7 +184,7 @@ export function offerView(
     const params = def ? cardParams(def, card.value) : {};
     if (def?.effect.kind === 'vein' && card.value !== undefined) {
       // Filon éphémère (docs/objets/ephemeral-vein.md): the goal its number serves.
-      const goal = goalOf(state.seed, card.value, offer.level);
+      const goal = goalOf(state.seed, card.value, offer.level, state.rules);
       const value = formatFull(card.value, getLocale());
       return {
         card,

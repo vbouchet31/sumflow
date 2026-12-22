@@ -715,3 +715,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Plans et fiches vues communs** : l'état du jeu les garde en mémoire comme avant, `SaveManager` les écrit à part, et seulement s'ils ont changé dans cet onglet. L'export les contient toujours ; l'import les ajoute aux tiens.
 - **`?seed=` ouvre sa partie**, même si une autre sauvegarde existe (il était ignoré). Changer de partie depuis le menu retire `seed` de l'adresse, sinon un rechargement ramènerait à l'ancienne.
 - **Stockage plein** : on ne quitte pas une partie qui n'a pas pu être sauvegardée.
+
+## Parties à thème : socle des règles (issue 157, docs/themes.md)
+
+- **`GameState.rules`, fixé à la création.** Les fonctions de génération le reçoivent en paramètre (`NO_RULES` si absent). Sans règle, une partie ne change pas d’un nombre.
+- **`maxExtraction` reste un vrai nombre de la carte** (2, 4, 6… en pairs), pas un rang : l'affichage et la pose n'ont rien à savoir des règles.
+- **Une sauvegarde aux règles illisibles est refusée**, pas ouverte sans elles : ce serait une autre partie. `SAVE_VERSION` est inchangée (champ facultatif).
+- **Le `+` d'un lien est lu comme une espace** par le navigateur : les deux séparent les bâtiments.
+- **L'amélioration − / ÷ s'ouvre avec l'un ou l'autre**, celle du + disparaît si le + est interdit.
+- **`::` est réservé** : une graine qui en contenait n'est plus acceptée telle quelle.

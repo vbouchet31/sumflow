@@ -33,6 +33,7 @@ export function pickCounts(state: GameState): Record<string, number> {
 export function offerContext(state: GameState, level: number, palier = 0): OfferContext {
   return {
     seed: state.seed,
+    rules: state.rules,
     level,
     palier,
     maxExtraction: state.maxExtraction,
@@ -70,7 +71,7 @@ export function applyCard(state: GameState, card: OfferCard): number | undefined
   let value: number | undefined;
   switch (e.kind) {
     case 'value':
-      state.maxExtraction = nextValue(state.maxExtraction);
+      state.maxExtraction = nextValue(state.maxExtraction, state.rules);
       value = state.maxExtraction;
       break;
     case 'unlock':
@@ -137,7 +138,7 @@ export function obtainCard(
  */
 export function grantedFuel(state: GameState): number {
   const rng = mulberry32(hash2(state.seed ^ GRANT_SALT, state.level, state.picks.length));
-  return drawFuel(state.seed, Math.max(1, state.level), beaconFuels(state), rng);
+  return drawFuel(state.seed, Math.max(1, state.level), beaconFuels(state), rng, state.rules);
 }
 
 /**

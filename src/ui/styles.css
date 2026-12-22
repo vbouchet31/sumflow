@@ -2583,6 +2583,42 @@ body::before {
   font-size: 15px;
 }
 
+/* Rules of a themed game (docs/themes.md). */
+.game-rule {
+  color: var(--chalk-soft);
+  font: 14px var(--font-ui);
+}
+
+.form-error {
+  margin: 0;
+  color: var(--chalk-red);
+  font: 14px/1.4 var(--font-ui);
+  overflow-wrap: anywhere;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.rules-help {
+  color: var(--muted);
+  font: 13px/1.5 var(--font-ui);
+}
+
+.rules-help summary {
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.rules-help code {
+  color: var(--chalk-yellow);
+  overflow-wrap: anywhere;
+}
+
+.rules-help td:first-child {
+  white-space: nowrap;
+}
+
 .opt-list {
   display: grid;
   gap: 10px;

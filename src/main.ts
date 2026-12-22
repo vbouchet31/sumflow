@@ -12,7 +12,15 @@ import { FONT_NUM, FONT_TITLE } from './config/colors';
 import { CAMERA } from './config/keymap';
 import { toSeed } from './core/rng';
 import { TICK_RATE } from './config/balance';
-import { parseSeedChoice, type SeedChoice } from './core/seed';
+import {
+  type GameChoice,
+  gameText,
+  NO_RULES,
+  parseGame,
+  parseRules,
+  RULES_SEPARATOR,
+  RulesError,
+} from './config/rules';
 import { installDebugApi, isDebugEnabled } from './debug/debugApi';
 import { PerfMeter } from './debug/perfMeter';
 import { countItems } from './debug/reference';
@@ -81,6 +89,7 @@ import {
   gameInfo,
   gameKey,
   hasGame,
+  idOfSave,
   listGames,
   mergeShared,
   readShared,
@@ -106,6 +115,7 @@ import {
 import { TutorialCard } from './ui/tutorial';
 import { OfferScreen } from './ui/offerScreen';
 import { canOpenOffer, OFFER_INTRO_ID, OfferSeries, offerView } from './ui/offerInfo';
+import { rulesProblem } from './ui/labels';
 import { GameMenu } from './ui/menu';
 
 /** Nothing seen through (docs/obstacles/tunnel-visuels.html). */
@@ -117,12 +127,12 @@ const MAX_FRAME_DT = 0.25;
 const WHEEL_STEP = 50;
 
 /** A random seed (outside the simulation, so allowed). */
-function randomSeed(): SeedChoice {
-  return { seed: toSeed(Math.random() * 2 ** 32) };
+function randomSeed(): number {
+  return toSeed(Math.random() * 2 ** 32);
 }
 
 /** Why the saved game could not be loaded, if it could not. */
-type LoadError = 'invalid' | 'outdated' | null;
+type LoadError = 'invalid' | 'outdated' | RulesError | null;
 type Loaded = { state: GameState; camera: CameraState | null; error: LoadError };
 
 function loadErrorOf(e: unknown): LoadError {
@@ -131,15 +141,40 @@ function loadErrorOf(e: unknown): LoadError {
 }
 
 /**
- * The game of `?seed=` when given (a number or any text, e.g. `?seed=Vincent`), saved or new;
+ * The game of a link, `?seed=` (a seed, `Vincent`, or a seed and rules, `Vincent::mine=even`);
+ * null without one. Throws `RulesError`. The seed drawn for a link without one is written in the
+ * address: a reload keeps the same game.
+ */
+function gameOfLink(search: string): GameChoice | null {
+  const text = new URLSearchParams(search).get('seed')?.trim() ?? '';
+  if (text === '') return null;
+  const choice = parseGame(text, randomSeed);
+  if (text.startsWith(RULES_SEPARATOR)) {
+    const url = new URL(location.href);
+    url.searchParams.set('seed', gameText(choice));
+    history.replaceState(null, '', url);
+  }
+  return choice;
+}
+
+/**
+ * The game of `?seed=` when given, saved or new;
  * else the game last played; else a new one with a random seed (docs/parties.md).
  */
 async function loadGame(search: string): Promise<Loaded> {
   let error = loadErrorOf(await adoptSingleSave());
-  const asked = parseSeedChoice(new URLSearchParams(search).get('seed') ?? '');
-  const id = asked ? gameId(asked.seed) : currentGame();
-  const choice = asked ?? (id === null ? randomSeed() : choiceOf(gameInfo(id)));
-  let state = createInitialState(choice.seed, choice.name);
+  let asked: GameChoice | null = null;
+  try {
+    asked = gameOfLink(search);
+  } catch (e) {
+    // Rules that cannot be read: say so and open the last game, never another one instead.
+    if (!(e instanceof RulesError)) throw e;
+    error = e;
+  }
+  const id = asked ? gameId(asked) : currentGame();
+  const choice =
+    asked ?? (id === null ? { seed: randomSeed(), rules: NO_RULES } : choiceOf(gameInfo(id)));
+  let state = createInitialState(choice.seed, choice.name, choice.rules);
   let camera: CameraState | null = null;
   const text = id === null ? null : readStorage(gameKey(id));
   if (text !== null) {
@@ -154,7 +189,7 @@ async function loadGame(search: string): Promise<Loaded> {
     }
   }
   Object.assign(state, readShared());
-  setCurrentGame(gameId(state.seed));
+  setCurrentGame(gameId(state));
   return { state, camera, error };
 }
 
@@ -175,7 +210,7 @@ async function bootstrap(): Promise<void> {
 
   const loaded = await loadGame(location.search);
   const { state } = loaded;
-  const world = new World(state, new DepositMap(state.seed));
+  const world = new World(state, new DepositMap(state.seed, state.rules.mine));
   const loop = new SimLoop(world);
   const camera = new Camera();
   if (loaded.camera) {
@@ -492,14 +527,14 @@ async function bootstrap(): Promise<void> {
   const perfOverlay = new PerfOverlay(uiRoot);
   const perf = new PerfMeter();
 
-  /** Leave this page for game `seed` (the last one played if null), without saving. */
-  const leaveFor = (choice: SeedChoice | null): void => {
+  /** Leave this page for game `choice` (the last one played if null), without saving. */
+  const leaveFor = (choice: GameChoice | null): void => {
     saves.suspend();
     const url = new URL(location.href);
     url.searchParams.delete('seed');
     // Without storage, the address is the only way to say which game to open.
-    if (choice && setCurrentGame(gameId(choice.seed)) !== 'ok')
-      url.searchParams.set('seed', choice.name ?? String(choice.seed));
+    if (choice && setCurrentGame(gameId(choice)) !== 'ok')
+      url.searchParams.set('seed', gameText(choice));
     // Always a real load, even when the address does not change.
     history.replaceState(null, '', url);
     location.reload();
@@ -508,13 +543,13 @@ async function bootstrap(): Promise<void> {
    * Save this game, then leave it for another one. Not when the storage is full: the player
    * would lose what was built since the last save (the `saved` event tells them).
    */
-  const switchTo = async (choice: SeedChoice): Promise<void> => {
+  const switchTo = async (choice: GameChoice): Promise<void> => {
     if ((await saves.flush()) !== 'quota') leaveFor(choice);
   };
   /** Put `data` in its slot, in place of any game there, and open it. */
   const openSave = async (data: SaveData, shared = false): Promise<void> => {
     // The game being replaced does not have to fit any more.
-    if ((await saves.flush()) === 'quota' && data.seed !== state.seed) return;
+    if ((await saves.flush()) === 'quota' && idOfSave(data) !== gameId(state)) return;
     const text = await encodeSave(withoutShared(data));
     // No pause from here on: an autosave must not slip in between the write and the exit.
     if (writeGame(data, text) === 'quota') {
@@ -522,40 +557,48 @@ async function bootstrap(): Promise<void> {
       return;
     }
     if (shared) mergeShared(data);
-    leaveFor({ seed: data.seed, ...(data.seedName === undefined ? {} : { name: data.seedName }) });
+    leaveFor({
+      seed: data.seed,
+      ...(data.seedName === undefined ? {} : { name: data.seedName }),
+      rules: parseRules(data.rules ?? ''),
+    });
   };
   /** Start `choice` from scratch, in place of its saved game if there is one. */
-  const startAfresh = (choice: SeedChoice): Promise<void> => {
-    const fresh = new World(createInitialState(choice.seed, choice.name), new DepositMap(0));
+  const startAfresh = (choice: GameChoice): Promise<void> => {
+    const fresh = new World(
+      createInitialState(choice.seed, choice.name, choice.rules),
+      new DepositMap(0),
+    );
     return openSave(serialize(fresh, { x: 0, y: 0, zoom: 1 }, new Date().toISOString()));
   };
   /** The game being played, as it is now (its save may be a minute old). */
   const currentInfo = (): GameInfo => ({
-    id: gameId(state.seed),
-    name: state.seedName ?? gameId(state.seed),
+    id: gameId(state),
+    name: state.seedName ?? String(state.seed),
+    rules: state.rules,
     level: state.level,
     playTimeMs: (state.tick * 1000) / TICK_RATE,
     savedAt: new Date().toISOString(),
   });
-  /** The game already started with a seed, or null. */
-  const startedGame = (seed: number): GameInfo | null => {
-    const id = gameId(seed);
-    if (seed === state.seed) return currentInfo();
+  /** The game already started under this id, or null. */
+  const startedGame = (id: string): GameInfo | null => {
+    if (id === gameId(state)) return currentInfo();
     return hasGame(id) ? gameInfo(id) : null;
   };
   const menu = new GameMenu(uiRoot, {
-    games: () => [currentInfo(), ...listGames().filter((g) => g.id !== gameId(state.seed))],
+    games: () => [currentInfo(), ...listGames().filter((g) => g.id !== gameId(state))],
     openGame: (game) => void switchTo(choiceOf(game)),
     restartGame: (game) => void startAfresh(choiceOf(game)),
     deleteGame: (id) => {
-      const current = id === gameId(state.seed);
+      const current = id === gameId(state);
       if (current) saves.suspend();
       deleteGame(id);
       // The next page opens the most recent game left, or a new one.
       if (current) leaveFor(null);
     },
-    startedGame,
-    newGame: (choice) => void startAfresh(choice ?? randomSeed()),
+    startedGame: (choice) => startedGame(gameId(choice)),
+    randomSeed,
+    newGame: (choice) => void startAfresh(choice),
     save: () => void saves.save(true),
     exportGame: () => {
       const name = exportFileName(new Date());
@@ -577,7 +620,7 @@ async function bootstrap(): Promise<void> {
         .then((data) => {
           const open = (): void =>
             void openSave({ ...data, savedAt: new Date().toISOString() }, true);
-          const started = startedGame(data.seed);
+          const started = startedGame(idOfSave(data));
           if (started) menu.confirmImport(started, open);
           else open();
         })
@@ -637,7 +680,9 @@ async function bootstrap(): Promise<void> {
   // Mobile browsers often skip `beforeunload` and may kill the tab before the async save
   // of `visibilitychange` ends: `pagehide` writes synchronously.
   window.addEventListener('pagehide', () => saves.saveSync());
-  if (loaded.error === 'outdated') toasts.show(t('toast.loadOutdated'));
+  if (loaded.error instanceof RulesError)
+    toasts.show(t('toast.badLink'), rulesProblem(loaded.error), 8000);
+  else if (loaded.error === 'outdated') toasts.show(t('toast.loadOutdated'));
   else if (loaded.error) toasts.show(t('toast.loadError'));
   // Soft click on every UI button (PLAN §12), but those with a sound of their own.
   uiRoot.addEventListener('click', (e) => {
@@ -924,7 +969,7 @@ async function bootstrap(): Promise<void> {
     });
   };
   requestAnimationFrame(frame);
-  void compactGames(gameId(state.seed));
+  void compactGames(gameId(state));
 }
 
 void bootstrap();
