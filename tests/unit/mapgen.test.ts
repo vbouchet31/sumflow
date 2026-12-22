@@ -60,6 +60,27 @@ describe('guaranteed deposits (step A)', () => {
     }
   });
 
+  it('gets farther by small steps: no jump after 9', () => {
+    const middle = (v: number): number => {
+      const rule = guaranteedRule(v);
+      if (!rule) throw new Error('unexpected value');
+      return (rule.minDist + rule.maxDist) / 2;
+    };
+    for (let v = 5; v <= MAPGEN.guaranteedMaxValue; v++) {
+      if (v === 10) continue;
+      const previous = v === 11 ? 9 : v - 1;
+      expect(middle(v)).toBeGreaterThan(middle(previous));
+      expect(middle(v) / middle(previous)).toBeLessThan(1.5);
+    }
+  });
+
+  it('puts every value from 11 nearer than the random deposits do', () => {
+    for (let v = 11; v <= MAPGEN.guaranteedMaxValue; v++) {
+      const firstRandom = (v - MAPGEN.vmaxBase) * MAPGEN.vmaxDistanceStep;
+      expect(guaranteedRule(v)?.maxDist).toBeLessThan(firstRandom);
+    }
+  });
+
   it('is deterministic per seed and differs across seeds', () => {
     expect(generateGuaranteed(42)).toEqual(generateGuaranteed(42));
     expect(generateGuaranteed(42)).not.toEqual(generateGuaranteed(43));
