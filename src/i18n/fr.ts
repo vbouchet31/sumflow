@@ -118,6 +118,7 @@ export const fr = {
   'tip.priority': 'Sortie prioritaire',
   'btn.upgrades': 'Améliorations (U)',
   'btn.delivered': 'Nombres livrés (N)',
+  'btn.magnifier': 'Loupe : chercher un gisement (L)',
   'upg.title': 'Améliorations',
   'upg.autoBuy': 'Achat automatique des améliorations',
   'upg.buy': 'Améliorer',
@@ -151,6 +152,12 @@ export const fr = {
   'src.from': '{name} · {rate}/s',
   'src.prev': 'Source précédente',
   'src.next': 'Source suivante',
+  'mag.title': 'Chercher un gisement',
+  'mag.value': 'Valeur du gisement',
+  'mag.prev': 'Gisement précédent',
+  'mag.next': 'Gisement suivant',
+  'mag.none': 'Aucun gisement de {value} trouvé',
+  'mag.forbidden': 'Le 10 n’existe pas sur la carte',
   'tool.teleporter': 'Téléporteur',
   'hint.teleporterStart': 'Pose le départ du téléporteur',
   'hint.teleporterEnd': 'Pose l’arrivée (Échap : abandon, le départ est retiré)',
@@ -450,6 +457,8 @@ export const fr = {
     'Le bouton ∑ (touche N) ouvre les nombres livrés à ton Hub : celui du niveau en jaune, ceux des améliorations, et les autres en gris. Un nombre gris ne sert plus à rien : sa ligne peut être démolie ou réutilisée.',
   'help.sources':
     'Dans le panneau ∑, clique un nombre : la vue va au bâtiment qui le fabrique, encadré à la craie. S’il y en a plusieurs, ‹ et › passent de l’un à l’autre.',
+  'help.magnifier':
+    'Loupe : clique ⌕ (touche L) et tape une valeur. La vue va au gisement le plus proche du Hub, ‹ et › passent aux suivants. Tant que la loupe est ouverte, ces gisements restent cerclés et lisibles même tout dézoomé.',
   'help.markers':
     'Marqueurs : avec l’outil Marqueur (touche B), clique une case et écris une note. Elle reste lisible même tout dézoomé. Sans outil, clique un marqueur pour le modifier ou le supprimer.',
   'help.priorities':
@@ -581,6 +590,9 @@ export const fr = {
   'card.sources.title': 'Origine des nombres',
   'card.sources.text':
     'Dans le panneau ∑, clique un nombre pour voir les bâtiments qui le fabriquent.',
+  'card.magnifier.title': 'Loupe',
+  'card.magnifier.text':
+    'Tape une valeur (touche L) : la vue va au gisement le plus proche. Ces gisements restent lisibles même dézoomé.',
   'card.markers.title': 'Marqueurs',
   'card.markers.text':
     'Plante un drapeau avec un texte sur une case (touche B). Il reste lisible de très loin.',

@@ -280,6 +280,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isFeatureUnlocked(s, 'markers'),
   },
   {
+    // Loupe (docs/objets/magnifier.md): a value leads to its deposits, readable from afar.
+    id: 'magnifier',
+    title: 'card.magnifier.title',
+    text: 'help.magnifier',
+    icon: '⌕',
+    art: () => cardArt('feature:magnifier', 'base'),
+    when: (s) => isFeatureUnlocked(s, 'magnifier'),
+  },
+  {
     id: 'sorter.compare',
     title: 'card.sorterCompare.title',
     text: 'help.sorter.compare',

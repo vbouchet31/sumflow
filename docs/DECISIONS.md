@@ -687,6 +687,12 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Bouton ⋯** (téléphone en portrait) : il ne regroupe plus que ∑ et reste caché avant cette carte.
 - **Bulle de sélection** : la barre plus étroite déplace le plateau copier/couper sous la barre d'actions, qui remonte au-dessus de lui. La bulle se cachait dès qu'un bâtiment passait sous le haut de cette barre, même loin sur le côté. Elle ne tient plus compte que des barres placées sous le bâtiment (et sous elle-même pour se mettre dessous).
 
+## Loupe (issue 151)
+
+- **Constat** : les valeurs des gisements ne s'écrivent plus sous le zoom 0,12, où un écran couvre 140 à 250 tuiles autour du Hub. Un 13 aléatoire n'existe qu'à partir de 242 tuiles, un 19 à partir de 374 : on les cherche à l'aveugle.
+- **Décision** : une carte `feature` d'offre de palier, dès le niveau 20 (le 13 se débloque à la fin du 19). Une seule valeur sert à la recherche et au surlignage, sans curseur de seuil, distance ni compteur.
+- **Bouton ⋯** (écran étroit) : il regroupe ∑ et ⌕. Une septième touche ne tenait pas dans la barre d'un téléphone en portrait.
+
 ## Captures d'écran hors du dépôt (issue 143)
 
 - **Constat** : `docs/` contenait 105 images (41 Mo, GIF compris), dont 68 citées nulle part. Les images pesaient 190 Mo sur les 193 Mo de l'historique de `main`, en comptant les anciens dossiers `.pr-assets/` et `design-draft/`. Une image commitée reste dans l'historique même après sa suppression.

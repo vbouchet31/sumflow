@@ -62,6 +62,39 @@ export class DepositMap {
     return null;
   }
 
+  /**
+   * Every deposit of `value` whose centre is at most `maxDist` tiles from the hub, nearest
+   * first (ties: `y`, then `x`). No random deposit of `value` lies closer than `minDist`: the
+   * chunks inside it are skipped (guaranteed deposits are always looked at). Chunks are
+   * generated on the way (Loupe, docs/objets/magnifier.md).
+   */
+  findAll(value: number, minDist: number, maxDist: number): Deposit[] {
+    const out: Deposit[] = [];
+    const seen = new Set<string>();
+    const keep = (d: Deposit): void => {
+      const k = `${d.x},${d.y}`;
+      if (d.value !== value || seen.has(k) || depositDistance(d.x, d.y) > maxDist) return;
+      seen.add(k);
+      out.push(d);
+    };
+    for (const d of this.guaranteed) keep(d);
+    // A chunk whose nearest tile is beyond maxDist holds nothing in range.
+    const r = Math.ceil(maxDist / CHUNK_SIZE) + 1;
+    for (let cy = -r; cy <= r; cy++) {
+      for (let cx = -r; cx <= r; cx++) {
+        const nx = Math.max(0, cx * CHUNK_SIZE, -(cx + 1) * CHUNK_SIZE);
+        const ny = Math.max(0, cy * CHUNK_SIZE, -(cy + 1) * CHUNK_SIZE);
+        if (Math.hypot(nx, ny) > maxDist) continue;
+        // Same for a chunk whose farthest corner is closer than minDist.
+        if (Math.hypot(nx + CHUNK_SIZE, ny + CHUNK_SIZE) < minDist) continue;
+        for (const d of this.getChunk(cx, cy)) keep(d);
+      }
+    }
+    return out.sort(
+      (a, b) => depositDistance(a.x, a.y) - depositDistance(b.x, b.y) || a.y - b.y || a.x - b.x,
+    );
+  }
+
   /** Nearest deposit of `value` to the hub, searching chunks ring by ring up to `maxRadius`. */
   findNearest(value: number, maxRadius = 64): Deposit | null {
     let best: Deposit | null = null;

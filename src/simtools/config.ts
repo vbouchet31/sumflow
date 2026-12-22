@@ -161,6 +161,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
     'une aide pour retrouver une ligne dans l’usine : le modèle ne simule pas d’usine, elle ne change aucun coût',
   markers:
     'une note posée sur une case pour retrouver une ligne : le modèle ne simule pas d’usine, elle ne change aucun coût',
+  magnifier:
+    'une aide pour trouver un gisement sur la carte : le modèle ne simule pas de carte, elle ne change aucun coût',
 };
 
 /**
@@ -226,6 +228,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   sources: 18,
   // Marqueurs (docs/objets/markers.md): offered from level 12, forced after 5 offers.
   markers: 16,
+  // Loupe (docs/objets/magnifier.md): offered from level 20, forced after 5 offers.
+  magnifier: 25,
 };
 export const DEFAULT_BENCHMARK = 15;
 

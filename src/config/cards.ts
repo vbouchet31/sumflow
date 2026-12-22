@@ -660,6 +660,20 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.markers.text',
   },
   {
+    // Loupe (docs/objets/magnifier.md): find the deposits of one value. Of little use while
+    // the new values fit on a readable screen; from level 20 on, the 13 and up never do.
+    id: 'magnifier',
+    drawable: true,
+    effect: { kind: 'feature', feature: 'magnifier' },
+    minLevel: 20,
+    maxPicks: 1,
+    weight: flat(4),
+    pity: 5,
+    icon: 'feature:magnifier',
+    title: 'card.magnifier.title',
+    text: 'card.magnifier.text',
+  },
+  {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer. From the 3rd magasin
     // (level 8, issue 115): the player has seen a few cards, and the pile can fill 3 cards.
     id: 'eventail',

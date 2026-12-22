@@ -214,6 +214,18 @@ test('panels open as sheets inside the screen', async ({ page }) => {
     await expect(page.locator('.panel:visible')).toHaveCount(0);
   }
   expect(await layoutIssues(page)).toEqual([]);
+
+  // Loupe (docs/objets/magnifier.md): its pill fits too, and gives the map back.
+  const loupe = page.locator('.top-btn[data-action="magnifier"]');
+  if (!(await loupe.isVisible())) await page.locator('.top-more-btn').tap();
+  await loupe.tap();
+  await expect(page.locator('.magnifier')).toBeVisible();
+  expect(
+    (await layoutIssues(page, false)).filter((issue) => !issue.startsWith('covered')),
+    'loupe',
+  ).toEqual([]);
+  await page.locator('.magnifier-close').tap();
+  await expect(page.locator('.magnifier')).toBeHidden();
 });
 
 test('menu, options and the marker editor fit and are finger sized', async ({ page }) => {
