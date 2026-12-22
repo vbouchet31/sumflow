@@ -2600,23 +2600,102 @@ body::before {
   display: none;
 }
 
-.rules-help {
-  color: var(--muted);
-  font: 13px/1.5 var(--font-ui);
+.rules-editor {
+  border-block: 1px solid var(--chalk-line-faint);
 }
 
-.rules-help summary {
-  padding: 6px 0;
+.rules-editor[open] {
+  padding-bottom: 12px;
+}
+
+.rules-editor > * + * {
+  margin-top: 8px;
+}
+
+.rules-editor summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font: 14px var(--font-ui);
+}
+
+.rules-editor summary:focus-visible,
+.rule-building:focus-visible,
+.opt-number:focus-visible {
+  outline: 2px solid var(--chalk-yellow);
+  outline-offset: 2px;
+}
+
+.opt-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.opt-number {
+  width: 84px;
+  padding: 6px 8px;
+  border: 1px solid var(--chalk-line-strong);
+  border-radius: 8px;
+  background: var(--board-sunk);
+  color: var(--fg);
+  font: 13px var(--font-ui);
+}
+
+.rule-buildings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rule-building {
+  padding: 5px 10px;
+  border: 1px solid var(--chalk-line);
+  border-radius: 8px;
+  background: none;
+  color: var(--chalk-dim);
+  font: 13px var(--font-ui);
   cursor: pointer;
 }
 
-.rules-help code {
-  color: var(--chalk-yellow);
-  overflow-wrap: anywhere;
+.rule-building[data-state='start'] {
+  border-color: var(--chalk-green);
+  color: var(--chalk-green);
 }
 
-.rules-help td:first-child {
-  white-space: nowrap;
+.rule-building[data-state='ban'] {
+  border-color: var(--chalk-red);
+  color: var(--chalk-red);
+}
+
+.rules-preview {
+  color: var(--chalk-soft);
+  font: 14px/1.6 var(--font-ui);
+}
+
+.rules-verdict {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  color: var(--chalk-red);
+  font: 14px/1.4 var(--font-ui);
+}
+
+.rules-verdict[data-ok='true'] {
+  color: var(--chalk-green);
+}
+
+.rules-preview[hidden],
+.rules-verdict[hidden] {
+  display: none;
+}
+
+.new-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-actions .primary-btn {
+  flex: 1;
 }
 
 .opt-list {
@@ -3018,6 +3097,9 @@ body::before {
 
   /* Under 16 px, Safari zooms the page when a field takes the focus. */
   .marker-input,
+  .opt-number,
+  .rule-building,
+  .rules-editor summary,
   .opt-select {
     min-height: 44px;
     font-size: 16px;

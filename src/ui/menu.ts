@@ -1,18 +1,12 @@
 import { LINKS } from '../config/links';
-import {
-  GAME_TEXT_MAX_LENGTH,
-  type GameChoice,
-  parseGame,
-  RULES_EXAMPLE,
-  RulesError,
-  withRules,
-} from '../config/rules';
+import { type GameChoice, withRules } from '../config/rules';
 import { getLocale, LOCALES, type Locale, type MessageKey, t } from '../i18n';
 import type { GameInfo } from '../save/library';
 import { AUTOSAVE_CHOICES, type AutosaveSeconds, type Settings } from '../save/settings';
 import { el, releaseFocus, trapTab } from './dom';
 import type { HelpTip } from './help';
-import { formatDuration, rulesHelp, rulesLines, rulesProblem } from './labels';
+import { formatDuration, rulesLines } from './labels';
+import { NewGameForm } from './rulesEditor';
 
 export interface MenuActions {
   /** My games (docs/parties.md): the one being played first, then the last played. */
@@ -339,47 +333,7 @@ export class GameMenu {
   }
 
   private newGameView(): HTMLElement[] {
-    const input = el('input', 'marker-input');
-    input.type = 'text';
-    input.id = 'new-seed';
-    input.maxLength = GAME_TEXT_MAX_LENGTH;
-    input.placeholder = t('new.seedPlaceholder');
-    input.autocomplete = 'off';
-    input.spellcheck = false;
-    const label = el('label', 'menu-label', t('new.seedLabel'));
-    label.htmlFor = input.id;
-    const problem = el('p', 'form-error');
-    problem.id = 'new-seed-error';
-    problem.setAttribute('role', 'alert');
-    input.setAttribute('aria-describedby', problem.id);
-    input.addEventListener('input', () => {
-      problem.textContent = '';
-      input.removeAttribute('aria-invalid');
-    });
-    const form = el(
-      'form',
-      'menu-form',
-      label,
-      input,
-      problem,
-      this.rulesHelpView(),
-      el('p', 'menu-note', t('new.warning')),
-      this.button('new.start', () => undefined, 'primary-btn'),
-    );
-    const start = form.querySelector('button');
-    if (start) start.type = 'submit';
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      let choice: GameChoice;
-      try {
-        choice = parseGame(input.value, this.actions.randomSeed);
-      } catch (err) {
-        if (!(err instanceof RulesError)) throw err;
-        problem.textContent = rulesProblem(err);
-        input.setAttribute('aria-invalid', 'true');
-        input.focus();
-        return;
-      }
+    const form = new NewGameForm(this.actions.randomSeed, (choice) => {
       const started = this.actions.startedGame(choice);
       if (!started) {
         this.actions.newGame(choice);
@@ -399,27 +353,7 @@ export class GameMenu {
         back: 'newGame',
       });
     });
-    return [this.header('menu.newGame', true), form];
-  }
-
-  /** How to write rules after the seed (docs/themes.md), folded. */
-  private rulesHelpView(): HTMLElement {
-    const rows = rulesHelp().map(([text, meaning]) =>
-      el(
-        'tr',
-        undefined,
-        el('td', undefined, el('code', undefined, text)),
-        el('td', undefined, meaning),
-      ),
-    );
-    return el(
-      'details',
-      'rules-help',
-      el('summary', undefined, t('rulesHelp.title')),
-      el('p', 'menu-note', t('rulesHelp.intro')),
-      el('code', 'rules-example', RULES_EXAMPLE),
-      el('table', 'controls-table', ...rows),
-    );
+    return [this.header('menu.newGame', true), form.root];
   }
 
   private optionsView(): HTMLElement[] {
