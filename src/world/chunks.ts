@@ -1,3 +1,5 @@
+import { minedValue } from '../config/rules';
+import type { Family } from '../core/families';
 import { CHUNK_SIZE, chunkOf } from '../core/grid';
 import { type Deposit, depositContains, depositDistance } from './deposits';
 import { generateChunk, generateGuaranteed } from './mapgen';
@@ -7,7 +9,8 @@ const chunkKey = (cx: number, cy: number): string => `${cx},${cy}`;
 
 /**
  * Lazily generated deposit map for one seed. Deposits are never saved: they are
- * recomputed from the seed (PLAN §4.4).
+ * recomputed from the seed (PLAN §4.4). `mine`: family of their numbers (docs/themes.md); the
+ * places are those of the normal game, each number takes the place of one.
  */
 export class DepositMap {
   readonly guaranteed: readonly Deposit[];
@@ -19,9 +22,12 @@ export class DepositMap {
    */
   obstacles: ObstacleMap;
 
-  constructor(readonly seed: number) {
+  constructor(
+    readonly seed: number,
+    readonly mine: Family = 'all',
+  ) {
     this.obstacles = new ObstacleMap(seed, (cx, cy) => this.getChunk(cx, cy));
-    this.guaranteed = generateGuaranteed(seed);
+    this.guaranteed = this.themed(generateGuaranteed(seed));
     for (const d of this.guaranteed) {
       const { cx, cy } = chunkOf(d.x, d.y);
       const k = chunkKey(cx, cy);
@@ -29,6 +35,14 @@ export class DepositMap {
       if (list) list.push(d);
       else this.guaranteedByChunk.set(k, [d]);
     }
+  }
+
+  /** `deposits` with the numbers of the family; those of `done` already have theirs. */
+  private themed(deposits: Deposit[], done: readonly Deposit[] = []): Deposit[] {
+    if (this.mine === 'all') return deposits;
+    return deposits.map((d) =>
+      done.includes(d) ? d : { ...d, value: minedValue(this.mine, d.value) },
+    );
   }
 
   /** Deposits whose centre lies in chunk `(cx, cy)`, generated on first access. */
@@ -43,7 +57,7 @@ export class DepositMap {
           if (list) nearby.push(...list);
         }
       }
-      deposits = generateChunk(this.seed, cx, cy, nearby);
+      deposits = this.themed(generateChunk(this.seed, cx, cy, nearby), nearby);
       this.chunks.set(k, deposits);
     }
     return deposits;

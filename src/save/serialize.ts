@@ -1,4 +1,5 @@
 import { TICK_RATE } from '../config/balance';
+import { parseRules, rulesText } from '../config/rules';
 import { type Dir, key, unkey } from '../core/grid';
 import { DepositMap } from '../world/chunks';
 import { type Belt, type Building, footprintTiles, type Item } from '../sim/entities';
@@ -127,6 +128,7 @@ function loadBuilding(s: SavedBuilding): Building {
 /** Snapshot of the game (PLAN §11.3). Runtime-only fields are left out. */
 export function serialize(world: World, camera: CameraState, savedAt = ''): SaveData {
   const s = world.state;
+  const rules = rulesText(s.rules);
   const byId = [...s.buildings.values()].sort((a, b) => a.id - b.id);
   const belts = [...s.belts.entries()].sort((a, b) => a[0] - b[0]).map(([, b]) => b);
   const bridges = [...s.bridges.entries()].sort((a, b) => a[0] - b[0]).map(([, b]) => b);
@@ -137,6 +139,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
     version: SAVE_VERSION,
     seed: s.seed,
     ...(s.seedName === undefined ? {} : { seedName: s.seedName }),
+    ...(rules === '' ? {} : { rules }),
     tick: s.tick,
     playTimeMs: Math.round((s.tick * 1000) / TICK_RATE),
     savedAt,
@@ -195,7 +198,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
  * under a building: a tunnel (docs/obstacles/tunnel-visuels.html).
  */
 export function deserialize(data: SaveData): { state: GameState; camera: CameraState } {
-  const state = createInitialState(data.seed, data.seedName);
+  const state = createInitialState(data.seed, data.seedName, parseRules(data.rules ?? ''));
   state.tick = data.tick;
   state.level = data.level;
   state.levels = data.levels.map(([target, quantity, final]) => ({ target, quantity, final }));

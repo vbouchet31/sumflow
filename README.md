@@ -14,7 +14,7 @@ Version jouable en ligne : https://vbouchet31.github.io/sumflow/
 - **Éditer** : copier, coller, pivoter, miroir, annuler, marqueurs, stockages.
 - **Partager** : chaque copie devient un plan nommé, partageable par un code texte (voir [`docs/plans.md`](docs/plans.md)).
 
-La carte est infinie et générée à partir d'une graine : un nombre ou un mot (ton pseudo, ton prénom…), saisi dans « Nouvelle partie » ou passé dans l'URL (`?seed=42`, `?seed=Vincent`). Les majuscules et les espaces en trop ne comptent pas, les accents si. Chaque graine a sa partie, sauvegardée dans le navigateur : le menu « Mes parties » permet d'en mener plusieurs, de les recommencer ou de les supprimer (voir [`docs/parties.md`](docs/parties.md)). Le menu permet aussi d'exporter la partie ou d'en importer une. Interface en français et en anglais.
+La carte est infinie et générée à partir d'une graine : un nombre ou un mot (ton pseudo, ton prénom…), saisi dans « Nouvelle partie » ou passé dans l'URL (`?seed=42`, `?seed=chalkflow`). Les majuscules et les espaces en trop ne comptent pas, les accents si. Chaque graine a sa partie, sauvegardée dans le navigateur : le menu « Mes parties » permet d'en mener plusieurs, de les recommencer ou de les supprimer (voir [`docs/parties.md`](docs/parties.md)). Des règles peuvent suivre la graine, comme `chalkflow::mine=even` (voir [`docs/themes.md`](docs/themes.md)). Le menu permet aussi d'exporter la partie ou d'en importer une. Interface en français et en anglais.
 
 Spécification complète dans [`PLAN.md`](PLAN.md), avancement dans [`docs/PROGRESS.md`](docs/PROGRESS.md), choix de conception dans [`docs/DECISIONS.md`](docs/DECISIONS.md).
 

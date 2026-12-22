@@ -23,6 +23,7 @@ import {
   type SpecialEdition,
 } from '../config/cards';
 import { editionCapable, hasNativeEdition, snapNative, specialKey } from '../sim/inventory';
+import { parseRules, rulesText } from '../config/rules';
 import { parseSeedChoice } from '../core/seed';
 import { COORD_MAX, COORD_MIN, type Dir, type Rot } from '../core/grid';
 import type { Clip } from '../sim/clip';
@@ -133,6 +134,8 @@ export interface SaveData {
   seed: number;
   /** Text typed as seed. Absent for a number, and in saves made before it was kept. */
   seedName?: string;
+  /** Rules of a themed game (docs/themes.md), as `rulesText` writes them. Absent without any. */
+  rules?: string;
   tick: number;
   /** Informative (play time is derived from the tick counter). */
   playTimeMs: number;
@@ -558,6 +561,16 @@ function savedOffer(
   };
 }
 
+/** Rules of a save. Unreadable ones refuse the save: without them it would be another game. */
+function savedRules(raw: unknown): string {
+  if (raw === undefined) return '';
+  try {
+    return rulesText(parseRules(str(raw, '$.rules')));
+  } catch {
+    return fail('$.rules');
+  }
+}
+
 /**
  * Check that `raw` is a valid save of the current version and return a clean copy
  * (unknown fields dropped). Throws `SaveError` with the path of the first problem.
@@ -570,10 +583,12 @@ export function validateSave(raw: unknown): SaveData {
   const seed = int(o['seed'], '$.seed', 0, 2 ** 32 - 1);
   // Only a label: a text that does not give this seed is dropped, the save is still good.
   const seedName = typeof o['seedName'] === 'string' ? parseSeedChoice(o['seedName']) : null;
+  const rules = savedRules(o['rules']);
   const data: SaveData = {
     version,
     seed,
     ...(seedName?.seed === seed && seedName.name !== undefined ? { seedName: seedName.name } : {}),
+    ...(rules === '' ? {} : { rules }),
     tick: int(o['tick'], '$.tick', 0),
     playTimeMs: num(o['playTimeMs'], '$.playTimeMs'),
     savedAt: str(o['savedAt'], '$.savedAt'),

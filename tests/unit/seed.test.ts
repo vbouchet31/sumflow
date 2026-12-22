@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toSeed } from '../../src/core/rng';
-import { hashSeedText, normalizeSeedText, parseSeed, SEED_MAX_LENGTH } from '../../src/core/seed';
+import { hashSeedText, normalizeSeedText, parseSeed } from '../../src/core/seed';
 import { DepositMap } from '../../src/world/chunks';
 
 describe('seed from typed text', () => {
@@ -20,7 +20,7 @@ describe('seed from typed text', () => {
   });
 
   it('text gives a 32-bit seed, the same every time', () => {
-    for (const text of ['Vincent', 'élodie', '🦊', 'a b c', '1.5', '0x10', '42a']) {
+    for (const text of ['Chalkflow', 'élodie', '🦊', 'a b c', '1.5', '0x10', '42a']) {
       const seed = parseSeed(text);
       expect(Number.isInteger(seed)).toBe(true);
       expect(seed).toBeGreaterThanOrEqual(0);
@@ -30,7 +30,7 @@ describe('seed from typed text', () => {
   });
 
   it('is frozen: a name must give the same map in every version of the game', () => {
-    expect(parseSeed('vincent')).toBe(3201794912);
+    expect(parseSeed('chalkflow')).toBe(3394863374);
     expect(parseSeed('élodie')).toBe(583768269);
     expect(parseSeed('elodie')).toBe(1549957783);
     expect(parseSeed('🦊')).toBe(1233051305);
@@ -38,8 +38,8 @@ describe('seed from typed text', () => {
   });
 
   it('ignores case and extra spaces, but not accents', () => {
-    expect(parseSeed('Vincent')).toBe(parseSeed('vincent'));
-    expect(parseSeed('  VINCENT ')).toBe(parseSeed('vincent'));
+    expect(parseSeed('Chalkflow')).toBe(parseSeed('chalkflow'));
+    expect(parseSeed('  CHALKFLOW ')).toBe(parseSeed('chalkflow'));
     expect(parseSeed('Jean   Paul')).toBe(parseSeed('jean paul'));
     expect(parseSeed('élodie')).not.toBe(parseSeed('elodie'));
     expect(parseSeed('jeanpaul')).not.toBe(parseSeed('jean paul'));
@@ -64,14 +64,14 @@ describe('seed from typed text', () => {
   });
 
   it('hashes the full length the menu accepts', () => {
-    const long = 'x'.repeat(SEED_MAX_LENGTH);
+    const long = 'x'.repeat(200);
     expect(parseSeed(long)).not.toBe(parseSeed(long.slice(1)));
   });
 
   it('drives the map like any seed', () => {
     const map = (text: string): DepositMap => new DepositMap(parseSeed(text) ?? -1);
-    const a = map('Vincent');
-    const b = map('vincent');
+    const a = map('Chalkflow');
+    const b = map('chalkflow');
     const c = map('Élodie');
     const tiles = (m: DepositMap): string => JSON.stringify(m.guaranteed);
     expect(tiles(a)).toBe(tiles(b));

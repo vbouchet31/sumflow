@@ -14,6 +14,8 @@ import {
   UPGRADE_WINDOW_FACTORS,
   upgradeCost,
 } from '../config/balance';
+import { NO_RULES, type Rules } from '../config/rules';
+import { nextMember } from '../core/families';
 import { hash2, mulberry32 } from '../core/rng';
 import type { GameState, Requirement } from './state';
 
@@ -45,9 +47,16 @@ function draw(seed: number, track: Track, k: number): number {
 /**
  * Extend a track's sequence t1, t2, … (index 0 = t1) up to `upTo` terms (PLAN §7.3).
  * Base values < 30 are kept; the others get ±15 %; beyond t10, ×U(1.10, 1.35). The
- * sequence stays strictly increasing and never contains 10.
+ * sequence stays strictly increasing and never contains 10. Every term is of the `goal` family
+ * of the rules (docs/themes.md).
  */
-export function ensureSequence(seed: number, track: Track, seq: number[], upTo: number): number[] {
+export function ensureSequence(
+  seed: number,
+  track: Track,
+  seq: number[],
+  upTo: number,
+  { goal }: Rules = NO_RULES,
+): number[] {
   const base = UPGRADE_SEQUENCES[track];
   while (seq.length < upTo) {
     const k = seq.length + 1;
@@ -64,7 +73,8 @@ export function ensureSequence(seed: number, track: Track, seq: number[], upTo: 
       t = Math.round(prev * (min + (max - min) * draw(seed, track, k)));
     }
     if (t <= prev) t = prev + 1;
-    if (t === MAPGEN.forbiddenValue) t += 1;
+    t = nextMember(goal, t);
+    if (t === MAPGEN.forbiddenValue) t = nextMember(goal, t + 1);
     seq.push(t);
   }
   return seq;
@@ -87,12 +97,17 @@ export function isTrackUnlocked(state: GameState, track: Track): boolean {
   switch (track) {
     case 'belt':
     case 'extractor':
-    case 'adder':
       return true;
+    case 'adder':
+      return !state.rules.ban.includes('adder');
     case 'multiplier':
       return state.unlockedBuildings.includes('multiplier');
     case 'subdiv':
-      return state.unlockedBuildings.includes('subtractor');
+      // The ÷ alone when the rules give it first or ban the −.
+      return (
+        state.unlockedBuildings.includes('subtractor') ||
+        state.unlockedBuildings.includes('divider')
+      );
     case 'exponent':
       return state.unlockedBuildings.includes('exponent');
     case 'sorter':
@@ -114,7 +129,7 @@ export function isTrackMaxed(state: GameState, track: Track): boolean {
     operatorSpeed(track, L) >= UPGRADE_CAPS.operatorSpeed
   )
     return true;
-  const seq = ensureSequence(state.seed, track, state.upgradeSeqs[track], L);
+  const seq = ensureSequence(state.seed, track, state.upgradeSeqs[track], L, state.rules);
   const last = windowTerms(L).at(-1) ?? 1;
   return seq.length < last || (seq[last - 1] ?? 0) > UPGRADE_GEN.maxTerm;
 }
@@ -123,7 +138,7 @@ export function isTrackMaxed(state: GameState, track: Track): boolean {
 export function buildUpgradeRequirements(state: GameState, track: Track): Requirement[] {
   if (!isTrackUnlocked(state, track) || isTrackMaxed(state, track)) return [];
   const L = state.upgrades[track];
-  const seq = ensureSequence(state.seed, track, state.upgradeSeqs[track], L);
+  const seq = ensureSequence(state.seed, track, state.upgradeSeqs[track], L, state.rules);
   const c = upgradeCost(L) * UPGRADE_TRACK_FACTOR[track];
   return windowTerms(L).map((k, i) => ({
     value: seq[k - 1] ?? 0,

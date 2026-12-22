@@ -32,6 +32,7 @@ import {
 } from '../sim/inventory';
 import { isBeaconType, SPECIAL_TYPES } from '../config/buildings';
 import type { SimLoop } from '../sim/loop';
+import { minedValue } from '../config/rules';
 import { type CardDraw, drawOffer, nextValue, type OfferCard } from '../sim/offers';
 import { chooseCard, deliver, ensureOffer, levelPaliers, setLevel } from '../sim/progression';
 import {
@@ -408,10 +409,11 @@ export function installDebugApi(ctx: DebugContext): void {
       const st = world.state;
       // Every placeable building and feature, read from their single lists (config/balance).
       for (const building of PLACEABLE_TYPES)
-        if (!st.unlockedBuildings.includes(building)) st.unlockedBuildings.push(building);
+        if (!st.unlockedBuildings.includes(building) && !st.rules.ban.includes(building))
+          st.unlockedBuildings.push(building);
       for (const feature of FEATURES)
         if (!st.unlockedFeatures.includes(feature)) st.unlockedFeatures.push(feature);
-      st.maxExtraction = Math.max(st.maxExtraction, 80);
+      st.maxExtraction = Math.max(st.maxExtraction, minedValue(st.rules.mine, 80));
       syncUpgradeRequirements(st);
     },
     offer: () => {
@@ -431,7 +433,8 @@ export function installDebugApi(ctx: DebugContext): void {
       for (const id of cardIds) {
         const card = grantedCard(id, edition);
         if (!card) return false;
-        if (cardDef(id)?.effect.kind === 'value') card.value = nextValue(st.maxExtraction);
+        if (cardDef(id)?.effect.kind === 'value')
+          card.value = nextValue(st.maxExtraction, st.rules);
         if (cardDef(id)?.effect.kind === 'beacon') card.value = grantedFuel(st);
         if (cardDef(id)?.effect.kind === 'vein') {
           const value = grantedVeinValue(st);

@@ -1,6 +1,6 @@
 # Mes parties
 
-Une sauvegarde par graine (issue 156, étape 1 des parties à thème, issue 155).
+Une sauvegarde par graine et par jeu de règles (issue 156, étape 1 des parties à thème, issue 155).
 
 ## Pour le joueur
 
@@ -21,7 +21,7 @@ Une sauvegarde par graine (issue 156, étape 1 des parties à thème, issue 155)
 | `chalkflow.shared`    | les plans et les fiches vues                                          |
 | `chalkflow.current`   | la dernière partie jouée (aussi dans `sessionStorage`, pour l'onglet) |
 
-- **`<id>` est la graine de 32 bits.** `Vincent`, `vincent` et le nombre qu'ils donnent sont la même carte, donc la même partie. Les règles d'un thème s'y ajouteront (`<graine>::<mod>`, issue 157).
+- **`<id>` est la graine de 32 bits.** `Chalkflow`, `chalkflow` et le nombre qu'ils donnent sont la même carte, donc la même partie. Les règles d'un thème s'y ajoutent, dans leur écriture unique (`<graine>::<règles>`, [`themes.md`](themes.md)).
 - **Ancienne sauvegarde unique** (`chalkflow.save.v1`) : reprise au premier lancement comme première partie de la liste.
 - **Place** : la sauvegarde de fermeture n'est pas compressée (issue 133). Changer de partie écrit une version compressée, et chaque lancement compresse les parties restées en clair.
 - **Deux onglets** : chacun garde sa partie au rechargement. La même partie ouverte dans deux onglets reste à éviter : le dernier qui sauvegarde l'emporte.

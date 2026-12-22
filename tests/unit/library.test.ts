@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { NO_RULES } from '../../src/config/rules';
 import { parseSeed, parseSeedChoice } from '../../src/core/seed';
 import {
   adoptSingleSave,
@@ -91,18 +92,18 @@ afterEach(() => {
 
 describe('seed and name of a game', () => {
   it('keeps the text typed, not for a number', () => {
-    expect(parseSeedChoice('  Vincent   B ')).toEqual({
-      seed: parseSeed('vincent b'),
-      name: 'Vincent B',
+    expect(parseSeedChoice('  Chalkflow   B ')).toEqual({
+      seed: parseSeed('chalkflow b'),
+      name: 'Chalkflow B',
     });
     expect(parseSeedChoice(' 42 ')).toEqual({ seed: 42 });
     expect(parseSeedChoice('  ')).toBeNull();
   });
 
   it('the name goes through a save; one that does not match the seed is dropped', async () => {
-    const { seed } = parseSeedChoice('Vincent') ?? { seed: 0 };
-    const data = saved(seed, '', 'Vincent');
-    expect(deserialize(await decodeSave(encodeSaveSync(data))).state.seedName).toBe('Vincent');
+    const { seed } = parseSeedChoice('Chalkflow') ?? { seed: 0 };
+    const data = saved(seed, '', 'Chalkflow');
+    expect(deserialize(await decodeSave(encodeSaveSync(data))).state.seedName).toBe('Chalkflow');
     const wrong = await decodeSave(encodeSaveSync({ ...data, seedName: 'Alice' }));
     expect(wrong.seedName).toBeUndefined();
     expect('seedName' in saved(42, '')).toBe(false);
@@ -111,19 +112,22 @@ describe('seed and name of a game', () => {
 
 describe('one save per seed', () => {
   it('lists the games, last played first, and deletes one without touching the others', () => {
-    const vincent = parseSeedChoice('Vincent') ?? { seed: 0 };
+    const chalkflow = parseSeedChoice('Chalkflow') ?? { seed: 0 };
     for (const d of [
       saved(1, '2026-01-01T00:00:00.000Z'),
-      saved(vincent.seed, '2026-03-01T00:00:00.000Z', 'Vincent'),
+      saved(chalkflow.seed, '2026-03-01T00:00:00.000Z', 'Chalkflow'),
       saved(3, '2026-02-01T00:00:00.000Z'),
     ])
       expect(writeGame(d, encodeSaveSync(d))).toBe('ok');
-    expect(listGames().map((x) => x.name)).toEqual(['Vincent', '3', '1']);
+    expect(listGames().map((x) => x.name)).toEqual(['Chalkflow', '3', '1']);
     expect(gameInfo('1')).toMatchObject({ level: 1, playTimeMs: 0 });
-    expect(choiceOf(gameInfo(String(vincent.seed)))).toEqual(vincent);
-    expect(choiceOf(gameInfo('3'))).toEqual({ seed: 3 });
+    expect(choiceOf(gameInfo(String(chalkflow.seed)))).toEqual({
+      ...chalkflow,
+      rules: NO_RULES,
+    });
+    expect(choiceOf(gameInfo('3'))).toEqual({ seed: 3, rules: NO_RULES });
     deleteGame('3');
-    expect(listGames().map((x) => x.name)).toEqual(['Vincent', '1']);
+    expect(listGames().map((x) => x.name)).toEqual(['Chalkflow', '1']);
     expect([...store.map.keys()].some((k) => k.endsWith('.3'))).toBe(false);
   });
 
@@ -131,7 +135,7 @@ describe('one save per seed', () => {
     store.setItem(gameKey('7'), 'x');
     store.setItem('chalkflow.meta.7', '{broken');
     expect(listGames()).toEqual([
-      { id: '7', name: '7', level: null, playTimeMs: null, savedAt: null },
+      { id: '7', name: '7', rules: NO_RULES, level: null, playTimeMs: null, savedAt: null },
     ]);
   });
 

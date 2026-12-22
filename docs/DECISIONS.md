@@ -710,8 +710,17 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 ## Mes parties : une sauvegarde par graine (issue 156, docs/parties.md)
 
 - **Une partie par graine** (proposition de l'auteur), au lieu d'un second emplacement réservé aux défis. Compromis accepté : pas deux parties sur la même graine, « Recommencer » couvre le besoin.
-- **Identité : le nombre, pas le texte tapé.** Le texte n'est qu'un nom (`GameState.seedName`, champ facultatif, `SAVE_VERSION` inchangée). Une partie commencée avec « Vincent » avant ce changement est donc retrouvée par ce mot, et prend alors son nom.
+- **Identité : le nombre, pas le texte tapé.** Le texte n'est qu'un nom (`GameState.seedName`, champ facultatif, `SAVE_VERSION` inchangée). Une partie commencée avec « Chalkflow » avant ce changement est donc retrouvée par ce mot, et prend alors son nom.
 - **Détails de la liste dans une clé à part** (`chalkflow.meta.<id>`) : afficher la liste ne décompresse aucune sauvegarde. S'ils manquent, la partie reste listée par son nombre. Pas d'index commun, que deux onglets pourraient se disputer.
 - **Plans et fiches vues communs** : l'état du jeu les garde en mémoire comme avant, `SaveManager` les écrit à part, et seulement s'ils ont changé dans cet onglet. L'export les contient toujours ; l'import les ajoute aux tiens.
 - **`?seed=` ouvre sa partie**, même si une autre sauvegarde existe (il était ignoré). Changer de partie depuis le menu retire `seed` de l'adresse, sinon un rechargement ramènerait à l'ancienne.
 - **Stockage plein** : on ne quitte pas une partie qui n'a pas pu être sauvegardée.
+
+## Parties à thème : socle des règles (issue 157, docs/themes.md)
+
+- **`GameState.rules`, fixé à la création.** Les fonctions de génération le reçoivent en paramètre (`NO_RULES` si absent). Sans règle, une partie ne change pas d’un nombre.
+- **`maxExtraction` reste un vrai nombre de la carte** (2, 4, 6… en pairs), pas un rang : l'affichage et la pose n'ont rien à savoir des règles.
+- **Une sauvegarde aux règles illisibles est refusée**, pas ouverte sans elles : ce serait une autre partie. `SAVE_VERSION` est inchangée (champ facultatif).
+- **Le `+` d'un lien est lu comme une espace** par le navigateur : les deux séparent les bâtiments.
+- **L'amélioration − / ÷ s'ouvre avec l'un ou l'autre**, celle du + disparaît si le + est interdit.
+- **`::` est réservé** : une graine qui en contenait n'est plus acceptée telle quelle.

@@ -12,6 +12,7 @@ import type { Edition, PassiveId, SpecialEdition } from '../config/cards';
 import { toSeed } from '../core/rng';
 import type { Clip, Marker } from './clip';
 import type { Belt, Bridge, Building } from './entities';
+import { minedValue, NO_RULES, type Rules } from '../config/rules';
 import { ensureLevels, type GeneratedLevel } from './levels';
 import type { OfferCard } from './offers';
 
@@ -58,8 +59,10 @@ export function offerKey(p: PendingOffer): number {
 export interface GameState {
   /** 32-bit game seed: the whole map and every random target derive from it (PLAN §4.4). */
   seed: number;
-  /** Text typed as seed ("Vincent"), to name the game; absent for a number. */
+  /** Text typed as seed ("Chalkflow"), to name the game; absent for a number. */
   seedName?: string;
+  /** Rules of a themed game (docs/themes.md); `NO_RULES` for a normal one. */
+  rules: Rules;
   tick: number;
   level: number;
   /** Generated levels, index 0 = level 1, up to current + lookahead (PLAN §7.2). */
@@ -132,13 +135,17 @@ export const HUB_ID = 0;
 
 /** Requirement for `level`, generating levels ahead as needed. */
 export function requirementFor(state: GameState, level: number): Requirement | null {
-  ensureLevels(state.seed, state.levels, level + LEVELS.lookahead);
+  ensureLevels(state.seed, state.levels, level + LEVELS.lookahead, state.rules);
   const def = state.levels[level - 1];
   return def ? { value: def.target, required: def.quantity, delivered: 0 } : null;
 }
 
 /** Fresh game state with the hub in place. */
-export function createInitialState(seed: number, seedName?: string): GameState {
+export function createInitialState(
+  seed: number,
+  seedName?: string,
+  rules: Rules = NO_RULES,
+): GameState {
   const buildings = new Map<number, Building>();
   buildings.set(HUB_ID, {
     id: HUB_ID,
@@ -152,13 +159,14 @@ export function createInitialState(seed: number, seedName?: string): GameState {
   const state: GameState = {
     seed: toSeed(seed),
     ...(seedName === undefined ? {} : { seedName }),
+    rules,
     tick: 0,
     level: 1,
     levels: [],
     levelRequirement: null,
     finishedAtTick: null,
-    maxExtraction: START_MAX_EXTRACTION,
-    unlockedBuildings: [...START_BUILDINGS],
+    maxExtraction: minedValue(rules.mine, START_MAX_EXTRACTION),
+    unlockedBuildings: [...START_BUILDINGS, ...rules.start],
     unlockedFeatures: [],
     upgrades: Object.fromEntries(TRACKS.map((tr) => [tr, 1])) as Record<Track, number>,
     upgradeSeqs: Object.fromEntries(TRACKS.map((tr) => [tr, [] as number[]])) as Record<
