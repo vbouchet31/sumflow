@@ -693,3 +693,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Règle** : les captures de discussion sont montrées dans la conversation Claude, jamais commitées (ni dans `docs/`, ni sur une branche de travail). La description de PR dit ce qu'elles montrent. L'API GitHub ne permet pas de joindre une image à un commentaire, d'où ce choix plutôt qu'un hébergement à part.
 - **Image de référence** : une par objet au plus, celle du rendu retenu, citée dans sa fiche. JPEG qualité 80, 1 200 px de large au plus, pas de GIF.
 - **Ménage** : orphelines supprimées, une image gardée par fiche, les autres décrites en une phrase dans la fiche. Reste 11 images (environ 1 Mo). L'historique n'est pas réécrit : à décider à part (`git filter-repo`, force-push, clones à refaire).
+
+## Filons de 11 et plus : même pente que 4 à 9 (issue 153)
+
+- **Constat** : le filon de 9 le plus proche est à 81 tuiles du Hub (médiane de 60 graines), celui de 11 était à 206, celui de 20 à 399. La règle des filons garantis changeait à 11 (`60 + 14v` à `90 + 18v`, un seul filon) et plaçait le 11 garanti (258) plus loin que le premier 11 aléatoire.
+- **Décision** : deux filons garantis par valeur de 11 à 80, entre `25 + 7v` et `40 + 9v`. Médianes : 11 à 114 tuiles, 16 à 153, 20 à 184, 28 à 242. Prolonger exactement la règle des 4 à 9 (`10 + 7v` à `18 + 9v`, 11 vers 96) a été écarté : il faut encore explorer un peu.
+- **Inchangé** : les valeurs de 1 à 9, la règle des filons aléatoires et l'ordre des déblocages.
+- **Anciennes parties** : non prises en compte (accord de l'auteur). La carte est recalculée depuis la graine, donc des filons et des objets du tableau changent de place. Un extracteur déjà posé garde son nombre (`extractValue`) et continue de produire.

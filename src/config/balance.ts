@@ -181,7 +181,8 @@ export function guaranteedRule(v: number): GuaranteedRule | null {
   if (v === 2) return { count: 3, minDist: 14, maxDist: 24 };
   if (v === 3) return { count: 2, minDist: 20, maxDist: 32 };
   if (v <= 9) return { count: 2, minDist: 10 + 7 * v, maxDist: 18 + 9 * v };
-  return { count: 1, minDist: 60 + 14 * v, maxDist: 90 + 18 * v };
+  // Same slope as 4..9, a little farther: no jump after 9 (docs/DECISIONS.md, issue 153).
+  return { count: 2, minDist: 25 + 7 * v, maxDist: 40 + 9 * v };
 }
 
 /** Simulation rate (PLAN §2, §11.1). */

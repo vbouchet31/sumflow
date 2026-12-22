@@ -116,7 +116,7 @@ Pour chaque valeur `v` de 1 à 80 (sauf 10), placer des gisements à distance co
 | 2 | 3 | 14 à 24 |
 | 3 | 2 | 20 à 32 |
 | 4 à 9 | 2 | `10 + 7v` à `18 + 9v` |
-| 11 à 80 | 1 | `60 + 14v` à `90 + 18v` |
+| 11 à 80 | 2 | `25 + 7v` à `40 + 9v` |
 
 Angle aléatoire (RNG seedé). Si collision, retenter jusqu'à 30 fois en décalant l'angle, puis la distance de +3.
 
