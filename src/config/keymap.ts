@@ -88,6 +88,16 @@ export const CAMERA = {
   wheelZoomRate: 0.0015,
 } as const;
 
+/** First view of a new game (`openingView`). */
+export const OPENING = {
+  /** Space kept around the hub and the deposit shown (CSS pixels). */
+  marginPx: 12,
+  /** Never farther than this: the numbers must stay readable. */
+  minZoom: 0.3,
+  /** Deposits considered: at most this far from the hub (tiles). */
+  maxDist: 32,
+} as const;
+
 /** Touch gestures (PLAN-tactile §3.2). */
 export const TOUCH = {
   /** Movement, in CSS pixels, under which a press is still a tap and not a drag. */
