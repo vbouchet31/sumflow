@@ -452,6 +452,52 @@ test('undo within reach: the action bar button, and a two-finger tap', async ({ 
   await expect(button).toBeDisabled();
 });
 
+test('the hand button: a finger moves the map and builds nothing, the tool is kept', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await pickTool(page, 'belt', 'tap');
+  const hand = page.locator('.tool-hint [data-action="hand"]');
+  const hint = page.locator('.tool-hint-text');
+  await expect(hand).toHaveAttribute('aria-pressed', 'false');
+  await hand.tap();
+  await expect(hand).toHaveAttribute('aria-pressed', 'true');
+  await expect(hint).toHaveText('Hand: one finger moves the map');
+
+  await touch.tap(tileCentre(page, 5, -2));
+  await touch.drag(tileCentre(page, 6, -2), tileCentre(page, 4, -2));
+  expect((await state(page)).camera.x).toBeGreaterThan(1);
+  expect(await state(page)).toMatchObject({ belts: 0, tool: 'belt' });
+
+  // Given back: the same finger builds again.
+  await hand.tap();
+  await page.evaluate(() => window.__chalkflow?.lookAt(0, 0, 1));
+  await touch.drag(tileCentre(page, 4, -2), tileCentre(page, 6, -2));
+  await expect.poll(async () => (await state(page)).belts).toBe(3);
+
+  // The button of the tool takes it back too; pressed once more, it leaves the tool.
+  const tool = page.locator('.build-btn[data-tool="belt"]');
+  await hand.tap();
+  await tool.tap();
+  await expect(hand).toHaveAttribute('aria-pressed', 'false');
+  expect((await state(page)).tool).toBe('belt');
+  await tool.tap();
+  expect((await state(page)).tool).toBe('none');
+
+  // A new tool never starts with the hand; a selected zone stays while the map moves.
+  await tool.tap();
+  await hand.tap();
+  await pickTool(page, 'select', 'tap');
+  await expect(hand).toHaveAttribute('aria-pressed', 'false');
+  await touch.drag(tileCentre(page, 4, -3), tileCentre(page, 6, -1));
+  await expect(page.locator('.tool-hint [data-action="deleteZone"]')).toBeVisible();
+  await hand.tap();
+  await touch.drag(tileCentre(page, 6, -2), tileCentre(page, 5, -2));
+  await expect(page.locator('.tool-hint [data-action="deleteZone"]')).toBeVisible();
+  expect((await state(page)).belts).toBe(3);
+});
+
 test('too far out, a finger does not build: a tap zooms in there, a drag moves the map', async ({
   page,
 }) => {
