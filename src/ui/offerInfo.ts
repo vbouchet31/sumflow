@@ -10,9 +10,10 @@ import { paliersFor } from '../sim/levels';
 import type { OfferCard } from '../sim/offers';
 import { cardDef } from '../sim/rewards';
 import type { GameState, StoredOffer } from '../sim/state';
-import { cardLabel, cardParams, veinGoalLabel, veinRibbon } from './labels';
+import { cardLabel, cardParams, veinRibbon } from './labels';
 import { goalOf } from '../sim/vein';
-import { EPHEMERAL_VEIN } from '../config/vein';
+import { beaconSpec } from '../config/beacon';
+import { EPHEMERAL_VEIN, type VeinGoal } from '../config/vein';
 import { formatFull } from '../core/format';
 
 /** `helpSeen` id of the line "You keep this choice for the whole game", shown once. */
@@ -30,10 +31,9 @@ export interface OfferCardView {
   copies?: { n: number; label: string };
   /** Genre of the card (special building, edition, passive…), first line of the back. */
   genre: string;
-  /** Filon éphémère only: the number it gives and its goal. */
-  gives?: string;
-  /** Edition effects, one line each (empty for a base object). */
+  /** Effects of a special building's native edition, one line each (else empty). */
   effects: string[];
+  /** One sentence; `**` around what is shown in bold. */
   text: string;
   /** Under the picture: the goal of a filon éphémère (docs/objets/ephemeral-vein.md). */
   caption?: string;
@@ -52,16 +52,8 @@ export interface OfferView {
   cards: OfferCardView[];
 }
 
-/**
- * Effects listed on the back of an edition card. The balise's `boost` is left out: the back
- * must fit a phone held sideways; the balise card and its tooltip say it.
- */
+/** Effects of a native edition listed on the back of a special building. */
 const EFFECT_KEYS = ['speed', 'rate', 'capacity'] as const satisfies (keyof EditionEffect)[];
-const GROUP_KEY: Record<(typeof EFFECT_KEYS)[number], MessageKey> = {
-  speed: 'offer.effect.speed',
-  rate: 'offer.effect.rate',
-  capacity: 'offer.effect.capacity',
-};
 const OWN_KEY: Record<(typeof EFFECT_KEYS)[number], MessageKey> = {
   speed: 'offer.effect.ownSpeed',
   rate: 'offer.effect.ownRate',
@@ -79,41 +71,44 @@ function factor(x: number): string {
 }
 
 /**
- * Effects of the edition of `card`, read from EDITION_EFFECTS. An edition card lists what
- * it does on each kind of building ("Operators: speed × 1.5"); a special building lists the
- * effect of its native edition on itself ("Speed × 1.5"). Nothing for a base object.
+ * Effect of the native edition of a special building, read from EDITION_EFFECTS ("Speed ×
+ * 1.5"). Nothing for any other card: its sentence says it all (issue 170).
  */
 export function editionEffectLines(card: OfferCard): string[] {
   const e = cardDef(card.card)?.effect;
-  if (e?.kind === 'edition') {
-    const lines: string[] = [];
-    for (const key of EFFECT_KEYS) {
-      const values = new Set<number>();
-      for (const byEdition of Object.values(EDITION_EFFECTS)) {
-        const v = byEdition?.[e.edition][key];
-        if (v !== undefined) values.add(v);
-      }
-      if (values.size > 0)
-        lines.push(t(GROUP_KEY[key], { x: [...values].map(factor).join(' / ') }));
-    }
-    return lines;
+  if (e?.kind !== 'special' || card.edition === 'base') return [];
+  const own = EDITION_EFFECTS[e.building]?.[card.edition] ?? {};
+  return EFFECT_KEYS.flatMap((key) => {
+    const v = own[key];
+    return v === undefined ? [] : [t(OWN_KEY[key], { x: factor(v) })];
+  });
+}
+
+/**
+ * The sentence on the back of `card`, what matters most between `**` (shown in bold).
+ * `goal`: what the number of a filon éphémère serves.
+ */
+function cardText(card: OfferCard, goal: VeinGoal | null): string {
+  const def = cardDef(card.card);
+  if (!def) return '';
+  const e = def.effect;
+  const params = cardParams(def, card.value);
+  if (e.kind === 'edition') {
+    // The same factor for the operators and the extractor.
+    params['x'] = factor(EDITION_EFFECTS.extractor?.[e.edition].rate ?? 1);
+  } else if (e.kind === 'beacon') {
+    params['x'] = factor(beaconFactor(editionOf(card)));
+    params['r'] = factor(beaconSpec(e.size ?? 'small').radius);
+  } else if (e.kind === 'vein') {
+    params['n'] = card.value === undefined ? '' : formatFull(card.value, getLocale());
+    params['min'] = Math.round(EPHEMERAL_VEIN.seconds / 60);
+    params['goal'] = !goal
+      ? ''
+      : goal.kind === 'level'
+        ? t('card.vein.forLevel', { n: goal.level })
+        : t('card.vein.forUpgrade', { track: t(`track.${goal.track}`) });
   }
-  if (e?.kind === 'beacon') {
-    // Balise (docs/objets/beacon.md): its acceleration, edition included.
-    return [t('offer.effect.beacon', { x: factor(beaconFactor(editionOf(card))) })];
-  }
-  if (e?.kind === 'vein') {
-    // Filon éphémère (docs/objets/ephemeral-vein.md): only its time.
-    return [t('offer.effect.vein', { n: Math.round(EPHEMERAL_VEIN.seconds / 60) })];
-  }
-  if (e?.kind === 'special' && card.edition !== 'base') {
-    const own = EDITION_EFFECTS[e.building]?.[card.edition] ?? {};
-    return EFFECT_KEYS.flatMap((key) => {
-      const v = own[key];
-      return v === undefined ? [] : [t(OWN_KEY[key], { x: factor(v) })];
-    });
-  }
-  return [];
+  return t(def.text, params);
 }
 
 /**
@@ -154,23 +149,12 @@ export function offerView(
     const def = cardDef(card.card);
     const params = def ? cardParams(def, card.value) : {};
     const copies = copiesOf(card);
-    if (def?.effect.kind === 'vein' && card.value !== undefined) {
-      // Filon éphémère (docs/objets/ephemeral-vein.md): the goal its number serves.
-      const goal = goalOf(state.seed, card.value, offer.level, state.rules);
-      const value = formatFull(card.value, getLocale());
-      return {
-        card,
-        icon: def.icon,
-        name: t(def.title),
-        fullName: t(def.title),
-        genre: genreLabel(card),
-        gives: t('offer.gives.vein', { value, goal: veinGoalLabel(goal) }),
-        effects: editionEffectLines(card),
-        text: t(def.text),
-        caption: veinRibbon(goal),
-        ...(copies ? { copies } : {}),
-      };
-    }
+    // Filon éphémère (docs/objets/ephemeral-vein.md): the goal its number serves.
+    const goal =
+      def?.effect.kind === 'vein' && card.value !== undefined
+        ? goalOf(state.seed, card.value, offer.level, state.rules)
+        : null;
+    const caption = veinRibbon(goal);
     return {
       card,
       icon: def?.icon ?? '',
@@ -178,7 +162,8 @@ export function offerView(
       fullName: cardLabel(card),
       genre: genreLabel(card),
       effects: editionEffectLines(card),
-      text: def ? t(def.text, params) : '',
+      text: cardText(card, goal),
+      ...(caption ? { caption } : {}),
       ...(copies ? { copies } : {}),
     };
   });

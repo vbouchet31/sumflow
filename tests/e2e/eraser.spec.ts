@@ -23,7 +23,6 @@ test('the Tampon card brings its demo and its tool, which erases without demolis
   await card.click();
   await expect(card.locator('.offer-genre')).toHaveText('Feature');
   await expect(card.locator('.offer-text')).toHaveText(/^Erases every number/);
-  await expect(card.locator('.offer-gives')).toHaveCount(0);
   await page.locator('.offer-choose').first().click();
 
   await expect(tip).toHaveAttribute('data-tip', 'eraser');

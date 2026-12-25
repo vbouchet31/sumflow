@@ -194,12 +194,9 @@ export const en: Record<MessageKey, string> = {
   'tip.editionBoost': '{Edition} edition: speed-up + {x}',
   'card.beacon.title': 'Small beacon',
   'card.beacon.text':
-    'Burns {n}: while fed, the operators and extractors touching its circle (radius 5) run faster.',
+    'Speeds up (× {x}) the operators and extractors within {r} tiles, as long as it receives **{n}**.',
   'card.bigBeacon.title': 'Large beacon',
-  'card.bigBeacon.text':
-    'Burns {n}, twice as fast: while fed, the operators and extractors touching its wide circle (radius 7.5) run faster.',
   'offer.genre.beacon': 'Beacon',
-  'offer.effect.beacon': 'Speed-up × {x}',
   'help.bigBeacon':
     'Large beacon: a 3×3 building with a much wider circle. It speeds up as the small one does, but each number lights it for one second only: it needs twice as many. With the O key, or in the strip above the button, choose which beacon to place.',
   'help.beacon':
@@ -220,11 +217,10 @@ export const en: Record<MessageKey, string> = {
   'tip.veinGone': 'Demolished, it does not come back',
   'toast.veinSpent': 'The vein of {value} faded away',
   'card.vein.title': 'Fleeting vein',
-  'card.vein.text':
-    'Place it whenever you like. The hourglass starts when it is placed, then the vein fades.',
-  'offer.gives.vein': 'Gives {value}, {goal}',
+  'card.vein.text': 'Produces **{n}**{goal} for **{min} minutes**.',
+  'card.vein.forLevel': ' (target of level {n})',
+  'card.vein.forUpgrade': ' (goal of the {track} upgrade)',
   'offer.genre.vein': 'Vein',
-  'offer.effect.vein': '{n} minutes',
   'help.vein':
     'Fleeting vein: a golden vein that gives a number something asks for by itself, without an extractor. Keep it in hand and place it whenever you like, on free ground. Its outline wears away as time passes; at the end, it disappears. Demolished, it does not come back.',
   'help.teleporter':
@@ -626,11 +622,9 @@ export const en: Record<MessageKey, string> = {
   'card.storage.title': 'Storage',
   'card.storage.text': 'Holds a single value and outputs it at full speed.',
   'card.editionBrillante.title': 'Shiny edition',
-  'card.editionBrillante.text':
-    'Apply it to a placed building. Demolishing the building gives it back.',
+  'card.editionBrillante.text': 'Speeds up an operator or an extractor by **× {x}**.',
   'card.editionLegendaire.title': 'Legendary edition',
-  'card.editionLegendaire.text':
-    'Apply it to a placed building. Demolishing the building gives it back.',
+  'card.editionLegendaire.text': 'Speeds up an operator or an extractor by **× {x}**.',
   'card.concat.title': 'Concatenator',
   'card.concat.text':
     'Writes the digits of B after those of A: 4 ‖ 7 = 47. Demolishing it gives it back.',
@@ -688,9 +682,6 @@ export const en: Record<MessageKey, string> = {
   'offer.flipHint': 'Turn the card over',
   'offer.copies.one': '{n} copy',
   'offer.copies.many': '{n} copies',
-  'offer.effect.speed': 'Operators: speed × {x}',
-  'offer.effect.rate': 'Extractor: output × {x}',
-  'offer.effect.capacity': 'Storage: capacity × {x}',
   'offer.effect.ownSpeed': 'Speed × {x}',
   'offer.effect.ownRate': 'Output × {x}',
   'offer.effect.ownCapacity': 'Capacity × {x}',

@@ -590,7 +590,7 @@ export const CARDS: readonly CardDef[] = [
     tip: 'big-beacon',
     icon: 'beacon:big-beacon',
     title: 'card.bigBeacon.title',
-    text: 'card.bigBeacon.text',
+    text: 'card.beacon.text',
   },
   {
     // Filon éphémère (docs/objets/ephemeral-vein.md): one vein per pick, no limit, but the card
