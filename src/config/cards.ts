@@ -89,16 +89,6 @@ export interface CardDef {
   /** Placeholder object, removed or replaced in phase 2. */
   placeholder?: boolean;
   /**
-   * Limited edition (docs/objets/copier.md): the back of the card says the most copies of a
-   * game. Only for a card with `maxPicks`.
-   */
-  limited?: boolean;
-  /**
-   * Back reduced to the genre, the name and the text: no "what it gives" line
-   * (docs/objets/eraser.md; meant for every card, issue 170).
-   */
-  plainBack?: boolean;
-  /**
    * Cards of one group never share an offer, even when the diversity rule gives way (the
    * Petite and the Grande balise, docs/objets/big-beacon.md).
    */
@@ -400,7 +390,6 @@ export const CARDS: readonly CardDef[] = [
     requires: [{ building: 'divider' }],
     minLevel: 22,
     maxPicks: 2,
-    limited: true,
     weight: [
       { level: 22, w: 2 },
       { level: 30, w: 3 },
@@ -688,7 +677,6 @@ export const CARDS: readonly CardDef[] = [
     maxPicks: 1,
     weight: flat(4),
     pity: 5,
-    plainBack: true,
     icon: 'feature:eraser',
     title: 'card.eraser.title',
     text: 'card.eraser.text',

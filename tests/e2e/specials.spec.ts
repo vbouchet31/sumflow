@@ -373,9 +373,7 @@ test('shop: only a building with a limited number shows its copies (issue 170)',
   await expect(burner.locator('.offer-copies, .offer-under')).toHaveCount(0);
 });
 
-test('Copier: a limited edition, its most copies on the back (docs/objets/copier.md)', async ({
-  page,
-}) => {
+test('Copier: only its copies tell its limit (docs/objets/copier.md)', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (err) => errors.push(err.message));
   await page.goto(gameUrl('', 'none'));
@@ -391,7 +389,6 @@ test('Copier: a limited edition, its most copies on the back (docs/objets/copier
   await expect(
     page.locator('.offer-card[data-card="teleporter"] .offer-front .offer-copies'),
   ).toHaveText('1 copy');
-  await card.click();
-  await expect(card.locator('.offer-gives')).toContainText('2');
+  await expect(card.locator('.offer-gives')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

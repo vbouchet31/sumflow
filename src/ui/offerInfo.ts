@@ -30,8 +30,8 @@ export interface OfferCardView {
   copies?: { n: number; label: string };
   /** Genre of the card (special building, edition, passive…), first line of the back. */
   genre: string;
-  /** What the card gives: unlocked without limit, copies × N, a card to apply… Empty: no line. */
-  gives: string;
+  /** Filon éphémère only: the number it gives and its goal. */
+  gives?: string;
   /** Edition effects, one line each (empty for a base object). */
   effects: string[];
   text: string;
@@ -138,35 +138,6 @@ export function copiesOf(card: OfferCard): { n: number; label: string } | null {
   }
 }
 
-/** What a card gives, in a few words (empty: nothing to add to its copies). */
-export function givesLabel(card: OfferCard): string {
-  const e = cardDef(card.card)?.effect;
-  switch (e?.kind) {
-    case 'unlock':
-      return t('offer.gives.unlock');
-    case 'feature':
-      return t('offer.gives.feature');
-    case 'value':
-      return t('offer.gives.value');
-    case 'special': {
-      // A limited edition says how many the game holds in all (docs/objets/copier.md).
-      // The copies of this card are on its pill (`copiesOf`).
-      const def = cardDef(card.card);
-      return def?.limited === true && def.maxPicks !== undefined
-        ? t('offer.gives.limited', { max: e.count * def.maxPicks })
-        : '';
-    }
-    case 'edition':
-      return t('offer.gives.edition');
-    case 'passive':
-      return t('offer.gives.passive');
-    case 'meta':
-      return t('offer.gives.meta');
-    default:
-      return '';
-  }
-}
-
 /** Genre name on the back of a card: the kind of its effect. */
 export function genreLabel(card: OfferCard): string {
   const kind = cardDef(card.card)?.effect.kind;
@@ -206,7 +177,6 @@ export function offerView(
       name: def ? t(def.title, params) : card.card,
       fullName: cardLabel(card),
       genre: genreLabel(card),
-      gives: def?.plainBack ? '' : givesLabel(card),
       effects: editionEffectLines(card),
       text: def ? t(def.text, params) : '',
       ...(copies ? { copies } : {}),

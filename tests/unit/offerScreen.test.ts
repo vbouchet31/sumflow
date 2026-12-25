@@ -9,7 +9,6 @@ import {
   canOpenOffer,
   editionEffectLines,
   copiesOf,
-  givesLabel,
   OFFER_INTRO_ID,
   type OfferGate,
   OfferSeries,
@@ -70,21 +69,6 @@ describe('position of the offer ("1 / 2")', () => {
 });
 
 describe('the back of a card', () => {
-  it('says what each kind of card gives', () => {
-    expect(givesLabel({ card: 'mult', edition: 'base' })).toBe('Débloqué sans limite');
-    expect(givesLabel({ card: 'priorities', edition: 'base' })).toBe(
-      'Débloqué pour toute la partie',
-    );
-    expect(givesLabel({ card: 'value', edition: 'base', value: 2 })).toBe(
-      'Nouvelle valeur extractible',
-    );
-    expect(givesLabel({ card: 'concat', edition: 'base' })).toBe(''); // its copies say it
-    expect(givesLabel({ card: 'edition-brillante', edition: 'brillante' })).toBe(
-      'Carte à appliquer',
-    );
-    expect(givesLabel({ card: 'eventail', edition: 'base' })).toBe('Change les magasins suivants');
-  });
-
   it('counts the copies of limited buildings only', () => {
     const label = (card: string): string | undefined => copiesOf({ card, edition: 'base' })?.label;
     expect(copiesOf({ card: 'totalizer', edition: 'base' })).toEqual({
@@ -136,11 +120,6 @@ describe('the back of a card', () => {
     setLocale('en');
     expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Special building');
   });
-
-  it('says the most copies of a limited edition', () => {
-    // Copieur (docs/objets/copier.md).
-    expect(givesLabel({ card: 'copier', edition: 'base' })).toBe('2 au plus dans la partie');
-  });
 });
 
 describe('offer view', () => {
@@ -162,7 +141,7 @@ describe('offer view', () => {
     expect(offerView(s, offer, { index: 1, total: 1 }).intro).toBe(false);
   });
 
-  it('a plain back keeps the genre, the name and the text only', () => {
+  it('the back keeps the genre, the name and the text only', () => {
     const s = withOffer();
     const offer = ensureOffer(s) as StoredOffer;
     const [eraser] = offerView(
@@ -174,9 +153,27 @@ describe('offer view', () => {
       genre: 'Fonction',
       fullName: 'Tampon',
       text: 'Efface tous les nombres d’une zone, sans rien démolir.',
-      gives: '',
       effects: [],
     });
+  });
+
+  it('no card says its limit or its lack of one on its back (issue 170)', () => {
+    const s = withOffer();
+    const offer = ensureOffer(s) as StoredOffer;
+    for (const locale of ['fr', 'en'] as const) {
+      setLocale(locale);
+      const { cards } = offerView(
+        s,
+        { ...offer, cards: CARDS.map((c) => ({ card: c.id, edition: 'base' as const })) },
+        { index: 1, total: 1 },
+      );
+      for (const c of cards) {
+        expect(c.gives, c.card.card).toBeUndefined();
+        expect(c.text, c.card.card).not.toMatch(
+          /sans limite|dans la partie|without limit|no limit/,
+        );
+      }
+    }
   });
 
   it('the front of a special building shows its name, the back its edition', () => {

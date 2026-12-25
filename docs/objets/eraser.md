@@ -31,7 +31,7 @@ Sans objet : la carte débloque un outil.
 - **Image de référence** : `eraser/offre.jpg` (le dos de la carte au magasin).
 - **Icône** (choix de l'auteur) : le tampon en trait de craie blanc (piste A), le même dessin dans la barre, sur la carte et dans la démo.
 - **Bouton** : « Tampon (C) ». **Aide de l'outil** : « Glisser : effacer les nombres d'une zone. Les bâtiments restent. »
-- **Dos de la carte** (choix de l'auteur) : le genre (« Fonction »), le nom et une phrase, « Efface tous les nombres d'une zone, sans rien démolir. » Ni « Débloqué pour toute la partie », ni étiquettes, ni raccourci clavier (`plainBack` dans `src/config/cards.ts`). Les autres cartes suivront (issue 170).
+- **Dos de la carte** (choix de l'auteur) : le genre (« Fonction »), le nom et une phrase, « Efface tous les nombres d'une zone, sans rien démolir. » Ni « Débloqué pour toute la partie », ni étiquettes, ni raccourci clavier. Les autres cartes suivront (issue 170).
 - **Fiche tutoriel** : démo animée. On change de ligne : l'extracteur de 1 est démoli, ses vieux 1 restent sur le tapis, un coup de Tampon les efface, le nouveau tapis est branché et seuls des 2 arrivent au Hub. La touche `C` est dite dans le texte de la fiche. Puis un cercle de craie entoure l'outil jusqu'à son premier usage.
 
 ## 4. Éditions
