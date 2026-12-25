@@ -182,6 +182,8 @@ export class ToolActions {
   private last = '';
   /** The map is too far out for a finger to use the tool: say what a tap does. */
   tooFar = false;
+  /** The selected building has everything in its bubble (phone): no bar for it. */
+  bubbleOnly = false;
 
   constructor(
     root: HTMLElement,
@@ -329,7 +331,7 @@ export class ToolActions {
   update(): void {
     const { tools } = this;
     const text = this.text();
-    const active = tools.tool !== 'none' || tools.selection !== null;
+    const active = tools.tool !== 'none' || (tools.selection !== null && !this.bubbleOnly);
     const shown = ACTIONS.map((def) => active && def.shown(tools));
     const pressed = ACTIONS.map((def) => def.pressed?.(tools) ?? false);
     const enabled = ACTIONS.map((def) => def.enabled?.(tools) ?? true);

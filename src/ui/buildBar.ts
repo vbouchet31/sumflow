@@ -317,6 +317,8 @@ export class BuildBar {
     label: HTMLElement | null;
     drawn: string;
   }[] = [];
+  /** The selected building has everything in its bubble (phone): no copy and cut for it. */
+  bubbleOnly = false;
   /** No turning or moving pictures (reduced motion setting). */
   reducedMotion = false;
   /** "Create a plan" made `fresh`, or "Plans" (null): open the plans window (docs/plans.md). */
@@ -1124,7 +1126,7 @@ export class BuildBar {
   /** Copy and cut when a zone or a building is selected; paste when the clipboard holds one. */
   private updateTray(): void {
     const { tools } = this;
-    const target = tools.copyTarget !== null;
+    const target = tools.copyTarget !== null && !this.bubbleOnly;
     const zone = tools.selectedZone !== null;
     const paste = tools.clipboardSize > 0;
     const key = `${target}|${zone}|${paste}|${tools.tool === 'paste'}`;

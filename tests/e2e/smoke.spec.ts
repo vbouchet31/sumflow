@@ -22,7 +22,8 @@ test('loads the page without console errors and draws the hub', async ({ page })
   });
   page.on('pageerror', (err) => errors.push(err.message));
 
-  await page.goto('./?debug=1&tutorial=0');
+  // A fixed seed: on some, a chalk mark or a prop lies under the corner read below.
+  await page.goto('./?debug=1&tutorial=0&seed=1');
   await expect(page).toHaveTitle('Chalkflow');
 
   const canvas = page.locator('canvas#world');

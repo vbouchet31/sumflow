@@ -10,6 +10,8 @@ type BubbleAction =
   | 'filter'
   | 'teleGo'
   | 'copy'
+  | 'pick'
+  | 'infos'
   | 'editionBrillante'
   | 'editionLegendaire'
   | 'removeEdition'
@@ -22,6 +24,8 @@ interface BubbleDef {
   icon: readonly string[];
   run: (tools: ToolController) => void;
   shown: (tools: ToolController) => boolean;
+  /** Only when the bubble stands in for the other blocks (`solo`). */
+  soloOnly?: boolean;
   danger?: boolean;
   /** Extra class (the chalk colour of an edition). */
   className?: string;
@@ -65,6 +69,27 @@ const ACTIONS: readonly BubbleDef[] = [
     ],
     run: (tools) => tools.copySelection(),
     shown: (tools) => tools.canCopySelection,
+  },
+  {
+    id: 'pick',
+    label: 'act.pick',
+    icon: [
+      'M13 5l6 6',
+      'M15 3a2.8 2.8 0 0 1 4 0l2 2a2.8 2.8 0 0 1 0 4l-3 3-6-6z',
+      'M13 8l-9 9v4h4l9-9',
+    ],
+    run: (tools) => tools.pickSelection(),
+    shown: (tools) => tools.canPickSelection,
+    soloOnly: true,
+  },
+  {
+    // Shows or hides the tooltip (`SelectionBubble.infos`).
+    id: 'infos',
+    label: 'act.infos',
+    icon: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 11v6', 'M12 7.2v.1'],
+    run: () => undefined,
+    shown: () => true,
+    soloOnly: true,
   },
   // Edition cards (PLAN-recompenses §3.5): one button per edition with a free card that the
   // building can take (swapping its own), and taking an applied edition back.
@@ -126,6 +151,13 @@ const MARGIN = 8;
  * their actions stay in the action bar.
  */
 export class SelectionBubble {
+  /**
+   * On a phone, the bubble is the only block a selected building opens: it takes the pipette
+   * of the action bar and a button for the tooltip, which stay away with the selection tray.
+   */
+  solo = false;
+  /** `solo`: the player asked for the tooltip. Kept from one building to the next. */
+  infos = false;
   private readonly box = el('div', 'sel-bubble');
   private readonly buttons = new Map<BubbleAction, HTMLButtonElement>();
   /**
@@ -140,6 +172,8 @@ export class SelectionBubble {
   private size = { w: 0, h: 0 };
   /** The bars at the bottom (build bar, action bar), measured on show. */
   private blocks: { left: number; right: number; top: number }[] = [];
+  /** The level panel, at the top left: the bubble goes below the building rather than over it. */
+  private hud: { right: number; bottom: number } | null = null;
   private pos = '';
   /** The Filter button was pressed on the selected Trieur (its building id). */
   onFilter: ((id: number) => void) | null = null;
@@ -168,7 +202,8 @@ export class SelectionBubble {
       btn.title = t(`${def.label}Title` as MessageKey);
       btn.addEventListener('click', (e) => {
         const selected = tools.selectedBuilding;
-        if (def.id === 'filter' && selected) this.onFilter?.(selected.id);
+        if (def.id === 'infos') this.infos = !this.infos;
+        else if (def.id === 'filter' && selected) this.onFilter?.(selected.id);
         else if (def.id === 'teleGo') {
           // The other end of the pair from the selected piece.
           const link = tools.selectedLink;
@@ -213,6 +248,21 @@ export class SelectionBubble {
     return this.stepper;
   }
 
+  /** Buttons for the selected building, in the order of `ACTIONS`. */
+  private shown(): boolean[] {
+    const { tools, solo } = this;
+    if (tools.tool !== 'none' || !tools.selectedBuilding) return ACTIONS.map(() => false);
+    const own = ACTIONS.map((def) => !def.soloOnly && def.shown(tools));
+    // The hub has no action of its own: no bubble, the usual blocks.
+    if (!solo || !own.some(Boolean)) return own;
+    return ACTIONS.map((def) => def.shown(tools));
+  }
+
+  /** The bubble stands in for the action bar, the selection tray and the tooltip. */
+  get standsAlone(): boolean {
+    return this.solo && this.shown().some(Boolean);
+  }
+
   private hide(): void {
     if (!this.box.hidden) this.box.hidden = true;
     this.last = '';
@@ -224,7 +274,7 @@ export class SelectionBubble {
     const b = tools.tool === 'none' && !tools.isMoving ? tools.selectedBuilding : null;
     const rect = b ? tools.selectionRect : null;
     if (!b || !rect) return this.hide();
-    const shown = ACTIONS.map((def) => def.shown(tools));
+    const shown = this.shown();
     if (!shown.some(Boolean)) return this.hide();
 
     const size = tools.canSizeSelection ? totalSizeOf(b) : null;
@@ -248,8 +298,11 @@ export class SelectionBubble {
       this.box.classList.add('sel-bubble-in');
       this.size = { w: this.box.offsetWidth, h: this.box.offsetHeight };
       this.blocks = this.measureBlocks();
+      this.hud = document.querySelector('.hud')?.getBoundingClientRect() ?? null;
       this.pos = '';
     }
+
+    this.buttons.get('infos')?.setAttribute('aria-pressed', String(this.infos));
 
     const a = camera.worldToScreen(rect.x0, rect.y0);
     const z = camera.worldToScreen(rect.x1 + 1, rect.y1 + 1);
@@ -264,7 +317,8 @@ export class SelectionBubble {
     }
     const cx = (a.x + z.x) / 2;
     const left = Math.max(MARGIN, Math.min(viewW - MARGIN - w, cx - w / 2));
-    const fitsAbove = a.y - GAP - h >= MARGIN;
+    const overHud = this.hud !== null && left < this.hud.right && a.y - GAP - h < this.hud.bottom;
+    const fitsAbove = a.y - GAP - h >= MARGIN && !overHud;
     const fitsBelow = z.y + GAP + h <= this.floorUnder(left, left + w);
     const above = fitsAbove || !fitsBelow;
     const top = above ? Math.max(MARGIN, a.y - GAP - h) : z.y + GAP;

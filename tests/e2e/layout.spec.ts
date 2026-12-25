@@ -187,6 +187,56 @@ test('everything unlocked: tools, action bar, tooltip and pause chip all fit', a
   expect(await layoutIssues(page), 'tooltip and pause').toEqual([]);
 });
 
+test('a selected building opens one block on a phone, its details on demand', async ({ page }) => {
+  await prepare(page);
+  const touch = await touchDriver(page);
+  const phone = await page.evaluate(() => document.documentElement.matches('.ui-compact'));
+  // Next to the hub, on screen on every device.
+  await page.evaluate(() => window.__chalkflow?.place('adder', 3, 0, 0));
+  const bubble = page.locator('.sel-bubble');
+  const others = page.locator('.tool-hint, .sel-tray, .tooltip');
+  const infos = bubble.locator('[data-action="infos"]');
+  await touch.tap(tileCentre(page, 3, 0));
+  await expect(bubble).toBeVisible();
+  if (!phone) {
+    await expect(infos).toBeHidden();
+    await expect(others.filter({ visible: true })).toHaveCount(3);
+    return;
+  }
+  await expect(others.filter({ visible: true })).toHaveCount(0);
+  // The bubble grows in: measure it once it has.
+  const settled = (): Promise<unknown> =>
+    bubble.evaluate((e) => Promise.all(e.getAnimations().map((x) => x.finished)));
+  await settled();
+  expect(await layoutIssues(page), 'bubble alone').toEqual([]);
+
+  // The tooltip on demand, then for the next building too, until asked away.
+  await infos.tap();
+  await expect(infos).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.tooltip')).toContainText(/Additionneur|Adder/);
+  expect(await layoutIssues(page), 'bubble and details').toEqual([]);
+  await infos.tap();
+  await expect(page.locator('.tooltip')).toBeHidden();
+
+  // With both editions to give, the bubble is at its widest and still fits.
+  await page.evaluate(() => {
+    window.__chalkflow?.grant('edition-brillante');
+    window.__chalkflow?.grant('edition-legendaire');
+  });
+  await expect(bubble.locator('[data-action="editionLegendaire"]')).toBeVisible();
+  await settled();
+  expect(await layoutIssues(page), 'bubble at its widest').toEqual([]);
+
+  // A belt has no bubble: the action bar and the tooltip, as before. (Unselect first: the
+  // bubble may cover the belt.)
+  await touch.tap(tileCentre(page, -5, 1));
+  await expect(bubble).toBeHidden();
+  await touch.tap(tileCentre(page, 3, -2));
+  await expect(bubble).toBeHidden();
+  await expect(page.locator('.tool-hint')).toBeVisible();
+  await expect(page.locator('.tooltip')).toBeVisible();
+});
+
 test('panels open as sheets inside the screen', async ({ page }) => {
   await prepare(page);
   const viewport = page.viewportSize();
