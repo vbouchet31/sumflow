@@ -505,6 +505,19 @@ export class ToolController {
     this.pasteRot = normalizeRot(-this.pasteRot);
   }
 
+  /**
+   * What the tool does depends on the exact tile, so a finger needs tiles large enough: not
+   * selecting a zone (its corners can be moved) nor pasting (the preview is confirmed).
+   */
+  get needsPrecision(): boolean {
+    return this.tool !== 'none' && this.tool !== 'select' && this.tool !== 'paste';
+  }
+
+  /** The tool works on zones: from afar, a finger can still drag one. */
+  get dragsZone(): boolean {
+    return isAreaTool(this.tool);
+  }
+
   /** Whether rotating changes what the current tool builds. */
   get canRotate(): boolean {
     const t = this.tool;

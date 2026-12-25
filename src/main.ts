@@ -9,7 +9,7 @@ import { beaconChalk } from './render/layers/beacon';
 import { heldVeins } from './sim/vein';
 import { formatFull } from './core/format';
 import { FONT_NUM, FONT_TITLE } from './config/colors';
-import { CAMERA, OPENING } from './config/keymap';
+import { CAMERA, OPENING, TOUCH } from './config/keymap';
 import { toSeed } from './core/rng';
 import { TICK_RATE } from './config/balance';
 import {
@@ -788,6 +788,8 @@ async function bootstrap(): Promise<void> {
   const onHub = (x: number, y: number): boolean =>
     (x >= HUB.x && x < HUB.x + HUB.size && y >= HUB.y && y < HUB.y + HUB.size) ||
     world.buildingAt(x, y)?.type === 'satellite';
+  /** Tiles too small for a finger to do what the active tool does. */
+  const tooFar = (): boolean => tools.needsPrecision && camera.scale < TOUCH.minBuildPx;
   const pointer = new PointerInput(canvas, camera, {
     onDown: (x, y, mods) => {
       hubPress = tools.tool === 'none' && onHub(x, y);
@@ -816,8 +818,11 @@ async function bootstrap(): Promise<void> {
     onHoldRelease: (x, y) => tools.pick({ x, y }),
     onTwoFingerTap: undo,
     // Touch: with a tool one finger builds, without one it moves the map, unless it starts
-    // on the selected building: then it moves the building.
-    buildsOnDrag: (x, y) => tools.tool !== 'none' || tools.grabsAt(x, y, true),
+    // on the selected building: then it moves the building. Too far out to build, it moves
+    // the map as well, except for the zone tools.
+    buildsOnDrag: (x, y) =>
+      tools.tool === 'none' ? tools.grabsAt(x, y, true) : tools.dragsZone || !tooFar(),
+    tooFar,
     onWheel: (delta, mods) => {
       if (!mods.shift || tools.tool !== 'paste') return false;
       // Accumulate so a trackpad does not skip through the history.
@@ -976,6 +981,7 @@ async function bootstrap(): Promise<void> {
     topBar.setPaused(loop.paused);
     buildBar.reducedMotion = settings.reduceMotion;
     buildBar.update(now);
+    toolActions.tooFar = !pointer.hovering && tooFar();
     toolActions.update();
     buildBar.updateTrayLift();
     selectionBubble.update();

@@ -298,6 +298,7 @@ export const en: Record<MessageKey, string> = {
   'btn.pause': 'Pause (Space)',
   'btn.resume': 'Resume (Space)',
   'hint.marker': 'Place or edit a marker',
+  'hint.tooFar': 'Too far: tap the map to zoom in',
   'hint.select': 'Drag: select an area, then copy, cut or delete it',
   'marker.title': 'Marker',
   'marker.placeholder': 'Marker text',

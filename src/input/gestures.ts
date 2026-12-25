@@ -13,6 +13,8 @@ export interface GestureSink {
   down: (x: number, y: number) => void;
   move: (x: number, y: number) => void;
   up: (x: number, y: number) => void;
+  /** Asked before a brief press clicks: true when it did something else instead. */
+  divertTap: (x: number, y: number) => boolean;
   /** The press is abandoned (second finger, long press, system): nothing must be built. */
   cancel: () => void;
   /** No finger is on the map any more. */
@@ -193,6 +195,10 @@ export class Gestures {
         if (this.held) {
           this.disarm();
           this.sink.holdRelease(this.startX, this.startY);
+          break;
+        }
+        if (this.sink.divertTap(this.startX, this.startY)) {
+          this.disarm();
           break;
         }
         // A brief press: a click at the point first touched.

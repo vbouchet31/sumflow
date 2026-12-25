@@ -180,6 +180,8 @@ export class ToolActions {
     { btn: HTMLButtonElement; count: HTMLElement }
   >();
   private last = '';
+  /** The map is too far out for a finger to use the tool: say what a tap does. */
+  tooFar = false;
 
   constructor(
     root: HTMLElement,
@@ -265,6 +267,7 @@ export class ToolActions {
 
   private text(): string {
     const { tools } = this;
+    if (this.tooFar && !tools.dragArea) return t('hint.tooFar');
     switch (tools.tool) {
       case 'none': {
         const at = tools.selectionTile;

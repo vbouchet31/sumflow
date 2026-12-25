@@ -448,6 +448,48 @@ test('undo within reach: the action bar button, and a two-finger tap', async ({ 
   await expect(button).toBeDisabled();
 });
 
+test('too far out, a finger does not build: a tap zooms in there, a drag moves the map', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await pickTool(page, 'belt', 'tap');
+  const hint = page.locator('.tool-hint-text');
+  await expect(hint).not.toBeEmpty();
+  const normal = await hint.textContent();
+  const far = (): Promise<void> =>
+    page.evaluate(() => window.__chalkflow?.lookAt(0, 0, 0.1)).then(() => undefined);
+  await far();
+  await expect(hint).not.toHaveText(normal ?? '');
+
+  const p = tileCentre(page, 4, -2);
+  await touch.drag(p, [p[0] - 60, p[1]]);
+  expect((await state(page)).belts).toBe(0);
+  expect((await state(page)).camera.x).toBeGreaterThan(5);
+
+  await far();
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('no viewport');
+  await touch.tap(p);
+  await expect.poll(async () => (await state(page)).camera.zoom).toBeCloseTo(28 / 32, 5);
+  expect((await state(page)).belts).toBe(0);
+  // The place touched stays under the finger.
+  const { camera } = await state(page);
+  const world = (at: number, size: number, c: number): number => (at - size / 2) / 28 + c;
+  expect(world(p[0], viewport.width, camera.x)).toBeCloseTo((p[0] - viewport.width / 2) / 3.2, 3);
+  expect(world(p[1], viewport.height, camera.y)).toBeCloseTo((p[1] - viewport.height / 2) / 3.2, 3);
+  // Close enough now: the next tap builds.
+  await expect(hint).toHaveText(normal ?? '');
+  await touch.tap(p);
+  await expect.poll(async () => (await state(page)).belts).toBe(1);
+
+  // A zone can still be drawn from afar.
+  await far();
+  await pickTool(page, 'demolish', 'tap');
+  await touch.drag([p[0] - 60, p[1] - 30], [p[0] + 60, p[1] + 30]);
+  await expect.poll(async () => (await state(page)).belts).toBe(0);
+});
+
 test('drawing a belt past the screen edge scrolls the map', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
@@ -540,18 +582,27 @@ test('level 1 can be completed with touches alone', async ({ page }) => {
   const viewport = page.viewportSize();
   if (!viewport) throw new Error('no viewport');
 
-  // Frame the nearest deposit of 1 and the hub between the bars.
+  // Frame a deposit of 1 and the hub between the bars: the one that allows the largest tiles,
+  // as the first view of a game does (too far out, a finger does not build).
   const margin = { top: 70, bottom: 130, side: 24 };
   const plan = await page.evaluate(
     ([vw, vh, m]) => {
       const api = window.__chalkflow;
-      const d = api?.findDeposit(1);
-      if (!api || !d) throw new Error('no deposit of 1');
-      const zoom = Math.min(
-        1,
-        (vw - 2 * m.side) / ((Math.abs(d.x) + 8) * 32),
-        (vh - m.top - m.bottom) / ((Math.abs(d.y) + 8) * 32),
-      );
+      if (!api) throw new Error('debug API missing');
+      const zoomFor = (d: { x: number; y: number }): number =>
+        Math.min(
+          1,
+          (vw - 2 * m.side) / ((Math.abs(d.x) + 6) * 32),
+          (vh - m.top - m.bottom) / ((Math.abs(d.y) + 6) * 32),
+        );
+      let d = api.findDeposit(1);
+      if (!d) throw new Error('no deposit of 1');
+      for (let y = -16; y <= 16; y++)
+        for (let x = -16; x <= 16; x++) {
+          const other = api.depositAt(x, y);
+          if (other?.value === 1 && zoomFor(other) > zoomFor(d)) d = other;
+        }
+      const zoom = zoomFor(d);
       // The free area sits a little above the screen centre.
       api.lookAt(d.x / 2, d.y / 2 + (m.bottom - m.top) / 2 / (32 * zoom), zoom);
       // Leave the extractor (3×3) on the side facing the hub, then go to the hub's edge.

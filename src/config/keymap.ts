@@ -92,8 +92,8 @@ export const CAMERA = {
 export const OPENING = {
   /** Space kept around the hub and the deposit shown (CSS pixels). */
   marginPx: 12,
-  /** Never farther than this: the numbers must stay readable. */
-  minZoom: 0.3,
+  /** Never farther than this: a finger must be able to build (`TOUCH.minBuildPx`). */
+  minZoom: 0.375,
   /** Deposits considered: at most this far from the hub (tiles). */
   maxDist: 32,
 } as const;
@@ -106,6 +106,12 @@ export const TOUCH = {
   longPressMs: 450,
   /** Two fingers down then up within this time, without moving, are a tap (undo). */
   twoFingerTapMs: 250,
+  /** Tiles smaller than this (CSS pixels) are too small to build on with a finger. */
+  minBuildPx: 12,
+  /** A tap that wanted to build there zooms in until tiles have this size. */
+  buildZoomPx: 28,
+  /** Duration of that zoom (ms). */
+  zoomMs: 220,
   /** While building, a finger this close to a screen edge scrolls the map (CSS pixels). */
   edgePx: 56,
   /** Scroll speed at the very edge, in CSS pixels per second. */
