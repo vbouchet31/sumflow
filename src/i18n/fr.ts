@@ -172,7 +172,6 @@ export const fr = {
   'card.teleporter.title': 'Téléporteur',
   'card.teleporter.text':
     'Une paire de ronds : tout ce qui entre dans le départ sort aussitôt de l’arrivée. 5 paires au plus.',
-  'offer.gives.teleporter': 'Une paire de plus',
   'offer.genre.teleporter': 'Téléporteur',
   'tool.beacon': 'Balises',
   'tool.beaconFree': 'Balises libres : {n} sur {total}',
@@ -197,7 +196,6 @@ export const fr = {
   'card.bigBeacon.title': 'Grande balise',
   'card.bigBeacon.text':
     'Brûle des {n}, deux fois plus vite : tant qu’elle en reçoit, les opérateurs et extracteurs qui touchent son grand cercle (rayon 7,5) vont plus vite. 2 au plus.',
-  'offer.gives.beacon': 'Une balise de plus',
   'offer.genre.beacon': 'Balise',
   'offer.effect.beacon': 'Accélération × {x}',
   'help.bigBeacon':
@@ -699,8 +697,9 @@ export const fr = {
   'offer.gives.unlock': 'Débloqué sans limite',
   'offer.gives.feature': 'Débloqué pour toute la partie',
   'offer.gives.value': 'Nouvelle valeur extractible',
-  'offer.gives.special': 'Exemplaire × {n}',
-  'offer.gives.limited': 'Exemplaire × {n} · {max} dans la partie',
+  'offer.copies.one': '{n} exemplaire',
+  'offer.copies.many': '{n} exemplaires',
+  'offer.gives.limited': '{max} au plus dans la partie',
   'offer.gives.edition': 'Carte à appliquer',
   'offer.gives.passive': 'Effet permanent',
   'offer.gives.meta': 'Change les magasins suivants',

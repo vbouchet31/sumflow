@@ -29,6 +29,8 @@ export interface OfferCardView {
   name: string;
   /** Name with its edition, on the back. */
   fullName: string;
+  /** Copies of a building placed a limited number of times ("2 copies"), on both faces. */
+  copies?: { n: number; label: string };
   /** Genre of the card (special building, edition, passive…), first line of the back. */
   genre: string;
   /** What the card gives: unlocked without limit, copies × N, a card to apply… Empty: no line. */
@@ -118,7 +120,29 @@ export function editionEffectLines(card: OfferCard): string[] {
   return [];
 }
 
-/** What a card gives, in a few words. */
+/**
+ * Copies a card gives of a building that can only be placed a limited number of times (issue
+ * 170), or null: a building unlocked for good, a feature or an edition has no count.
+ */
+export function copiesOf(card: OfferCard): { n: number; label: string } | null {
+  const e = cardDef(card.card)?.effect;
+  switch (e?.kind) {
+    case 'special':
+      return {
+        n: e.count,
+        label: t(e.count === 1 ? 'offer.copies.one' : 'offer.copies.many', { n: e.count }),
+      };
+    // A pair of teleporters is one copy: the back says it is a pair.
+    case 'teleporter':
+    case 'beacon':
+    case 'vein':
+      return { n: 1, label: t('offer.copies.one', { n: 1 }) };
+    default:
+      return null;
+  }
+}
+
+/** What a card gives, in a few words (empty: nothing to add to its copies). */
 export function givesLabel(card: OfferCard): string {
   const e = cardDef(card.card)?.effect;
   switch (e?.kind) {
@@ -130,10 +154,11 @@ export function givesLabel(card: OfferCard): string {
       return t('offer.gives.value');
     case 'special': {
       // A limited edition says how many the game holds in all (docs/objets/copier.md).
+      // The copies of this card are on its pill (`copiesOf`).
       const def = cardDef(card.card);
       return def?.limited === true && def.maxPicks !== undefined
-        ? t('offer.gives.limited', { n: e.count, max: e.count * def.maxPicks })
-        : t('offer.gives.special', { n: e.count });
+        ? t('offer.gives.limited', { max: e.count * def.maxPicks })
+        : '';
     }
     case 'edition':
       return t('offer.gives.edition');
@@ -141,10 +166,6 @@ export function givesLabel(card: OfferCard): string {
       return t('offer.gives.passive');
     case 'meta':
       return t('offer.gives.meta');
-    case 'teleporter':
-      return t('offer.gives.teleporter');
-    case 'beacon':
-      return t('offer.gives.beacon');
     default:
       return '';
   }
@@ -182,6 +203,7 @@ export function offerView(
   const cards = offer.cards.map((card): OfferCardView => {
     const def = cardDef(card.card);
     const params = def ? cardParams(def, card.value) : {};
+    const copies = copiesOf(card);
     if (def?.effect.kind === 'vein' && card.value !== undefined) {
       // Filon éphémère (docs/objets/ephemeral-vein.md): the goal its number serves.
       const goal = goalOf(state.seed, card.value, offer.level, state.rules);
@@ -197,6 +219,7 @@ export function offerView(
         text: t(def.text),
         tags: [],
         caption: veinRibbon(goal),
+        ...(copies ? { copies } : {}),
       };
     }
     return {
@@ -209,6 +232,7 @@ export function offerView(
       effects: editionEffectLines(card),
       text: def ? t(def.text, params) : '',
       tags: def?.plainBack ? [] : offerTags(state, card),
+      ...(copies ? { copies } : {}),
     };
   });
   return {

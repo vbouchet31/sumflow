@@ -181,7 +181,7 @@ export class OfferScreen {
       // Limited edition (docs/objets/copier.md): a ribbon across the corner, read by its tag.
       const ribbon = el('span', 'offer-ribbon', t('offer.tag.limited'));
       ribbon.setAttribute('aria-hidden', 'true');
-      front.prepend(ribbon);
+      front.prepend(el('span', 'offer-ribbon-clip', ribbon));
     }
     const tags = el('span', 'offer-tags');
     for (const tag of view.tags) {
@@ -201,7 +201,21 @@ export class OfferScreen {
     back.id = backId;
     if (view.tags.length === 0) tags.hidden = true;
 
-    const card = el('button', 'offer-card', el('span', 'offer-card-inner', front, back));
+    const card = el('button', 'offer-card');
+    if (view.copies) {
+      // A limited building (issue 170): its copies in a pile, their number on both faces.
+      for (let i = view.copies.n - 1; i > 0; i--) {
+        const under = el('span', 'offer-under');
+        under.style.setProperty('--under', String(i));
+        card.append(under);
+      }
+      card.classList.add('has-copies');
+      const pill = el('span', 'offer-copies', view.copies.label);
+      pill.setAttribute('aria-hidden', 'true'); // read on the back, the card's description
+      front.append(pill);
+      back.append(el('span', 'offer-copies', view.copies.label));
+    }
+    card.append(el('span', 'offer-card-inner', front, back));
     card.type = 'button';
     card.dataset['card'] = view.card.card;
     card.dataset['silent'] = '';
