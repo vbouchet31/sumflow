@@ -189,9 +189,8 @@ export class OfferScreen {
       'offer-face offer-back',
       el('span', 'offer-genre', view.genre),
       el('span', 'offer-full-name', view.fullName),
-      ...(view.gives ? [el('span', 'offer-gives', view.gives)] : []),
       ...view.effects.map((line) => el('span', 'offer-effect', line)),
-      el('span', 'offer-text', view.text),
+      el('span', 'offer-text', ...boldParts(view.text)),
       flipMark('text'),
     );
     back.id = backId;
@@ -266,6 +265,13 @@ export class OfferScreen {
       ART_H,
     );
   }
+}
+
+/** "Gives **12** a minute" → text and `<b>` nodes. */
+function boldParts(text: string): Node[] {
+  return text
+    .split('**')
+    .map((part, i) => (i % 2 === 1 ? el('b', '', part) : document.createTextNode(part)));
 }
 
 /** The back is towards the player, in the middle of an animation included. */

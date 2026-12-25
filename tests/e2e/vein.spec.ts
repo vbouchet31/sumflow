@@ -21,10 +21,11 @@ test('Vein: chosen in an offer, placed from the bar, gives its number, then fade
   });
   const card = page.locator('.offer-card[data-card="ephemeral-vein"]');
   await expect(card).toBeVisible();
-  // The back: its goal and its time, nothing else.
+  // The back: one sentence, its number and its time in bold.
   await card.click();
-  await expect(card.locator('.offer-gives')).toContainText(/622|743|937/);
-  await expect(card.locator('.offer-effect')).toHaveCount(1);
+  await expect(card.locator('.offer-text b').first()).toHaveText(/622|743|937/);
+  await expect(card.locator('.offer-text b').nth(1)).toHaveText(/2.minutes/);
+  await expect(card.locator('.offer-effect')).toHaveCount(0);
   await page.locator('.offer-slot').first().locator('.offer-choose').click();
   await expect(card).toBeHidden();
   const vein = await page.evaluate(() => window.__chalkflow?.veins()[0]);

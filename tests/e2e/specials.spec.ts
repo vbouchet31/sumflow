@@ -389,6 +389,5 @@ test('Copier: only its copies tell its limit (docs/objets/copier.md)', async ({ 
   await expect(
     page.locator('.offer-card[data-card="teleporter"] .offer-front .offer-copies'),
   ).toHaveText('1 copy');
-  await expect(card.locator('.offer-gives')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

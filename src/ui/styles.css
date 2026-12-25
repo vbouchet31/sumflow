@@ -3335,11 +3335,6 @@ body::before {
   font: 700 17px/1.15 var(--font-ui);
 }
 
-.offer-gives {
-  color: var(--chalk-yellow);
-  font: 600 14px/1.25 var(--font-ui);
-}
-
 .offer-effect {
   color: var(--chalk-green);
   font: 14px/1.25 var(--font-num);
@@ -3348,6 +3343,11 @@ body::before {
 .offer-text {
   margin-top: 3px;
   font: 14px/1.3 var(--font-ui);
+}
+
+.offer-text b {
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /*
@@ -3719,7 +3719,6 @@ body::before {
     font-size: 11px;
   }
 
-  .ui-compact .offer-gives,
   .ui-compact .offer-effect,
   .ui-compact .offer-text {
     font-size: 12px;

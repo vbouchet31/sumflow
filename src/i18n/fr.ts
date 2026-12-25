@@ -192,12 +192,9 @@ export const fr = {
   'tip.editionBoost': 'Édition {edition} : accélération + {x}',
   'card.beacon.title': 'Petite balise',
   'card.beacon.text':
-    'Brûle des {n} : tant qu’elle en reçoit, les opérateurs et extracteurs qui touchent son cercle (rayon 5) vont plus vite.',
+    'Applique une accélération **× {x}** aux opérateurs et extracteurs dans un rayon de **{r} cases** tant qu’elle reçoit des **{n}**.',
   'card.bigBeacon.title': 'Grande balise',
-  'card.bigBeacon.text':
-    'Brûle des {n}, deux fois plus vite : tant qu’elle en reçoit, les opérateurs et extracteurs qui touchent son grand cercle (rayon 7,5) vont plus vite.',
   'offer.genre.beacon': 'Balise',
-  'offer.effect.beacon': 'Accélération × {x}',
   'help.bigBeacon':
     'Grande balise : un bâtiment 3×3 au cercle bien plus large. Elle accélère comme la petite, mais chaque nombre ne l’éclaire qu’une seconde : il lui en faut deux fois plus. Avec la touche O, ou dans le bandeau au-dessus du bouton, choisis quelle balise poser.',
   'help.beacon':
@@ -218,10 +215,10 @@ export const fr = {
   'tip.veinGone': 'Démoli, il ne revient pas',
   'toast.veinSpent': 'Le filon de {value} s’est effacé',
   'card.vein.title': 'Filon éphémère',
-  'card.vein.text': 'À poser quand tu veux. Le sablier démarre à la pose, puis le filon s’efface.',
-  'offer.gives.vein': 'Donne des {value}, {goal}',
+  'card.vein.text': 'Génère des **{n}**{goal} pendant **{min} minutes**.',
+  'card.vein.forLevel': ' (objectif du niveau {n})',
+  'card.vein.forUpgrade': ' (objectif de l’amélioration {track})',
   'offer.genre.vein': 'Filon',
-  'offer.effect.vein': '{n} minutes',
   'help.vein':
     'Filon éphémère : un filon doré qui donne tout seul un nombre demandé, sans extracteur. Garde-le en main et pose-le quand tu veux, sur un terrain libre. Le tour du filon s’efface à mesure que le temps passe ; à la fin, il disparaît. Démoli, il ne revient pas.',
   'help.teleporter':
@@ -630,9 +627,11 @@ export const fr = {
   'card.storage.title': 'Stockage',
   'card.storage.text': 'Garde une seule valeur et la ressort à pleine vitesse.',
   'card.editionBrillante.title': 'Édition brillante',
-  'card.editionBrillante.text': 'À appliquer sur un bâtiment posé. Démolir le bâtiment la rend.',
+  'card.editionBrillante.text':
+    'Applique une accélération **× {x}** à un opérateur ou un extracteur.',
   'card.editionLegendaire.title': 'Édition légendaire',
-  'card.editionLegendaire.text': 'À appliquer sur un bâtiment posé. Démolir le bâtiment la rend.',
+  'card.editionLegendaire.text':
+    'Applique une accélération **× {x}** à un opérateur ou un extracteur.',
   'card.concat.title': 'Concaténateur',
   'card.concat.text': 'Écrit les chiffres de B après ceux de A : 4 ‖ 7 = 47. Démolir le rend.',
   'card.totalizer.title': 'Totaliseur',
@@ -693,9 +692,6 @@ export const fr = {
   'offer.flipHint': 'Retourner la carte',
   'offer.copies.one': '{n} exemplaire',
   'offer.copies.many': '{n} exemplaires',
-  'offer.effect.speed': 'Opérateurs : vitesse × {x}',
-  'offer.effect.rate': 'Extracteur : débit × {x}',
-  'offer.effect.capacity': 'Stockage : capacité × {x}',
   'offer.effect.ownSpeed': 'Vitesse × {x}',
   'offer.effect.ownRate': 'Débit × {x}',
   'offer.effect.ownCapacity': 'Capacité × {x}',

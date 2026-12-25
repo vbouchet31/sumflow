@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { CARDS } from '../../src/config/cards';
-import { setLocale } from '../../src/i18n';
+import { CARDS, EDITION_EFFECTS } from '../../src/config/cards';
+import { setLocale, t } from '../../src/i18n';
+import { formatFull } from '../../src/core/format';
 import { cardArt } from '../../src/render/cardArt';
+import { veinCandidates } from '../../src/sim/vein';
+import type { OfferCard } from '../../src/sim/offers';
 import { ensureOffer, setLevel } from '../../src/sim/progression';
 import { createInitialState, type GameState, type StoredOffer } from '../../src/sim/state';
 import { markSeen } from '../../src/ui/help';
@@ -89,27 +92,63 @@ describe('the back of a card', () => {
     expect(label('totalizer')).toBe('2 copies');
   });
 
-  it('reads the edition effects from EDITION_EFFECTS, in the current locale', () => {
-    expect(editionEffectLines({ card: 'edition-legendaire', edition: 'legendaire' })).toEqual([
-      'Opérateurs : vitesse × 1,5',
-      'Extracteur : débit × 1,5',
-      'Stockage : capacité × 1,5',
-    ]);
-    // Balise (docs/objets/beacon.md): its acceleration, its edition included.
-    expect(editionEffectLines({ card: 'beacon', edition: 'base', value: 112 })).toEqual([
-      'Accélération × 1,5',
-    ]);
-    expect(editionEffectLines({ card: 'beacon', edition: 'legendaire', value: 112 })).toEqual([
-      'Accélération × 2',
-    ]);
+  it('lists the effect of a native edition on a special building only', () => {
     expect(editionEffectLines({ card: 'concat', edition: 'brillante' })).toEqual([
       'Vitesse × 1,25',
     ]);
     expect(editionEffectLines({ card: 'concat', edition: 'base' })).toEqual([]);
     expect(editionEffectLines({ card: 'mult', edition: 'base' })).toEqual([]);
+    expect(editionEffectLines({ card: 'edition-legendaire', edition: 'legendaire' })).toEqual([]);
+    expect(editionEffectLines({ card: 'beacon', edition: 'legendaire', value: 112 })).toEqual([]);
     setLocale('en');
-    expect(editionEffectLines({ card: 'edition-brillante', edition: 'brillante' })[0]).toBe(
-      'Operators: speed × 1.25',
+    expect(editionEffectLines({ card: 'concat', edition: 'legendaire' })).toEqual(['Speed × 1.5']);
+  });
+
+  it('says editions, balises and veins in one sentence, their numbers read from the config', () => {
+    const s = withOffer();
+    const text = (card: OfferCard, level = 6): string =>
+      (
+        offerView(s, { level, palier: 1, cards: [card] }, { index: 1, total: 1 }).cards[0]?.text ??
+        ''
+      ).replaceAll(/\s/g, ' ');
+    expect(text({ card: 'edition-brillante', edition: 'brillante' })).toBe(
+      'Applique une accélération **× 1,25** à un opérateur ou un extracteur.',
+    );
+    expect(text({ card: 'edition-legendaire', edition: 'legendaire' })).toContain('**× 1,5**');
+    // One factor in the sentence: every operator and the extractor share it.
+    for (const edition of ['brillante', 'legendaire'] as const) {
+      const rate = EDITION_EFFECTS.extractor?.[edition].rate;
+      for (const byEdition of Object.values(EDITION_EFFECTS)) {
+        const speed = byEdition[edition].speed;
+        if (speed !== undefined) expect(speed).toBe(rate);
+      }
+    }
+    expect(text({ card: 'beacon', edition: 'base', value: 112 })).toBe(
+      'Applique une accélération **× 1,5** aux opérateurs et extracteurs dans un rayon de **5 cases** tant qu’elle reçoit des **112**.',
+    );
+    // The Grande balise reaches further, a native edition is stronger.
+    expect(text({ card: 'big-beacon', edition: 'legendaire', value: 745 })).toBe(
+      'Applique une accélération **× 2** aux opérateurs et extracteurs dans un rayon de **7,5 cases** tant qu’elle reçoit des **745**.',
+    );
+    // The two kinds of goals of a vein, among those the game can offer.
+    setLevel(s, 18);
+    const seen = new Set<string>();
+    for (const { value, goal } of veinCandidates(s)) {
+      const about =
+        goal.kind === 'level'
+          ? `niveau ${goal.level}`
+          : `l’amélioration ${t(`track.${goal.track}`)}`;
+      const n = formatFull(value, 'fr').replaceAll(/\s/g, ' ');
+      const of = goal.kind === 'level' ? 'du' : 'de';
+      expect(text({ card: 'ephemeral-vein', edition: 'base', value }, 18)).toBe(
+        `Génère des **${n}** (objectif ${of} ${about}) pendant **2 minutes**.`,
+      );
+      seen.add(goal.kind);
+    }
+    expect([...seen].sort()).toEqual(['level', 'upgrade']);
+    // A number nothing asks for: no goal in the sentence.
+    expect(text({ card: 'ephemeral-vein', edition: 'base', value: 1_000_003 }, 17)).toBe(
+      'Génère des **1 000 003** pendant **2 minutes**.',
     );
   });
 
@@ -168,7 +207,6 @@ describe('offer view', () => {
         { index: 1, total: 1 },
       );
       for (const c of cards) {
-        expect(c.gives, c.card.card).toBeUndefined();
         expect(c.text, c.card.card).not.toMatch(
           /sans limite|dans la partie|without limit|no limit/,
         );
