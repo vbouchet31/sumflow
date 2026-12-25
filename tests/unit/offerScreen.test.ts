@@ -9,6 +9,7 @@ import { markSeen } from '../../src/ui/help';
 import {
   canOpenOffer,
   editionEffectLines,
+  copiesOf,
   givesLabel,
   OFFER_INTRO_ID,
   type OfferGate,
@@ -79,11 +80,31 @@ describe('the back of a card', () => {
     expect(givesLabel({ card: 'value', edition: 'base', value: 2 })).toBe(
       'Nouvelle valeur extractible',
     );
-    expect(givesLabel({ card: 'concat', edition: 'base' })).toBe('Exemplaire × 1');
+    expect(givesLabel({ card: 'concat', edition: 'base' })).toBe(''); // its copies say it
     expect(givesLabel({ card: 'edition-brillante', edition: 'brillante' })).toBe(
       'Carte à appliquer',
     );
     expect(givesLabel({ card: 'eventail', edition: 'base' })).toBe('Change les magasins suivants');
+  });
+
+  it('counts the copies of limited buildings only', () => {
+    const label = (card: string): string | undefined => copiesOf({ card, edition: 'base' })?.label;
+    expect(copiesOf({ card: 'totalizer', edition: 'base' })).toEqual({
+      n: 2,
+      label: '2 exemplaires',
+    });
+    expect(label('concat')).toBe('1 exemplaire');
+    expect(label('copier')).toBe('1 exemplaire');
+    expect(label('teleporter')).toBe('1 paire');
+    expect(label('beacon')).toBe('1 exemplaire');
+    expect(label('big-beacon')).toBe('1 exemplaire');
+    expect(label('ephemeral-vein')).toBe('1 exemplaire');
+    // Placed without limit, or not a building.
+    for (const id of ['burner', 'sorter', 'eraser', 'sorter-compare', 'eventail'])
+      expect(copiesOf({ card: id, edition: 'base' }), id).toBeNull();
+    expect(copiesOf({ card: 'edition-brillante', edition: 'brillante' })).toBeNull();
+    setLocale('en');
+    expect(label('totalizer')).toBe('2 copies');
   });
 
   it('reads the edition effects from EDITION_EFFECTS, in the current locale', () => {
@@ -130,9 +151,7 @@ describe('the back of a card', () => {
     expect(offerTags(s, { card: 'concat', edition: 'legendaire' })).toEqual(['new']);
     // Copieur (docs/objets/copier.md): a limited edition.
     expect(offerTags(s, { card: 'copier', edition: 'base' })).toEqual(['new', 'limited']);
-    expect(givesLabel({ card: 'copier', edition: 'base' })).toBe(
-      'Exemplaire × 1 · 2 dans la partie',
-    );
+    expect(givesLabel({ card: 'copier', edition: 'base' })).toBe('2 au plus dans la partie');
   });
 });
 

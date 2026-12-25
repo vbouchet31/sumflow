@@ -75,6 +75,49 @@
   --chalk-green: #9fd39a;
   --chalk-red: #f29b8f;
   --chalk-pink: #f29bb8;
+  /*
+ * A building placed a limited number of times (issue 170): a pill astride the bottom edge of
+ * both faces, and the other copies in a pile under the card.
+ */
+  .offer-copies {
+    position: absolute;
+    bottom: -13px;
+    left: 50%;
+    padding: 3px 12px;
+    transform: translateX(-50%);
+    border-radius: 12px;
+    background: var(--chalk-yellow);
+    color: var(--board-deep);
+    font: 700 16px/1.2 var(--font-ui);
+    text-shadow: none;
+    white-space: nowrap;
+  }
+
+  .offer-card.has-copies .offer-face {
+    padding-bottom: 20px;
+  }
+
+  .offer-cards:has(.offer-copies) .offer-slot {
+    gap: 20px;
+  }
+
+  .offer-under {
+    position: relative;
+    grid-area: 1 / 1;
+    border: 2px solid var(--chalk-stroke);
+    border-radius: 14px 10px 13px 9px / 10px 14px 9px 13px;
+    background: var(--board-card);
+    transform: translate(calc(var(--under) * 4px), -2px) rotate(calc(var(--under) * 3deg));
+  }
+
+  /* The ribbon stops at the card's edge. */
+  .offer-ribbon-clip {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
   /* Limited edition (docs/objets/copier.md): pale indigo of the Copieur. */
   --chalk-limited: #b9c7ff;
   --chalk-limited-deep: #a9b8f4;
@@ -3281,6 +3324,8 @@ body::before {
 }
 
 .offer-card-inner {
+  position: relative;
+  grid-area: 1 / 1;
   display: grid;
   transform-style: preserve-3d;
   transition: transform 0.3s ease-in-out;
@@ -3311,8 +3356,6 @@ body::before {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  /* The limited-edition ribbon stops at the card's edge. */
-  overflow: hidden;
 }
 
 .offer-back {
@@ -3616,6 +3659,20 @@ body::before {
 
   .ui-compact .offer-front {
     gap: 6px;
+  }
+
+  .ui-compact .offer-copies {
+    bottom: -8px;
+    padding: 1px 10px;
+    font-size: 13px;
+  }
+
+  .ui-compact .offer-card.has-copies .offer-face {
+    padding-bottom: 12px;
+  }
+
+  .ui-compact .offer-cards:has(.offer-copies) .offer-slot {
+    gap: 11px;
   }
 
   .ui-compact .offer-name {

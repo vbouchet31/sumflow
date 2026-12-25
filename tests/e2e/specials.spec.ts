@@ -356,6 +356,23 @@ test('Totalizer: key Y, a 1 × 2 special whose bubble sets N (docs/objets/totali
   expect(errors).toEqual([]);
 });
 
+test('shop: only a building with a limited number shows its copies (issue 170)', async ({
+  page,
+}) => {
+  await page.goto(gameUrl('', 'none'));
+  await page.evaluate(() => {
+    window.__chalkflow?.setLevel(12);
+    window.__chalkflow?.forceOffer(['totalizer', 'burner']);
+  });
+  const totalizer = page.locator('.offer-card[data-card="totalizer"]');
+  await expect(totalizer.locator('.offer-front .offer-copies')).toHaveText('2 copies');
+  // The second copy sticks out under the card.
+  await expect(totalizer.locator('.offer-under')).toHaveCount(1);
+  const burner = page.locator('.offer-card[data-card="burner"]');
+  await expect(burner).toBeVisible();
+  await expect(burner.locator('.offer-copies, .offer-under')).toHaveCount(0);
+});
+
 test('Copier: a limited edition, ribbon on the front, count on the back (docs/objets/copier.md)', async ({
   page,
 }) => {
@@ -369,6 +386,12 @@ test('Copier: a limited edition, ribbon on the front, count on the back (docs/ob
   const card = page.locator('.offer-card[data-card="copier"]');
   await expect(card.locator('.offer-ribbon')).toBeVisible();
   await expect(page.locator('.offer-card[data-card="teleporter"] .offer-ribbon')).toHaveCount(0);
+  // Its copies on both faces (issue 170); a pair of teleporters is counted as one.
+  await expect(card.locator('.offer-front .offer-copies')).toHaveText('1 copy');
+  await expect(card.locator('.offer-back .offer-copies')).toHaveText('1 copy');
+  await expect(
+    page.locator('.offer-card[data-card="teleporter"] .offer-front .offer-copies'),
+  ).toHaveText('1 pair');
   await card.click();
   await expect(card.locator('.offer-tag-limited')).toBeVisible();
   await expect(card.locator('.offer-gives')).toContainText('2');

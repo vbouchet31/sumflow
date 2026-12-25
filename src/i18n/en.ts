@@ -174,7 +174,6 @@ export const en: Record<MessageKey, string> = {
   'card.teleporter.title': 'Teleporter',
   'card.teleporter.text':
     'A pair of circles: whatever enters the start leaves the arrival at once. 5 pairs at most.',
-  'offer.gives.teleporter': 'One more pair',
   'offer.genre.teleporter': 'Teleporter',
   'tool.beacon': 'Beacons',
   'tool.beaconFree': 'Free beacons: {n} of {total}',
@@ -199,7 +198,6 @@ export const en: Record<MessageKey, string> = {
   'card.bigBeacon.title': 'Large beacon',
   'card.bigBeacon.text':
     'Burns {n}, twice as fast: while fed, the operators and extractors touching its wide circle (radius 7.5) run faster. 2 at most.',
-  'offer.gives.beacon': 'One more beacon',
   'offer.genre.beacon': 'Beacon',
   'offer.effect.beacon': 'Speed-up × {x}',
   'help.bigBeacon':
@@ -699,8 +697,10 @@ export const en: Record<MessageKey, string> = {
   'offer.gives.unlock': 'Unlocked, no limit',
   'offer.gives.feature': 'Unlocked for the whole game',
   'offer.gives.value': 'New extractable value',
-  'offer.gives.special': 'Copies × {n}',
-  'offer.gives.limited': 'Copies × {n} · {max} in the game',
+  'offer.copies.one': '{n} copy',
+  'offer.copies.many': '{n} copies',
+  'offer.copies.pair': '1 pair',
+  'offer.gives.limited': '{max} at most in the game',
   'offer.gives.edition': 'Card to apply',
   'offer.gives.passive': 'Permanent effect',
   'offer.gives.meta': 'Changes the next shops',
