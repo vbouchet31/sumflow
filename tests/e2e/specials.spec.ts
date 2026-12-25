@@ -373,7 +373,7 @@ test('shop: only a building with a limited number shows its copies (issue 170)',
   await expect(burner.locator('.offer-copies, .offer-under')).toHaveCount(0);
 });
 
-test('Copier: a limited edition, ribbon on the front, count on the back (docs/objets/copier.md)', async ({
+test('Copier: a limited edition, said on the back only (docs/objets/copier.md)', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -384,8 +384,7 @@ test('Copier: a limited edition, ribbon on the front, count on the back (docs/ob
     window.__chalkflow?.forceOffer(['copier', 'teleporter']);
   });
   const card = page.locator('.offer-card[data-card="copier"]');
-  await expect(card.locator('.offer-ribbon')).toBeVisible();
-  await expect(page.locator('.offer-card[data-card="teleporter"] .offer-ribbon')).toHaveCount(0);
+  await expect(card.locator('.offer-front')).not.toContainText('Limited');
   // Its copies on both faces (issue 170); a pair of teleporters is counted as one.
   await expect(card.locator('.offer-front .offer-copies')).toHaveText('1 copy');
   await expect(card.locator('.offer-back .offer-copies')).toHaveText('1 copy');

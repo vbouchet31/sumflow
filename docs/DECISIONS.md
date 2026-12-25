@@ -563,7 +563,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Édition limitée, tardive** : bâtiment spécial, 1 par carte, 2 prises au plus, ÷ débloqué, niveau 22, poids 2 → 3, sans filet, repère 30.
 - **Simulateur, modèle de débit** (`src/simtools/copier.ts`) : un programme linéaire au-dessus du coût de l'item (capacité, copies par seconde, profondeur 2^k). Une opération sans indice de décomposition n'est plus listée dans les prix du modèle de coût (elle ne change aucune recette) ; aucun verdict ne bouge.
 - **Dessin, option C** (choix de l'auteur) : rendu commun des bâtiments spéciaux plus une barre de lumière qui descend au fil du cycle (`scan` de `drawOperator`, lue de `cycleLen`, durée du cycle en cours, non sauvegardée). Aucun nombre dessiné dans le bâtiment, comme les autres opérateurs.
-- **Édition limitée** : champ `limited` d'une carte (avec `maxPicks`) : ruban au recto, étiquette et « Exemplaire × n · total dans la partie » au verso.
+- **Édition limitée** : champ `limited` d'une carte (avec `maxPicks`) : étiquette « Édition limitée » et « 2 au plus dans la partie » au verso. Rien de plus au recto : le ruban en travers du coin a été retiré (issue 170), la pastille « 1 exemplaire » suffit.
 - **Balise, tirage du nombre brûlé** : au-delà d'un million de valeurs possibles (cibles des derniers niveaux), le nombre est tiré au hasard au lieu d'être choisi dans une liste qui ne tenait pas en mémoire. Les parties normales tirent exactement les mêmes nombres qu'avant.
 
 ## Obstacles du tableau (docs/obstacles/obstacles-visuels.html)
