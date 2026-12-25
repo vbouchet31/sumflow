@@ -6,6 +6,7 @@ import { edgeScroll, Gestures, type GestureSink, PanInertia } from '../../src/in
 function recorder(
   tool: boolean,
   longPress: boolean | 'grab' | 'hold' = true,
+  divert = false,
 ): { log: string[]; sink: GestureSink } {
   const log: string[] = [];
   const sink: GestureSink = {
@@ -19,6 +20,10 @@ function recorder(
     longPress: (x, y) => {
       log.push(`long ${x},${y}`);
       return longPress;
+    },
+    divertTap: () => {
+      if (divert) log.push('divert');
+      return divert;
     },
     twoFingerTap: () => log.push('two'),
     holdRelease: (x, y) => log.push(`release ${x},${y}`),
@@ -226,6 +231,29 @@ describe('Pinch', () => {
     g.pointerUp(7, 10, 10);
     g.pointerCancel(7);
     expect(log).toEqual([]);
+  });
+});
+
+describe('a diverted tap', () => {
+  it('neither clicks nor taps, with or without a drag that builds', () => {
+    for (const tool of [true, false]) {
+      const { log, sink } = recorder(tool, true, true);
+      const g = new Gestures(sink);
+      g.pointerDown(1, 100, 100, 0);
+      g.pointerUp(1, 100, 100, 50);
+      expect(log).toEqual(
+        tool ? ['down 100,100', 'divert', 'cancel', 'leave'] : ['divert', 'leave'],
+      );
+    }
+  });
+
+  it('leaves drags alone', () => {
+    const { log, sink } = recorder(true, true, true);
+    const g = new Gestures(sink);
+    g.pointerDown(1, 100, 100, 0);
+    g.pointerMove(1, 160, 100);
+    g.pointerUp(1, 160, 100, 50);
+    expect(log).toEqual(['down 100,100', 'move 160,100', 'up 160,100', 'leave']);
   });
 });
 

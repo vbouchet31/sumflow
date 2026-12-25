@@ -21,6 +21,11 @@ export interface PointerHandlers {
   onCancel?: () => void;
   /** Touch: no finger is on the map any more (there is no hover on a touch screen). */
   onLeave?: () => void;
+  /**
+   * Touch: tiles are too small for a tap to do what the active tool does. The tap zooms in
+   * on that place instead.
+   */
+  tooFar?: () => boolean;
   /** Touch: a brief press ended (after its `onDown` / `onUp`). */
   onTap?: (tx: number, ty: number) => void;
   /**
@@ -57,10 +62,12 @@ export class PointerInput {
   private readonly touches = new Set<number>();
   private readonly gestures: Gestures;
   private readonly glide = new PanInertia();
+  /** Zoom in progress towards `scale`, around a point of the screen. */
+  private zoom: { x: number; y: number; from: number; to: number; t: number } | null = null;
   /** `timeStamp` of the pointer event being handled, and time of the last `update`. */
   private eventTime = 0;
   private lastUpdate = 0;
-  /** The map keeps gliding after a quick pan (off with "reduce animations"). */
+  /** The map keeps gliding after a quick pan, and zooms smoothly (off with "reduce animations"). */
   inertia = true;
   /** The bar over the bottom of the map: a building finger scrolls the map in front of it. */
   bottomBar: () => { left: number; right: number; top: number } | null = () => null;
@@ -88,6 +95,11 @@ export class PointerInput {
       down: (x, y) => this.toTile(x, y, handlers.onDown),
       move: (x, y) => this.toTile(x, y, handlers.onMove),
       up: (x, y) => this.toTile(x, y, handlers.onUp),
+      divertTap: (x, y) => {
+        if (!handlers.tooFar?.()) return false;
+        this.zoom = { x, y, from: camera.scale, to: TOUCH.buildZoomPx, t: 0 };
+        return true;
+      },
       cancel: () => handlers.onCancel?.(),
       leave: () => {
         this.glide.release(this.eventTime);
@@ -162,6 +174,15 @@ export class PointerInput {
         this.toTile(finger.x, finger.y, this.handlers.onMove);
       }
     }
+    if (this.zoom) {
+      const z = this.zoom;
+      z.t = this.inertia ? Math.min(1, z.t + dt / TOUCH.zoomMs) : 1;
+      // Eased out, and even to the eye: the same factor for the same share of the way.
+      const k = 1 - (1 - z.t) ** 2;
+      const scale = z.from * (z.to / z.from) ** k;
+      this.camera.zoomAt(z.x, z.y, scale / this.camera.scale);
+      if (z.t >= 1) this.zoom = null;
+    }
     if (!this.inertia) this.glide.stop();
     const step = this.glide.step(dt);
     if (step) this.camera.panScreen(step.dx, step.dy);
@@ -218,6 +239,7 @@ export class PointerInput {
     this.y = p.y;
     this.eventTime = e.timeStamp;
     this.glide.stop();
+    this.zoom = null;
     if (e.pointerType !== 'mouse') {
       this.touches.add(e.pointerId);
       // No compatibility mouse events after the touch: their `mousedown` would take the
@@ -303,6 +325,7 @@ export class PointerInput {
     // Shift+wheel often arrives as a horizontal scroll.
     const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX;
     if (this.handlers.onWheel?.(delta, this.mods(e))) return;
+    this.zoom = null;
     // Normalise line/page deltas to pixels.
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.camera.viewH : 1;
     const p = this.local(e);
