@@ -35,6 +35,7 @@ import {
 } from '../../src/simtools/run';
 import {
   cardPrerequisites,
+  isNewCard,
   parseStrategy,
   pickIndex,
   REFERENCE,
@@ -61,6 +62,16 @@ describe('strategies (PLAN-paliers §5.2)', () => {
       { card: 'eventail', edition: 'base' },
     ],
   };
+
+  it('a card is new until it is obtained, a special building once per edition', () => {
+    const s = atLevel9();
+    expect(isNewCard(s, { card: 'edition-brillante', edition: 'brillante' })).toBe(true);
+    grantCard(s, 'edition-brillante');
+    expect(isNewCard(s, { card: 'edition-brillante', edition: 'brillante' })).toBe(false);
+    grantCard(s, 'concat', 'base');
+    expect(isNewCard(s, { card: 'concat', edition: 'base' })).toBe(false);
+    expect(isNewCard(s, { card: 'concat', edition: 'legendaire' })).toBe(true);
+  });
 
   it('parses the strategy names; natural and minimal are gone with the fil rouge offers', () => {
     for (const n of ['none', 'random', 'new', 'object:concat', 'once:eventail']) {

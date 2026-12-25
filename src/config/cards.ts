@@ -89,12 +89,12 @@ export interface CardDef {
   /** Placeholder object, removed or replaced in phase 2. */
   placeholder?: boolean;
   /**
-   * Limited edition (docs/objets/copier.md): a tag and the most copies of a game on the back
-   * of the card. Only for a card with `maxPicks`.
+   * Limited edition (docs/objets/copier.md): the back of the card says the most copies of a
+   * game. Only for a card with `maxPicks`.
    */
   limited?: boolean;
   /**
-   * Back reduced to the genre, the name and the text: no "what it gives" line, no tags
+   * Back reduced to the genre, the name and the text: no "what it gives" line
    * (docs/objets/eraser.md; meant for every card, issue 170).
    */
   plainBack?: boolean;

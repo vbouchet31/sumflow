@@ -373,7 +373,7 @@ test('shop: only a building with a limited number shows its copies (issue 170)',
   await expect(burner.locator('.offer-copies, .offer-under')).toHaveCount(0);
 });
 
-test('Copier: a limited edition, said on the back only (docs/objets/copier.md)', async ({
+test('Copier: a limited edition, its most copies on the back (docs/objets/copier.md)', async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -392,7 +392,6 @@ test('Copier: a limited edition, said on the back only (docs/objets/copier.md)',
     page.locator('.offer-card[data-card="teleporter"] .offer-front .offer-copies'),
   ).toHaveText('1 copy');
   await card.click();
-  await expect(card.locator('.offer-tag-limited')).toBeVisible();
   await expect(card.locator('.offer-gives')).toContainText('2');
   expect(errors).toEqual([]);
 });

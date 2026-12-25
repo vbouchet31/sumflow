@@ -184,10 +184,6 @@ export class OfferScreen {
       el('span', 'offer-name', view.name),
       flipMark('art'),
     );
-    const tags = el('span', 'offer-tags');
-    for (const tag of view.tags) {
-      tags.append(el('span', `offer-tag offer-tag-${tag}`, t(`offer.tag.${tag}`)));
-    }
     const back = el(
       'span',
       'offer-face offer-back',
@@ -196,11 +192,9 @@ export class OfferScreen {
       ...(view.gives ? [el('span', 'offer-gives', view.gives)] : []),
       ...view.effects.map((line) => el('span', 'offer-effect', line)),
       el('span', 'offer-text', view.text),
-      tags,
       flipMark('text'),
     );
     back.id = backId;
-    if (view.tags.length === 0) tags.hidden = true;
 
     const card = el('button', 'offer-card');
     if (view.copies) {
