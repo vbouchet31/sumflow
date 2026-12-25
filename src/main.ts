@@ -9,7 +9,7 @@ import { beaconChalk } from './render/layers/beacon';
 import { heldVeins } from './sim/vein';
 import { formatFull } from './core/format';
 import { FONT_NUM, FONT_TITLE } from './config/colors';
-import { CAMERA } from './config/keymap';
+import { CAMERA, OPENING } from './config/keymap';
 import { toSeed } from './core/rng';
 import { TICK_RATE } from './config/balance';
 import {
@@ -28,6 +28,7 @@ import { detectLocale, getLocale, setLocale } from './i18n';
 import { Keyboard } from './input/keyboard';
 import { PointerInput } from './input/pointer';
 import { Camera } from './render/camera';
+import { openingView } from './render/opening';
 import { Renderer } from './render/renderer';
 import { objectSeenFrom } from './render/layers/tunnels';
 
@@ -841,6 +842,28 @@ async function bootstrap(): Promise<void> {
   };
   window.addEventListener('resize', resize);
   resize();
+  // A new game opens on the hub and a deposit of its first number: on a phone, the usual view
+  // often shows none. Part of the introduction, like the tutorial cards.
+  const first = state.levelRequirement?.value;
+  if (!loaded.camera && autoTutorials && first !== undefined) {
+    const topBarRect = uiRoot.querySelector('.top-bar')?.getBoundingClientRect();
+    const view = openingView(
+      {
+        width: camera.viewW,
+        height: camera.viewH,
+        free: {
+          left: 0,
+          top: topBarRect?.bottom ?? 0,
+          right: camera.viewW,
+          bottom: buildBar.rect.top,
+        },
+        hud: uiRoot.querySelector('.hud')?.getBoundingClientRect() ?? null,
+      },
+      world.deposits.findAll(first, 0, OPENING.maxDist),
+    );
+    camera.centerOn(view.x, view.y);
+    camera.zoom = view.zoom;
+  }
 
   let unlockedKey = '';
   let last = performance.now();

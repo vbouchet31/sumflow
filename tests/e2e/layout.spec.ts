@@ -302,3 +302,38 @@ test('menu, options and the marker editor fit and are finger sized', async ({ pa
   // No zoom on focus: the field text is at least 16 px.
   expect(await input.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBe(16);
 });
+
+test('a new game opens on the hub and a deposit of its first number', async ({ page }) => {
+  const viewport = page.viewportSize();
+  if (!viewport) throw new Error('no viewport');
+  for (const seed of [1, 4, 6, 42]) {
+    await page.goto(`./?debug=1&seed=${seed}`);
+    // The first card is shown once per browser: on the first game only.
+    if (seed === 1) await page.locator('.tut-card .tut-ok').tap();
+    await expect(page.locator('.tut-card')).toBeHidden();
+    const seen = await page.evaluate(
+      ([w, h]) => {
+        const api = window.__chalkflow;
+        if (!api) throw new Error('debug API missing');
+        const { camera } = api.getState();
+        const k = 32 * camera.zoom;
+        const clear = (x: number, y: number): boolean => {
+          const sx = (x - camera.x) * k + w / 2;
+          const sy = (y - camera.y) * k + h / 2;
+          return document.elementFromPoint(sx, sy)?.id === 'world';
+        };
+        // Every corner of the 3 × 3 deposit is on the map, under no control.
+        for (let y = -32; y <= 32; y++)
+          for (let x = -32; x <= 32; x++) {
+            const d = api.depositAt(x, y);
+            if (!d || d.value !== 1 || d.x !== x || d.y !== y) continue;
+            const corners = [-0.9, 1.9].flatMap((a) => [-0.9, 1.9].map((b) => clear(x + a, y + b)));
+            if (corners.every(Boolean) && clear(0, 0)) return true;
+          }
+        return false;
+      },
+      [viewport.width, viewport.height] as const,
+    );
+    expect(seen, `seed ${seed}`).toBe(true);
+  }
+});
