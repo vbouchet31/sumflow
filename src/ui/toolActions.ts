@@ -19,6 +19,7 @@ type ActionId =
   | 'nextClip'
   | 'removeClip'
   | 'place'
+  | 'deleteZone'
   | 'quit'
   | 'pick'
   | 'delete'
@@ -86,6 +87,13 @@ const ACTIONS: readonly ActionDef[] = [
     icon: null,
     run: (tools) => tools.confirmPaste(),
     shown: (tools) => tools.pastePending,
+  },
+  {
+    id: 'deleteZone',
+    label: 'act.deleteZone',
+    icon: null,
+    run: (tools) => tools.deleteZone(),
+    shown: (tools) => tools.selectedZone !== null,
   },
   {
     id: 'quit',

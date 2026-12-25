@@ -802,14 +802,17 @@ async function bootstrap(): Promise<void> {
     onLeave: () => tools.clearHover(),
     // Touch: a tap without a tool selects the object (in `pointerUp`, as a click does). A
     // long press selects it too and lifts a building to move it; with a tool, it picks the
-    // object instead (like `E`).
+    // object instead (like `E`), once released: a finger that rests to aim, then draws, keeps
+    // its tool and its drawing.
     onLongPress: (x, y) => {
-      const done = tools.tool === 'none' ? tools.select(x, y) !== null : tools.pick({ x, y });
-      if (!done) return false;
+      const building = tools.tool !== 'none';
+      if (!(building ? tools.canPick(x, y) : tools.select(x, y) !== null)) return false;
       sfx.click();
       navigator.vibrate?.(10);
+      if (building) return 'hold';
       return tools.grabsAt(x, y, true) ? 'grab' : true;
     },
+    onHoldRelease: (x, y) => tools.pick({ x, y }),
     // Touch: with a tool one finger builds, without one it moves the map, unless it starts
     // on the selected building: then it moves the building.
     buildsOnDrag: (x, y) => tools.tool !== 'none' || tools.grabsAt(x, y, true),
@@ -824,6 +827,8 @@ async function bootstrap(): Promise<void> {
       return true;
     },
   });
+
+  pointer.bottomBar = () => buildBar.rect;
 
   let wheelAcc = 0;
   const debug = isDebugEnabled(location.search);

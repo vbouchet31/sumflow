@@ -84,6 +84,11 @@ interface Drag {
   y: number;
   moved: boolean;
   trail?: Cell[];
+  /**
+   * Moving a corner of the selected zone: `x`, `y` is then the opposite corner, and this the
+   * offset from the pointer to the corner taken (a finger rarely lands right on it).
+   */
+  corner?: { dx: number; dy: number };
 }
 
 /**
@@ -113,6 +118,8 @@ export interface Modifiers {
   alt: boolean;
   /** The press comes from a finger: pasting waits for a confirmation (`confirmPaste`). */
   touch?: boolean;
+  /** How far from a zone's corner the press still takes it, in tiles (0 by default). */
+  reach?: number;
 }
 
 /** What the renderer draws as construction ghosts. */
@@ -637,6 +644,38 @@ export class ToolController {
     return this.tool === 'select' ? this.zone : null;
   }
 
+  /** Demolish what the selected zone holds, as one undoable action, and drop the zone. */
+  deleteZone(): boolean {
+    const rect = this.selectedZone;
+    if (!rect) return false;
+    if (this.history.run(() => demolishArea(this.world, rect)) === 0) {
+      this.events.onError?.();
+      return false;
+    }
+    this.clearZone();
+    this.demolished(rect);
+    return true;
+  }
+
+  /** The drag that moves the corner of the selected zone near `(x, y)`, or null. */
+  private cornerDrag(x: number, y: number, reach: number): Drag | null {
+    const z = this.selectedZone;
+    if (!z) return null;
+    // The nearest side on each axis.
+    const left = Math.abs(x - z.x0) < Math.abs(x - z.x1);
+    const top = Math.abs(y - z.y0) < Math.abs(y - z.y1);
+    const dx = (left ? z.x0 : z.x1) - x;
+    const dy = (top ? z.y0 : z.y1) - y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) > reach) return null;
+    return { x: left ? z.x1 : z.x0, y: top ? z.y1 : z.y0, moved: false, corner: { dx, dy } };
+  }
+
+  /** Zone of a drag that ends at `to`. */
+  private dragRect(drag: Drag, to: Cell): Rect {
+    const { dx, dy } = drag.corner ?? { dx: 0, dy: 0 };
+    return selectionRect(drag, { x: to.x + dx, y: to.y + dy });
+  }
+
   clearZone(): void {
     if (!this.zone) return;
     this.zone = null;
@@ -880,6 +919,10 @@ export class ToolController {
       if (b) this.moving = { id: b.id, grabX: x, grabY: y, rot: b.rot, moved: false };
       this.moveCache = null;
       return;
+    }
+    if (t === 'select') {
+      this.drag = this.cornerDrag(x, y, mods.reach ?? 0);
+      if (this.drag) return;
     }
     if (t === 'belt' || t === 'paste' || isAreaTool(t) || isFreeBuilding(t)) {
       this.drag = { x, y, moved: false };
@@ -1208,10 +1251,10 @@ export class ToolController {
 
   private applyArea(tool: AreaTool, drag: Drag | null): void {
     if (!this.hover) return;
-    const rect = selectionRect(drag ?? this.hover, this.hover);
+    const rect = drag ? this.dragRect(drag, this.hover) : selectionRect(this.hover, this.hover);
     if (tool === 'select') {
-      // A drag selects a zone; a simple click drops it.
-      this.zone = drag?.moved ? rect : null;
+      // A drag selects a zone; a simple click drops it, except on a corner of the zone.
+      this.zone = drag?.moved || drag?.corner ? rect : null;
       this.notify();
       return;
     }
@@ -1235,8 +1278,8 @@ export class ToolController {
   }
 
   /**
-   * `Delete`: removes the clipboard entry in paste mode, else the selected object, else the
-   * hovered one.
+   * `Delete`: removes the clipboard entry in paste mode, else the selected object or zone,
+   * else the hovered object.
    */
   deletePressed(): void {
     if (this.tool === 'paste') {
@@ -1247,8 +1290,21 @@ export class ToolController {
       this.deleteSelection();
       return;
     }
+    if (this.selectedZone) {
+      this.deleteZone();
+      return;
+    }
     const h = this.hover;
     if (h && this.history.run(() => demolishAt(this.world, h.x, h.y))) this.demolished();
+  }
+
+  /** `pick` would take something at `(x, y)`. */
+  canPick(x: number, y: number): boolean {
+    const b = this.world.buildingAt(x, y);
+    const tool = b ? toolOf(b.type) : null;
+    if (tool) return this.isAvailable(tool);
+    if (this.world.bridgeAt(x, y) && this.isAvailable('bridge')) return true;
+    return this.world.beltAt(x, y) !== null;
   }
 
   /**
@@ -1308,7 +1364,7 @@ export class ToolController {
   /** Size of the zone being dragged, for the hint. */
   get dragArea(): { w: number; h: number } | null {
     if (!this.drag?.moved || !this.hover || !isAreaTool(this.tool)) return null;
-    return rectSize(selectionRect(this.drag, this.hover));
+    return rectSize(this.dragRect(this.drag, this.hover));
   }
 
   private beltPlan(drag: Drag | null): PlannedBelt[] {

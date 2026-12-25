@@ -221,9 +221,12 @@ test('a long press selects the object; with a tool it picks it', async ({ page }
 
   // With a tool: the pipette, as before.
   await pickTool(page, 'belt', 'tap');
+  // It takes the tool on release only: until then the finger may be about to draw.
   await touch.start(tileCentre(page, 5, -3));
-  await expect.poll(async () => (await state(page)).tool).toBe('adder');
+  await page.waitForTimeout(600);
+  expect((await state(page)).tool).toBe('belt');
   await touch.end();
+  await expect.poll(async () => (await state(page)).tool).toBe('adder');
   // The press was a pick, not a build.
   expect((await state(page)).buildings).toBe(2);
 
@@ -372,6 +375,56 @@ test('pasting with a finger: the preview is put down, moved, then confirmed', as
   expect(pasted.undo).toBe(3);
   expect(pasted.tool).toBe('paste');
   await expect(place).toBeHidden();
+});
+
+test('a finger that rests on a belt, then draws, keeps its tool and its drawing', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await page.evaluate(() => window.__chalkflow?.place('belt', 5, -2, 0));
+  await pickTool(page, 'belt', 'tap');
+  await touch.start(tileCentre(page, 5, -2));
+  await page.waitForTimeout(600);
+  for (const x of [6, 7, 8]) await touch.move(tileCentre(page, x, -2));
+  await touch.end();
+  await expect.poll(async () => (await state(page)).belts).toBe(4);
+  expect((await state(page)).tool).toBe('belt');
+});
+
+test('the corner of a selected zone can be moved, then the zone deleted', async ({ page }) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await page.evaluate(() => window.__chalkflow?.beltPath(4, -2, 8, -2));
+  const { belts } = await state(page);
+  await pickTool(page, 'select', 'tap');
+  await touch.drag(tileCentre(page, 4, -3), tileCentre(page, 6, -1));
+  const label = page.locator('.tool-hint-text');
+  await expect(label).toContainText('3 × 3');
+  // The finger lands one tile off the corner.
+  await touch.drag(tileCentre(page, 7, -1), tileCentre(page, 8, -1));
+  await expect(label).toContainText('4 × 3');
+  await page.locator('.hint-btn[data-action="deleteZone"]').tap();
+  await expect.poll(async () => (await state(page)).belts).toBe(belts - 4);
+  await expect(page.locator('.hint-btn[data-action="deleteZone"]')).toBeHidden();
+  await page.locator('.top-btn[data-action="undo"]').tap();
+  await expect.poll(async () => (await state(page)).belts).toBe(belts);
+});
+
+test('drawing a belt down to the build bar scrolls the map before hiding behind it', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await page.locator('.build-btn[data-tool="belt"]').tap();
+  const bar = await page.locator('.build-bar').boundingBox();
+  if (!bar) throw new Error('no build bar');
+  const x = bar.x + bar.width - 12;
+  await touch.start([x, bar.y - 90]);
+  await touch.move([x, bar.y - 60]);
+  await touch.move([x, bar.y - 4]);
+  await expect.poll(async () => (await state(page)).camera.y).toBeGreaterThan(3);
+  await touch.end();
 });
 
 test('drawing a belt past the screen edge scrolls the map', async ({ page }) => {

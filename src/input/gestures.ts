@@ -24,9 +24,12 @@ export interface GestureSink {
    * something: the press is then abandoned. Otherwise the gesture goes on as if nothing
    * happened (holding the finger still to aim must not lose the build). `'grab'`: the
    * press goes on as a drag that builds (it lifts a building to move it), even if it
-   * started as a pan.
+   * started as a pan. `'hold'`: something waits for the release (`holdRelease`), unless the
+   * finger moves first: the gesture is then an ordinary drag.
    */
-  longPress: (x: number, y: number) => boolean | 'grab';
+  longPress: (x: number, y: number) => boolean | 'grab' | 'hold';
+  /** A `'hold'` long press was released without moving (the press itself is abandoned). */
+  holdRelease: (x: number, y: number) => void;
   pan: (dx: number, dy: number) => void;
   /**
    * Two fingers: their midpoint went from `(px, py)` to `(cx, cy)` and their distance was
@@ -66,6 +69,8 @@ export class Gestures {
   private startT = 0;
   /** The long press of this gesture was already offered to the sink. */
   private longTried = false;
+  /** That long press answered `'hold'`: it acts on release if the finger never moves. */
+  private held = false;
   private lastX = 0;
   private lastY = 0;
   private midX = 0;
@@ -95,6 +100,7 @@ export class Gestures {
       this.startY = this.lastY = y;
       this.startT = t;
       this.longTried = false;
+      this.held = false;
       this.state = 'pending';
       this.armed = this.sink.buildsOnDrag(x, y);
       // The ghost shows under the finger at once; nothing is built before the release.
@@ -157,6 +163,11 @@ export class Gestures {
     if (!this.fingers.delete(id)) return;
     switch (this.state) {
       case 'pending':
+        if (this.held) {
+          this.disarm();
+          this.sink.holdRelease(this.startX, this.startY);
+          break;
+        }
         // A brief press: a click at the point first touched.
         if (!this.armed) this.sink.down(this.startX, this.startY);
         this.armed = false;
@@ -203,6 +214,10 @@ export class Gestures {
     this.longTried = true;
     const result = this.sink.longPress(this.startX, this.startY);
     if (!result) return;
+    if (result === 'hold') {
+      this.held = true;
+      return;
+    }
     if (result === 'grab') {
       if (!this.armed) this.sink.down(this.startX, this.startY);
       this.armed = true;
@@ -245,7 +260,9 @@ export class Gestures {
  * Map scroll, in CSS pixels per second, for a finger building at `(x, y)` in a `w × h`
  * view: zero away from the edges, growing to `TOUCH.edgeSpeedPx` at the very edge. The
  * sign is the one `Camera.panScreen` expects (a finger at the right edge moves the world
- * to the left).
+ * to the left). `bar`: a bar over the bottom of the view. In front of it, the zone straddles
+ * its top edge, so the map scrolls before the finger hides behind it; beside it, the map is
+ * visible down to the edge of the screen and nothing changes.
  */
 export function edgeScroll(
   x: number,
@@ -254,13 +271,16 @@ export function edgeScroll(
   h: number,
   edge: number = TOUCH.edgePx,
   speed: number = TOUCH.edgeSpeedPx,
+  bar: { left: number; right: number; top: number } | null = null,
 ): { dx: number; dy: number } {
   const axis = (pos: number, size: number): number => {
     const near = Math.min(1, Math.max(0, (edge - pos) / edge));
     const far = Math.min(1, Math.max(0, (pos - (size - edge)) / edge));
     return (near - far) * speed || 0;
   };
-  return { dx: axis(x, w), dy: axis(y, h) };
+  const behind = bar !== null && x >= bar.left && x <= bar.right;
+  const bottom = behind ? Math.min(h, bar.top + edge / 2) : h;
+  return { dx: axis(x, w), dy: axis(y, bottom) };
 }
 
 /**

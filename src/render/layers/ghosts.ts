@@ -179,6 +179,21 @@ export function drawGhosts(
     ctx.setLineDash([6, 4]);
     ctx.strokeRect(p.x + 1, p.y + 1, w - 2, h - 2);
     ctx.setLineDash([]);
+    if (kind === 'select') {
+      // Handles: each corner can be dragged (smaller on a zone of a few pixels).
+      const r = Math.min(6, w / 4, h / 4);
+      ctx.fillStyle = color.stroke;
+      for (const [x, y] of [
+        [p.x + 1, p.y + 1],
+        [p.x + w - 1, p.y + 1],
+        [p.x + 1, p.y + h - 1],
+        [p.x + w - 1, p.y + h - 1],
+      ] as const) {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }
   if (ghost.demolish) {
     const p = cam.worldToScreen(ghost.demolish.x, ghost.demolish.y);

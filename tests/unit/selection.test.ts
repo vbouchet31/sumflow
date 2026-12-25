@@ -173,6 +173,53 @@ describe('zone selection (select tool) and the copy target', () => {
     expect(tools.copyTarget).toBeNull();
   });
 
+  it('dragging near a corner moves that corner; the opposite one stays', () => {
+    const tools = new ToolController(makeWorld());
+    const finger = { ...NO_MODS, touch: true, reach: 1 };
+    tools.setTool('select');
+    drag(tools, [10, 10], [15, 14]);
+    // One tile off the bottom right corner: the offset is kept.
+    tools.pointerDown(16, 15, finger);
+    tools.pointerMove(19, 15, finger);
+    expect(tools.dragArea).toEqual({ w: 9, h: 5 });
+    tools.pointerUp(19, 15, finger);
+    expect(tools.selectedZone).toEqual({ x0: 10, y0: 10, x1: 18, y1: 14 });
+    // The top left one, with a mouse right on it.
+    drag(tools, [10, 10], [12, 8]);
+    expect(tools.selectedZone).toEqual({ x0: 12, y0: 8, x1: 18, y1: 14 });
+    // A tap on a corner keeps the zone; an interrupted drag leaves it as it was.
+    click(tools, 12, 8);
+    tools.pointerDown(18, 14, finger);
+    tools.pointerMove(30, 30, finger);
+    tools.pointerCancel();
+    expect(tools.selectedZone).toEqual({ x0: 12, y0: 8, x1: 18, y1: 14 });
+    // Out of reach: a new zone.
+    drag(tools, [15, 11], [16, 12]);
+    expect(tools.selectedZone).toEqual({ x0: 15, y0: 11, x1: 16, y1: 12 });
+  });
+
+  it('deleting a zone demolishes what it holds, in one undoable action', () => {
+    const world = makeWorld();
+    for (const x of [30, 31, 40]) world.setBelt(x, 30, dirMask(E));
+    const tools = new ToolController(world);
+    expect(tools.deleteZone()).toBe(false);
+    tools.setTool('select');
+    drag(tools, [30, 30], [32, 31]);
+    expect(tools.deleteZone()).toBe(true);
+    expect(world.state.belts.size).toBe(1);
+    expect(tools.selectedZone).toBeNull();
+    expect(tools.tool).toBe('select');
+    tools.undo();
+    expect(world.state.belts.size).toBe(3);
+    // The Delete key does the same; an empty zone stays, for another try.
+    drag(tools, [30, 30], [32, 31]);
+    tools.deletePressed();
+    expect(world.state.belts.size).toBe(1);
+    drag(tools, [50, 50], [52, 52]);
+    expect(tools.deleteZone()).toBe(false);
+    expect(tools.selectedZone).not.toBeNull();
+  });
+
   it('cancel drops the zone first, then the tool', () => {
     const tools = new ToolController(makeWorld());
     tools.setTool('select');
