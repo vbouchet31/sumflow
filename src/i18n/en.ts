@@ -479,7 +479,8 @@ export const en: Record<MessageKey, string> = {
   'help.kicker.new': 'New',
   'help.next': 'Next',
   'help.count': '{n} / {total}',
-  'help.multiplier': 'Multiplier: bring A and B to both ends. The product comes out of the middle.',
+  'help.multiplier':
+    'Multiplier: bring A and B to both ends. The result comes out of the middle tile.',
   'tut.step.extractor': 'Pick the extractor and place it on the deposit of 1',
   'tut.step.belt': 'Draw a belt to the hub',
   'tut.step.deliver': 'The numbers reach the hub',
@@ -521,7 +522,7 @@ export const en: Record<MessageKey, string> = {
   'tut.mark.find': 'You find your line at a glance',
   'help.start':
     'The hub asks for numbers. Place an extractor on a deposit of 1, then link it to the hub with belts.',
-  'help.adder': 'Bring two flows into inputs A and B. The sum comes out at the bottom.',
+  'help.adder': 'Bring two flows into inputs A and B. The result comes out of the other two tiles.',
   'help.upgrades':
     'Deliver the numbers asked to fill a bar, then click “Upgrade”: your factory runs faster. A green dot on ⇧ tells you.',
   'help.bridge': 'Cross a perpendicular belt to place a bridge automatically.',
@@ -543,7 +544,7 @@ export const en: Record<MessageKey, string> = {
   'help.storage':
     'Storage: it holds up to 10,000 copies of a single value and outputs them at full speed.',
   'help.sorter':
-    'Sorter: every number comes out unchanged, bottom left (✓) if it passes the filter, bottom right (✗) otherwise. Tap the sorter to set its filter. A full output makes it wait: connect both.',
+    'Sorter: it leaves numbers unchanged. The result comes out of the ✓ tile if the number passes the filter, of the ✗ tile otherwise. Tap the sorter to set its filter. A full output makes it wait: connect both.',
   'help.sorter.compare':
     'Your sorters can now compare: “> 40” lets 41 and up through, “< 9” lets 8 and below through.',
   'help.sorter.multiple': 'Your sorters can now keep multiples: “÷ 3” lets 3, 6, 9… and 0 through.',
@@ -558,19 +559,19 @@ export const en: Record<MessageKey, string> = {
   'help.edition.legendaire':
     'A legendary building does even better than a shiny one. An edition card goes on a placed building, with the Edition tool (G) or its bubble; demolishing it gives the card back.',
   'help.concat':
-    'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A on top, B below, the result on the right. The sign of B is ignored.',
+    'Concatenator: the digits of B are written after those of A (4 ‖ 7 = 47, 89 ‖ 1 = 891). The result comes out of the two tiles without a letter. The sign of B is ignored.',
   'help.totalizer':
-    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Click it, then set N from 2 to 9 with − and + in its bubble. The input on top, the total below.',
+    'Totalizer: a single input, it adds up N numbers in a row then outputs the total (five 2s give 10, three 7s give 21). Click it, then set N from 2 to 9 with − and + in its bubble. The numbers go into tile A, the result comes out of the other one.',
   'help.copier':
-    'Copier: it copies the number on A and burns the one on B, whatever it is. It outputs two copies of A, one per bottom tile: burn a 1 and your 631 counts twice. It waits until both outputs have room.',
+    'Copier: it copies the number on A and burns the one on B, whatever it is. The result comes out of the two tiles without a letter, one copy of A per tile: burn a 1 and your 631 counts twice. It waits until both outputs have room.',
   'help.reverse':
-    'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The input on top, the result below.',
+    'Reverser: a single input, it flips the order of the digits (27 gives 72, 120 gives 21, −34 gives −43). The number goes into tile A, the result comes out of the other one.',
   'help.reducer':
-    'Reducer: a single input, it adds up the digits (27 gives 9, 1,234 gives 10, 99 gives 18). Handy to recycle a number you no longer need into a small useful one. The input on top, the result below.',
+    'Reducer: a single input, it adds up the digits (27 gives 9, 1,234 gives 10, 99 gives 18). Handy to recycle a number you no longer need into a small useful one. The number goes into tile A, the result comes out of the other one.',
   'help.square':
-    'Square: a single input, it multiplies the number by itself (7 gives 49, −5 gives 25). Faster than the Exponent: it follows the Multiplier upgrades, and needs no line of 2. The input on top, the result below.',
+    'Square: a single input, it multiplies the number by itself (7 gives 49, −5 gives 25). Faster than the Exponent: it follows the Multiplier upgrades, and needs no line of 2. The number goes into tile A, the result comes out of the other one.',
   'help.negate':
-    'Opposite: a single input, it changes the sign (12 gives −12, −15 gives 15). Fed into an Adder, it subtracts: 10 + −8 = 2, at the Adder’s speed, much faster than the Subtractor. The input on top, the result below.',
+    'Opposite: a single input, it changes the sign (12 gives −12, −15 gives 15). Fed into an Adder, it subtracts: 10 + −8 = 2, at the Adder’s speed, much faster than the Subtractor. The number goes into tile A, the result comes out of the other one.',
   'help.title.special': 'Special building',
   'help.special':
     'Special buildings are counted: their tool shows how many you have left. Demolishing one gives it back, edition included.',

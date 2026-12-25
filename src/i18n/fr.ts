@@ -479,7 +479,8 @@ export const fr = {
   'help.kicker.new': 'Nouveau',
   'help.next': 'Suivant',
   'help.count': '{n} / {total}',
-  'help.multiplier': 'Multiplicateur : amène A et B aux deux bouts. Le produit sort au milieu.',
+  'help.multiplier':
+    'Multiplicateur : amène A et B aux deux bouts. Le résultat sort par la case du milieu.',
   'tut.step.extractor': 'Choisis l’extracteur et pose-le sur le gisement de 1',
   'tut.step.belt': 'Trace un tapis jusqu’au Hub',
   'tut.step.deliver': 'Les nombres arrivent au Hub',
@@ -521,7 +522,8 @@ export const fr = {
   'tut.mark.find': 'Tu retrouves ta ligne d’un coup d’œil',
   'help.start':
     'Le Hub demande des nombres. Pose un extracteur sur un gisement de 1, puis relie-le au Hub avec des tapis.',
-  'help.adder': 'Amène deux flux dans les entrées A et B. La somme sort en bas.',
+  'help.adder':
+    'Amène deux flux dans les entrées A et B. Le résultat sort par les deux autres cases.',
   'help.upgrades':
     'Livre les nombres demandés pour remplir une barre, puis clique sur « Améliorer » : ton usine va plus vite. Un point vert sur ⇧ te prévient.',
   'help.bridge': 'Croise un tapis perpendiculaire pour poser un pont automatiquement.',
@@ -543,7 +545,7 @@ export const fr = {
   'help.storage':
     'Stockage : il garde jusqu’à 10 000 exemplaires d’une seule valeur et les ressort à pleine vitesse.',
   'help.sorter':
-    'Trieur : chaque nombre ressort tel quel, en bas à gauche (✓) s’il passe le filtre, en bas à droite (✗) sinon. Touche le Trieur pour régler son filtre. Une sortie pleine le fait attendre : relie bien les deux.',
+    'Trieur : il ne change pas les nombres. Le résultat sort par la case ✓ si le nombre passe le filtre, par la case ✗ sinon. Touche le Trieur pour régler son filtre. Une sortie pleine le fait attendre : relie bien les deux.',
   'help.sorter.compare':
     'Ton Trieur sait maintenant comparer : « > 40 » laisse passer 41 et plus, « < 9 » laisse passer 8 et moins.',
   'help.sorter.multiple':
@@ -560,19 +562,19 @@ export const fr = {
   'help.edition.legendaire':
     'Un bâtiment légendaire fait encore mieux qu’un brillant. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.concat':
-    'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). A en haut, B en bas, le résultat à droite. Le signe de B est ignoré.',
+    'Concaténateur : les chiffres de B s’écrivent après ceux de A (4 ‖ 7 = 47, 89 ‖ 1 = 891). Le résultat sort par les deux cases sans lettre. Le signe de B est ignoré.',
   'help.totalizer':
-    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Clique dessus, puis règle N de 2 à 9 avec − et + dans sa bulle. L’entrée en haut, le total en bas.',
+    'Totaliseur : une seule entrée, il additionne N nombres à la suite puis sort le total (cinq 2 donnent 10, trois 7 donnent 21). Clique dessus, puis règle N de 2 à 9 avec − et + dans sa bulle. Les nombres entrent par la case A, le résultat sort par l’autre.',
   'help.copier':
-    'Copieur : il copie le nombre reçu en A et brûle celui reçu en B, quel qu’il soit. Il sort deux copies de A, une par case du bas : un 1 brûlé, et ton 631 vaut double. Il attend tant que les deux sorties n’ont pas de place.',
+    'Copieur : il copie le nombre reçu en A et brûle celui reçu en B, quel qu’il soit. Le résultat sort par les deux cases sans lettre, une copie de A par case : un 1 brûlé, et ton 631 vaut double. Il attend tant que les deux sorties n’ont pas de place.',
   'help.reverse':
-    'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). L’entrée en haut, le résultat en bas.',
+    'Inverseur : une seule entrée, il retourne l’ordre des chiffres (27 donne 72, 120 donne 21, −34 donne −43). Le nombre entre par la case A, le résultat sort par l’autre.',
   'help.reducer':
-    'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. L’entrée en haut, le résultat en bas.',
+    'Réducteur : une seule entrée, il additionne les chiffres (27 donne 9, 1 234 donne 10, 99 donne 18). Pratique pour recycler un nombre qui ne sert plus en un petit nombre utile. Le nombre entre par la case A, le résultat sort par l’autre.',
   'help.square':
-    'Carré : une seule entrée, il multiplie le nombre par lui-même (7 donne 49, −5 donne 25). Plus rapide que l’Exposant : il suit les améliorations du Multiplicateur, et il n’a pas besoin d’une ligne de 2. L’entrée en haut, le résultat en bas.',
+    'Carré : une seule entrée, il multiplie le nombre par lui-même (7 donne 49, −5 donne 25). Plus rapide que l’Exposant : il suit les améliorations du Multiplicateur, et il n’a pas besoin d’une ligne de 2. Le nombre entre par la case A, le résultat sort par l’autre.',
   'help.negate':
-    'Opposé : une seule entrée, il change le signe (12 donne −12, −15 donne 15). Envoyé dans un Additionneur, il fait une soustraction : 10 + −8 = 2, à la vitesse de l’Additionneur, bien plus vite que le Soustracteur. L’entrée en haut, le résultat en bas.',
+    'Opposé : une seule entrée, il change le signe (12 donne −12, −15 donne 15). Envoyé dans un Additionneur, il fait une soustraction : 10 + −8 = 2, à la vitesse de l’Additionneur, bien plus vite que le Soustracteur. Le nombre entre par la case A, le résultat sort par l’autre.',
   'help.title.special': 'Bâtiment spécial',
   'help.special':
     'Un bâtiment spécial se compte à l’unité : son outil montre combien il t’en reste. Le démolir te le rend, avec son édition.',
