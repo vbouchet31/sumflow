@@ -5,7 +5,6 @@ import { formatFull } from '../core/format';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { el } from './dom';
 import { veinGoalLabel } from './labels';
-import { icon } from './selectionBubble';
 import { type Rect, rectSize } from '../build/area';
 
 function zoneSize(zone: Rect | null): { w: number; h: number } | null {
@@ -21,7 +20,6 @@ type ActionId =
   | 'removeClip'
   | 'place'
   | 'deleteZone'
-  | 'hand'
   | 'undo'
   | 'quit'
   | 'pick'
@@ -31,8 +29,8 @@ type ActionId =
 interface ActionDef {
   id: ActionId;
   label: MessageKey;
-  /** Symbol, SVG paths, or null to show the label as text. */
-  icon: string | readonly string[] | null;
+  /** Symbol, or null to show the label as text. */
+  icon: string | null;
   run: (tools: ToolController) => void;
   shown: (tools: ToolController) => boolean;
   /** Toggle buttons report their state. */
@@ -99,21 +97,6 @@ const ACTIONS: readonly ActionDef[] = [
     icon: null,
     run: (tools) => tools.deleteZone(),
     shown: (tools) => tools.selectedZone !== null,
-  },
-  {
-    // Touch screens only (style sheet): one finger moves the map, the tool is kept.
-    id: 'hand',
-    label: 'act.hand',
-    icon: [
-      'M18 11V6a2 2 0 0 0-4 0',
-      'M14 10V4a2 2 0 0 0-4 0v2',
-      'M10 10.5V6a2 2 0 0 0-4 0v8',
-      'M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.3l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15',
-    ],
-    run: (tools) => tools.toggleHand(),
-    // A paste is confirmed, so nothing is built by mistake, and its bar is full.
-    shown: (tools) => tools.tool !== 'none' && tools.tool !== 'paste',
-    pressed: (tools) => tools.hand,
   },
   {
     // Touch screens only (style sheet): the top bar is far from the thumb.
@@ -257,11 +240,7 @@ export class ToolActions {
     this.natives.hidden = true;
     this.box.append(this.natives);
     for (const def of ACTIONS) {
-      const btn = el(
-        'button',
-        'hint-btn',
-        Array.isArray(def.icon) ? icon(def.icon) : ((def.icon as string | null) ?? t(def.label)),
-      );
+      const btn = el('button', 'hint-btn', def.icon ?? t(def.label));
       btn.type = 'button';
       btn.dataset['action'] = def.id;
       if (def.icon === null) btn.classList.add('hint-btn-text');
@@ -290,7 +269,6 @@ export class ToolActions {
 
   private text(): string {
     const { tools } = this;
-    if (tools.hand) return t('hint.hand');
     if (this.tooFar && !tools.dragArea) return t('hint.tooFar');
     switch (tools.tool) {
       case 'none': {
