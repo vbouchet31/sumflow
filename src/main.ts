@@ -980,6 +980,10 @@ async function bootstrap(): Promise<void> {
     topBar.setEnabled('redo', tools.history.canRedo);
     topBar.setPaused(loop.paused);
     buildBar.reducedMotion = settings.reduceMotion;
+    selectionBubble.solo = compactLayout;
+    const bubbleOnly = selectionBubble.standsAlone;
+    buildBar.bubbleOnly = bubbleOnly;
+    toolActions.bubbleOnly = bubbleOnly;
     buildBar.update(now);
     toolActions.tooFar = !pointer.hovering && tooFar();
     toolActions.update();
@@ -992,7 +996,8 @@ async function bootstrap(): Promise<void> {
       saves.lastSavedAt === null ? null : now - saves.lastSavedAt,
       pointer.inside ? hover : null,
     );
-    const inspected = pointer.inside ? hover : tools.selectionTile;
+    const pinned = bubbleOnly && !selectionBubble.infos ? null : tools.selectionTile;
+    const inspected = pointer.inside ? hover : pinned;
     tooltip.update(inspected ? describeTile(world, inspected.x, inspected.y) : []);
     debugPanel?.update({
       seed: state.seed,

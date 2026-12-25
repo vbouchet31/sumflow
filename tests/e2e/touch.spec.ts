@@ -249,11 +249,15 @@ test('the selection stays until a tap elsewhere and offers its actions', async (
   const bar = page.locator('.tool-hint');
   const action = (id: string) => bar.locator(`[data-action="${id}"]`);
   const bubble = page.locator('.sel-bubble');
+  // On a phone the bubble has everything, and the action bar stays away.
+  const phone = await page.evaluate(() => document.documentElement.matches('.ui-compact'));
 
   await touch.tap(tileCentre(page, 5, -3));
-  await expect(bar).toBeVisible();
-  await expect(bar).toContainText(/Additionneur|Adder/);
-  await expect(action('pick')).toBeVisible();
+  if (phone) await expect(bar).toBeHidden();
+  else {
+    await expect(bar).toContainText(/Additionneur|Adder/);
+    await expect(action('pick')).toBeVisible();
+  }
   // Rotate and delete are in the bubble next to the building.
   await expect(action('delete')).toBeHidden();
   await expect(bubble).toBeVisible();
@@ -261,8 +265,8 @@ test('the selection stays until a tap elsewhere and offers its actions', async (
   // Moving the map keeps it.
   await touch.drag(tileCentre(page, 9, 0), tileCentre(page, 8, 0));
   expect((await state(page)).selection).not.toBeNull();
-  // A tap on empty ground drops it (above the selection tray, on a phone held sideways).
-  await touch.tap(tileCentre(page, 9, -1));
+  // A tap on empty ground drops it (clear of the bubble and the selection tray).
+  await touch.tap(tileCentre(page, -6, -1));
   expect((await state(page)).selection).toBeNull();
   await expect(bar).toBeHidden();
   await expect(bubble).toBeHidden();
@@ -276,7 +280,7 @@ test('the selection stays until a tap elsewhere and offers its actions', async (
   // The pipette button takes the tool.
   await page.evaluate(() => window.__chalkflow?.undo());
   await touch.tap(tileCentre(page, 5, -3));
-  await action('pick').tap();
+  await (phone ? bubble : bar).locator('[data-action="pick"]').tap();
   expect((await state(page)).tool).toBe('adder');
 });
 

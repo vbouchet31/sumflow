@@ -1565,6 +1565,32 @@ body::before {
   stroke-linejoin: round;
 }
 
+/* On a phone it holds more buttons: tighter, on two rows when they do not fit in one. */
+.ui-compact .sel-bubble {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+  padding: 2px;
+  max-width: calc(100vw - 16px);
+}
+
+.ui-compact .sel-bubble-btn {
+  min-width: 46px;
+  height: 46px;
+  padding: 3px 4px 1px;
+  font-size: 12px;
+}
+
+.ui-compact .sel-bubble-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sel-bubble-btn[aria-pressed='true'] {
+  background: var(--board-pressed);
+  color: var(--chalk-yellow);
+}
+
 .sel-bubble-btn:focus-visible {
   outline: 2px solid var(--chalk-yellow);
   outline-offset: -2px;

@@ -282,6 +282,8 @@ export const fr = {
   'act.quitTitle': 'Quitter l’outil (Échap)',
   'act.pick': 'Pipette',
   'act.pickTitle': 'Construire le même objet, dans la même orientation (E)',
+  'act.infos': 'Infos',
+  'act.infosTitle': 'Afficher ou masquer le détail de l’objet',
   'act.delete': 'Supprimer',
   'act.deleteTitle': 'Démolir l’objet sélectionné (Suppr)',
   'act.deleteZone': 'Supprimer',

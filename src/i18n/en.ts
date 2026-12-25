@@ -284,6 +284,8 @@ export const en: Record<MessageKey, string> = {
   'act.quitTitle': 'Quit the tool (Esc)',
   'act.pick': 'Pick',
   'act.pickTitle': 'Build the same object, facing the same way (E)',
+  'act.infos': 'Info',
+  'act.infosTitle': 'Show or hide the details of the object',
   'act.delete': 'Delete',
   'act.deleteTitle': 'Demolish the selected object (Delete)',
   'act.deleteZone': 'Delete',
