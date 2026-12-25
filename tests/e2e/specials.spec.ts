@@ -391,7 +391,7 @@ test('Copier: a limited edition, ribbon on the front, count on the back (docs/ob
   await expect(card.locator('.offer-back .offer-copies')).toHaveText('1 copy');
   await expect(
     page.locator('.offer-card[data-card="teleporter"] .offer-front .offer-copies'),
-  ).toHaveText('1 pair');
+  ).toHaveText('1 copy');
   await card.click();
   await expect(card.locator('.offer-tag-limited')).toBeVisible();
   await expect(card.locator('.offer-gives')).toContainText('2');

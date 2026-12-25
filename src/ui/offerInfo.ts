@@ -132,8 +132,8 @@ export function copiesOf(card: OfferCard): { n: number; label: string } | null {
         n: e.count,
         label: t(e.count === 1 ? 'offer.copies.one' : 'offer.copies.many', { n: e.count }),
       };
+    // A pair of teleporters is one copy: the back says it is a pair.
     case 'teleporter':
-      return { n: 1, label: t('offer.copies.pair') };
     case 'beacon':
     case 'vein':
       return { n: 1, label: t('offer.copies.one', { n: 1 }) };

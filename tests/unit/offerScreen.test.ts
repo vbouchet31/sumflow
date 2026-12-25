@@ -95,7 +95,7 @@ describe('the back of a card', () => {
     });
     expect(label('concat')).toBe('1 exemplaire');
     expect(label('copier')).toBe('1 exemplaire');
-    expect(label('teleporter')).toBe('1 paire');
+    expect(label('teleporter')).toBe('1 exemplaire');
     expect(label('beacon')).toBe('1 exemplaire');
     expect(label('big-beacon')).toBe('1 exemplaire');
     expect(label('ephemeral-vein')).toBe('1 exemplaire');

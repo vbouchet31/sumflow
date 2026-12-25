@@ -699,7 +699,6 @@ export const en: Record<MessageKey, string> = {
   'offer.gives.value': 'New extractable value',
   'offer.copies.one': '{n} copy',
   'offer.copies.many': '{n} copies',
-  'offer.copies.pair': '1 pair',
   'offer.gives.limited': '{max} at most in the game',
   'offer.gives.edition': 'Card to apply',
   'offer.gives.passive': 'Permanent effect',

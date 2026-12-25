@@ -702,7 +702,6 @@ export const fr = {
   'offer.gives.value': 'Nouvelle valeur extractible',
   'offer.copies.one': '{n} exemplaire',
   'offer.copies.many': '{n} exemplaires',
-  'offer.copies.pair': '1 paire',
   'offer.gives.limited': '{max} au plus dans la partie',
   'offer.gives.edition': 'Carte à appliquer',
   'offer.gives.passive': 'Effet permanent',
