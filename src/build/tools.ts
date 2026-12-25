@@ -269,17 +269,9 @@ export class ToolController {
     this.events.onDemolish?.(area ? { ...touched, area } : touched);
   }
 
-  private handOn = false;
-
   /** Select a tool (selecting the active one again deselects it). Locked tools are ignored. */
   setTool(tool: ToolId): void {
     if (!this.isAvailable(tool)) return;
-    // The hand is lent by the tool: its button takes the tool back instead of leaving it.
-    if (this.hand && this.tool === tool) {
-      this.toggleHand();
-      return;
-    }
-    this.handOn = false;
     this.tool = this.tool === tool ? 'none' : tool;
     if (this.tool === 'edition') this.variant = this.preferredVariant();
     if (isSpecial(this.tool)) this.specialVariants[this.tool] = this.preferredSpecial(this.tool);
@@ -293,26 +285,12 @@ export class ToolController {
 
   /** Select a tool without toggling. */
   private forceTool(tool: ToolId): void {
-    this.handOn = false;
     this.tool = tool;
     this.drag = null;
     this.moving = null;
     this.selected = null;
     this.zone = null;
     this.dropPending();
-    this.notify();
-  }
-
-  /**
-   * Touch: a tool is active but fingers only move the map, until the hand is given back or
-   * another tool is chosen. What the tool prepared (zone, paste preview) stays in place.
-   */
-  get hand(): boolean {
-    return this.handOn && this.tool !== 'none';
-  }
-
-  toggleHand(): void {
-    this.handOn = !this.hand && this.tool !== 'none';
     this.notify();
   }
 

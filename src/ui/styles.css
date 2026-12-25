@@ -1412,18 +1412,6 @@ body::before {
   cursor: pointer;
 }
 
-.hint-btn svg {
-  display: block;
-  width: 22px;
-  height: 22px;
-  margin: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .hint-btn-text {
   font: 600 13px var(--font-ui);
 }
@@ -1446,7 +1434,6 @@ body::before {
 
 /* With a mouse, Ctrl+Z and the top bar are enough. */
 @media (hover: hover) {
-  .hint-btn[data-action='hand'],
   .hint-btn[data-action='undo'] {
     display: none;
   }

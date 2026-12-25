@@ -808,7 +808,6 @@ async function bootstrap(): Promise<void> {
     // object instead (like `E`), once released: a finger that rests to aim, then draws, keeps
     // its tool and its drawing.
     onLongPress: (x, y) => {
-      if (tools.hand) return false;
       const building = tools.tool !== 'none';
       if (!(building ? tools.canPick(x, y) : tools.select(x, y) !== null)) return false;
       sfx.click();
@@ -822,11 +821,8 @@ async function bootstrap(): Promise<void> {
     // on the selected building: then it moves the building. Too far out to build, it moves
     // the map as well, except for the zone tools.
     buildsOnDrag: (x, y) =>
-      tools.tool === 'none'
-        ? tools.grabsAt(x, y, true)
-        : !tools.hand && (tools.dragsZone || !tooFar()),
+      tools.tool === 'none' ? tools.grabsAt(x, y, true) : tools.dragsZone || !tooFar(),
     tooFar,
-    handOnly: () => tools.hand,
     onWheel: (delta, mods) => {
       if (!mods.shift || tools.tool !== 'paste') return false;
       // Accumulate so a trackpad does not skip through the history.

@@ -128,7 +128,7 @@ const ACTIONS: readonly BubbleDef[] = [
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-export function icon(paths: readonly string[]): SVGSVGElement {
+function icon(paths: readonly string[]): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
