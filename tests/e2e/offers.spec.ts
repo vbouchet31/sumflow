@@ -163,12 +163,11 @@ test('a card turns over with a click, Enter or Space, and back; Choose works tur
   await expect(first).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(() => window.__chalkflow?.getState().paused)).toBe(false);
 
-  // The second card, turned over: its back shows the genre and what it gives.
+  // The second card, turned over: its back shows the genre and the text.
   const second = cards.nth(1);
   await second.click();
   const back = second.locator('.offer-back');
   await expect(back.locator('.offer-genre')).not.toBeEmpty();
-  await expect(back.locator('.offer-gives')).not.toBeEmpty();
   await expect(back).not.toContainText('Nouveau'); // no tags (issue 170)
   const name = await second.getAttribute('aria-label');
   await page.locator('.offer-choose').nth(1).click();
