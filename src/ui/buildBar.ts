@@ -530,7 +530,7 @@ export class BuildBar {
   /** A tool button was pressed, in the bar or in a family panel. */
   private chooseTool(tool: ToolId): void {
     // In a family panel, the tool already taken stays taken (the panel just closes).
-    if (this.open && this.tools.tool === tool) this.closeFly();
+    if (this.open && this.tools.tool === tool && !this.tools.hand) this.closeFly();
     else this.tools.setTool(tool);
   }
 

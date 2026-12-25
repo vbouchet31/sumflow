@@ -26,6 +26,8 @@ export interface PointerHandlers {
    * on that place instead.
    */
   tooFar?: () => boolean;
+  /** Touch: the finger only moves the map (hand button). A brief press does nothing. */
+  handOnly?: () => boolean;
   /** Touch: a brief press ended (after its `onDown` / `onUp`). */
   onTap?: (tx: number, ty: number) => void;
   /**
@@ -96,6 +98,7 @@ export class PointerInput {
       move: (x, y) => this.toTile(x, y, handlers.onMove),
       up: (x, y) => this.toTile(x, y, handlers.onUp),
       divertTap: (x, y) => {
+        if (handlers.handOnly?.()) return true;
         if (!handlers.tooFar?.()) return false;
         this.zoom = { x, y, from: camera.scale, to: TOUCH.buildZoomPx, t: 0 };
         return true;
