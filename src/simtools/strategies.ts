@@ -5,8 +5,15 @@
  */
 import { CARDS, type CardDef, type Prereq } from '../config/cards';
 import { autoPickIndex } from '../sim/autoPick';
+import type { OfferCard } from '../sim/offers';
+import { cardDef } from '../sim/rewards';
 import type { GameState, StoredOffer } from '../sim/state';
-import { offerTags } from '../ui/offerInfo';
+
+/** Never obtained in this game (a special building counts by edition). */
+export function isNewCard(state: GameState, card: OfferCard): boolean {
+  const special = cardDef(card.card)?.effect.kind === 'special';
+  return !state.picks.some((p) => p.card === card.card && (!special || p.edition === card.edition));
+}
 
 export type Strategy =
   /** The reference: no object at all (only the simulator may leave an offer). */
@@ -101,7 +108,7 @@ export function pickIndex(state: GameState, offer: StoredOffer, strategy: Strate
     case 'random':
       return random();
     case 'new': {
-      const i = offer.cards.findIndex((c) => offerTags(state, c).includes('new'));
+      const i = offer.cards.findIndex((c) => isNewCard(state, c));
       return i >= 0 ? i : random();
     }
     case 'object': {

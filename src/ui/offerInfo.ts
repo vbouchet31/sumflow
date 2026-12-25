@@ -1,6 +1,6 @@
 /**
  * What the choice screen shows about an offer (PLAN-recompenses §4.2, §4.4), computed from
- * the game state without touching the DOM: card names, the back of each card, its tags, the
+ * the game state without touching the DOM: card names, the back of each card, the
  * "1 / 3" position, and when the screen may open by itself.
  */
 import { EDITION_EFFECTS, type EditionEffect, type SpecialEdition } from '../config/cards';
@@ -17,9 +17,6 @@ import { formatFull } from '../core/format';
 
 /** `helpSeen` id of the line "You keep this choice for the whole game", shown once. */
 export const OFFER_INTRO_ID = 'offer-intro';
-
-/** Tags on the back of a card. */
-export type OfferTag = 'new' | 'unique' | 'limited';
 
 export interface OfferCardView {
   card: OfferCard;
@@ -38,7 +35,6 @@ export interface OfferCardView {
   /** Edition effects, one line each (empty for a base object). */
   effects: string[];
   text: string;
-  tags: OfferTag[];
   /** Under the picture: the goal of a filon éphémère (docs/objets/ephemeral-vein.md). */
   caption?: string;
 }
@@ -171,23 +167,6 @@ export function givesLabel(card: OfferCard): string {
   }
 }
 
-/**
- * Tags of `card`: new (never obtained in this game; a special building counts by edition),
- * unique (`maxPicks: 1`) and limited edition (`limited`).
- */
-export function offerTags(state: GameState, card: OfferCard): OfferTag[] {
-  const def = cardDef(card.card);
-  const special = def?.effect.kind === 'special';
-  const tags: OfferTag[] = [];
-  const owned = state.picks.some(
-    (p) => p.card === card.card && (!special || p.edition === card.edition),
-  );
-  if (!owned) tags.push('new');
-  if (def?.maxPicks === 1) tags.push('unique');
-  if (def?.limited === true) tags.push('limited');
-  return tags;
-}
-
 /** Genre name on the back of a card: the kind of its effect. */
 export function genreLabel(card: OfferCard): string {
   const kind = cardDef(card.card)?.effect.kind;
@@ -217,7 +196,6 @@ export function offerView(
         gives: t('offer.gives.vein', { value, goal: veinGoalLabel(goal) }),
         effects: editionEffectLines(card),
         text: t(def.text),
-        tags: [],
         caption: veinRibbon(goal),
         ...(copies ? { copies } : {}),
       };
@@ -231,7 +209,6 @@ export function offerView(
       gives: def?.plainBack ? '' : givesLabel(card),
       effects: editionEffectLines(card),
       text: def ? t(def.text, params) : '',
-      tags: def?.plainBack ? [] : offerTags(state, card),
       ...(copies ? { copies } : {}),
     };
   });

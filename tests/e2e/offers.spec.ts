@@ -163,13 +163,13 @@ test('a card turns over with a click, Enter or Space, and back; Choose works tur
   await expect(first).toHaveAttribute('aria-pressed', 'false');
   expect(await page.evaluate(() => window.__chalkflow?.getState().paused)).toBe(false);
 
-  // The second card, turned over: its back shows the slot, what it gives and its tags.
+  // The second card, turned over: its back shows the genre and what it gives.
   const second = cards.nth(1);
   await second.click();
   const back = second.locator('.offer-back');
   await expect(back.locator('.offer-genre')).not.toBeEmpty();
   await expect(back.locator('.offer-gives')).not.toBeEmpty();
-  await expect(back.locator('.offer-tag-new')).toHaveText('Nouveau');
+  await expect(back).not.toContainText('Nouveau'); // no tags (issue 170)
   const name = await second.getAttribute('aria-label');
   await page.locator('.offer-choose').nth(1).click();
   await expect(page.locator('.offer-overlay')).toBeHidden();
@@ -251,7 +251,6 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   await expect(screen.locator('.offer-card')).toHaveCount(2);
   await expect(screen.locator('.offer-card').nth(1)).toHaveAttribute('data-card', 'eventail');
   await screen.locator('.offer-card').nth(1).click();
-  await expect(screen.locator('.offer-tag-unique')).toHaveText('Unique');
   let state = await page.evaluate(() => window.__chalkflow?.offer());
   expect(state?.pendingOffers).toEqual([
     { level: 13, palier: 1 },

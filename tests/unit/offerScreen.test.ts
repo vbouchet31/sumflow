@@ -3,7 +3,6 @@ import { CARDS } from '../../src/config/cards';
 import { setLocale } from '../../src/i18n';
 import { cardArt } from '../../src/render/cardArt';
 import { ensureOffer, setLevel } from '../../src/sim/progression';
-import { grantCard } from '../../src/sim/rewards';
 import { createInitialState, type GameState, type StoredOffer } from '../../src/sim/state';
 import { markSeen } from '../../src/ui/help';
 import {
@@ -14,7 +13,6 @@ import {
   OFFER_INTRO_ID,
   type OfferGate,
   OfferSeries,
-  offerTags,
   offerView,
   genreLabel,
 } from '../../src/ui/offerInfo';
@@ -139,18 +137,8 @@ describe('the back of a card', () => {
     expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Special building');
   });
 
-  it('tags new and unique cards', () => {
-    const s = withOffer();
-    expect(offerTags(s, { card: 'edition-brillante', edition: 'brillante' })).toEqual(['new']);
-    expect(offerTags(s, { card: 'eventail', edition: 'base' })).toEqual(['new', 'unique']);
-    grantCard(s, 'edition-brillante');
-    expect(offerTags(s, { card: 'edition-brillante', edition: 'brillante' })).toEqual([]);
-    // A special building is new once per edition.
-    grantCard(s, 'concat', 'base');
-    expect(offerTags(s, { card: 'concat', edition: 'base' })).toEqual([]);
-    expect(offerTags(s, { card: 'concat', edition: 'legendaire' })).toEqual(['new']);
-    // Copieur (docs/objets/copier.md): a limited edition.
-    expect(offerTags(s, { card: 'copier', edition: 'base' })).toEqual(['new', 'limited']);
+  it('says the most copies of a limited edition', () => {
+    // Copieur (docs/objets/copier.md).
     expect(givesLabel({ card: 'copier', edition: 'base' })).toBe('2 au plus dans la partie');
   });
 });
@@ -170,7 +158,6 @@ describe('offer view', () => {
     ).cards[0];
     expect(legendary?.name).toBe('Édition légendaire');
     expect(legendary?.genre).toBe('Édition');
-    expect(legendary?.tags).toEqual(['new']);
     markSeen(s, OFFER_INTRO_ID);
     expect(offerView(s, offer, { index: 1, total: 1 }).intro).toBe(false);
   });
@@ -189,7 +176,6 @@ describe('offer view', () => {
       text: 'Efface tous les nombres d’une zone, sans rien démolir.',
       gives: '',
       effects: [],
-      tags: [],
     });
   });
 
