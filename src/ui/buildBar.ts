@@ -774,6 +774,11 @@ export class BuildBar {
     } else this.tools.copyTargetRect(action === 'cut');
   }
 
+  /** Where the bar is on screen. */
+  get rect(): DOMRect {
+    return this.bar.getBoundingClientRect();
+  }
+
   private onResize(): void {
     this.updateOverflow();
     // What sits above the bar (action bar, selection tray, chips) follows its real size.

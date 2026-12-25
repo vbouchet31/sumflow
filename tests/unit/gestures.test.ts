@@ -5,7 +5,7 @@ import { edgeScroll, Gestures, type GestureSink, PanInertia } from '../../src/in
 /** A sink that records what the gestures ask for, as short strings. */
 function recorder(
   tool: boolean,
-  longPress: boolean | 'grab' = true,
+  longPress: boolean | 'grab' | 'hold' = true,
 ): { log: string[]; sink: GestureSink } {
   const log: string[] = [];
   const sink: GestureSink = {
@@ -20,6 +20,7 @@ function recorder(
       log.push(`long ${x},${y}`);
       return longPress;
     },
+    holdRelease: (x, y) => log.push(`release ${x},${y}`),
     pan: (dx, dy) => log.push(`pan ${dx},${dy}`),
     pinch: (px, py, cx, cy, f) => log.push(`pinch ${px},${py}>${cx},${cy} x${f}`),
   };
@@ -145,6 +146,42 @@ describe('Gestures with a tool', () => {
     expect(log).toEqual(['down 100,100', 'long 100,100', 'move 160,100', 'up 160,100', 'leave']);
   });
 
+  it('a long press that holds acts on release, not before', () => {
+    const { log, sink } = recorder(true, 'hold');
+    const g = new Gestures(sink);
+    g.pointerDown(1, 100, 100, 0);
+    g.update(TOUCH.longPressMs);
+    expect(log).toEqual(['down 100,100', 'long 100,100']);
+    g.pointerUp(1, 102, 100);
+    expect(log.slice(2)).toEqual(['cancel', 'release 100,100', 'leave']);
+    // The next press is an ordinary one.
+    log.length = 0;
+    g.pointerDown(1, 100, 100, 5000);
+    g.pointerUp(1, 100, 100);
+    expect(log).toEqual(['down 100,100', 'up 100,100', 'tap 100,100', 'leave']);
+  });
+
+  it('a long press that holds, then moves, draws as usual', () => {
+    const { log, sink } = recorder(true, 'hold');
+    const g = new Gestures(sink);
+    g.pointerDown(1, 100, 100, 0);
+    g.update(TOUCH.longPressMs);
+    g.pointerMove(1, 160, 100);
+    g.pointerUp(1, 160, 100);
+    expect(log).toEqual(['down 100,100', 'long 100,100', 'move 160,100', 'up 160,100', 'leave']);
+  });
+
+  it('a second finger drops a long press that holds', () => {
+    const { log, sink } = recorder(true, 'hold');
+    const g = new Gestures(sink);
+    g.pointerDown(1, 100, 100, 0);
+    g.update(TOUCH.longPressMs);
+    g.pointerDown(2, 200, 100, 600);
+    g.pointerUp(2, 200, 100);
+    g.pointerUp(1, 100, 100);
+    expect(log).toEqual(['down 100,100', 'long 100,100', 'cancel', 'leave']);
+  });
+
   it('a pointer cancelled by the system builds nothing', () => {
     const { log, sink } = recorder(true);
     const g = new Gestures(sink);
@@ -209,6 +246,19 @@ describe('edge scroll while building', () => {
       dx: TOUCH.edgeSpeedPx,
       dy: TOUCH.edgeSpeedPx,
     });
+  });
+
+  it('starts in front of the bottom bar, and only there', () => {
+    const { edgePx, edgeSpeedPx } = TOUCH;
+    const bar = { left: 200, right: 600, top: 500 };
+    const at = (x: number, y: number): number =>
+      edgeScroll(x, y, 800, 600, edgePx, edgeSpeedPx, bar).dy;
+    expect(at(400, 500 - edgePx / 2)).toBe(0);
+    expect(at(400, 500)).toBeCloseTo(-edgeSpeedPx / 2);
+    expect(at(400, 500 + edgePx / 2)).toBe(-edgeSpeedPx);
+    // Beside the bar the map is visible down to the edge of the screen.
+    expect(at(100, 500)).toBe(0);
+    expect(at(100, 600)).toBe(-edgeSpeedPx);
   });
 });
 

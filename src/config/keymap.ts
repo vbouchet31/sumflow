@@ -98,6 +98,8 @@ export const TOUCH = {
   edgePx: 56,
   /** Scroll speed at the very edge, in CSS pixels per second. */
   edgeSpeedPx: 700,
+  /** A finger this close to the corner of a selected zone takes its handle (CSS pixels). */
+  handlePx: 24,
   /** Velocity is measured over the last moves of a pan, within this time (ms). */
   inertiaWindowMs: 100,
   /** A finger still for longer than this before lifting does not throw the map (ms). */
@@ -108,6 +110,9 @@ export const TOUCH = {
   /** Time constant of the glide's exponential slow-down (ms). */
   inertiaTauMs: 325,
 } as const;
+
+/** Same as `TOUCH.handlePx`, for a mouse. */
+export const MOUSE_HANDLE_PX = 8;
 
 /** Base size of a tile in CSS pixels at zoom 1 (PLAN §4.1). */
 export const TILE_PX = 32;

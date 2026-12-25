@@ -1,4 +1,4 @@
-import { CAMERA } from '../config/keymap';
+import { CAMERA, MOUSE_HANDLE_PX, TOUCH } from '../config/keymap';
 import type { Camera } from '../render/camera';
 import { edgeScroll, Gestures, PanInertia } from './gestures';
 
@@ -8,9 +8,9 @@ export interface PointerMods {
   alt: boolean;
   /** The press comes from a finger (or a pen on the screen), not from a mouse. */
   touch?: boolean;
+  /** How far from a handle the press still takes it, in tiles at the current zoom. */
+  reach?: number;
 }
-
-const TOUCH_MODS: PointerMods = { ctrl: false, shift: false, alt: false, touch: true };
 
 export interface PointerHandlers {
   /** Left button or building finger, in world tile coordinates. */
@@ -25,9 +25,12 @@ export interface PointerHandlers {
   onTap?: (tx: number, ty: number) => void;
   /**
    * Touch: the finger stayed still on a tile. Return true if that did something, `'grab'`
-   * to go on as a drag that builds (moving a building).
+   * to go on as a drag that builds (moving a building), `'hold'` to act on release only
+   * (`onHoldRelease`): a finger that moves instead builds as usual.
    */
-  onLongPress?: (tx: number, ty: number) => boolean | 'grab';
+  onLongPress?: (tx: number, ty: number) => boolean | 'grab' | 'hold';
+  /** Touch: a `'hold'` long press was released without moving. */
+  onHoldRelease?: (tx: number, ty: number) => void;
   /**
    * Touch: true when a one-finger drag from this tile builds (a tool is active, or it
    * grabs the selected building) instead of panning.
@@ -57,6 +60,8 @@ export class PointerInput {
   private lastUpdate = 0;
   /** The map keeps gliding after a quick pan (off with "reduce animations"). */
   inertia = true;
+  /** The bar over the bottom of the map: a building finger scrolls the map in front of it. */
+  bottomBar: () => { left: number; right: number; top: number } | null = () => null;
   /** Last known pointer position in CSS pixels, relative to the canvas. */
   x = 0;
   y = 0;
@@ -93,6 +98,10 @@ export class PointerInput {
       longPress: (x, y) => {
         const t = this.tileAt(x, y);
         return handlers.onLongPress?.(t.x, t.y) ?? false;
+      },
+      holdRelease: (x, y) => {
+        const t = this.tileAt(x, y);
+        handlers.onHoldRelease?.(t.x, t.y);
       },
       pan: (dx, dy) => {
         camera.panScreen(dx, dy);
@@ -135,7 +144,15 @@ export class PointerInput {
     this.gestures.update(now);
     const finger = this.gestures.buildPoint;
     if (finger) {
-      const v = edgeScroll(finger.x, finger.y, this.camera.viewW, this.camera.viewH);
+      const v = edgeScroll(
+        finger.x,
+        finger.y,
+        this.camera.viewW,
+        this.camera.viewH,
+        TOUCH.edgePx,
+        TOUCH.edgeSpeedPx,
+        this.bottomBar(),
+      );
       if (v.dx !== 0 || v.dy !== 0) {
         this.camera.panScreen((v.dx * dt) / 1000, (v.dy * dt) / 1000);
         // The finger did not move but the map did: another tile is under it now.
@@ -174,11 +191,22 @@ export class PointerInput {
     fn: (tx: number, ty: number, mods: PointerMods) => void,
   ): void {
     const t = this.tileAt(sx, sy);
-    fn(t.x, t.y, TOUCH_MODS);
+    const reach = this.reach(TOUCH.handlePx);
+    fn(t.x, t.y, { ctrl: false, shift: false, alt: false, touch: true, reach });
+  }
+
+  /** `px` CSS pixels as a whole number of tiles. */
+  private reach(px: number): number {
+    return Math.round(px / this.camera.scale);
   }
 
   private mods(e: MouseEvent): PointerMods {
-    return { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey };
+    return {
+      ctrl: e.ctrlKey || e.metaKey,
+      shift: e.shiftKey,
+      alt: e.altKey,
+      reach: this.reach(MOUSE_HANDLE_PX),
+    };
   }
 
   private onDown(e: PointerEvent): void {
