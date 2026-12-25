@@ -281,6 +281,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isFeatureUnlocked(s, 'markers'),
   },
   {
+    // Tampon (docs/objets/eraser.md): old numbers wiped off a belt, for a new line.
+    id: 'eraser',
+    title: 'card.eraser.title',
+    text: 'help.eraser',
+    demo: 'eraser',
+    icon: '▱',
+    when: (s) => isFeatureUnlocked(s, 'eraser'),
+  },
+  {
     // Loupe (docs/objets/magnifier.md): a value leads to its deposits, readable from afar.
     id: 'magnifier',
     title: 'card.magnifier.title',
@@ -434,6 +443,18 @@ export function markersHint(state: GameState): boolean {
     isFeatureUnlocked(state, 'markers') &&
     state.helpSeen.includes('markers') &&
     !state.helpSeen.includes(MARKER_PLACED_ID)
+  );
+}
+
+/** Seen once the Tampon erased a number (docs/objets/eraser.md). */
+export const ERASER_USED_ID = 'eraser-used';
+
+/** Keep an eye on the Tampon once its tutorial card is closed, until it is first used. */
+export function eraserHint(state: GameState): boolean {
+  return (
+    isFeatureUnlocked(state, 'eraser') &&
+    state.helpSeen.includes('eraser') &&
+    !state.helpSeen.includes(ERASER_USED_ID)
   );
 }
 

@@ -11,6 +11,8 @@ import {
   knownTips,
   pendingTips,
   DELIVERED_OPENED_ID,
+  ERASER_USED_ID,
+  eraserHint,
   MARKER_PLACED_ID,
   markersHint,
   deliveredHint,
@@ -219,5 +221,17 @@ describe('markers hint', () => {
     expect(markersHint(s)).toBe(true);
     s.helpSeen.push(MARKER_PLACED_ID);
     expect(markersHint(s)).toBe(false);
+  });
+});
+
+describe('eraser hint', () => {
+  it('shows once the card is won and its tutorial card closed, until the Tampon is used', () => {
+    const s = fresh();
+    s.helpSeen.push('eraser');
+    expect(eraserHint(s)).toBe(false); // no tool yet
+    s.unlockedFeatures.push('eraser');
+    expect(eraserHint(s)).toBe(true);
+    s.helpSeen.push(ERASER_USED_ID);
+    expect(eraserHint(s)).toBe(false);
   });
 });

@@ -7,6 +7,7 @@ import { effectEvents } from '../render/layers/effects';
 import type { SourceMark } from '../render/layers/sourceMark';
 import { DEMOS, type DemoId } from '../tutorial/scenes';
 import { DemoScript } from '../tutorial/script';
+import { drawToolIcon } from '../render/toolIcons';
 import { toolFace } from './buildBar';
 import { el } from './dom';
 import { bounds } from './sourceNavigator';
@@ -21,6 +22,8 @@ const MAX_STEP_MS = 100;
 /** Zoom range of the demo camera: values on items stay readable. */
 const MIN_ZOOM = 0.35;
 const MAX_ZOOM = 1.1;
+/** Side of a drawing in the tool chip (CSS pixels, `.tut-tool-art`). */
+const CHIP_ART_PX = 24;
 
 export interface DemoOptions {
   /** Draw a finger instead of a mouse arrow, and play the gestures of a touch screen. */
@@ -258,6 +261,18 @@ export class TutorialDemo {
     ctx.stroke();
   }
 
+  /** The Tampon has no glyph that looks like it: its chip shows its drawing. */
+  private chipPicture(): HTMLCanvasElement {
+    const canvas = el('canvas', 'tut-tool-art');
+    canvas.width = canvas.height = CHIP_ART_PX * this.dpr;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.scale(this.dpr, this.dpr);
+      drawToolIcon(ctx, 'clear', 0, CHIP_ART_PX);
+    }
+    return canvas;
+  }
+
   private chipTool = '';
   private captionText = '';
 
@@ -270,7 +285,7 @@ export class TutorialDemo {
       this.toolChip.hidden = face === null;
       if (face) {
         this.toolChip.replaceChildren(
-          el('span', 'build-icon', face.icon),
+          tool === 'clear' ? this.chipPicture() : el('span', 'build-icon', face.icon),
           el('span', 'tut-tool-label', t(face.label)),
         );
       }

@@ -192,7 +192,7 @@ export class OfferScreen {
       'offer-face offer-back',
       el('span', 'offer-genre', view.genre),
       el('span', 'offer-full-name', view.fullName),
-      el('span', 'offer-gives', view.gives),
+      ...(view.gives ? [el('span', 'offer-gives', view.gives)] : []),
       ...view.effects.map((line) => el('span', 'offer-effect', line)),
       el('span', 'offer-text', view.text),
       tags,

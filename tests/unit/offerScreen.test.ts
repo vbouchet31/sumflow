@@ -156,6 +156,24 @@ describe('offer view', () => {
     expect(offerView(s, offer, { index: 1, total: 1 }).intro).toBe(false);
   });
 
+  it('a plain back keeps the genre, the name and the text only', () => {
+    const s = withOffer();
+    const offer = ensureOffer(s) as StoredOffer;
+    const [eraser] = offerView(
+      s,
+      { ...offer, cards: [{ card: 'eraser', edition: 'base' }] },
+      { index: 1, total: 1 },
+    ).cards;
+    expect(eraser).toMatchObject({
+      genre: 'Fonction',
+      fullName: 'Tampon',
+      text: 'Efface tous les nombres d’une zone, sans rien démolir.',
+      gives: '',
+      effects: [],
+      tags: [],
+    });
+  });
+
   it('the front of a special building shows its name, the back its edition', () => {
     const s = withOffer();
     const offer: StoredOffer = {

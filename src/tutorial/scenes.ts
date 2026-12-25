@@ -132,7 +132,8 @@ export type DemoId =
   | 'upgrades'
   | 'delivered'
   | 'sources'
-  | 'markers';
+  | 'markers'
+  | 'eraser';
 
 const tool = (t: ToolId): DemoAction => ({ kind: 'tool', tool: t });
 const tap = (x: number, y: number): DemoAction => ({ kind: 'tap', at: { x, y } });
@@ -429,6 +430,26 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     ui: 'delivered',
     features: ['delivered', 'sources'],
     locate: 2,
+  },
+  // Tampon (docs/objets/eraser.md): a belt full of 1s, stopped short of the hub. Their
+  // extractor goes, the 1s stay; wiped off, the belt takes the 2s of the new line to the hub.
+  eraser: {
+    deposits: [
+      { x: 11, y: 0, value: 1 },
+      { x: 7, y: -4, value: 2 },
+    ],
+    unlock: [],
+    prebuilt: [extractor(11, 0), extractor(7, -4), belt(9, 0, 5, 0)],
+    steps: [
+      { caption: 'tut.era.move', actions: [tool('demolish'), tap(11, 0), wait(700)] },
+      { caption: 'tut.era.wipe', actions: [tool('clear'), drag(4, -1, 10, 1), wait(1400)] },
+      { caption: 'tut.era.line', actions: [tool('belt'), drag(7, -2, 7, -1), drag(4, 0, 3, 0)] },
+      { caption: 'tut.era.done', actions: [tool('none'), wait(3500)] },
+    ],
+    target: 2,
+    view: { x0: -3, y0: -6, x1: 13, y1: 2 },
+    features: ['eraser'],
+    warmup: 12,
   },
   // Marqueurs (docs/objets/markers.md): an outpost on a 47 far right of the hub. A marker
   // goes beside its line, its note is written, then the view zooms out until only the

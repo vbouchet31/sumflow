@@ -58,6 +58,7 @@ describe('card catalogue', () => {
       sources: [{ feature: 'delivered' }],
       markers: [],
       magnifier: [],
+      eraser: [],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
     });
@@ -143,6 +144,10 @@ describe('card catalogue', () => {
     });
     expect(card('magnifier').effect).toEqual({ kind: 'feature', feature: 'magnifier' });
     expect(at('magnifier', 30)).toBe(4);
+    // Tampon (docs/objets/eraser.md): from the first outputs that can jam (the ÷).
+    expect(card('eraser')).toMatchObject({ drawable: true, minLevel: 18, maxPicks: 1, pity: 5 });
+    expect(card('eraser').effect).toEqual({ kind: 'feature', feature: 'eraser' });
+    expect(at('eraser', 30)).toBe(4);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

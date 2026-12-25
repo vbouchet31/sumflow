@@ -104,6 +104,8 @@ import { defaultSettings, loadSettings, storeSettings } from './save/settings';
 import {
   DELIVERED_OPENED_ID,
   deliveredHint,
+  ERASER_USED_ID,
+  eraserHint,
   MARKER_PLACED_ID,
   markersHint,
   knownTips,
@@ -246,8 +248,10 @@ async function bootstrap(): Promise<void> {
     },
     onError: () => sfx.error(),
     onClear: (n, area) => {
-      if (n > 0) sfx.demolish();
-      else sfx.error();
+      if (n > 0) {
+        sfx.demolish();
+        markSeen(state, ERASER_USED_ID);
+      } else sfx.error();
       fx.onClear(n, area);
     },
     onRestore: fx.onRestore,
@@ -965,6 +969,9 @@ async function bootstrap(): Promise<void> {
     // B key follow `tools.isAvailable`.
     if (!tools.isAvailable('marker') && tools.tool === 'marker') tools.setTool('none');
     buildBar.setHint('marker', markersHint(state));
+    // Tampon (docs/objets/eraser.md): same rule.
+    if (!tools.isAvailable('clear') && tools.tool === 'clear') tools.setTool('none');
+    buildBar.setHint('clear', eraserHint(state));
     topBar.setReward(choiceScreen && !offerScreen.isOpen ? state.pendingOffers.length : 0);
     topBar.setBadge(
       'upgrades',

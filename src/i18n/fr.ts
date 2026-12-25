@@ -238,7 +238,7 @@ export const fr = {
   'tip.storeValue': 'Contient : {value}',
   'tip.storeEmpty': 'Vide (accepte la première valeur reçue)',
   'tip.storeFill': 'Remplissage : {n} / {max}',
-  'tool.clear': 'Vider',
+  'tool.clear': 'Tampon',
   'tool.copy': 'Copier',
   'tool.cut': 'Couper',
   'tool.paste': 'Coller',
@@ -255,7 +255,7 @@ export const fr = {
   'btn.undo': 'Annuler (Ctrl+Z)',
   'btn.redo': 'Rétablir (Ctrl+Y)',
   'hint.demolish': 'Un objet, ou glisser pour une zone (128 × 128 max)',
-  'hint.clear': 'Glisser : retirer les nombres d’une zone (bâtiments gardés)',
+  'hint.clear': 'Glisser : effacer les nombres d’une zone. Les bâtiments restent.',
   'hint.copy': 'Glisser : copier une zone (128 × 128 max)',
   'hint.cut': 'Glisser : couper une zone (128 × 128 max)',
   'hint.areaSize': 'Zone : {w} × {h}',
@@ -456,7 +456,7 @@ export const fr = {
   'ctl.demolish': 'Démolir (zone)',
   'ctlKey.demolish':
     'X puis glisser ; Suppr sur l’objet ou la zone sélectionnés, ou l’objet survolé',
-  'ctl.clear': 'Vider les nombres (zone)',
+  'ctl.clear': 'Tampon : effacer les nombres (zone)',
   'ctlKey.clear': 'C puis glisser',
   'ctl.copy': 'Copier / couper',
   'ctlKey.copy': 'Ctrl+C / Ctrl+X puis glisser, ou sur la sélection',
@@ -519,6 +519,10 @@ export const fr = {
   'tut.src.click': 'Clique un nombre : ici le 2, qui ne sert plus',
   'tut.src.view': 'La vue va au bâtiment qui le fabrique',
   'tut.src.done': 'Démolis-le, ou réutilise-le ailleurs',
+  'tut.era.move': 'Tu changes de ligne : l’extracteur de 1 s’en va',
+  'tut.era.wipe': 'Les vieux 1 restent. Avec le Tampon, glisse dessus',
+  'tut.era.line': 'Le tapis est vide, prêt pour la nouvelle ligne',
+  'tut.era.done': 'Seuls les 2 arrivent au Hub',
   'tut.mark.tool': 'L’outil Marqueur (touche B)',
   'tut.mark.place': 'Clique une case, près d’une ligne lointaine',
   'tut.mark.write': 'Écris une note, puis Entrée',
@@ -540,6 +544,8 @@ export const fr = {
     'Dans le panneau ∑, clique un nombre : la vue va au bâtiment qui le fabrique, encadré à la craie. S’il y en a plusieurs, ‹ et › passent de l’un à l’autre.',
   'help.magnifier':
     'Loupe : clique ⌕ (touche L) et tape une valeur. La vue va au gisement le plus proche du Hub, ‹ et › passent aux suivants. Tant que la loupe est ouverte, ces gisements restent cerclés et lisibles même tout dézoomé.',
+  'help.eraser':
+    'Tampon : avec l’outil Tampon (touche C), glisse sur une zone. Les nombres s’effacent des tapis, des bâtiments et des stockages. Rien n’est démoli.',
   'help.markers':
     'Marqueurs : avec l’outil Marqueur (touche B), clique une case et écris une note. Elle reste lisible même tout dézoomé. Sans outil, clique un marqueur pour le modifier ou le supprimer.',
   'help.priorities':
@@ -674,6 +680,8 @@ export const fr = {
   'card.magnifier.title': 'Loupe',
   'card.magnifier.text':
     'Tape une valeur (touche L) : la vue va au gisement le plus proche. Ces gisements restent lisibles même dézoomé.',
+  'card.eraser.title': 'Tampon',
+  'card.eraser.text': 'Efface tous les nombres d’une zone, sans rien démolir.',
   'card.markers.title': 'Marqueurs',
   'card.markers.text':
     'Plante un drapeau avec un texte sur une case (touche B). Il reste lisible de très loin.',

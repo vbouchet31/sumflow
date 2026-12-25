@@ -264,6 +264,7 @@ describe('criteria', () => {
       'sources',
       'markers',
       'magnifier',
+      'eraser',
       'eventail',
       'eventail-2',
     ]);

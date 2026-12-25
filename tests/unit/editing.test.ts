@@ -391,6 +391,17 @@ describe('clipboard history, markers, pipette', () => {
     expect(tools.tool).toBe('marker');
   });
 
+  it('the Tampon comes with its card', () => {
+    const world = makeWorld();
+    const tools = new ToolController(world);
+    expect(tools.isAvailable('clear')).toBe(false);
+    tools.setTool('clear'); // the C key: nothing
+    expect(tools.tool).toBe('none');
+    world.state.unlockedFeatures.push('eraser');
+    tools.setTool('clear');
+    expect(tools.tool).toBe('clear');
+  });
+
   it('the pipette picks the hovered type and orientation', () => {
     const world = makeWorld();
     unlockAll(world);

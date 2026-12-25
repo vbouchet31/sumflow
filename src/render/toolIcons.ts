@@ -17,6 +17,7 @@ import { buildingSize, OPERATOR_TYPES, type OperatorType } from '../sim/entities
 import type { Camera } from './camera';
 import { chalkLine, chalkSquare, hatchRect, shade } from './chalk';
 import { editionFrame } from './editions';
+import { drawEraser } from './eraserArt';
 import { teleporterColor } from '../config/teleporter';
 import { drawTeleporterPiece } from './layers/teleporter';
 import { drawPulsar } from './layers/beacon';
@@ -37,7 +38,8 @@ export type IconTool =
   | 'satellite'
   | 'burner'
   | 'teleporter'
-  | 'beacon';
+  | 'beacon'
+  | 'clear';
 
 /** Drawn like an operator (chalk tiles, port letters, symbol): the Trieur too. */
 const OPERATORS: readonly string[] = [...OPERATOR_TYPES, 'sorter'];
@@ -54,7 +56,8 @@ export function isIconTool(tool: string): tool is IconTool {
     tool === 'beacon' ||
     tool === 'bridge' ||
     tool === 'tunnel' ||
-    tool === 'priority'
+    tool === 'priority' ||
+    tool === 'clear'
   );
 }
 
@@ -95,6 +98,8 @@ export function drawToolIcon(
   else if (tool === 'extractor') drawExtractor(ctx, size, edition);
   else if (tool === 'storage') drawStorage(ctx, size, edition);
   else if (tool === 'priority') drawPriority(ctx, size);
+  // Tampon (docs/objets/eraser.md).
+  else if (tool === 'clear') drawEraser(ctx, size);
   else if (tool === 'satellite') drawSatellite(ctx, size);
   // Brûleur (docs/objets/burner.md): its flame, still.
   else if (tool === 'burner') drawBurnerTile(ctx, 1, 1, size - 2);

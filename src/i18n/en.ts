@@ -240,7 +240,7 @@ export const en: Record<MessageKey, string> = {
   'tip.storeValue': 'Holds: {value}',
   'tip.storeEmpty': 'Empty (takes the first value received)',
   'tip.storeFill': 'Fill: {n} / {max}',
-  'tool.clear': 'Clear',
+  'tool.clear': 'Eraser',
   'tool.copy': 'Copy',
   'tool.cut': 'Cut',
   'tool.paste': 'Paste',
@@ -257,7 +257,7 @@ export const en: Record<MessageKey, string> = {
   'btn.undo': 'Undo (Ctrl+Z)',
   'btn.redo': 'Redo (Ctrl+Y)',
   'hint.demolish': 'One object, or drag for an area (128 × 128 max)',
-  'hint.clear': 'Drag: remove the numbers in an area (buildings stay)',
+  'hint.clear': 'Drag: erase the numbers in an area. Buildings stay.',
   'hint.copy': 'Drag: copy an area (128 × 128 max)',
   'hint.cut': 'Drag: cut an area (128 × 128 max)',
   'hint.areaSize': 'Area: {w} × {h}',
@@ -457,7 +457,7 @@ export const en: Record<MessageKey, string> = {
   'ctlKey.priority': 'P or Alt+click in belt mode',
   'ctl.demolish': 'Demolish (area)',
   'ctlKey.demolish': 'X then drag; Del on the selected object or area, or the hovered object',
-  'ctl.clear': 'Clear numbers (area)',
+  'ctl.clear': 'Eraser: erase numbers (area)',
   'ctlKey.clear': 'C then drag',
   'ctl.copy': 'Copy / cut',
   'ctlKey.copy': 'Ctrl+C / Ctrl+X then drag, or on the selection',
@@ -520,6 +520,10 @@ export const en: Record<MessageKey, string> = {
   'tut.src.click': 'Click a number: here the 2, of no use any more',
   'tut.src.view': 'The view goes to the building that makes it',
   'tut.src.done': 'Demolish it, or put it to use elsewhere',
+  'tut.era.move': 'You change lines: the extractor of 1s goes away',
+  'tut.era.wipe': 'The old 1s stay. Drag over them with the Eraser',
+  'tut.era.line': 'The belt is empty, ready for the new line',
+  'tut.era.done': 'Only the 2s reach the Hub',
   'tut.mark.tool': 'The Marker tool (B key)',
   'tut.mark.place': 'Click a tile, next to a faraway line',
   'tut.mark.write': 'Write a note, then Enter',
@@ -540,6 +544,8 @@ export const en: Record<MessageKey, string> = {
     'In the ∑ panel, click a number: the view goes to the building that makes it, framed in chalk. When there are several, ‹ and › go from one to the next.',
   'help.magnifier':
     'Magnifier: click ⌕ (L key) and type a value. The view goes to the deposit nearest to the Hub, ‹ and › go to the next ones. While the magnifier is open, those deposits stay circled and readable even fully zoomed out.',
+  'help.eraser':
+    'Eraser: with the Eraser tool (C key), drag over an area. The numbers are erased from belts, buildings and storages. Nothing is demolished.',
   'help.markers':
     'Markers: with the Marker tool (B key), click a tile and write a note. It stays readable even fully zoomed out. Without a tool, click a marker to edit or delete it.',
   'help.priorities':
@@ -672,6 +678,8 @@ export const en: Record<MessageKey, string> = {
   'card.magnifier.title': 'Magnifier',
   'card.magnifier.text':
     'Type a value (L key): the view goes to the nearest deposit. Those deposits stay readable even zoomed out.',
+  'card.eraser.title': 'Eraser',
+  'card.eraser.text': 'Erases every number in an area, without demolishing anything.',
   'card.markers.title': 'Markers',
   'card.markers.text': 'Plant a flag with a note on a tile (B key). It stays readable from afar.',
   'card.eventail.title': 'Fan',

@@ -94,6 +94,11 @@ export interface CardDef {
    */
   limited?: boolean;
   /**
+   * Back reduced to the genre, the name and the text: no "what it gives" line, no tags
+   * (docs/objets/eraser.md; meant for every card, issue 170).
+   */
+  plainBack?: boolean;
+  /**
    * Cards of one group never share an offer, even when the diversity rule gives way (the
    * Petite and the Grande balise, docs/objets/big-beacon.md).
    */
@@ -672,6 +677,21 @@ export const CARDS: readonly CardDef[] = [
     icon: 'feature:magnifier',
     title: 'card.magnifier.title',
     text: 'card.magnifier.text',
+  },
+  {
+    // Tampon (docs/objets/eraser.md): the clear tool (C). Of little use early, when stray
+    // numbers all end in the hub; from the ÷ on, outputs can jam (then the storage, level 23).
+    id: 'eraser',
+    drawable: true,
+    effect: { kind: 'feature', feature: 'eraser' },
+    minLevel: 18,
+    maxPicks: 1,
+    weight: flat(4),
+    pity: 5,
+    plainBack: true,
+    icon: 'feature:eraser',
+    title: 'card.eraser.title',
+    text: 'card.eraser.text',
   },
   {
     // Éventail I and II (PLAN-paliers §3.5): 3 then 4 cards per offer. From the 3rd magasin

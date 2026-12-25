@@ -94,7 +94,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
   { tool: 'select', label: 'tool.select', icon: '⬚' },
   { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '✕' },
-  { tool: 'clear', label: 'tool.clear', key: 'C', icon: '○' },
+  { tool: 'clear', label: 'tool.clear', key: 'C', icon: '▱' },
 ];
 
 type TrayAction = 'copy' | 'cut' | 'savePlan' | 'paste' | 'plans';

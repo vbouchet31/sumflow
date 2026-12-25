@@ -150,6 +150,7 @@ describe('what an action touched (tool events)', () => {
     unlockAll(world);
     beltLine(world, 20, 24, E, 4);
     const { tools, log } = recorded(world);
+    world.state.unlockedFeatures.push('eraser');
     tools.setTool('clear');
     drag(tools, 19, 23, 24, 25);
     expect(log[0]).toEqual(['clear', { n: 0, area: { x0: 19, y0: 23, x1: 24, y1: 25 } }]);
