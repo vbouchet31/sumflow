@@ -50,9 +50,9 @@ function ctxAt(level: number, over: Partial<Ctx> = {}): Ctx {
     level,
     maxExtraction: START_MAX_EXTRACTION,
     unlockedBuildings: [...START_BUILDINGS, 'adder'],
-    // The comfort cards (Nombres livrés, Origine des nombres, Marqueurs) are out of the way:
+    // The comfort cards (Nombres livrés, Origine des nombres, Marqueurs, Tampon) are out of the way:
     // their own tests clear these features.
-    unlockedFeatures: ['upgrades', 'delivered', 'sources', 'markers'],
+    unlockedFeatures: ['upgrades', 'delivered', 'sources', 'markers', 'eraser'],
     palier: 0,
     picks: {},
     pity: {},
@@ -230,6 +230,14 @@ describe('availability (PLAN-paliers §3.4)', () => {
     expect(isAvailable(markers, ctxAt(12, none))).toBe(true);
     // Obtained (the feature is on the state): never offered again.
     expect(isAvailable(markers, ctxAt(13))).toBe(false);
+  });
+
+  it('Tampon from level 18, once', () => {
+    const eraser = card('eraser');
+    const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
+    expect(isAvailable(eraser, ctxAt(17, none))).toBe(false);
+    expect(isAvailable(eraser, ctxAt(18, none))).toBe(true);
+    expect(isAvailable(eraser, ctxAt(19))).toBe(false);
   });
 });
 

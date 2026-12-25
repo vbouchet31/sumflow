@@ -31,7 +31,7 @@ export interface OfferCardView {
   fullName: string;
   /** Genre of the card (special building, edition, passive…), first line of the back. */
   genre: string;
-  /** What the card gives: unlocked without limit, copies × N, a card to apply… */
+  /** What the card gives: unlocked without limit, copies × N, a card to apply… Empty: no line. */
   gives: string;
   /** Edition effects, one line each (empty for a base object). */
   effects: string[];
@@ -205,10 +205,10 @@ export function offerView(
       name: def ? t(def.title, params) : card.card,
       fullName: cardLabel(card),
       genre: genreLabel(card),
-      gives: givesLabel(card),
+      gives: def?.plainBack ? '' : givesLabel(card),
       effects: editionEffectLines(card),
       text: def ? t(def.text, params) : '',
-      tags: offerTags(state, card),
+      tags: def?.plainBack ? [] : offerTags(state, card),
     };
   });
   return {

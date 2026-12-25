@@ -742,3 +742,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Seul le fil rouge compte**, pas les magasins : « jouable » reste vrai quels que soient les choix.
 - **Avertir, ne pas interdire** : la recherche peut manquer une solution, le joueur garde le dernier mot.
 - **Six thèmes, chacun testé sur 25 graines.** Les exemples de la documentation et du jeu ne citent personne : la graine d'exemple est `chalkflow`.
+
+## Tampon : l'outil Vider devient une carte (docs/objets/eraser.md)
+
+- **Une fonction tirable** : l'outil Vider (`C`, outil `clear`) s'appelle Tampon et arrive par une carte. `FEATURES` gagne `eraser`. Niveau 18, `flat(4)`, `pity: 5`, repère 24, une prise. Au début il ne sert presque à rien : les nombres en trop finissent au Hub.
+- **Un seul point de passage**, comme les Marqueurs : `Tools.isAvailable('clear')`. Pas de migration : une partie en cours perd l'outil jusqu'à la carte.
+- **Icône** : un tampon effaceur en trait de craie blanc, à la place du ○ que rien n'expliquait. Un seul dessin (`render/eraserArt.ts`) pour la barre, la carte et la démo.
+- **Dos de carte simplifié** (`plainBack`) : genre, nom, une phrase. Le Tampon est la première carte à ce format, prévu pour toutes (issue 170).
+- **Effacer sans auditeur** : `onClear?.(clearArea(…))` n'effaçait rien quand personne n'écoutait l'événement (`?.()` n'évalue pas ses arguments). Invisible en jeu, trouvé par le test de la démo.

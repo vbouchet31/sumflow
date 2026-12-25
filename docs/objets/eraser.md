@@ -1,6 +1,6 @@
 # Tampon (`eraser`)
 
-> **État** : proposé (rien n'est codé)
+> **État** : codé
 > L'outil « Vider » (○, touche `C`, outil `clear` de la famille Retouche) n'est plus là dès le début : il devient le Tampon, un tampon effaceur de tableau, et arrive par cette carte.
 
 ## 1. Idée et effet
@@ -20,7 +20,7 @@
 | Filet de sécurité         | `pity: 5`                                                           |
 | Carte unique (`maxPicks`) | oui (1)                                                             |
 | Prérequis                 | aucun                                                               |
-| Niveau minimum            | 18, juste après le ÷ (à confirmer par l'auteur : 12, 18 ou 24)      |
+| Niveau minimum            | 18, juste après le ÷                                                |
 | Courbe de poids de départ | `flat(4)`                                                           |
 | **Niveau repère**         | 24                                                                  |
 
@@ -28,10 +28,11 @@
 
 Sans objet : la carte débloque un outil.
 
+- **Image de référence** : `eraser/offre.jpg` (le dos de la carte au magasin).
 - **Icône** (choix de l'auteur) : le tampon en trait de craie blanc (piste A), le même dessin dans la barre, sur la carte et dans la démo.
 - **Bouton** : « Tampon (C) ». **Aide de l'outil** : « Glisser : effacer les nombres d'une zone. Les bâtiments restent. »
-- **Dos de la carte** : le nom et une phrase, « Efface tous les nombres d'une zone, sans rien démolir. » (texte à confirmer). Demande de l'auteur : ni genre, ni « Débloqué pour toute la partie », ni étiquettes « Nouveau » et « Unique », ni raccourci clavier. Reste à décider : cette carte seule, ou toutes les cartes.
-- **Fiche tutoriel** : démo animée, une ligne × qui tourne, la zone glissée, la trace d'éponge existante, puis la ligne qui repart.
+- **Dos de la carte** (choix de l'auteur) : le genre (« Fonction »), le nom et une phrase, « Efface tous les nombres d'une zone, sans rien démolir. » Ni « Débloqué pour toute la partie », ni étiquettes, ni raccourci clavier (`plainBack` dans `src/config/cards.ts`). Les autres cartes suivront (issue 170).
+- **Fiche tutoriel** : démo animée. On change de ligne : l'extracteur de 1 est démoli, ses vieux 1 restent sur le tapis, un coup de Tampon les efface, le nouveau tapis est branché et seuls des 2 arrivent au Hub. La touche `C` est dite dans le texte de la fiche. Puis un cercle de craie entoure l'outil jusqu'à son premier usage.
 
 ## 4. Éditions
 
@@ -50,21 +51,27 @@ Sans objet.
 
 ## 7. Historique des simulations
 
-Essais sur une maquette jetable, `npm run sim -- --object eraser`, repère 24. Effet sur les autres objets non mesuré.
+Essais sur une maquette jetable, `npm run sim -- --object eraser`, repère 24.
 
-| Date       | Niveau minimum | Poids et filet        | Première offre (médiane) | Vue avant le niveau 24 |
+| Date | Niveau minimum | 18, juste après le ÷ |
 | ---------- | -------------- | --------------------- | ------------------------ | ---------------------- |
-| 2026-12-25 | 12             | `flat(4)`, `pity: 5`  | niveau 15                | 100 %                  |
-| 2026-12-25 | 18             | `flat(4)`, `pity: 5`  | niveau 19                | 100 %                  |
-| 2026-12-25 | 24             | `flat(4)`, `pity: 5`  | niveau 26                | 0 %                    |
-| 2026-12-25 | 12             | `flat(3)`, sans filet | niveau 16                | 80 %                   |
-| 2026-12-25 | 18             | `flat(3)`, sans filet | niveau 25                | 43 %                   |
-| 2026-12-25 | 24             | `flat(3)`, sans filet | niveau 32                | 0 %                    |
+| 2026-12-25 | 12 | `flat(4)`, `pity: 5` | niveau 15 | 100 % |
+| 2026-12-25 | 18 | `flat(4)`, `pity: 5` | niveau 19 | 100 % |
+| 2026-12-25 | 24 | `flat(4)`, `pity: 5` | niveau 26 | 0 % |
+| 2026-12-25 | 12 | `flat(3)`, sans filet | niveau 16 | 80 % |
+| 2026-12-25 | 18 | `flat(3)`, sans filet | niveau 25 | 43 % |
+| 2026-12-25 | 24 | `flat(3)`, sans filet | niveau 32 | 0 % |
+
+Sur le vrai code (niveau 18, `flat(4)`, `pity: 5`) :
+
+- 2026-12-25, `npm run sim` avec et sans la carte : ✓ 100 % / n/a / ✓ 100 % / n/a, première offre au niveau 19 (médiane). Aucun verdict ne change pour les autres objets (Réducteur et Filon éphémère étaient déjà « à revoir » sur `main`).
+- 2026-12-25, `npm run tune -- eraser` : `weightScale` = 1, rien à changer.
 
 ## 8. Décisions
 
-- Proposé : avant la carte, le bouton est caché et `C` ne fait rien (`Tools.isAvailable('clear')`), sans migration des parties en cours, comme les Marqueurs.
+- Niveau 18 : après le ÷, premier bâtiment dont une sortie peut se bloquer. Écartés : 12 (encore peu utile) et 24 (après le Stockage, trop tard).
+- Avant la carte, le bouton est caché et `C` ne fait rien (`Tools.isAvailable('clear')`), sans migration des parties en cours, comme les Marqueurs.
 
 ## 9. Retours de parties de test
 
--
+- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(18)` et `__chalkflow.forceOffer(['eraser', 'burner'])`.

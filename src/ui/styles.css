@@ -1905,6 +1905,11 @@ body::before {
   font-size: 15px;
 }
 
+.tut-tool-art {
+  width: 24px;
+  height: 24px;
+}
+
 /*
  * The upgrades demo draws the game's interface over the factory: a picture of 522 × 252 units
  * (src/tutorial/scenes.ts, UI_STAGE) scaled to the stage. Its numbers are those of UI_POINTS.

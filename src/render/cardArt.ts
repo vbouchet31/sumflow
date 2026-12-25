@@ -55,7 +55,10 @@ export type CardArt =
 const FILTER_GLYPHS: Readonly<Record<string, string>> = { gt: '> <', mul: '÷' };
 
 /** Feature cards drawn as the tool they bring. */
-const FEATURE_TOOL: Readonly<Record<string, IconTool>> = { priorities: 'priority' };
+const FEATURE_TOOL: Readonly<Record<string, IconTool>> = {
+  priorities: 'priority',
+  eraser: 'clear',
+};
 
 /**
  * The picture of a card from its icon id (`kind:name`, see `CardDef.icon`), its edition and,

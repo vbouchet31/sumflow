@@ -57,6 +57,12 @@ describe('tutorial demos', () => {
     }
   }
 
+  it('the eraser demo wipes every old number before the new line reaches the hub', () => {
+    const script = play('eraser', false, 10);
+    expect([...script.delivered.keys()]).toEqual([2]);
+    for (const b of script.world.state.belts.values()) if (b.item) expect(b.item.value).toBe(2);
+  });
+
   it('the divider demo delivers the quotient and the remainder', () => {
     const script = play('divider', false, 2);
     expect(script.delivered.get(3) ?? 0).toBeGreaterThan(0);

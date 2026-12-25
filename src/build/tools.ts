@@ -338,6 +338,8 @@ export class ToolController {
     if (tool === 'priority') return isFeatureUnlocked(state, 'priorities');
     // Marqueurs (docs/objets/markers.md): the tool, its B key and its buttons come with the card.
     if (tool === 'marker') return isFeatureUnlocked(state, 'markers');
+    // Tampon (docs/objets/eraser.md): the clear tool and its C key come with the card.
+    if (tool === 'clear') return isFeatureUnlocked(state, 'eraser');
     if (tool === 'paste') return state.clipboard.length > 0;
     if (tool === 'edition') return hasEditionCards(state);
     return true;
@@ -1302,7 +1304,9 @@ export class ToolController {
           );
       if (n > 0) this.demolished(drag?.moved ? rect : null);
     } else if (tool === 'clear') {
-      this.events.onClear?.(clearArea(this.world, rect), rect);
+      // Cleared first: `?.()` would skip its arguments when nobody listens.
+      const n = clearArea(this.world, rect);
+      this.events.onClear?.(n, rect);
     } else if (this.copyRect(rect, tool === 'cut')) {
       if (tool === 'cut') this.demolished(rect);
       // A copy changes nothing on the map: the sound of a build, no effect.
