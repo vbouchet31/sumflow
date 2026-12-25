@@ -3369,6 +3369,8 @@ body::before {
 }
 
 .offer-genre {
+  /* Clear of the mark in the corner. */
+  padding-right: 34px;
   color: var(--chalk-pink);
   font: 700 12px var(--font-ui);
   letter-spacing: 0.1em;
@@ -3399,7 +3401,7 @@ body::before {
   flex-wrap: wrap;
   gap: 4px;
   margin-top: auto;
-  padding: 6px 18px 0 0;
+  padding: 6px 0 0;
 }
 
 .offer-tag {
@@ -3443,12 +3445,112 @@ body::before {
   color: var(--chalk-pink);
 }
 
+/*
+ * "Two faces" mark (issue 170): two small cards, the face on screen on top. Its halo keeps it
+ * readable over a wide drawing.
+ */
 .offer-flip-mark {
+  --halo: var(--board-raised);
   position: absolute;
-  right: 8px;
-  bottom: 4px;
-  color: var(--chalk-dim);
-  font: 16px var(--font-num);
+  top: 7px;
+  right: 7px;
+  width: 35px;
+  height: 31px;
+}
+
+.offer-back .offer-flip-mark {
+  --halo: var(--board-sunk);
+}
+
+.offer-mark-under,
+.offer-mark-top {
+  position: absolute;
+  width: 18px;
+  height: 24px;
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px var(--halo);
+}
+
+.offer-mark-under {
+  top: 1px;
+  left: 1px;
+  border: 2px dashed var(--chalk-dim);
+  background: var(--halo);
+  transform: rotate(-9deg);
+}
+
+.offer-mark-top {
+  top: 5px;
+  left: 14px;
+  background: var(--chalk);
+  transform: rotate(7deg);
+}
+
+/* The drawing side: a square, as a building. */
+.is-art .offer-mark-top::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--board-deep);
+}
+
+/* The text side: three lines. */
+.is-text .offer-mark-top::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  width: 10px;
+  height: 12px;
+  background: repeating-linear-gradient(var(--board-deep) 0 2px, transparent 2px 5px);
+}
+
+/* First shop: the two small cards swap, and the left card shows its back, then returns. */
+.offer-card.is-hinting .offer-card-inner {
+  animation: offer-hint-turn 3s ease-in-out 0.8s;
+}
+
+.offer-card.is-hinting .offer-front .offer-mark-top {
+  animation: offer-hint-top 3s ease-in-out 0.8s;
+}
+
+.offer-card.is-hinting .offer-front .offer-mark-under {
+  animation: offer-hint-under 3s ease-in-out 0.8s;
+}
+
+@keyframes offer-hint-turn {
+  0%,
+  12% {
+    transform: rotateY(0);
+  }
+
+  28%,
+  80% {
+    transform: rotateY(180deg);
+  }
+
+  96%,
+  100% {
+    transform: rotateY(0);
+  }
+}
+
+@keyframes offer-hint-top {
+  16%,
+  84% {
+    transform: translate(-13px, -4px) rotate(-9deg);
+  }
+}
+
+@keyframes offer-hint-under {
+  16%,
+  84% {
+    transform: translate(13px, 4px) rotate(7deg);
+  }
 }
 
 .offer-choose {
@@ -3509,7 +3611,10 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .offer-overlay.is-opening,
   .offer-overlay.is-opening .offer-sheet,
-  .offer-slot {
+  .offer-slot,
+  .offer-card.is-hinting .offer-card-inner,
+  .offer-card.is-hinting .offer-front .offer-mark-top,
+  .offer-card.is-hinting .offer-front .offer-mark-under {
     animation: none;
   }
 

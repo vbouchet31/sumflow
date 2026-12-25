@@ -99,11 +99,18 @@ export class OfferScreen {
     this.count.hidden = view.total <= 1;
     this.count.textContent = t('offer.count', { n: view.index, total: view.total });
     this.row.replaceChildren(...view.cards.map((c, i) => this.slot(c, i)));
+    // First shop only: the left card shows its back once, by itself (issue 170).
+    if (view.intro) this.hintFlip();
     this.row.dataset['cards'] = String(view.cards.length);
     this.overlay.classList.toggle('is-opening', opening);
     this.overlay.hidden = false;
     this.arm();
     this.cardBtns[0]?.focus({ preventScroll: true });
+  }
+
+  /** Turn the left card over and back, to show that the cards have two faces. */
+  private hintFlip(): void {
+    this.cardBtns[0]?.classList.add('is-hinting');
   }
 
   /** Close without choosing (the offer stays pending). */
@@ -175,7 +182,7 @@ export class OfferScreen {
       'offer-face offer-front',
       canvas,
       el('span', 'offer-name', view.name),
-      this.flipMark(),
+      flipMark('art'),
     );
     if (view.tags.includes('limited')) {
       // Limited edition (docs/objets/copier.md): a ribbon across the corner, read by its tag.
@@ -196,7 +203,7 @@ export class OfferScreen {
       ...view.effects.map((line) => el('span', 'offer-effect', line)),
       el('span', 'offer-text', view.text),
       tags,
-      this.flipMark(),
+      flipMark('text'),
     );
     back.id = backId;
     if (view.tags.length === 0) tags.hidden = true;
@@ -215,7 +222,11 @@ export class OfferScreen {
       front.append(pill);
       back.append(el('span', 'offer-copies', view.copies.label));
     }
-    card.append(el('span', 'offer-card-inner', front, back));
+    const inner = el('span', 'offer-card-inner', front, back);
+    inner.addEventListener('animationend', (e) => {
+      if (e.target === inner) card.classList.remove('is-hinting');
+    });
+    card.append(inner);
     card.type = 'button';
     card.dataset['card'] = view.card.card;
     card.dataset['silent'] = '';
@@ -226,7 +237,15 @@ export class OfferScreen {
     card.addEventListener('click', () => {
       const flipped = card.getAttribute('aria-pressed') !== 'true';
       card.setAttribute('aria-pressed', String(flipped));
+      // A click during the hint keeps the back if it is showing, instead of turning again.
+      const keepBack = card.classList.contains('is-hinting') && showsBack(inner);
+      if (keepBack) inner.style.transition = 'none';
+      card.classList.remove('is-hinting');
       card.classList.toggle('is-flipped', flipped);
+      if (keepBack) {
+        inner.getBoundingClientRect(); // applies the turned face before the transition returns
+        inner.style.transition = '';
+      }
       this.handlers.flip?.();
     });
 
@@ -244,13 +263,6 @@ export class OfferScreen {
     return slot;
   }
 
-  /** Small "turn over" mark in the corner of both faces. */
-  private flipMark(): HTMLElement {
-    const mark = el('span', 'offer-flip-mark', '↻');
-    mark.setAttribute('aria-hidden', 'true');
-    return mark;
-  }
-
   /** Draw the card picture at the device resolution (the style sheet sets its size). */
   private paint(canvas: HTMLCanvasElement, view: OfferCardView): void {
     const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
@@ -266,4 +278,24 @@ export class OfferScreen {
       ART_H,
     );
   }
+}
+
+/** The back is towards the player, in the middle of an animation included. */
+function showsBack(inner: HTMLElement): boolean {
+  return new DOMMatrix(getComputedStyle(inner).transform).m11 < 0;
+}
+
+/**
+ * "Two faces" mark in the top right corner (issue 170): two small cards, the face on screen
+ * on top (a drawing or a text), the other one dashed under it.
+ */
+function flipMark(face: 'art' | 'text'): HTMLElement {
+  const mark = el(
+    'span',
+    `offer-flip-mark is-${face}`,
+    el('span', 'offer-mark-under'),
+    el('span', 'offer-mark-top'),
+  );
+  mark.setAttribute('aria-hidden', 'true');
+  return mark;
 }

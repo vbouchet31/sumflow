@@ -411,6 +411,56 @@ test.describe('on a phone held sideways', () => {
   });
 });
 
+/** The left card shows its back, in the middle of an animation included. */
+const leftCardTurned = (page: Page): Promise<boolean> =>
+  page.evaluate(() => {
+    const inner = document.querySelector('.offer-card .offer-card-inner');
+    return inner !== null && new DOMMatrix(getComputedStyle(inner).transform).m11 < 0;
+  });
+
+test('first shop: the left card shows its back once by itself, a click keeps it (issue 170)', async ({
+  page,
+}) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.__chalkflow?.setLevel(12));
+  await page.evaluate(() => window.__chalkflow?.forceOffer(['totalizer', 'burner']));
+  const cards = page.locator('.offer-card');
+  await expect(cards.first()).toHaveClass(/is-hinting/);
+  await expect(cards.nth(1)).not.toHaveClass(/is-hinting/);
+  await expect(cards.first().locator('.offer-front .offer-flip-mark')).toHaveClass(/is-art/);
+  await expect(cards.first().locator('.offer-back .offer-flip-mark')).toHaveClass(/is-text/);
+  // It turns, without being "pressed".
+  await expect.poll(() => leftCardTurned(page)).toBe(true);
+  await expect(cards.first()).toHaveAttribute('aria-pressed', 'false');
+  // A click while the back shows keeps it.
+  await cards.first().click();
+  await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(cards.first()).not.toHaveClass(/is-hinting/);
+  expect(await leftCardTurned(page)).toBe(true);
+
+  // Opened again: no more hint.
+  await page.locator('.offer-later').click();
+  await page.locator('.top-reward').click();
+  await expect(cards.first()).toBeVisible();
+  await expect(cards.first()).not.toHaveClass(/is-hinting/);
+});
+
+test('first shop: the hint ends on the front, and stays still with reduced motion', async ({
+  page,
+}) => {
+  await page.goto(URL);
+  await page.evaluate(() => window.__chalkflow?.setLevel(12));
+  await page.evaluate(() => window.__chalkflow?.forceOffer(['totalizer', 'burner']));
+  const first = page.locator('.offer-card').first();
+  await expect(first).toHaveClass(/is-hinting/);
+  await expect(first).not.toHaveClass(/is-hinting/, { timeout: 8000 });
+  expect(await leftCardTurned(page)).toBe(false);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await first.evaluate((card) => card.classList.add('is-hinting'));
+  expect(await first.evaluate((card) => card.getAnimations({ subtree: true }).length)).toBe(0);
+});
+
 test('tutorial cards come first: the offer waits for them, the next offer for the new one', async ({
   page,
 }) => {
