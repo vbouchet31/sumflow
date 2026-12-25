@@ -28,9 +28,9 @@
 
 Sans objet : la carte débloque un outil.
 
-- **Icône** (à confirmer par l'auteur) : tampon de bois et de feutre, avec sa trace de craie, le même dessin dans la barre, sur la carte et dans la démo.
+- **Icône** (choix de l'auteur) : le tampon en trait de craie blanc (piste A), le même dessin dans la barre, sur la carte et dans la démo.
 - **Bouton** : « Tampon (C) ». **Aide de l'outil** : « Glisser : effacer les nombres d'une zone. Les bâtiments restent. »
-- **Dos de la carte** : « Glisse sur une zone (touche C) : les nombres s'effacent, les bâtiments et les tapis restent. »
+- **Dos de la carte** : le nom et une phrase, « Efface tous les nombres d'une zone, sans rien démolir. » (texte à confirmer). Demande de l'auteur : ni genre, ni « Débloqué pour toute la partie », ni étiquettes « Nouveau » et « Unique », ni raccourci clavier. Reste à décider : cette carte seule, ou toutes les cartes.
 - **Fiche tutoriel** : démo animée, une ligne × qui tourne, la zone glissée, la trace d'éponge existante, puis la ligne qui repart.
 
 ## 4. Éditions
