@@ -192,7 +192,7 @@ export const fr = {
   'tip.editionBoost': 'Édition {edition} : accélération + {x}',
   'card.beacon.title': 'Petite balise',
   'card.beacon.text':
-    'Accélère (× {x}) les opérateurs et extracteurs dans un rayon de {r} cases, tant qu’elle reçoit des **{n}**.',
+    'Applique une accélération **× {x}** aux opérateurs et extracteurs dans un rayon de **{r} cases** tant qu’elle reçoit des **{n}**.',
   'card.bigBeacon.title': 'Grande balise',
   'offer.genre.beacon': 'Balise',
   'help.bigBeacon':

@@ -124,11 +124,11 @@ describe('the back of a card', () => {
       }
     }
     expect(text({ card: 'beacon', edition: 'base', value: 112 })).toBe(
-      'Accélère (× 1,5) les opérateurs et extracteurs dans un rayon de 5 cases, tant qu’elle reçoit des **112**.',
+      'Applique une accélération **× 1,5** aux opérateurs et extracteurs dans un rayon de **5 cases** tant qu’elle reçoit des **112**.',
     );
     // The Grande balise reaches further, a native edition is stronger.
     expect(text({ card: 'big-beacon', edition: 'legendaire', value: 745 })).toBe(
-      'Accélère (× 2) les opérateurs et extracteurs dans un rayon de 7,5 cases, tant qu’elle reçoit des **745**.',
+      'Applique une accélération **× 2** aux opérateurs et extracteurs dans un rayon de **7,5 cases** tant qu’elle reçoit des **745**.',
     );
     // The two kinds of goals of a vein, among those the game can offer.
     setLevel(s, 18);

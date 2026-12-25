@@ -194,7 +194,7 @@ export const en: Record<MessageKey, string> = {
   'tip.editionBoost': '{Edition} edition: speed-up + {x}',
   'card.beacon.title': 'Small beacon',
   'card.beacon.text':
-    'Speeds up (× {x}) the operators and extractors within {r} tiles, as long as it receives **{n}**.',
+    'Speeds up the operators and extractors within **{r} tiles** by **× {x}** as long as it receives **{n}**.',
   'card.bigBeacon.title': 'Large beacon',
   'offer.genre.beacon': 'Beacon',
   'help.bigBeacon':
