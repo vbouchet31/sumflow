@@ -89,8 +89,8 @@ export interface CardDef {
   /** Placeholder object, removed or replaced in phase 2. */
   placeholder?: boolean;
   /**
-   * Limited edition (docs/objets/copier.md): a ribbon on the front of the card, a tag and the
-   * copies left in the game on its back. Only for a card with `maxPicks`.
+   * Limited edition (docs/objets/copier.md): a tag and the most copies of a game on the back
+   * of the card. Only for a card with `maxPicks`.
    */
   limited?: boolean;
   /**

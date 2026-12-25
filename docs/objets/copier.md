@@ -80,7 +80,7 @@ Les 4 critères standard ; le critère 4 est « n/a » (prises limitées).
 - 2026-12-01, **modèle de débit** dans le simulateur (§6), plutôt que `UNMODELED` : l'auteur voulait juger sa puissance, il fallait la mesurer.
 
 - 2026-12-02, **dessin : option C, deuxième essai** (choix de l'auteur, qui aime la barre qui descend) : plus de nombres dans le bâtiment ni de fondu, comme les autres opérateurs. La barre est la jauge du cycle (`cycleLen`, longueur du cycle en cours, non sauvegardée : après un chargement, la barre revient au cycle suivant). Sur la carte et dans la barre de construction, elle est figée à mi-course.
-- 2026-12-02, **édition limitée visible sur la carte** : champ `limited` de la carte. Recto : un ruban rayé « Édition limitée » en travers du coin. Verso : l'étiquette « Édition limitée » et « Exemplaire × 1 · 2 dans la partie ». Depuis l'issue 170 : pastille « 1 exemplaire » sur les deux faces, et « 2 au plus dans la partie » au verso.
+- 2026-12-02, **édition limitée visible sur la carte** : champ `limited` de la carte. Recto : un ruban rayé « Édition limitée » en travers du coin. Verso : l'étiquette « Édition limitée » et « Exemplaire × 1 · 2 dans la partie ». Depuis l'issue 170 : pastille « 1 exemplaire » sur les deux faces, et « 2 au plus dans la partie » au verso ; le ruban du recto est retiré.
 
 ## 9. Retours de parties de test
 

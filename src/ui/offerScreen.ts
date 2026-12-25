@@ -184,12 +184,6 @@ export class OfferScreen {
       el('span', 'offer-name', view.name),
       flipMark('art'),
     );
-    if (view.tags.includes('limited')) {
-      // Limited edition (docs/objets/copier.md): a ribbon across the corner, read by its tag.
-      const ribbon = el('span', 'offer-ribbon', t('offer.tag.limited'));
-      ribbon.setAttribute('aria-hidden', 'true');
-      front.prepend(el('span', 'offer-ribbon-clip', ribbon));
-    }
     const tags = el('span', 'offer-tags');
     for (const tag of view.tags) {
       tags.append(el('span', `offer-tag offer-tag-${tag}`, t(`offer.tag.${tag}`)));
