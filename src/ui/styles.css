@@ -1381,6 +1381,8 @@ body::before {
   left: 50%;
   bottom: calc(var(--above-bar) + var(--tray-lift, 0px));
   transform: translateX(-50%);
+  /* Centred from the middle, it would otherwise wrap at half the screen. */
+  width: max-content;
   max-width: calc(100vw - var(--edge-l) - var(--edge-r));
   padding: 5px 12px;
   border-radius: var(--hand-drawn);
@@ -1410,6 +1412,18 @@ body::before {
   cursor: pointer;
 }
 
+.hint-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .hint-btn-text {
   font: 600 13px var(--font-ui);
 }
@@ -1432,6 +1446,7 @@ body::before {
 
 /* With a mouse, Ctrl+Z and the top bar are enough. */
 @media (hover: hover) {
+  .hint-btn[data-action='hand'],
   .hint-btn[data-action='undo'] {
     display: none;
   }
@@ -3064,6 +3079,13 @@ body::before {
   white-space: normal;
   flex-wrap: wrap;
   justify-content: center;
+  /* The text, then the buttons of a tool on one row. */
+  max-width: min(310px, calc(100vw - var(--edge-l) - var(--edge-r)));
+}
+
+.ui-narrow .tool-hint-text {
+  flex-basis: 100%;
+  text-align: center;
 }
 
 /* ---- Touch targets: 44 px at least (PLAN-tactile §5.5) ---------------------------------- */
