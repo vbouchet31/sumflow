@@ -20,6 +20,7 @@ function recorder(
       log.push(`long ${x},${y}`);
       return longPress;
     },
+    twoFingerTap: () => log.push('two'),
     holdRelease: (x, y) => log.push(`release ${x},${y}`),
     pan: (dx, dy) => log.push(`pan ${dx},${dy}`),
     pinch: (px, py, cx, cy, f) => log.push(`pinch ${px},${py}>${cx},${cy} x${f}`),
@@ -225,6 +226,53 @@ describe('Pinch', () => {
     g.pointerUp(7, 10, 10);
     g.pointerCancel(7);
     expect(log).toEqual([]);
+  });
+});
+
+describe('two-finger tap', () => {
+  const play = (
+    log: string[],
+    sink: GestureSink,
+    opts: { up?: number; move?: number } = {},
+  ): string[] => {
+    const g = new Gestures(sink);
+    g.pointerDown(1, 100, 100, 0);
+    g.pointerDown(2, 200, 100, 30);
+    if (opts.move) g.pointerMove(2, 200 + opts.move, 100);
+    g.pointerUp(1, 100, 100, 100);
+    g.pointerUp(2, 200 + (opts.move ?? 0), 100, opts.up ?? 120);
+    return log;
+  };
+
+  it('abandons the press, then fires; small moves leave the map still', () => {
+    const { log, sink } = recorder(true);
+    expect(play(log, sink, { move: 6 })).toEqual(['down 100,100', 'cancel', 'leave', 'two']);
+  });
+
+  it('is not a slow press nor a pinch', () => {
+    const slow = recorder(false);
+    expect(play(slow.log, slow.sink, { up: TOUCH.twoFingerTapMs + 1 })).toEqual(['leave']);
+    const pinch = recorder(false);
+    expect(play(pinch.log, pinch.sink, { move: 40 })).not.toContain('two');
+  });
+
+  it('the second finger that abandons a drawing does not undo as well', () => {
+    const { log, sink } = recorder(true);
+    const g = new Gestures(sink);
+    g.pointerDown(1, 100, 100, 0);
+    g.pointerMove(1, 160, 100);
+    g.pointerDown(2, 300, 100, 50);
+    g.pointerUp(2, 300, 100, 90);
+    g.pointerUp(1, 160, 100, 100);
+    expect(log).toEqual(['down 100,100', 'move 160,100', 'cancel', 'leave']);
+  });
+
+  it('three fingers are not a tap', () => {
+    const { log, sink } = recorder(false);
+    const g = new Gestures(sink);
+    for (const id of [1, 2, 3]) g.pointerDown(id, id * 100, 100, 0);
+    for (const id of [1, 2, 3]) g.pointerUp(id, id * 100, 100, 50);
+    expect(log).not.toContain('two');
   });
 });
 

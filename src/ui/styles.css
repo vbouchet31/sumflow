@@ -1425,6 +1425,18 @@ body::before {
   color: var(--chalk-yellow);
 }
 
+.hint-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* With a mouse, Ctrl+Z and the top bar are enough. */
+@media (hover: hover) {
+  .hint-btn[data-action='undo'] {
+    display: none;
+  }
+}
+
 .hint-btn[aria-pressed='true'] {
   border: 2px dashed var(--chalk-yellow);
   background: var(--board-pressed);

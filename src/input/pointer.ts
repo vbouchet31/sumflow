@@ -36,6 +36,8 @@ export interface PointerHandlers {
    * grabs the selected building) instead of panning.
    */
   buildsOnDrag?: (tx: number, ty: number) => boolean;
+  /** Touch: two fingers touched the map briefly without moving. */
+  onTwoFingerTap?: () => void;
   /** Wheel; return true to consume it (no zoom). `delta` > 0 = scroll down. */
   onWheel?: (delta: number, mods: PointerMods) => boolean;
 }
@@ -111,6 +113,7 @@ export class PointerInput {
         this.glide.stop();
         camera.pinch(px, py, cx, cy, factor);
       },
+      twoFingerTap: () => handlers.onTwoFingerTap?.(),
     });
     el.addEventListener('pointerdown', (e) => this.onDown(e));
     el.addEventListener('pointermove', (e) => this.onMove(e));
@@ -268,7 +271,7 @@ export class PointerInput {
     if (this.touches.delete(e.pointerId)) {
       const p = this.local(e);
       this.eventTime = e.timeStamp;
-      this.gestures.pointerUp(e.pointerId, p.x, p.y);
+      this.gestures.pointerUp(e.pointerId, p.x, p.y, e.timeStamp);
       return;
     }
     if (this.panPointer === e.pointerId) this.panPointer = null;

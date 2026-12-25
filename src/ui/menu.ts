@@ -67,6 +67,7 @@ const TOUCH_CONTROLS = [
   'build',
   'edge',
   'cancel',
+  'undo',
   'actions',
   'paste',
   'inspect',

@@ -427,6 +427,27 @@ test('drawing a belt down to the build bar scrolls the map before hiding behind 
   await touch.end();
 });
 
+test('undo within reach: the action bar button, and a two-finger tap', async ({ page }) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await pickTool(page, 'belt', 'tap');
+  const button = page.locator('.hint-btn[data-action="undo"]');
+  await expect(button).toBeDisabled();
+  await touch.tap(tileCentre(page, 5, -2));
+  await touch.tap(tileCentre(page, 6, -2));
+  await expect.poll(async () => (await state(page)).belts).toBe(2);
+  await button.tap();
+  await expect.poll(async () => (await state(page)).belts).toBe(1);
+  expect((await state(page)).tool).toBe('belt');
+
+  const { camera } = await state(page);
+  await touch.start(tileCentre(page, 5, 0), tileCentre(page, 7, 0));
+  await touch.end();
+  await expect.poll(async () => (await state(page)).belts).toBe(0);
+  expect((await state(page)).camera).toEqual(camera);
+  await expect(button).toBeDisabled();
+});
+
 test('drawing a belt past the screen edge scrolls the map', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);

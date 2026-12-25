@@ -814,6 +814,7 @@ async function bootstrap(): Promise<void> {
       return tools.grabsAt(x, y, true) ? 'grab' : true;
     },
     onHoldRelease: (x, y) => tools.pick({ x, y }),
+    onTwoFingerTap: undo,
     // Touch: with a tool one finger builds, without one it moves the map, unless it starts
     // on the selected building: then it moves the building.
     buildsOnDrag: (x, y) => tools.tool !== 'none' || tools.grabsAt(x, y, true),

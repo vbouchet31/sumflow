@@ -104,6 +104,8 @@ export const TOUCH = {
   slopPx: 10,
   /** Time a finger must stay still for a long press. */
   longPressMs: 450,
+  /** Two fingers down then up within this time, without moving, are a tap (undo). */
+  twoFingerTapMs: 250,
   /** While building, a finger this close to a screen edge scrolls the map (CSS pixels). */
   edgePx: 56,
   /** Scroll speed at the very edge, in CSS pixels per second. */
