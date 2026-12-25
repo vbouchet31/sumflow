@@ -36,6 +36,8 @@ export interface GestureSink {
    * multiplied by `factor`.
    */
   pinch: (px: number, py: number, cx: number, cy: number, factor: number) => void;
+  /** Two fingers touched the map briefly without moving. Whatever was pressed is abandoned. */
+  twoFingerTap: () => void;
 }
 
 /**
@@ -71,6 +73,8 @@ export class Gestures {
   private longTried = false;
   /** That long press answered `'hold'`: it acts on release if the finger never moves. */
   private held = false;
+  /** Two fingers are down and may still turn out to be a tap. */
+  private twoTap = false;
   private lastX = 0;
   private lastY = 0;
   private midX = 0;
@@ -79,7 +83,11 @@ export class Gestures {
 
   constructor(
     private readonly sink: GestureSink,
-    private readonly config: { slopPx: number; longPressMs: number } = TOUCH,
+    private readonly config: {
+      slopPx: number;
+      longPressMs: number;
+      twoFingerTapMs: number;
+    } = TOUCH,
   ) {}
 
   get phase(): GesturePhase {
@@ -101,12 +109,15 @@ export class Gestures {
       this.startT = t;
       this.longTried = false;
       this.held = false;
+      this.twoTap = false;
       this.state = 'pending';
       this.armed = this.sink.buildsOnDrag(x, y);
       // The ghost shows under the finger at once; nothing is built before the release.
       if (this.armed) this.sink.down(x, y);
       return;
     }
+    // Not while drawing or panning: the second finger only abandons the drawing then.
+    this.twoTap = this.fingers.size === 2 && this.state === 'pending';
     if (this.fingers.size === 2) {
       this.disarm();
       this.state = 'pinch';
@@ -119,6 +130,16 @@ export class Gestures {
     if (!f) return;
     f.x = x;
     f.y = y;
+    if (this.twoTap) {
+      // Small moves of a tap neither pan nor zoom.
+      const [a, b] = this.pinchFingers();
+      if (a && b) {
+        const moved = Math.hypot((a.x + b.x) / 2 - this.midX, (a.y + b.y) / 2 - this.midY);
+        const spread = Math.abs(Math.hypot(b.x - a.x, b.y - a.y) - this.dist);
+        if (Math.max(moved, spread) <= this.config.slopPx) return;
+      } else if (Math.hypot(x - this.lastX, y - this.lastY) <= this.config.slopPx) return;
+      this.twoTap = false;
+    }
     switch (this.state) {
       case 'pending':
         if (Math.hypot(x - this.startX, y - this.startY) <= this.config.slopPx) return;
@@ -159,8 +180,14 @@ export class Gestures {
     }
   }
 
-  pointerUp(id: number, x: number, y: number): void {
+  /** `t`: same clock as `pointerDown`. Without it, two fingers never make a tap. */
+  pointerUp(id: number, x: number, y: number, t = Infinity): void {
     if (!this.fingers.delete(id)) return;
+    if (this.twoTap && this.fingers.size === 0 && t - this.startT <= this.config.twoFingerTapMs) {
+      this.finish();
+      this.sink.twoFingerTap();
+      return;
+    }
     switch (this.state) {
       case 'pending':
         if (this.held) {
@@ -203,6 +230,7 @@ export class Gestures {
   pointerCancel(id: number): void {
     if (!this.fingers.delete(id)) return;
     this.disarm();
+    this.twoTap = false;
     if (this.fingers.size === 0) this.finish();
     else this.state = 'spent';
   }
