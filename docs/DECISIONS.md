@@ -796,3 +796,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Craie fine** : les traits sont faits de grains (`render/chalkPowder.ts`), avec des trous là où l'ardoise n'accroche pas. En petit, ils sont plus épais et moins usés pour rester lisibles. Chaque taille est dessinée une fois, puis gardée en image.
 - **Sur un bâtiment, la note seule** : le bâtiment garde son dessin. Elle est au-dessus des bâtiments et sous les nombres, juste hors du coin en haut à gauche : ni les lettres des ports ni les nombres qui attendent ne la gênent. En haut à droite pour un L dont le creux est à gauche (un tapis y passe) et pour une balise (sa pastille est à gauche). Dézoomé, une pastille nacrée ou dorée.
 - **Quand on applique** (`GRADING`, 3,9 s, une seule fois) : la craie fait le tour du bâtiment (deux fois pour une légendaire), la note s'écrit en plus grand, un reflet fait le tour, puis le contour s'efface et la note prend sa taille. Seulement pour une carte appliquée par le joueur : ni au chargement, ni après annuler ou rétablir. « Réduire les animations » : la note apparaît tout de suite.
+
+## Contour de progression des opérateurs (2026-12-26)
+
+- **Constat de l'auteur** : au début, une opération dure 4 à 5 secondes et rien ne dit si le bâtiment avance. Un trait de craie jaune fait maintenant le tour du symbole, **un tour par opération**. En attente (entrée vide ou sortie pleine), pas de contour : « lent » et « bloqué » se distinguent.
+- **Fixe à partir de 4 op/s** (`CYCLE_RING.steadyFrom`, vitesse réelle, éditions et balises comprises) : contour plein et immobile, « en marche ». Il reste 1,5 s après la dernière opération (`hold`), sinon il clignoterait sur un bâtiment rapide mal alimenté. À voir en jeu : descendre le seuil à 2 op/s si les tours rapides fatiguent.
+- **Copieur** : il garde sa barre de lumière, sans contour. **Totaliseur** : un tour par nombre avalé, sa pastille compte les nombres.
+- **Même règle que la barre du Copieur** : rien sous `LOD.buildingText`, ni avec « Réduire les animations » ; après un chargement, il revient au cycle suivant (`cycleLen` n'est pas sauvegardé).
+- **Pistes écartées** : disque qui se remplit (symbole moins lisible), point qui tourne (on voit mal ce qui reste), huit graduations (trop fines de loin), symbole recoloré (trop discret).

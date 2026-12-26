@@ -8,6 +8,7 @@ import { buildingSize, type Building, isOperator } from '../../sim/entities';
 import { totalSizeOf } from '../../sim/totalizer';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
+import { cycleProgress, ringProgress } from '../cycleProgress';
 import { itemColor } from '../itemColor';
 import { LOD } from '../lod';
 import { chalkSquare, shade, tileSeed } from '../chalk';
@@ -36,17 +37,6 @@ function extractorChalk(value: number | undefined): {
   }
   const c = itemColor(value);
   return { wash: c, hatch: shade(c, -0.38), outline: shade(c, -0.12) };
-}
-
-/**
- * Progress of the cycle in progress, 0..1, or undefined when idle (or just loaded: the
- * length of a cycle is not saved, its band comes back with the next cycle).
- */
-function scanProgress(b: Building): number | undefined {
-  const left = b.cycle ?? -1;
-  const len = b.cycleLen;
-  if (left < 0 || len === undefined || len <= 0) return undefined;
-  return 1 - Math.min(1, left / len);
 }
 
 /** Cycle-end flash duration in ticks (150 ms, PLAN §6.2). */
@@ -123,14 +113,18 @@ export function drawBuilding(
   } else if (isOperator(b.type)) {
     // Copieur (docs/objets/copier.md): the band of light follows the cycle in progress.
     // Zoomed out, no band: like the letters and the symbol, it would only read as a belt.
-    const shown = time !== undefined && b.type === 'copier' && cam.zoom >= LOD.buildingText;
-    const scan = shown ? scanProgress(b) : undefined;
+    // The other operators have a ring around their symbol instead, one turn per operation.
+    const shown = time !== undefined && cam.zoom >= LOD.buildingText;
+    const copier = b.type === 'copier';
+    const scan = shown && copier ? cycleProgress(b) : undefined;
+    const ring = shown && !copier ? ringProgress(b, time) : undefined;
     drawOperator(ctx, cam, b.type, b.x, b.y, b.rot, {
       flash,
       mirror: b.mirror === true,
       // Totaliseur (docs/objets/totalizer.md): numbers held so far, out of N.
       ...(b.type === 'totalizer' ? { badge: `${b.totalCount ?? 0}/${totalSizeOf(b)}` } : {}),
       ...(scan === undefined ? {} : { scan }),
+      ...(ring === undefined ? {} : { ring }),
     });
   }
 }

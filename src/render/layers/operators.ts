@@ -3,6 +3,7 @@ import {
   BUILDING_COLORS,
   CHALK,
   COLORS,
+  CYCLE_RING,
   FONT_NUM,
   PORT_MARK,
   SCAN_LIGHT,
@@ -19,7 +20,7 @@ import {
 
 export { type DrawnOperator, portLetter } from '../portMarks';
 import type { Camera } from '../camera';
-import { chalkSquare, dropPath, sketchRect, shade, tileSeed } from '../chalk';
+import { chalkSquare, chalkStroke, dropPath, sketchRect, shade, tileSeed } from '../chalk';
 import { LOD } from '../lod';
 
 /** A tile of a building on screen: its top-left corner and side, in pixels. */
@@ -51,6 +52,8 @@ export interface OperatorDrawOptions {
    * output side (the Copieur, docs/objets/copier.md). Absent = idle, no band.
    */
   scan?: number;
+  /** Part of the ring drawn around the symbol, 0..1 (one turn per operation). Absent = idle. */
+  ring?: number;
 }
 
 /** Glyph of a Trieur that has no filter to show (tool icon, card picture). */
@@ -161,6 +164,8 @@ export function drawOperator(
       ctx.stroke();
     }
     if (onOutput) drawPortMarks(ctx, cam, ox, oy, marks, true, true);
+    // Over the output drops that hang on the disc, so that the turn is never cut.
+    if (opts.ring !== undefined) drawRing(ctx, center.x, center.y, disc * s, s, opts.ring);
     ctx.fillStyle = COLORS.text;
     const font = onOutput ? PORT_MARK_SHAPE.fontOnOutput : PORT_MARK_SHAPE.font;
     ctx.font = `700 ${font * s}px ${FONT_NUM}`;
@@ -311,6 +316,27 @@ function drawScan(
   ctx.lineTo(l1.x, l1.y);
   ctx.stroke();
   ctx.restore();
+}
+
+/** Yellow chalk ring on the symbol's disc, clockwise from the top, over a faint full track. */
+function drawRing(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  s: number,
+  progress: number,
+): void {
+  ctx.strokeStyle = CYCLE_RING.track;
+  ctx.lineWidth = Math.max(1, CYCLE_RING.trackWidth * s);
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.stroke();
+  if (progress <= 0.01) return;
+  const top = -Math.PI / 2;
+  ctx.beginPath();
+  ctx.arc(x, y, r, top, top + Math.PI * 2 * Math.min(1, progress));
+  chalkStroke(ctx, CYCLE_RING.color, Math.max(1.5, CYCLE_RING.width * s));
 }
 
 /** White overlay of a cycle end, `flash` ∈ 0..1. */
