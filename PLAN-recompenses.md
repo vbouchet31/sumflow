@@ -162,7 +162,7 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 
 - **Tapis, ponts et Hub : reportés.** Dans le code, ils ne sont pas rangés comme les autres bâtiments (tapis et ponts par case, Hub fixe), et aucun effet n'est encore prévu pour eux. Ils recevront des éditions quand leurs effets seront définis. La phase 1 couvre l'extracteur, les opérateurs, le stockage et les bâtiments spéciaux.
 - **Une seule édition par bâtiment.**
-- **Rendu** : la base reste comme aujourd'hui ; la brillante est en craie nacrée avec un reflet ; la légendaire en craie dorée avec une petite étoile. Le même code couleur sert sur la carte de l'offre, dans la barre de construction, sur le fantôme, dans l'info-bulle et sur la carte Édition elle-même (un bâton de craie nacrée ou dorée).
+- **Rendu** : la base reste comme aujourd'hui ; la brillante a un contour de craie nacrée ; la légendaire un double contour de craie dorée ; de la poussière de craie s'en échappe (issues 186 et 125). Le même code couleur sert sur la carte de l'offre, dans la barre de construction, sur le fantôme, dans l'info-bulle et sur la carte Édition elle-même (une note, A+ ou A++).
 - **Analogie Balatro** : la carte Édition joue le rôle des cartes qui ajoutent une édition à une carte choisie (comme la carte spectrale Aura), et le bâtiment spécial celui d'un joker vendu déjà avec son édition.
 
 ### 3.5 Cartes Édition et bâtiments spéciaux : l'inventaire
@@ -181,7 +181,7 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 **Appliquer une carte Édition**
 
 - **Outil Édition** (touche `G`, visible dès qu'on possède une carte Édition) : on choisit Brillante ou Légendaire dans la rangée de variantes, puis on clique un bâtiment. Le fantôme montre le bâtiment recoloré.
-- **Bulle de sélection** (`selectionBubble.ts`, qui propose déjà Pivoter, Copier, Supprimer) : un bouton ✦ « Édition » applique une carte libre sur le bâtiment sélectionné.
+- **Bulle de sélection** (`selectionBubble.ts`, qui propose déjà Pivoter, Copier, Supprimer) : un bouton par édition (A+, A++) applique une carte libre sur le bâtiment sélectionné.
 - **Remplacer** : appliquer une carte sur un bâtiment qui a déjà une édition appliquée échange les deux. L'ancienne carte revient au joueur.
 - **Retirer sans démolir** : dans la bulle, « Retirer l'édition » rend la carte et remet le bâtiment en base. Une édition d'origine ne se retire pas.
 - **Réglage pour plus tard** : `EDITION_RULES = { returnOnDemolish: true, removable: true }`. Si l'on passe un jour à des éditions définitives (comme dans Balatro), on met les deux à `false` :
@@ -225,8 +225,8 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 │              Choisis ta récompense                │
 │                                                   │
 │   ┌─────────────┐   ┌─────────────┐               │
-│   │             │   │      ✦      │               │
-│   │   [image    │   │  [bâton de  │               │
+│   │             │   │             │               │
+│   │   [image    │   │   [A++ à la │               │
 │   │    du ×]    │   │craie dorée] │               │
 │   │             │   │             │               │
 │   │Multiplicat. │   │  Édition    │               │
@@ -256,7 +256,7 @@ Carte retournée (après un clic sur la carte) :
 
 - **Recto** : l'**image de l'objet dans son édition** et, en dessous, son **nom**. Rien d'autre, pour que la carte se lise d'un coup d'œil.
   - Bâtiment : la même image que dans la barre de construction (`drawToolIcon`, `toolIcons.ts`), dans la bonne orientation ; un bâtiment spécial est dessiné dans son édition d'origine.
-  - Carte Édition : un bâton de craie nacrée ou dorée.
+  - Carte Édition : la note du prof à la craie, A+ nacré ou A++ doré (issue 186).
   - Valeur : le nombre entouré à la craie, dans sa couleur d'item (`ITEM_CHALKS`).
   - Fonction, passif, méta : une icône à la craie, comme les fiches tutoriel actuelles.
 - **Verso** (clic ou toucher sur la carte, qui se retourne) : l'emplacement, le nom complet avec l'édition, ce que la carte donne (débloqué sans limite, exemplaire × N, carte à appliquer), l'effet de l'édition, une ou deux phrases d'explication et les étiquettes (Nouveau, Unique, Suite classique). Un nouveau clic la remet au recto.
@@ -311,7 +311,7 @@ Le rattrapage après une absence (`catchUp.ts`, jusqu'à 10 minutes simulées) p
 
 - **Bâtiments ordinaires** : comme aujourd'hui, sans compteur.
 - **Bâtiments spéciaux** : un outil par type, avec un **compteur** en pastille (`×1`). Si on en possède plusieurs éditions, une rangée de variantes au-dessus de l'outil propose par exemple Base ×1 / Légendaire ×1 (même emplacement que les boutons tactiles actuels). Au clavier, appuyer de nouveau sur la touche de l'outil fait défiler les variantes. À 0, la variante est grisée ; l'outil disparaît quand il ne reste plus rien à poser.
-- **Outil Édition** (`G`) : apparaît dès la première carte Édition. Sa pastille montre les cartes libres (✦ 1 · ★ 2) ; ses variantes sont Brillante et Légendaire.
+- **Outil Édition** (`G`) : apparaît dès la première carte Édition. Sa pastille montre les cartes libres de la variante choisie (× 1) ; ses variantes sont Brillante et Légendaire.
 
 ### 4.6 Hub, panneaux, info-bulle, écran de fin
 
@@ -423,7 +423,7 @@ Le type `Reward` actuel devient l'effet d'une carte (`CardEffect`). `rewardFor(n
 | Sauvegarde       | `save/schema.ts`, `save/serialize.ts`, `save/migrations.ts`, `save/manager.ts`                                                                           | version 2, nouveaux champs, v1 refusée avec un message clair                                                        |
 | Interface        | `ui/offerScreen.ts` (nouveau), `ui/buildBar.ts`, `ui/topBar.ts`, `ui/hud.ts`, `ui/panels/levels.ts`, `ui/tooltip.ts`, `ui/endScreen.ts`, `ui/styles.css` | écran de choix, badge, compteurs, variantes, outil Édition, colonne « Choix », récapitulatif                        |
 | Câblage          | `main.ts`                                                                                                                                                | ouverture automatique (§4.4), ordre fiches / offres, toasts                                                         |
-| Rendu            | `render/layers/buildings.ts`, `render/layers/ghosts.ts`, `render/layers/hub.ts`, `render/toolIcons.ts`, `config/colors.ts`                               | craie nacrée et dorée, bâton de craie, icône « cartes »                                                             |
+| Rendu            | `render/layers/buildings.ts`, `render/layers/ghosts.ts`, `render/layers/hub.ts`, `render/toolIcons.ts`, `config/colors.ts`                               | craie nacrée et dorée, note du prof, icône « cartes »                                                               |
 | Fiches           | `ui/help.ts`, `tutorial/scenes.ts`                                                                                                                       | nouvelles fiches (§4.3)                                                                                             |
 | Textes           | `i18n/fr.ts`, `i18n/en.ts`                                                                                                                               | cartes, écran, outil, fiches, toasts                                                                                |
 | Debug            | `debug/debugApi.ts`, `ui/debugPanel.ts`                                                                                                                  | voir §5.4                                                                                                           |

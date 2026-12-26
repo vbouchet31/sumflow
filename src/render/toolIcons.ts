@@ -1,4 +1,4 @@
-import { BUILDINGS, isSpecial } from '../config/buildings';
+import { BUILDINGS, type BuildingType, isBeaconType, isSpecial } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
 import {
   BELT_COLORS,
@@ -16,7 +16,7 @@ import type { Rot } from '../core/grid';
 import { buildingSize, OPERATOR_TYPES, type OperatorType } from '../sim/entities';
 import type { Camera } from './camera';
 import { chalkLine, chalkSquare, hatchRect, shade } from './chalk';
-import { editionFrame } from './editions';
+import { drawGradeMark, GRADE_OUT, GRADE_RADIUS, gradeCentre } from './gradeMark';
 import { drawEraser } from './eraserArt';
 import { teleporterColor } from '../config/teleporter';
 import { drawTeleporterPiece } from './layers/teleporter';
@@ -78,7 +78,7 @@ const CHEVRON_PERIOD_S = 0.7;
  * Draw `tool` as it will be built, facing `rot`, in a `size` × `size` square at the origin
  * of `ctx` (CSS pixels). The square never changes with the rotation: a 3 × 1 multiplier
  * turned upright stays in the same slot. `time` (seconds) moves the belt chevrons. A
- * building in an `edition` keeps its colours and gets the edition frame, as on the map.
+ * building in an `edition` keeps its colours and gets its grade, as on the map.
  */
 export function drawToolIcon(
   ctx: CanvasRenderingContext2D,
@@ -95,8 +95,8 @@ export function drawToolIcon(
   if (tool === 'belt') drawBelt(ctx, rot, size, phase);
   else if (tool === 'bridge') drawBridge(ctx, rot, size, phase);
   else if (tool === 'tunnel') drawTunnel(ctx, rot, size, phase);
-  else if (tool === 'extractor') drawExtractor(ctx, size, edition);
-  else if (tool === 'storage') drawStorage(ctx, size, edition);
+  else if (tool === 'extractor') drawExtractor(ctx, size);
+  else if (tool === 'storage') drawStorage(ctx, size);
   else if (tool === 'priority') drawPriority(ctx, size);
   // Tampon (docs/objets/eraser.md).
   else if (tool === 'clear') drawEraser(ctx, size);
@@ -107,7 +107,37 @@ export function drawToolIcon(
   // Balise (docs/objets/beacon.md): its pulsar, lit, with fixed rings.
   else if (tool === 'beacon')
     drawPulsar(ctx, 1, 1, size - 2, { lit: true, edition, text: false, big });
-  else drawOperatorIcon(ctx, tool, rot, size, edition);
+  else drawOperatorIcon(ctx, tool, rot, size);
+  if (edition) drawIconGrade(ctx, tool as BuildingType, rot, size, edition);
+}
+
+/**
+ * The grade of an edition at the corner of a building's picture, kept inside the picture. On
+ * the left for a balise too, unless the picture shows its `numbered` badge there.
+ */
+export function drawIconGrade(
+  ctx: CanvasRenderingContext2D,
+  type: BuildingType,
+  rot: Rot,
+  size: number,
+  edition: SpecialEdition,
+  numbered = false,
+): void {
+  const box = buildingSize(type, rot);
+  const s = (size - 2) / Math.max(box.w, box.h);
+  const r = Math.max(GRADE_RADIUS * s, size * 0.2);
+  const c =
+    isBeaconType(type) && !numbered
+      ? { x: -GRADE_OUT, y: -GRADE_OUT }
+      : gradeCentre({ type, x: 0, y: 0, rot });
+  const inside = (v: number): number => Math.min(size - r * 1.1, Math.max(r * 1.1, v));
+  drawGradeMark(
+    ctx,
+    edition,
+    inside((size - box.w * s) / 2 + c.x * s),
+    inside((size - box.h * s) / 2 + c.y * s),
+    r,
+  );
 }
 
 /** A camera that maps tile `(0, 0)` to `(ox, oy)` with `s` pixels per tile. */
@@ -134,7 +164,6 @@ function drawOperatorIcon(
   type: DrawnOperator,
   rot: Rot,
   size: number,
-  edition?: SpecialEdition,
 ): void {
   const def = BUILDINGS[type];
   const pad = 1;
@@ -144,7 +173,6 @@ function drawOperatorIcon(
   const ox = (size - box.w * s) / 2;
   const oy = (size - box.h * s) / 2;
   drawOperator(ctx, iconCamera(s, ox, oy), type, 0, 0, rot, {
-    edition,
     // Copieur (docs/objets/copier.md): its band of light, still, half-way down.
     ...(type === 'copier' ? { scan: COPIER_ICON_SCAN } : {}),
   });
@@ -217,11 +245,7 @@ function outerNotches(ctx: CanvasRenderingContext2D, x: number, y: number, s: nu
 }
 
 /** Extractor: the plain extractor chalk (no value yet), its notches and an `n`. */
-function drawExtractor(
-  ctx: CanvasRenderingContext2D,
-  size: number,
-  edition?: SpecialEdition,
-): void {
+function drawExtractor(ctx: CanvasRenderingContext2D, size: number): void {
   const s = (size - 2) / 3;
   const base = BUILDING_COLORS.extractor;
   const inset = 0.1 * s;
@@ -234,8 +258,6 @@ function drawExtractor(
     { wash: base, hatch: shade(base, 0.35), outline: shade(base, 0.65) },
     { hatch: Math.max(1, 0.09 * s), outline: Math.max(1.5, 0.12 * s) },
   );
-  if (edition)
-    editionFrame(ctx, edition, [{ x: 1 + inset, y: 1 + inset, s: 3 * s - 2 * inset, seed: 7 }], s);
   outerNotches(ctx, 1, 1, s);
   ctx.fillStyle = COLORS.text;
   ctx.textAlign = 'center';
@@ -245,7 +267,7 @@ function drawExtractor(
 }
 
 /** Storage: the grey block with a few items above a half-full bar. */
-function drawStorage(ctx: CanvasRenderingContext2D, size: number, edition?: SpecialEdition): void {
+function drawStorage(ctx: CanvasRenderingContext2D, size: number): void {
   const s = (size - 2) / 3;
   const base = BUILDING_COLORS.storage;
   const inset = 0.1 * s;
@@ -258,9 +280,6 @@ function drawStorage(ctx: CanvasRenderingContext2D, size: number, edition?: Spec
     { wash: base, hatch: shade(base, -0.25), outline: shade(base, 0.5) },
     { hatch: Math.max(1, 0.09 * s), outline: Math.max(1.5, 0.12 * s) },
   );
-  if (edition) {
-    editionFrame(ctx, edition, [{ x: 1 + inset, y: 1 + inset, s: 3 * s - 2 * inset, seed: 11 }], s);
-  }
   ctx.fillStyle = COLORS.text;
   const r = 0.2 * s;
   for (let i = 0; i < 3; i++) {

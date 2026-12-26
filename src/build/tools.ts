@@ -156,6 +156,8 @@ interface Moving {
 export interface ToolEvents {
   onBuild?: (touched: Touched) => void;
   onDemolish?: (touched: Touched) => void;
+  /** The player applied an edition card on a building (`onBuild` is reported too). */
+  onEdition?: (b: Building, edition: SpecialEdition) => void;
   onError?: () => void;
   /** Something was copied or cut into the clipboard. */
   onCopy?: () => void;
@@ -381,9 +383,9 @@ export class ToolController {
 
   // ---- editions ------------------------------------------------------------
 
-  /** Variant of the Edition tool (brillante or légendaire). */
+  /** Variant of the Edition tool: the one chosen, or the one picking the tool up would take. */
   get editionVariant(): SpecialEdition {
-    return this.variant;
+    return this.tool === 'edition' ? this.variant : this.preferredVariant();
   }
 
   setEditionVariant(edition: SpecialEdition): void {
@@ -436,6 +438,7 @@ export class ToolController {
   private applyEditionOn(b: Building, edition: SpecialEdition): boolean {
     if (this.history.run(() => applyEdition(this.world, b, edition))) {
       this.built();
+      this.events.onEdition?.(b, edition);
       return true;
     }
     this.events.onError?.();

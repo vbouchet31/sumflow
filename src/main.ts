@@ -248,6 +248,7 @@ async function bootstrap(): Promise<void> {
       sfx.place();
       fx.onBuild(touched);
     },
+    onEdition: fx.onEdition,
     onDemolish: (touched) => {
       sfx.demolish();
       fx.onDemolish(touched);

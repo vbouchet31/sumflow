@@ -25,7 +25,6 @@ import { buildingSize, type Building } from '../../sim/entities';
 import type { World } from '../../sim/world';
 import type { Camera } from '../camera';
 import { sketchCircle, sketchRect, tileSeed } from '../chalk';
-import { editionFrame } from '../editions';
 import { LOD } from '../lod';
 
 /** Seconds for one ring of the pulsar to go from the disc to the edge. */
@@ -59,7 +58,7 @@ export interface PulsarOptions {
 
 /**
  * A balise as a pulsar in a square of side `side` at `(x, y)` (screen pixels): a slate
- * square, the disc, its rings and its number, its badge and its edition frame.
+ * square, the disc, its rings in the chalk of its edition, its number and its badge.
  */
 export function drawPulsar(
   ctx: CanvasRenderingContext2D,
@@ -158,17 +157,6 @@ export function drawPulsar(
     ctx.fill();
   }
   ctx.restore();
-  if (opts.edition) {
-    ctx.save();
-    ctx.globalAlpha = alpha;
-    editionFrame(
-      ctx,
-      opts.edition,
-      [{ x: x + inset, y: y + inset, s: side - 2 * inset, seed }],
-      side / 2,
-    );
-    ctx.restore();
-  }
 }
 
 /** A balise on the map. */

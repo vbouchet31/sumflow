@@ -2,7 +2,8 @@ import type { Rect } from '../../build/area';
 import type { ToolEvents } from '../../build/tools';
 import type { Footprint } from '../../build/touched';
 import { BUILDING_COLORS, CHALK, EDITION_COLORS } from '../../config/colors';
-import { EFFECTS } from '../../config/effects';
+import type { SpecialEdition } from '../../config/cards';
+import { EFFECTS, GRADING } from '../../config/effects';
 import type { Camera } from '../camera';
 import { chalkStroke, hash01, rng, shade, tileSeed } from '../chalk';
 import { itemColor } from '../itemColor';
@@ -210,6 +211,8 @@ export class Effects {
   private list: Effect[] = [];
   private grainCount = 0;
   private reduced = false;
+  /** Grades being written, by building (`drawGrading`). */
+  private readonly gradings = new Map<number, { edition: SpecialEdition; start: number }>();
 
   /** "Reduce motion": no effect at all (and those alive go at once). */
   get reducedMotion(): boolean {
@@ -234,6 +237,20 @@ export class Effects {
   clear(): void {
     this.list = [];
     this.grainCount = 0;
+    this.gradings.clear();
+  }
+
+  /** The player has just applied `edition` on a building: its grade is written, once. */
+  grade(building: number, edition: SpecialEdition, now: number): void {
+    if (!this.reduced) this.gradings.set(building, { edition, start: now });
+  }
+
+  /** Age (ms) of the grade being written on a building, or null once it is there. */
+  gradingAge(building: number, edition: SpecialEdition, now: number): number | null {
+    const g = this.gradings.get(building);
+    // The building may have changed edition since (undo, swap): nothing to write then.
+    if (!g || g.edition !== edition || now - g.start >= GRADING.lifeMs) return null;
+    return Math.max(0, now - g.start);
   }
 
   /** A puff of dust around each building placed, a few grains along new belts. */
@@ -295,6 +312,9 @@ export class Effects {
       return alive;
     });
     this.grainCount = grains;
+    for (const [id, g] of this.gradings) {
+      if (now - g.start >= GRADING.lifeMs) this.gradings.delete(id);
+    }
   }
 
   /** Sponge traces: on the board, under what is drawn on it (belts, buildings, items). */
@@ -597,7 +617,7 @@ function drawPuff(ctx: CanvasRenderingContext2D, cam: Camera, e: Puff, now: numb
 
 /**
  * Tool events that play the effects (wired by the game and the tutorial demos): dust on
- * what a build placed, the sponge on what a demolition removed or on the zone it swept,
+ * what a build placed, the grade written by an edition card, the sponge on what a demolition removed or on the zone it swept,
  * both after an undo or a redo (what comes back is dusted, what goes away is wiped). Only
  * the player's actions go through a `ToolController`: loading a save, importing, a new
  * game or the catch-up of a hidden tab never play anything.
@@ -605,9 +625,10 @@ function drawPuff(ctx: CanvasRenderingContext2D, cam: Camera, e: Puff, now: numb
 export function effectEvents(
   effects: Effects,
   clock: () => number,
-): Required<Pick<ToolEvents, 'onBuild' | 'onDemolish' | 'onClear' | 'onRestore'>> {
+): Required<Pick<ToolEvents, 'onBuild' | 'onDemolish' | 'onClear' | 'onRestore' | 'onEdition'>> {
   return {
     onBuild: (touched) => effects.dust(touched.placed, clock()),
+    onEdition: (b, edition) => effects.grade(b.id, edition, clock()),
     onDemolish: (touched) => effects.sponge(touched.removed, touched.area, clock()),
     onClear: (items, area) => {
       if (items > 0) effects.sponge([], area, clock());

@@ -19,11 +19,18 @@ import {
 } from '../portMarks';
 
 export { type DrawnOperator, portLetter } from '../portMarks';
-import type { SpecialEdition } from '../../config/cards';
 import type { Camera } from '../camera';
 import { chalkSquare, chalkStroke, dropPath, sketchRect, shade, tileSeed } from '../chalk';
-import { editionFrame, type ScreenTile } from '../editions';
 import { LOD } from '../lod';
+
+/** A tile of a building on screen: its top-left corner and side, in pixels. */
+interface ScreenTile {
+  x: number;
+  y: number;
+  s: number;
+  /** Seed of its hand-drawn wobble. */
+  seed: number;
+}
 
 export interface OperatorDrawOptions {
   alpha?: number;
@@ -33,8 +40,6 @@ export interface OperatorDrawOptions {
   tint?: string;
   /** Mirrored building (mirror applied before the rotation). */
   mirror?: boolean;
-  /** Drawn in the chalk of this edition (PLAN-recompenses §3.4). */
-  edition?: SpecialEdition | undefined;
   /** Text in the centre instead of the symbol (a Trieur's filter, « = 47 »). */
   label?: string;
   /**
@@ -64,8 +69,8 @@ export function centreSymbol(type: DrawnOperator): string {
  * outputs lighter, symbol at the centre, and a chalk drop on each port tile (issue 97): dark
  * and pointing at the symbol for an input, light and pointing away for an output, with its
  * letter A/B/Q/R inside. Shape + symbol tell operators apart (§9.5).
- * A special building adds its ornament (inner frame, studs, ringed symbol); an edition, its
- * frame of pearly or golden chalk over the building's own colours.
+ * A special building adds its ornament (inner frame, studs, ringed symbol). An edition is
+ * marked by its outline, drawn over the building by the caller (`gradeMark.ts`).
  */
 export function drawOperator(
   ctx: CanvasRenderingContext2D,
@@ -85,7 +90,6 @@ export function drawOperator(
   const center = cam.worldToScreen(ox + anchor.x, oy + anchor.y);
   ctx.globalAlpha = opts.alpha ?? 1;
   const inset = 0.06 * s;
-  const edition = opts.tint ? undefined : opts.edition;
   const special = isSpecial(type);
   const drawn: ScreenTile[] = [];
 
@@ -116,7 +120,6 @@ export function drawOperator(
     if (special) drawOrnament(ctx, sp.x + inset, sp.y + inset, side, seed);
     drawn.push({ x: sp.x + inset, y: sp.y + inset, s: side, seed });
   }
-  if (edition) editionFrame(ctx, edition, drawn, s);
   // The caller decides when it shows (the map hides it zoomed out, like the letters).
   if (opts.scan !== undefined && !opts.tint)
     drawScan(ctx, cam, type, ox, oy, rot, mirror, drawn, opts.scan);

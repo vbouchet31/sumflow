@@ -31,9 +31,15 @@ interface BubbleDef {
   className?: string;
 }
 
-/** Four-pointed sparkle (brillante) and five-pointed star (légendaire), as on their cards. */
-const SPARKLE = 'M12 3c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7z';
-const STAR = 'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z';
+/** The grades of the editions, as on their cards: A+ (brillante), A++ underlined (légendaire). */
+const GRADE_A_PLUS = ['M3 19L8.5 5 14 19', 'M5 14.2h7', 'M18.5 7.5v7M15 11h7'];
+const GRADE_A_PLUS_PLUS = [
+  'M2 16L6 5l4 11',
+  'M3.4 12.3h5.2',
+  'M14 7.5v5.5M11.3 10.2h5.4',
+  'M20 7.5v5.5M17.3 10.2h5.4',
+  'M5 20.5q7-2 14-1',
+];
 
 const ACTIONS: readonly BubbleDef[] = [
   {
@@ -96,7 +102,7 @@ const ACTIONS: readonly BubbleDef[] = [
   {
     id: 'editionBrillante',
     label: 'act.editionBrillante',
-    icon: [SPARKLE],
+    icon: GRADE_A_PLUS,
     run: (tools) => tools.editionSelection('brillante'),
     shown: (tools) => tools.canEditionSelection('brillante'),
     className: 'sel-bubble-brillante',
@@ -104,7 +110,7 @@ const ACTIONS: readonly BubbleDef[] = [
   {
     id: 'editionLegendaire',
     label: 'act.editionLegendaire',
-    icon: [STAR],
+    icon: GRADE_A_PLUS_PLUS,
     run: (tools) => tools.editionSelection('legendaire'),
     shown: (tools) => tools.canEditionSelection('legendaire'),
     className: 'sel-bubble-legendaire',
@@ -112,7 +118,7 @@ const ACTIONS: readonly BubbleDef[] = [
   {
     id: 'removeEdition',
     label: 'act.removeEdition',
-    icon: [STAR, 'M4 4l16 16'],
+    icon: [...GRADE_A_PLUS, 'M3 3l18 18'],
     run: (tools) => tools.removeSelectionEdition(),
     shown: (tools) => tools.canRemoveSelectionEdition,
   },

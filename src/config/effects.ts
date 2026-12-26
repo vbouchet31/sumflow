@@ -107,3 +107,60 @@ export const EFFECTS = {
     maxPuffsPerAction: 8,
   },
 } as const;
+
+/** Chalk lines round a building in an edition, in tiles: distance to its edge and width. */
+export const EDITION_OUTLINE = {
+  line: { out: 0.045, width: 0.11 },
+  /** Second line of a légendaire. */
+  secondLine: { out: 0.17, width: 0.05 },
+  /** Opacity once settled: a pearly line needs more to show on a grey building. */
+  rest: { brillante: 0.95, legendaire: 0.75, second: 0.6 },
+} as const;
+
+/**
+ * Chalk dust fizzing off those lines, all the time (`render/editionDust.ts`): a film of
+ * `frames` images that lasts `loop`, in several `takes`. Tiles and simulated seconds.
+ */
+export const EDITION_FIZZ = {
+  loop: 2.4,
+  frames: 30,
+  takes: 4,
+  grainsPerEdgeTile: { brillante: 1.8, legendaire: 2.6 },
+  minLife: 0.9,
+  maxLife: 1.6,
+  /** How far a grain goes from the line, and how much it may drift sideways. */
+  reach: 0.32,
+  drift: 0.25,
+  minSize: 0.05,
+  maxSize: 0.1,
+  /** Smallest zoom at which it is drawn: below, grains are sub-pixel. */
+  minZoom: 0.3,
+  /** Sizes of the films, in pixels per tile. */
+  filmScales: [12, 18, 27, 40, 56],
+  /** Films kept, in pixels (4 bytes each): 64 MB, more only if all are on screen. */
+  maxFilmPixels: 16_000_000,
+} as const;
+
+/**
+ * An edition being applied by the player (`render/gradeMark.ts`): the chalk goes round the
+ * building, the grade is written in its middle, then rubbed off; the outline stays. Played
+ * once. Times are `[from, to]` in milliseconds after the click.
+ */
+export const GRADING = {
+  outline: [0, 750],
+  /** Second line round a légendaire. */
+  second: [400, 1000],
+  ring: [750, 1200],
+  letters: [1200, 1800],
+  underline: [1800, 2000],
+  pop: [2000, 2300],
+  puff: [2020, 2600],
+  /** The grade goes, the outline takes its lasting strength. */
+  settle: [2900, 3500],
+  lifeMs: 3500,
+  /** Radius of the grade: a share of the building's short side, at most `maxRadius` tiles. */
+  radiusShare: 0.4,
+  maxRadius: 0.95,
+  /** How much it swells on the last stroke. */
+  popScale: 0.12,
+} as const;

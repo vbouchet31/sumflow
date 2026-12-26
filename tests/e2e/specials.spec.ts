@@ -26,7 +26,7 @@ test('Concatenator: tool with its counter, place, demolish, variants, paste bloc
   await expect(tool).toBeHidden();
   await page.evaluate(() => window.__chalkflow?.grant('concat', 'legendaire'));
   await expect(tool).toBeVisible();
-  await expect(badge).toHaveText('★×1');
+  await expect(badge).toHaveText('×1');
 
   // Key 0 picks the tool; a click places it, with its native edition.
   await page.keyboard.press('0');
@@ -42,7 +42,7 @@ test('Concatenator: tool with its counter, place, demolish, variants, paste bloc
     placed: 1,
     free: 0,
   });
-  await expect(badge).toHaveText('★×0');
+  await expect(badge).toHaveText('×0');
   await expect(tool).toHaveClass(/build-btn-empty/);
   // None left: another click places nothing.
   await page.mouse.click(...tileCentre(page, 12, -6));
@@ -110,7 +110,7 @@ async function countPixels(
   );
 }
 
-test('an edition frames the building in its chalk, the operator keeps its colour', async ({
+test('an edition outlines the building in its chalk, the building keeps its colour', async ({
   page,
 }) => {
   await page.goto(gameUrl());
@@ -128,11 +128,11 @@ test('an edition frames the building in its chalk, the operator keeps its colour
   await page.waitForTimeout(100);
   const box = (x: number, y: number) => {
     const [cx, cy] = tileCentre(page, x, y);
-    return { x: cx - 16, y: cy - 16, w: 64, h: 64 };
+    return { x: cx - 24, y: cy - 24, w: 80, h: 80 };
   };
   const goldEdition = await countPixels(page, box(6, -6), 'gold');
   const goldBase = await countPixels(page, box(10, -6), 'gold');
-  // The hatching inside each tile (away from the outlines and the frame).
+  // The hatching inside each tile (away from the outlines).
   const inner = async (x: number, y: number): Promise<number> => {
     let n = 0;
     for (const [dx, dy] of [
@@ -148,12 +148,12 @@ test('an edition frames the building in its chalk, the operator keeps its colour
   };
   const purpleEdition = await inner(6, -6);
   const purpleBase = await inner(10, -6);
-  // A golden frame...
-  expect(goldEdition).toBeGreaterThan(150);
+  // A golden outline...
+  expect(goldEdition).toBeGreaterThan(70);
   expect(goldBase).toBeLessThan(goldEdition / 10);
   // ...around a divider still hatched in its own purple.
   expect(purpleBase).toBeGreaterThan(200);
-  expect(purpleEdition).toBeGreaterThan(purpleBase * 0.6);
+  expect(purpleEdition).toBeGreaterThan(purpleBase * 0.9);
 });
 
 test('end screen: "Your picks" lists the cards, level by level and palier by palier', async ({

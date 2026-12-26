@@ -362,8 +362,8 @@ export const HELP_TIPS: readonly HelpTip[] = [
     },
     when: (s) => ownedSpecials(s).length > 0,
   },
-  editionTip('brillante', '✦'),
-  editionTip('legendaire', '★'),
+  editionTip('brillante', 'A+'),
+  editionTip('legendaire', 'A++'),
   {
     id: 'passive',
     title: 'help.title.passive',
