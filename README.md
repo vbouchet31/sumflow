@@ -49,22 +49,22 @@ Les panneaux et le menu s'utilisent aussi au clavier seul : `Tab`, `Entrée`, `�
 
 Le jeu se joue au doigt sur tablette et sur téléphone tenu en paysage (en portrait, il reste utilisable). Une souris branchée garde les commandes ci-dessus.
 
-| Action                          | Geste                                                                                |
-| ------------------------------- | ------------------------------------------------------------------------------------ |
-| Déplacer la carte               | glisser à un doigt sans outil, ou à deux doigts                                      |
-| Zoom                            | pincer à deux doigts                                                                 |
-| Construire                      | toucher pour poser ; glisser trace un tapis ou ajuste un bâtiment avant de lâcher    |
-| Tracer plus loin que l'écran    | amener le doigt près du bord : la carte défile                                       |
-| Abandonner un tracé             | poser un deuxième doigt                                                              |
-| Pivoter, miroir, coude, quitter | boutons au-dessus de la barre de construction                                        |
-| Copier, couper une zone         | outil Sélection, glisser, puis Copier ou Couper                                      |
-| Coller                          | toucher pour déplacer l'aperçu, puis « Poser »                                       |
-| Inspecter un objet              | le toucher sans outil                                                                |
-| Pivoter, copier, supprimer      | toucher le bâtiment, puis la bulle à côté de lui                                     |
-| Appliquer une édition           | outil Édition puis toucher le bâtiment, ou sa bulle (Brillante, Légendaire, Retirer) |
-| Pipette                         | appui long sur un objet                                                              |
-| Récompense                      | toucher une carte la retourne, puis « Choisir »                                      |
-| Pause, annuler, panneaux, menu  | boutons en haut à droite                                                             |
+| Action                         | Geste                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| Déplacer la carte              | glisser à un doigt sans outil, ou à deux doigts                                      |
+| Zoom                           | pincer à deux doigts                                                                 |
+| Construire                     | toucher pour poser ; glisser trace un tapis ou ajuste un bâtiment avant de lâcher    |
+| Tracer plus loin que l'écran   | amener le doigt près du bord : la carte défile                                       |
+| Abandonner un tracé            | poser un deuxième doigt                                                              |
+| Pivoter, miroir, coude, fermer | boutons au-dessus de la barre de construction                                        |
+| Copier, couper une zone        | outil Sélection, glisser, puis Copier ou Couper                                      |
+| Coller                         | toucher pour déplacer l'aperçu, puis « Poser »                                       |
+| Inspecter un objet             | le toucher sans outil                                                                |
+| Pivoter, copier, supprimer     | toucher le bâtiment, puis la bulle à côté de lui                                     |
+| Appliquer une édition          | outil Édition puis toucher le bâtiment, ou sa bulle (Brillante, Légendaire, Retirer) |
+| Pipette                        | appui long sur un objet                                                              |
+| Récompense                     | toucher une carte la retourne, puis « Choisir »                                      |
+| Pause, annuler, panneaux, menu | boutons en haut à droite                                                             |
 
 Le jeu peut être installé sur l'écran d'accueil (menu du navigateur, « Ajouter à l'écran d'accueil ») : il s'ouvre alors en plein écran. Sur iPhone et iPad, c'est aussi ce qui met la sauvegarde à l'abri : Safari peut effacer les données d'un site non installé resté quelques jours sans visite. Dans tous les cas, le menu permet d'exporter la partie.
 
