@@ -91,11 +91,11 @@ describe('card catalogue', () => {
     expect(card('reverse').effect).toEqual({ kind: 'unlock', building: 'reverse' });
     expect(card('reverse').pity).toBeUndefined();
     expect(at('reverse', 30)).toBe(5);
-    // Réducteur (docs/objets/reducer.md): unlocked for good from level 16, weight 4.
+    // Réducteur (docs/objets/reducer.md): unlocked for good from level 16, weight 5.
     expect(card('reducer')).toMatchObject({ drawable: true, minLevel: 16, maxPicks: 1 });
     expect(card('reducer').effect).toEqual({ kind: 'unlock', building: 'reducer' });
     expect(card('reducer').pity).toBeUndefined();
-    expect(at('reducer', 30)).toBe(4);
+    expect(at('reducer', 30)).toBe(5);
     // Carré (docs/objets/square.md): unlocked for good from level 12, weight 5.
     expect(card('square')).toMatchObject({ drawable: true, minLevel: 12, maxPicks: 1 });
     expect(card('square').effect).toEqual({ kind: 'unlock', building: 'square' });

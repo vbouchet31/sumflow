@@ -3,7 +3,7 @@ import { gameUrl } from './helpers';
 
 /**
  * Reward choice screen (PLAN-recompenses §4.2, §4.4, §5.5): opening rules, flipping and
- * choosing with the mouse, the keyboard and a finger, "See the map" and the badge, several
+ * choosing with the mouse, the keyboard and a finger, "Choose later" and the badge, several
  * offers in a row, reload, and the phone layout.
  */
 test.use({ locale: 'fr-FR' });
@@ -73,9 +73,7 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
   await expect(screen).toBeVisible();
   await expect(screen).toHaveAttribute('role', 'dialog');
   await expect(screen).toHaveAttribute('aria-modal', 'true');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 6 · palier 1 / 1');
   await expect(screen.locator('.offer-title')).toHaveText('Choisis ta récompense');
-  await expect(screen.locator('.offer-intro')).toBeVisible();
   await expect(screen.locator('.offer-count')).toBeHidden(); // a single offer waits
   const cards = screen.locator('.offer-card');
   await expect(cards).toHaveCount(2);
@@ -185,7 +183,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   const choose = screen.locator('.offer-choose');
   await expect(choose.first()).toBeEnabled();
 
-  // Tab: card, its button, the next card, its button, See the map, then round again.
+  // Tab: card, its button, the next card, its button, Choose later, then round again.
   await expect(cards.first()).toBeFocused();
   for (const next of [
     choose.first(),
@@ -208,7 +206,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   expect(await pending(page)).toEqual(['6/1']);
   expect(await page.evaluate(() => window.__chalkflow?.getState().tool)).toBe('none');
 
-  // Escape = See the map: the offer stays pending, the badge appears, nothing reopens alone.
+  // Escape = Choose later: the offer stays pending, the badge appears, nothing reopens alone.
   await page.keyboard.press('Escape');
   await expect(screen).toBeHidden();
   const badge = page.locator('.top-reward');
@@ -225,7 +223,6 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   await badge.click();
   await expect(screen).toBeVisible();
   await expect(badge).toBeHidden();
-  await expect(screen.locator('.offer-intro')).toBeHidden(); // shown once only
   await expect(screen.locator('.offer-later')).toBeEnabled();
   await screen.locator('.offer-later').click();
   await expect(screen).toBeHidden();
@@ -246,7 +243,6 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   const screen = page.locator('.offer-overlay');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 13 · palier 1 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(2);
   await expect(screen.locator('.offer-card').nth(1)).toHaveAttribute('data-card', 'eventail');
   await screen.locator('.offer-card').nth(1).click();
@@ -268,7 +264,6 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   expect(offAgain).toEqual([true, true, true]);
   await expect(screen).toBeVisible();
   await expect(screen.locator('.offer-count')).toHaveText('2 / 2');
-  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 13 · palier 2 / 2');
   await expect(screen.locator('.offer-card')).toHaveCount(3);
   state = await page.evaluate(() => window.__chalkflow?.offer());
   expect(state?.pendingOffers).toEqual([{ level: 13, palier: 2 }]);
@@ -277,6 +272,25 @@ test('two offers waiting: 1 / 2, then 2 / 2 drawn after the first choice', async
   await screen.locator('.offer-choose').first().click();
   await expect(screen).toBeHidden();
   expect(await pending(page)).toEqual([]);
+});
+
+test('on a phone held upright, the count stays off the title', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(URL);
+  await page.evaluate(() => window.__chalkflow?.setLevel(13));
+  await reachPaliers(page, 2);
+  const count = page.locator('.offer-count');
+  await expect(count).toHaveText('1 / 2');
+  // Both measured in the same frame: the screen is still opening.
+  const gap = await page.evaluate(() => {
+    const rect = (sel: string): DOMRect => {
+      const el = document.querySelector(sel);
+      if (!el) throw new Error(`${sel} missing`);
+      return el.getBoundingClientRect();
+    };
+    return rect('.offer-title').top - rect('.offer-count').bottom;
+  });
+  expect(gap).toBeGreaterThan(0);
 });
 
 test('a reload shows the same offer again', async ({ page }) => {
@@ -295,7 +309,6 @@ test('a reload shows the same offer again', async ({ page }) => {
       .locator('.offer-card')
       .evaluateAll((els) => els.map((e) => e.getAttribute('data-card'))),
   ).toEqual(ids);
-  await expect(screen.locator('.offer-intro')).toBeHidden();
 });
 
 test('waits while the menu is open, then while a belt is being drawn', async ({ page }) => {
@@ -497,7 +510,7 @@ test('tutorial cards come first: the offer waits for them, the next offer for th
   await expect(screen.locator('.offer-count')).toHaveText('2 / 2');
 });
 
-test('after See the map, the next palier opens the screen again', async ({ page }) => {
+test('after Choose later, the next palier opens the screen again', async ({ page }) => {
   await page.goto(URL);
   await reachPaliers(page, 1);
   const screen = page.locator('.offer-overlay');
@@ -507,7 +520,10 @@ test('after See the map, the next palier opens the screen again', async ({ page 
   await reachPaliers(page, 1);
   await expect(screen).toBeVisible();
   // The oldest offer comes first.
-  await expect(screen.locator('.offer-kicker')).toHaveText('Magasin · niveau 6 · palier 1 / 1');
+  expect(await page.evaluate(() => window.__chalkflow?.offer().current)).toMatchObject({
+    level: 6,
+    palier: 1,
+  });
   await expect(screen.locator('.offer-count')).toHaveText('1 / 2');
 });
 

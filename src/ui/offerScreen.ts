@@ -19,7 +19,7 @@ const ART_H = 128;
 export interface OfferScreenHandlers {
   /** Card `index` of the offer was chosen. */
   choose: (index: number) => void;
-  /** "See the map" (or Escape): closed without choosing. */
+  /** "Choose later" (or Escape): closed without choosing. */
   later: () => void;
   /** A card was turned over (for the sound). */
   flip?: () => void;
@@ -29,14 +29,12 @@ export interface OfferScreenHandlers {
  * Reward choice screen, called the **magasin** (shop, boutique) when we talk about the game
  * (PLAN-paliers §2): it shows one palier offer (PLAN-recompenses §4.2), one card per slot, its picture and name on
  * the front, its explanation on the back (a click, a tap, Enter or Space turns it over), a
- * "Choose" button under each card, and "See the map" to look at the factory first. A modal
- * dialog: Tab stays inside, Escape is "See the map", and no game shortcut gets through.
+ * "Choose" button under each card, and "Choose later" to look at the factory first. A modal
+ * dialog: Tab stays inside, Escape is "Choose later", and no game shortcut gets through.
  */
 export class OfferScreen {
   private readonly overlay: HTMLElement;
   private readonly sheet = el('section', 'offer-sheet');
-  private readonly kicker = el('p', 'offer-kicker');
-  private readonly intro = el('p', 'offer-intro', t('offer.intro'));
   private readonly count = el('span', 'offer-count');
   private readonly row = el('div', 'offer-cards');
   private readonly laterBtn: HTMLButtonElement;
@@ -60,7 +58,7 @@ export class OfferScreen {
     this.count.setAttribute('aria-live', 'polite');
     this.sheet.tabIndex = -1;
     this.sheet.append(
-      el('header', 'offer-head', this.kicker, title, this.intro, this.count),
+      el('header', 'offer-head', title, this.count),
       this.row,
       el('footer', 'offer-foot', this.laterBtn),
     );
@@ -94,13 +92,11 @@ export class OfferScreen {
     if (!opening && key === this.key) return;
     this.key = key;
     this.level = view.level;
-    this.kicker.textContent = t('offer.kicker', { n: view.level, i: view.palier, m: view.paliers });
-    this.intro.hidden = !view.intro;
     this.count.hidden = view.total <= 1;
     this.count.textContent = t('offer.count', { n: view.index, total: view.total });
     this.row.replaceChildren(...view.cards.map((c, i) => this.slot(c, i)));
     // First shop only: the left card shows its back once, by itself (issue 170).
-    if (view.intro) this.hintFlip();
+    if (view.hint) this.hintFlip();
     this.row.dataset['cards'] = String(view.cards.length);
     this.overlay.classList.toggle('is-opening', opening);
     this.overlay.hidden = false;

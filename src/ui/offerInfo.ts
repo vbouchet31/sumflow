@@ -6,7 +6,6 @@
 import { EDITION_EFFECTS, type EditionEffect, type SpecialEdition } from '../config/cards';
 import { beaconFactor } from '../sim/beacon';
 import { getLocale, type MessageKey, t } from '../i18n';
-import { paliersFor } from '../sim/levels';
 import type { OfferCard } from '../sim/offers';
 import { cardDef } from '../sim/rewards';
 import type { GameState, StoredOffer } from '../sim/state';
@@ -16,7 +15,7 @@ import { beaconSpec } from '../config/beacon';
 import { EPHEMERAL_VEIN, type VeinGoal } from '../config/vein';
 import { formatFull } from '../core/format';
 
-/** `helpSeen` id of the line "You keep this choice for the whole game", shown once. */
+/** `helpSeen` id of the first shop: once seen, no card turns over by itself any more. */
 export const OFFER_INTRO_ID = 'offer-intro';
 
 export interface OfferCardView {
@@ -43,14 +42,13 @@ export interface OfferCardView {
 
 export interface OfferView {
   level: number;
-  /** Palier of the offer (1-based) and the number of paliers of its level (PLAN-paliers §4.2). */
+  /** Palier of the offer in its level (1-based). */
   palier: number;
-  paliers: number;
   /** Position of this offer among those waiting (1-based), and their number. */
   index: number;
   total: number;
-  /** Show the line "You keep this choice for the whole game" (first screen only). */
-  intro: boolean;
+  /** First shop only: the left card shows its back once, by itself (issue 170). */
+  hint: boolean;
   cards: OfferCardView[];
 }
 
@@ -189,10 +187,9 @@ export function offerView(
   return {
     level: offer.level,
     palier: offer.palier,
-    paliers: Math.max(offer.palier, paliersFor(offer.level).length),
     index: position.index,
     total: position.total,
-    intro: !state.helpSeen.includes(OFFER_INTRO_ID),
+    hint: !state.helpSeen.includes(OFFER_INTRO_ID),
     cards,
   };
 }
@@ -222,7 +219,7 @@ export interface OfferGate {
   /** Level of the newest offer waiting, or null when none waits. */
   newest: number | null;
   /**
-   * Newest waiting level when the player closed the screen with "See the map": those offers
+   * Newest waiting level when the player closed the screen with "Choose later": those offers
    * wait for the badge; a level completed afterwards opens the screen again.
    */
   minimized: number | null;

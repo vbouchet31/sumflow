@@ -222,9 +222,7 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 
 ```
 ┌───────────────────────────────────────────────────┐
-│                NIVEAU 8 TERMINÉ                   │
 │              Choisis ta récompense                │
-│    (Tu gardes ce choix pour toute la partie.)     │  ← 1re fois seulement
 │                                                   │
 │   ┌─────────────┐   ┌─────────────┐               │
 │   │             │   │      ✦      │               │
@@ -236,7 +234,7 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 │   └─────────────┘   └─────────────┘               │
 │     [ Choisir ]       [ Choisir ]                 │
 │                                                   │
-│                  Voir la carte                    │
+│                Choisir plus tard                  │
 └───────────────────────────────────────────────────┘
 
 Carte retournée (après un clic sur la carte) :
@@ -266,10 +264,10 @@ Carte retournée (après un clic sur la carte) :
 - **Clavier** :
   - `Tab` passe d'une carte à son bouton, puis à la carte suivante ;
   - `Entrée` ou `Espace` sur une carte la retourne ; sur un bouton, choisit ;
-  - `Échap` = Voir la carte.
+  - `Échap` = Choisir plus tard.
   - **Pas de raccourci `1` `2` `3` pour choisir** : ces touches choisissent déjà les bâtiments, et l'écran s'ouvre tout seul. Un joueur qui appuie sur `2` pour prendre un outil au moment où l'écran apparaît choisirait une carte par erreur.
 - **Protection contre le clic de trop** : l'écran s'ouvre pendant que le joueur construit. Les boutons « Choisir » restent inactifs environ 400 ms après l'ouverture (ils s'allument en fondu), pour qu'un clic destiné à la carte ne choisisse pas une récompense.
-- **Voir la carte** : ferme l'écran sans choisir. L'offre reste en attente : un badge « Récompense à choisir » apparaît sur le Hub et dans la barre du haut, et le toucher rouvre l'écran. Une offre réduite ne se rouvre pas toute seule ; l'offre suivante, si.
+- **Choisir plus tard** : ferme l'écran sans choisir. L'offre reste en attente : un badge « Récompense à choisir » apparaît sur le Hub et dans la barre du haut, et le toucher rouvre l'écran. Une offre réduite ne se rouvre pas toute seule ; l'offre suivante, si.
 - **Mise en page** : cartes côte à côte, empilées en portrait étroit, chacune avec son bouton dessous. En téléphone paysage (342 px de haut), l'image est réduite, mais le recto garde l'image et le nom.
 - **Animation** : la carte pivote sur elle-même (environ 300 ms). Avec « Réduire les animations », le recto est remplacé par le verso instantanément.
 - **Accessibilité** :
@@ -478,7 +476,7 @@ Chacun couvre un cas d'interface précis. Ceux marqués « réel » sont jouable
   - « Choisir » en un clic, carte retournée ou non ;
   - boutons inactifs pendant les 400 ms qui suivent l'ouverture ;
   - les touches `1` à `9` ne choisissent jamais de carte ;
-  - « Voir la carte » puis badge, puis réouverture ;
+  - « Choisir plus tard » puis badge, puis réouverture ;
   - une fiche après une nouveauté, aucune sinon ;
   - rattrapage avec 2 niveaux terminés, donc « 1 / 2 » ;
   - recharger garde l'offre ;
@@ -492,7 +490,7 @@ Chacun couvre un cas d'interface précis. Ceux marqués « réel » sont jouable
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------- |
 | **R1** Catalogue et tirage                   | `cards.ts`, `offers.ts`, tests unitaires. Aucune interface.                                                                                            | non (code seul)                    |
 | **R2** Progression et sauvegarde             | file d'attente, `chooseCard`, valeurs une par une, sauvegarde v2, API debug, `?pick=`                                                                  | oui, choix automatique             |
-| **R3** Écran de choix                        | `offerScreen.ts`, règles d'ouverture, Voir la carte et badge, clavier, tactile, toasts, Hub, panneau Niveaux, textes FR/EN                             | **oui, première version à tester** |
+| **R3** Écran de choix                        | `offerScreen.ts`, règles d'ouverture, Choisir plus tard et badge, clavier, tactile, toasts, Hub, panneau Niveaux, textes FR/EN                         | **oui, première version à tester** |
 | **R4** Fiches après le choix                 | nouvelles fiches, ordre fiches / offres                                                                                                                | oui                                |
 | **R5** Éditions                              | `edition` et `editionApplied`, effets, inventaire calculé, outil Édition, bulle, échange, retrait, annulation, collage, craie, info-bulle              | oui                                |
 | **R6** Bâtiment spécial factice et finitions | « Additionneur ancien », compteurs et variantes, passif et garde-fou factices, panneau des poids, récapitulatif de fin, tests de bout en bout restants | oui                                |

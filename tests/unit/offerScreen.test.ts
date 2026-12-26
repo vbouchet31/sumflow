@@ -176,12 +176,12 @@ describe('the back of a card', () => {
 });
 
 describe('offer view', () => {
-  it('shows the cards of the stored offer, the intro line until it was seen', () => {
+  it('shows the cards of the stored offer, the hint until it was seen', () => {
     const s = withOffer();
     const offer = ensureOffer(s) as StoredOffer;
     const view = offerView(s, offer, { index: 1, total: 1 });
-    expect(view).toMatchObject({ level: 6, palier: 1, paliers: 1 });
-    expect(view.intro).toBe(true);
+    expect(view).toMatchObject({ level: 6, palier: 1 });
+    expect(view.hint).toBe(true);
     expect(view.cards.map((c) => c.card)).toEqual(offer.cards);
     const legendary = offerView(
       s,
@@ -191,7 +191,7 @@ describe('offer view', () => {
     expect(legendary?.name).toBe('Édition légendaire');
     expect(legendary?.genre).toBe('Édition');
     markSeen(s, OFFER_INTRO_ID);
-    expect(offerView(s, offer, { index: 1, total: 1 }).intro).toBe(false);
+    expect(offerView(s, offer, { index: 1, total: 1 }).hint).toBe(false);
   });
 
   it('the back keeps the genre, the name and the text only', () => {
