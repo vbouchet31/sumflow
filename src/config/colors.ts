@@ -176,8 +176,8 @@ export const HUB_COLORS = {
 
 /**
  * Edition chalks (PLAN-recompenses §3.4): pearly for brillante, golden for légendaire. Base
- * keeps the usual colours. Shared by the edition cards, the grade written on a building, its
- * ghosts and the build bar.
+ * keeps the usual colours. Shared by the edition cards, the outline of a building, its ghosts
+ * and the build bar.
  */
 export const EDITION_COLORS = {
   brillante: {
@@ -185,13 +185,10 @@ export const EDITION_COLORS = {
     stops: ['#cfe0f5', '#f3d6ec', '#d6f1e2', '#e3d9f7'],
     /** Letters of the grade, from left to right: lighter, to stay readable. */
     letters: ['#f6dff0', '#ffffff', '#def5e8'],
-    /** Trail of the glint that runs round a building being graded. */
-    outline: '#f1f4ff',
   },
   legendaire: {
     stops: ['#d9a23a', '#f8dc84', '#e9b949', '#c98f2c'],
     letters: ['#f8dc84', '#fff1b8', '#f8dc84'],
-    outline: '#ffe9a3',
   },
 } as const;
 

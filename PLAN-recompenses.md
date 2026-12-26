@@ -162,7 +162,7 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 
 - **Tapis, ponts et Hub : reportés.** Dans le code, ils ne sont pas rangés comme les autres bâtiments (tapis et ponts par case, Hub fixe), et aucun effet n'est encore prévu pour eux. Ils recevront des éditions quand leurs effets seront définis. La phase 1 couvre l'extracteur, les opérateurs, le stockage et les bâtiments spéciaux.
 - **Une seule édition par bâtiment.**
-- **Rendu** : la base reste comme aujourd'hui ; la brillante porte un A+ entouré en craie nacrée ; la légendaire un A++ en craie dorée (issue 186). Le même code couleur sert sur la carte de l'offre, dans la barre de construction, sur le fantôme, dans l'info-bulle et sur la carte Édition elle-même (la même note, en grand).
+- **Rendu** : la base reste comme aujourd'hui ; la brillante a un contour de craie nacrée ; la légendaire un double contour de craie dorée ; de la poussière de craie s'en échappe (issues 186 et 125). Le même code couleur sert sur la carte de l'offre, dans la barre de construction, sur le fantôme, dans l'info-bulle et sur la carte Édition elle-même (une note, A+ ou A++).
 - **Analogie Balatro** : la carte Édition joue le rôle des cartes qui ajoutent une édition à une carte choisie (comme la carte spectrale Aura), et le bâtiment spécial celui d'un joker vendu déjà avec son édition.
 
 ### 3.5 Cartes Édition et bâtiments spéciaux : l'inventaire

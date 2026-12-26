@@ -70,7 +70,7 @@ export function centreSymbol(type: DrawnOperator): string {
  * and pointing at the symbol for an input, light and pointing away for an output, with its
  * letter A/B/Q/R inside. Shape + symbol tell operators apart (§9.5).
  * A special building adds its ornament (inner frame, studs, ringed symbol). An edition is
- * marked by its grade, drawn over the building by the caller (`gradeMark.ts`).
+ * marked by its outline, drawn over the building by the caller (`gradeMark.ts`).
  */
 export function drawOperator(
   ctx: CanvasRenderingContext2D,

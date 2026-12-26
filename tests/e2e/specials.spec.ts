@@ -110,7 +110,7 @@ async function countPixels(
   );
 }
 
-test('an edition writes its grade on the corner, the building keeps its colour', async ({
+test('an edition outlines the building in its chalk, the building keeps its colour', async ({
   page,
 }) => {
   await page.goto(gameUrl());
@@ -128,11 +128,11 @@ test('an edition writes its grade on the corner, the building keeps its colour',
   await page.waitForTimeout(100);
   const box = (x: number, y: number) => {
     const [cx, cy] = tileCentre(page, x, y);
-    return { x: cx - 34, y: cy - 34, w: 40, h: 40 };
+    return { x: cx - 24, y: cy - 24, w: 80, h: 80 };
   };
   const goldEdition = await countPixels(page, box(6, -6), 'gold');
   const goldBase = await countPixels(page, box(10, -6), 'gold');
-  // The hatching inside each tile (away from the outlines and the grade).
+  // The hatching inside each tile (away from the outlines).
   const inner = async (x: number, y: number): Promise<number> => {
     let n = 0;
     for (const [dx, dy] of [
@@ -148,10 +148,10 @@ test('an edition writes its grade on the corner, the building keeps its colour',
   };
   const purpleEdition = await inner(6, -6);
   const purpleBase = await inner(10, -6);
-  // A golden grade...
-  expect(goldEdition).toBeGreaterThan(80);
+  // A golden outline...
+  expect(goldEdition).toBeGreaterThan(70);
   expect(goldBase).toBeLessThan(goldEdition / 10);
-  // ...on a divider still hatched in its own purple.
+  // ...around a divider still hatched in its own purple.
   expect(purpleBase).toBeGreaterThan(200);
   expect(purpleEdition).toBeGreaterThan(purpleBase * 0.9);
 });

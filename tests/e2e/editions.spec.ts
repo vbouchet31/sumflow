@@ -123,7 +123,7 @@ test('selection bubble: apply an edition, swap it, take it back', async ({ page 
   expect(await editionAt(page, 6, -6)).toBe('brillante');
 });
 
-test('a légendaire building carries a golden grade at its corner', async ({ page }) => {
+test('a légendaire building is outlined in golden chalk', async ({ page }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
     const api = window.__chalkflow;
@@ -139,13 +139,13 @@ test('a légendaire building carries a golden grade at its corner', async ({ pag
   await page.waitForTimeout(100);
   const [gx, gy] = tileCentre(page, 6, -6);
   const [bx, by] = tileCentre(page, 10, -6);
-  const golden = await goldIn(page, { x: gx - 34, y: gy - 34, w: 40, h: 40 });
-  const base = await goldIn(page, { x: bx - 34, y: by - 34, w: 40, h: 40 });
-  expect(golden).toBeGreaterThan(80);
+  const golden = await goldIn(page, { x: gx - 24, y: gy - 24, w: 80, h: 80 });
+  const base = await goldIn(page, { x: bx - 24, y: by - 24, w: 80, h: 80 });
+  expect(golden).toBeGreaterThan(70);
   expect(base).toBeLessThan(golden / 10);
 });
 
-test('applying an edition writes its grade once: the outline goes, the grade stays', async ({
+test('applying an edition writes its grade once: the grade goes, the outline stays', async ({
   page,
 }) => {
   await page.goto(gameUrl());
@@ -160,10 +160,10 @@ test('applying an edition writes its grade once: the outline goes, the grade sta
   const [x, y] = tileCentre(page, 6, -6);
   await page.mouse.click(x, y);
   await page.mouse.move(5, 300);
-  // Bottom edge of the building, far from the grade: golden while the chalk goes round it.
+  // Around the symbol, where the grade is written; and the bottom edge, for the outline.
+  const middle = { x: x - 10, y: y - 6, w: 52, h: 44 };
   const edge = { x: x - 16, y: y + 44, w: 64, h: 12 };
-  const grade = { x: x - 34, y: y - 34, w: 40, h: 40 };
-  await expect.poll(() => goldIn(page, edge)).toBeGreaterThan(40);
-  await expect.poll(() => goldIn(page, edge), { timeout: 8000 }).toBe(0);
-  expect(await goldIn(page, grade)).toBeGreaterThan(80);
+  await expect.poll(() => goldIn(page, middle)).toBeGreaterThan(60);
+  await expect.poll(() => goldIn(page, middle), { timeout: 8000 }).toBeLessThan(10);
+  expect(await goldIn(page, edge)).toBeGreaterThan(12);
 });

@@ -1,7 +1,7 @@
 import { AREA_COLORS, COLORS, GHOST_COLORS, LINE_TINTS } from '../../config/colors';
 import { drawBuilding } from './buildings';
 import { editionGradient } from '../editions';
-import { drawBuildingGrade } from '../gradeMark';
+import { drawBuildingEdition } from '../gradeMark';
 import { DX, DY } from '../../core/grid';
 import type { Ghost } from '../../build/tools';
 import { buildingSize, isOperator } from '../../sim/entities';
@@ -164,16 +164,16 @@ export function drawGhosts(
     ctx.fill();
     ctx.globalAlpha = 1;
   }
-  // A building in an edition keeps its grade while it is placed or moved.
+  // A building in an edition keeps its outline while it is placed or moved.
   ctx.globalAlpha = 0.85;
   for (const g of ghost.buildings) {
-    if (g.ok && g.edition) drawBuildingGrade(ctx, cam, g, g.edition);
+    if (g.ok && g.edition) drawBuildingEdition(ctx, cam, g, g.edition);
   }
   ctx.globalAlpha = 1;
-  // Edition tool: the hovered building drawn again over itself, with its new grade.
+  // Edition tool: the hovered building drawn again over itself, with its new outline.
   if (ghost.preview) {
     drawBuilding(ctx, cam, ghost.preview, 0, undefined, state);
-    if (ghost.preview.edition) drawBuildingGrade(ctx, cam, ghost.preview, ghost.preview.edition);
+    if (ghost.preview.edition) drawBuildingEdition(ctx, cam, ghost.preview, ghost.preview.edition);
   }
   if (ghost.area) {
     const { rect, kind } = ghost.area;

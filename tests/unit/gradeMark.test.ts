@@ -6,7 +6,7 @@ import { gradeCentre, gradingAt, outlineCorners } from '../../src/render/gradeMa
 
 const at = { x: 0, y: 0 } as const;
 
-describe('grade of an edition: where it stands', () => {
+describe('grade of an edition: where it stands on a picture', () => {
   it('is just outside the top-left corner', () => {
     const c = gradeCentre({ ...at, type: 'adder', rot: 0 });
     expect(c.x).toBeLessThan(0);
@@ -62,7 +62,7 @@ describe('grade of an edition: the outline', () => {
 });
 
 describe('grade of an edition: being written', () => {
-  it('starts from nothing and ends with the grade alone', () => {
+  it('starts from nothing and ends with every part done', () => {
     expect(Object.values(gradingAt(0)).every((v) => v === 0)).toBe(true);
     expect(Object.values(gradingAt(GRADING.lifeMs)).every((v) => v === 1)).toBe(true);
   });

@@ -108,10 +108,33 @@ export const EFFECTS = {
   },
 } as const;
 
+/** Chalk lines round a building in an edition, in tiles: distance to its edge and width. */
+export const EDITION_OUTLINE = {
+  line: { out: 0.045, width: 0.11 },
+  /** Second line of a légendaire. */
+  secondLine: { out: 0.17, width: 0.05 },
+  /** Opacity once settled: a pearly line needs more to show on a grey building. */
+  rest: { brillante: 0.95, legendaire: 0.75, second: 0.6 },
+} as const;
+
+/** Chalk dust fizzing off those lines, all the time. Tiles and seconds. */
+export const EDITION_FIZZ = {
+  grainsPerEdgeTile: { brillante: 1.4, legendaire: 2 },
+  minLife: 0.9,
+  maxLife: 1.6,
+  /** How far a grain goes from the line, and how much it may drift sideways. */
+  reach: 0.32,
+  drift: 0.25,
+  minSize: 0.05,
+  maxSize: 0.1,
+  /** Smallest zoom at which it is drawn: below, grains are sub-pixel. */
+  minZoom: 0.3,
+} as const;
+
 /**
  * An edition being applied by the player (`render/gradeMark.ts`): the chalk goes round the
- * building, the grade is circled and written, then the outline fades and only the grade stays.
- * Played once. Times are `[from, to]` in milliseconds after the click.
+ * building, the grade is written in its middle, then rubbed off; the outline stays. Played
+ * once. Times are `[from, to]` in milliseconds after the click.
  */
 export const GRADING = {
   outline: [0, 750],
@@ -122,14 +145,12 @@ export const GRADING = {
   underline: [1800, 2000],
   pop: [2000, 2300],
   puff: [2020, 2600],
-  glint: [2350, 3150],
-  /** The outline fades and the grade shrinks to its final size. */
-  settle: [3000, 3900],
-  lifeMs: 3900,
-  /** Lines round the building, in tiles: distance to its edge and width. */
-  line: { out: 0.045, width: 0.11 },
-  secondLine: { out: 0.17, width: 0.05 },
-  /** Size of the grade while it is written, and how much more it swells on the last stroke. */
-  scale: 1.28,
-  popScale: 0.2,
+  /** The grade goes, the outline takes its lasting strength. */
+  settle: [2900, 3500],
+  lifeMs: 3500,
+  /** Radius of the grade: a share of the building's short side, at most `maxRadius` tiles. */
+  radiusShare: 0.4,
+  maxRadius: 0.95,
+  /** How much it swells on the last stroke. */
+  popScale: 0.12,
 } as const;

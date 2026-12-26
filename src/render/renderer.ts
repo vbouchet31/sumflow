@@ -3,7 +3,8 @@ import { TICK_DT } from '../config/balance';
 import { COLORS } from '../config/colors';
 import { currentBeltSpeed } from '../sim/upgrades';
 import type { World } from '../sim/world';
-import type { Belt } from '../sim/entities';
+import type { Belt, Building } from '../sim/entities';
+import type { SpecialEdition } from '../config/cards';
 import { BoardMarks } from './boardMarks';
 import { RegionCache } from './cache';
 import type { Camera } from './camera';
@@ -17,7 +18,7 @@ import { drawDepositHighlight, drawDeposits } from './layers/deposits';
 import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
 import { drawTeleporterLink } from './layers/teleporter';
-import { drawBuildingGrade, drawGrading } from './gradeMark';
+import { drawBuildingEdition, drawGrading } from './gradeMark';
 import { drawBeaconMarks, drawBeaconWaves, drawBeaconZone } from './layers/beacon';
 import { BEACON, BIG_BEACON } from '../config/beacon';
 import { isBeaconType } from '../config/buildings';
@@ -211,14 +212,17 @@ export class Renderer {
     if (beacons.length > 0) drawBeaconWaves(ctx, camera, beacons, simTime);
     drawBuildings(ctx, camera, buildings, state, this.reducedMotion);
     if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime);
-    // Editions: their grade, over every building (it stands across a corner).
+    // Editions: their outline, over every building (it stands across the edges).
+    const grading: { b: Building; edition: SpecialEdition; age: number }[] = [];
     for (const b of buildings) {
       if (b.edition === undefined || b.id === ghost.preview?.id) continue;
       const age = this.effects.gradingAge(b.id, b.edition, nowMs);
-      if (age === null) drawBuildingGrade(ctx, camera, b, b.edition);
-      else drawGrading(ctx, camera, b, b.edition, age);
+      if (age === null) drawBuildingEdition(ctx, camera, b, b.edition, simTime);
+      else grading.push({ b, edition: b.edition, age });
     }
     drawItems(ctx, camera, belts, this.itemValuesAlways);
+    // A grade being written passes in front of the numbers: it is there for a moment only.
+    for (const g of grading) drawGrading(ctx, camera, g.b, g.edition, g.age, simTime);
     drawTunnelShade(ctx, camera, ends);
     drawObstacles(ctx, camera, obstacles);
     const seen = this.seenThrough(world, ghost);

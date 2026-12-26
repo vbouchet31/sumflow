@@ -1,33 +1,32 @@
 /**
- * The mark of an edition (issues 186 and 125): a teacher's grade in chalk, circled by hand,
- * A+ in pearly chalk for a brillante and A++, underlined, in golden chalk for a légendaire.
- * The same drawing is the picture of the edition cards and tool, and the sign written at the
- * corner of a building in that edition, on the map, its ghosts and its pictures. The building
- * itself is left as drawn.
+ * Editions on screen (issues 186 and 125). Two drawings, in pearly chalk for a brillante and
+ * golden chalk for a légendaire:
  *
- * When the player applies an edition, the grade is written (`drawGrading`): the chalk goes
- * round the building, the grade is circled, then the outline fades and only the grade stays.
+ * - the grade, a teacher's A+ or A++ circled by hand: the picture of the edition cards and
+ *   tool, and the mark on the pictures of buildings (cards, build bar);
+ * - the outline, chalk gone round a building of the map, with dust fizzing off it. The
+ *   building itself is left as drawn.
+ *
+ * When the player applies an edition (`drawGrading`), the chalk goes round the building, the
+ * grade is written in its middle, then rubbed off: only the outline stays.
  */
 import { BUILDINGS, type BuildingType, isBeaconType } from '../config/buildings';
 import type { SpecialEdition } from '../config/cards';
 import { EDITION_COLORS } from '../config/colors';
-import { GRADING } from '../config/effects';
+import { EDITION_FIZZ, EDITION_OUTLINE, GRADING } from '../config/effects';
 import { type Rot, transformLocal } from '../core/grid';
 import { buildingSize } from '../sim/entities';
 import type { Camera } from './camera';
+import { hash01 } from './chalk';
 import { type Point, powderStroke } from './chalkPowder';
-import { drawEditionSparkle, editionGradient } from './editions';
+import { editionGradient } from './editions';
 
-/** Radius of the grade written on a building, in tiles. */
+/** Radius of the grade on a building's picture, in tiles. */
 export const GRADE_RADIUS = 0.36;
-/**
- * Its centre stands this far outside the corner of the building, in tiles: the numbers waiting
- * on a belt that enters the corner tile do not cover it.
- */
+/** Its centre stands this far outside the corner of the building, in tiles. */
 export const GRADE_OUT = 0.17;
 /** Below this radius (pixels) letters are unreadable: a plain dot of the edition's chalk. */
 export const GRADE_DOT_BELOW = 7;
-/** The dot never gets smaller than this, so that editions are still found zoomed out. */
 const MIN_DOT = 2;
 
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
@@ -157,8 +156,8 @@ interface Bitmap {
   w: number;
   h: number;
 }
-/** Bitmaps kept: a few zooms of both grades, and the outlines being drawn. */
-const MAX_BITMAPS = 32;
+/** Bitmaps kept: the outlines of every shape, turn and edition on screen, and the grades. */
+const MAX_BITMAPS = 160;
 const bitmaps = new Map<string, Bitmap>();
 
 /** Device pixels per CSS pixel of a context (at least one). */
@@ -257,26 +256,14 @@ function footprint(b: Graded): { x: number; y: number }[] {
 }
 
 /**
- * Centre of the grade, in tiles from the building's top-left corner: just outside its
- * top-left corner, clear of the port letters. The top-right one instead when an L has its
- * notch there (a belt comes through it), and on a balise (its number is at the top left).
+ * Centre of the grade on a building's picture, in tiles from its top-left corner: just outside
+ * that corner, clear of the port letters. The top-right one instead when an L has its notch
+ * there, and on a balise (its number is at the top left).
  */
 export function gradeCentre(b: Graded): { x: number; y: number } {
   const free = !footprint(b).some((t) => t.x === 0 && t.y === 0);
   const right = free || isBeaconType(b.type);
   return { x: right ? buildingSize(b.type, b.rot).w + GRADE_OUT : -GRADE_OUT, y: -GRADE_OUT };
-}
-
-/** The grade at the corner of a building on the map. */
-export function drawBuildingGrade(
-  ctx: CanvasRenderingContext2D,
-  cam: Camera,
-  b: Graded,
-  edition: SpecialEdition,
-): void {
-  const c = gradeCentre(b);
-  const p = cam.worldToScreen(b.x + c.x, b.y + c.y);
-  drawGradeMark(ctx, edition, p.x, p.y, GRADE_RADIUS * cam.scale);
 }
 
 /**
@@ -353,7 +340,11 @@ function drawOutline(
       return bent([a[0] * s, a[1] * s], [q[0] * s, q[1] * s], wobble);
     });
     const chalk = editionGradient(c, edition, 0, 0, size.w * s, size.h * s);
-    powderStroke(c, points, Math.max(1.4, line.width * s), chalk, { seed: 7, wear: 0.4 });
+    powderStroke(c, points, Math.max(1.6, line.width * s), chalk, {
+      seed: 7,
+      // Zoomed out, a worn line would vanish.
+      wear: s < 18 ? 0.12 : 0.36,
+    });
   });
   if (!img) return;
   const k = cam.scale / s;
@@ -398,7 +389,6 @@ export function gradingAt(age: number): GradeProgress & {
   second: number;
   pop: number;
   puff: number;
-  glint: number;
   settle: number;
 } {
   const g = GRADING;
@@ -410,14 +400,103 @@ export function gradingAt(age: number): GradeProgress & {
     underline: between(age, g.underline),
     pop: between(age, g.pop),
     puff: between(age, g.puff),
-    glint: between(age, g.glint),
     settle: smooth(between(age, g.settle)),
   };
 }
 
+/** The chalk lines round a building; `settle` 0 as just drawn, 1 as they stay. */
+function drawEditionLines(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  b: Graded,
+  edition: SpecialEdition,
+  settle: number,
+  first = 1,
+  second = 1,
+): void {
+  const rest = EDITION_OUTLINE.rest;
+  ctx.save();
+  ctx.globalAlpha = 1 + (rest[edition] - 1) * settle;
+  drawOutline(ctx, cam, b, edition, EDITION_OUTLINE.line, first);
+  if (edition === 'legendaire') {
+    ctx.globalAlpha = 1 + (rest.second - 1) * settle;
+    drawOutline(ctx, cam, b, edition, EDITION_OUTLINE.secondLine, second);
+  }
+  ctx.restore();
+}
+
+/** A stable number 0..1 for a grain of a building, on its `turn`-th flight. */
+function chance(b: Graded, grain: number, turn: number): number {
+  return hash01(b.x * 31 + grain * 101 + turn * 17, b.y * 57 + grain * 13 + turn * 71);
+}
+
+/**
+ * Chalk dust fizzing off the outline, outward, each grain in its turn: closed formulas of
+ * `time` (simulated seconds, so that it stops with the game), nothing is stored.
+ */
+function drawFizz(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  b: Graded,
+  edition: SpecialEdition,
+  time: number,
+  strength: number,
+): void {
+  const f = EDITION_FIZZ;
+  if (cam.zoom < f.minZoom || strength <= 0) return;
+  const s = cam.scale;
+  const stops = EDITION_COLORS[edition].stops;
+  const corners = outlineCorners(footprint(b), EDITION_OUTLINE.line.out);
+  const { w, h } = buildingSize(b.type, b.rot);
+  const grains = Math.round(2 * (w + h) * f.grainsPerEdgeTile[edition]);
+  ctx.save();
+  for (let i = 0; i < grains; i++) {
+    const life = f.minLife + (f.maxLife - f.minLife) * chance(b, i, 3);
+    // A grain flies, then waits half as long before its next flight.
+    const t = time / (life * 1.5) + chance(b, i, 5);
+    const turn = Math.floor(t);
+    const u = (t - turn) * 1.5;
+    if (u >= 1) continue;
+    const at = chance(b, i + 1, turn);
+    const q = along(corners, at);
+    const n = along(corners, Math.min(1, at + 0.004));
+    const len = Math.hypot(n[0] - q[0], n[1] - q[1]) || 1;
+    const dx = (n[0] - q[0]) / len;
+    const dy = (n[1] - q[1]) / len;
+    // Outward, slowing down, drifting a little to one side.
+    const far = f.reach * (1 - (1 - u) * (1 - u));
+    const drift = (chance(b, i + 5, turn) - 0.5) * f.drift * u;
+    const p = cam.worldToScreen(
+      b.x + q[0] + dy * far + dx * drift,
+      b.y + q[1] - dx * far + dy * drift,
+    );
+    const size = f.minSize + (f.maxSize - f.minSize) * chance(b, i + 9, turn);
+    const px = Math.max(1.2, size * (1 - 0.4 * u) * s);
+    ctx.globalAlpha = strength * (1 - u * u);
+    ctx.fillStyle = i % 3 === 0 ? '#ffffff' : (stops[i % stops.length] as string);
+    ctx.fillRect(p.x - px / 2, p.y - px / 2, px, px);
+  }
+  ctx.restore();
+}
+
+/**
+ * A building of the map in an edition: its chalk outline and the dust fizzing off it. Without
+ * `time` (reduced motion, ghosts), the outline alone.
+ */
+export function drawBuildingEdition(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  b: Graded,
+  edition: SpecialEdition,
+  time?: number,
+): void {
+  drawEditionLines(ctx, cam, b, edition, 1);
+  if (time !== undefined) drawFizz(ctx, cam, b, edition, time, 1);
+}
+
 /**
  * An edition being applied, `age` milliseconds after the click: ends exactly on
- * `drawBuildingGrade`, which takes over.
+ * `drawBuildingEdition`, which takes over.
  */
 export function drawGrading(
   ctx: CanvasRenderingContext2D,
@@ -425,63 +504,44 @@ export function drawGrading(
   b: Graded,
   edition: SpecialEdition,
   age: number,
+  time?: number,
 ): void {
   const at = gradingAt(age);
-  const s = cam.scale;
-  const colors = EDITION_COLORS[edition];
-  ctx.save();
-  if (at.settle < 1) {
-    ctx.globalAlpha = 1 - at.settle;
-    drawOutline(ctx, cam, b, edition, GRADING.line, at.outline);
-    if (edition === 'legendaire') drawOutline(ctx, cam, b, edition, GRADING.secondLine, at.second);
-    ctx.globalAlpha = 1;
-  }
+  drawEditionLines(ctx, cam, b, edition, at.settle, at.outline, at.second);
+  if (time !== undefined) drawFizz(ctx, cam, b, edition, time, at.settle);
 
-  // Written larger, then it settles. Same strokes throughout: only the scale changes.
-  const c = gradeCentre(b);
-  const p = cam.worldToScreen(b.x + c.x, b.y + c.y);
-  const r = GRADE_RADIUS * s;
-  const swell = 1 + (GRADING.scale - 1) * (1 - at.settle);
-  const k = swell * (1 + GRADING.popScale * Math.sin(Math.PI * at.pop));
-  if (at.ring > 0) {
+  // In the middle of the building, as large as it allows: it only passes.
+  const { w, h } = buildingSize(b.type, b.rot);
+  const p = cam.worldToScreen(b.x + w / 2, b.y + h / 2);
+  const r = Math.min(GRADING.maxRadius, Math.min(w, h) * GRADING.radiusShare) * cam.scale;
+  ctx.save();
+  if (at.ring > 0 && at.settle < 1) {
+    // It swells on the last stroke, and a little more while it is rubbed off.
+    const k = 1 + GRADING.popScale * Math.sin(Math.PI * at.pop) + 0.12 * at.settle;
     ctx.save();
     ctx.translate(p.x, p.y);
     ctx.scale(k, k);
-    if (r < GRADE_DOT_BELOW) {
-      ctx.globalAlpha = at.ring;
-      drawGradeMark(ctx, edition, 0, 0, r);
-    } else if (at.underline < 1) writeGrade(ctx, edition, 0, 0, r, true, at);
-    else drawGradeMark(ctx, edition, 0, 0, r);
+    ctx.globalAlpha = 1 - at.settle;
+    if (r < GRADE_DOT_BELOW || at.underline >= 1) drawGradeMark(ctx, edition, 0, 0, r);
+    else writeGrade(ctx, edition, 0, 0, r, true, at);
     ctx.restore();
   }
-
   // The chalk snaps on the last stroke: a few grains fly off the grade.
   if (at.puff > 0 && at.puff < 1) {
-    for (let i = 0; i < 9; i++) {
+    const stops = EDITION_COLORS[edition].stops;
+    const px = Math.max(1, 0.065 * cam.scale);
+    ctx.globalAlpha = 0.9 * (1 - at.puff);
+    for (let i = 0; i < 16; i++) {
       const a = i * 2.4 + 3;
-      const far = (0.45 + ((i * 7 + 3) % 5) * 0.12) * s * smooth(at.puff);
-      const size = Math.max(1, 0.055 * s);
-      ctx.globalAlpha = 0.9 * (1 - at.puff);
-      ctx.fillStyle = colors.stops[i % colors.stops.length] as string;
+      const far = r * (1 + (0.35 + ((i * 7 + 3) % 5) * 0.14) * smooth(at.puff));
+      const fall = at.puff * at.puff * cam.scale * 0.2;
+      ctx.fillStyle = stops[i % stops.length] as string;
       ctx.fillRect(
-        p.x + Math.cos(a) * far - size / 2,
-        p.y + Math.sin(a) * far + at.puff * at.puff * s * 0.25 - size / 2,
-        size,
-        size,
+        p.x + Math.cos(a) * far - px / 2,
+        p.y + Math.sin(a) * far + fall - px / 2,
+        px,
+        px,
       );
-    }
-  }
-
-  // A glint runs once round the outline.
-  if (at.glint > 0 && at.glint < 1) {
-    const corners = outlineCorners(footprint(b), GRADING.line.out);
-    for (let i = 0; i < 3; i++) {
-      const u = at.glint - i * 0.035;
-      if (u <= 0) continue;
-      const q = along(corners, u);
-      const g = cam.worldToScreen(b.x + q[0], b.y + q[1]);
-      ctx.globalAlpha = 1 - i * 0.3;
-      drawEditionSparkle(ctx, g.x, g.y, s * (0.2 - i * 0.04), i ? colors.outline : '#ffffff');
     }
   }
   ctx.restore();
