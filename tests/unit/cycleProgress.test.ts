@@ -69,4 +69,22 @@ describe('flash of an extractor', () => {
     expect(b.flashTick).toBeGreaterThan(0);
     expect(b.cycleLen).toBe(1);
   });
+
+  it.each([1, 8])('goes out when every belt is blocked (level %i), and comes back', (level) => {
+    const world = makeWorld();
+    world.state.upgrades.extractor = level;
+    const b = world.addBuilding('extractor', 13, -1, 0, { extractValue: 1 });
+    beltLine(world, 12, 0, W, 3); // leads nowhere: it fills up
+    runTicks(world, 30 * TICK_RATE);
+    const last = b.flashTick;
+    expect(last).toBeGreaterThan(0);
+    for (let i = 0; i < 2 * TICK_RATE; i++) {
+      runTicks(world, 1);
+      expect(extractorFlash(b, world.state.tick)).toBe(0);
+    }
+    expect(b.flashTick).toBe(last);
+    beltLine(world, 9, 0, W, 7); // on to the hub: the numbers move again
+    runTicks(world, 5 * TICK_RATE);
+    expect(b.flashTick).toBeGreaterThan(last ?? 0);
+  });
 });
