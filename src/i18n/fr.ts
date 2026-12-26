@@ -633,12 +633,12 @@ export const fr = {
   'card.editionLegendaire.text':
     'Applique une accélération **× {x}** à un opérateur ou un extracteur.',
   'card.concat.title': 'Concaténateur',
-  'card.concat.text': 'Colle les chiffres de B après ceux de A (**4 et 7 → 47**).',
+  'card.concat.text': 'Colle deux nombres l’un derrière l’autre (**4 et 7 → 47**).',
   'card.totalizer.title': 'Totaliseur',
   'card.totalizer.text':
-    'Additionne plusieurs nombres reçus à la suite, **de 2 à 9** selon ton réglage (**2, 5, 4 → 11**).',
+    'Additionne les nombres d’un même tapis (**2 + 5 + 4 → 11**). Tu choisis combien à la fois, **de 2 à 9**.',
   'card.copier.title': 'Copieur',
-  'card.copier.text': 'Copie **2 fois** un nombre en détruisant un autre nombre quelconque.',
+  'card.copier.text': '**Copie** un nombre en détruisant un autre nombre quelconque.',
   'card.reverse.title': 'Inverseur',
   'card.reverse.text': 'Inverse l’ordre des chiffres d’un nombre (**27 → 72**).',
   'card.reducer.title': 'Réducteur',
@@ -649,7 +649,7 @@ export const fr = {
   'card.negate.text': 'Change le signe d’un nombre (**8 → −8**).',
   'card.sorter.title': 'Trieur',
   'card.sorter.text':
-    'Dirige **un nombre de ton choix** vers une sortie (✓) et tous les autres vers une deuxième sortie (✗).',
+    'Trie les nombres d’un tapis : **celui que tu choisis** sort d’un côté, **tous les autres** de l’autre.',
   'card.burner.title': 'Brûleur',
   'card.burner.text': 'Détruit **tous les nombres** qu’il reçoit.',
   'card.satellite.title': 'Hub satellite',
