@@ -1,0 +1,32 @@
+import { TICK_RATE } from '../config/balance';
+import { CYCLE_RING } from '../config/colors';
+import type { Building } from '../sim/entities';
+
+/**
+ * Progress of the cycle in progress, 0..1, or undefined when idle (or just loaded: the
+ * length of a cycle is not saved, its progress comes back with the next cycle).
+ */
+export function cycleProgress(b: Pick<Building, 'cycle' | 'cycleLen'>): number | undefined {
+  const left = b.cycle ?? -1;
+  const len = b.cycleLen;
+  if (left < 0 || len === undefined || len <= 0) return undefined;
+  return 1 - Math.min(1, left / len);
+}
+
+/**
+ * Part of the ring drawn around the symbol, 0..1: one full turn per operation. From
+ * `CYCLE_RING.steadyFrom` operations per second, a full ring that no longer moves; it stays
+ * for `CYCLE_RING.hold` seconds after the last operation, so that a fast building short of
+ * numbers does not blink. `time`: simulated time, in seconds.
+ */
+export function ringProgress(
+  b: Pick<Building, 'cycle' | 'cycleLen' | 'flashTick'>,
+  time: number,
+): number | undefined {
+  const progress = cycleProgress(b);
+  // Tolerance: a speed that is a product of factors may fall just under the threshold.
+  const fast = b.cycleLen !== undefined && 1 / b.cycleLen >= CYCLE_RING.steadyFrom - 1e-9;
+  if (!fast) return progress;
+  const held = b.flashTick !== undefined && time - b.flashTick / TICK_RATE < CYCLE_RING.hold;
+  return progress !== undefined || held ? 1 : undefined;
+}
