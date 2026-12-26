@@ -103,17 +103,16 @@ export const OBSTACLE_INK = '#3d2c06';
 export const SCAN_LIGHT = '243, 224, 138';
 
 /**
- * Ring around the symbol of a working operator: one turn per operation (DECISIONS "Contour de
- * progression"). Widths in tiles.
+ * Disc behind the symbol of a working operator, filled in one turn per operation (DECISIONS
+ * "Disque de progression").
  */
-export const CYCLE_RING = {
+export const CYCLE_DISC = {
   color: '#f3e08a',
-  width: 0.085,
-  track: 'rgba(242, 239, 230, 0.22)',
-  trackWidth: 0.04,
-  /** Operations per second from which the ring stays full and still. */
+  /** Light enough for the white symbol to stand out. */
+  alpha: 0.34,
+  /** Operations per second from which the disc stays full and still. */
   steadyFrom: 4,
-  /** Seconds a still ring stays after the last operation. */
+  /** Seconds a still disc stays after the last operation. */
   hold: 1.5,
 } as const;
 

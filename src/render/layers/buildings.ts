@@ -8,7 +8,7 @@ import { buildingSize, type Building, isOperator } from '../../sim/entities';
 import { totalSizeOf } from '../../sim/totalizer';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
-import { cycleProgress, extractorFlash, flashStrength, ringProgress } from '../cycleProgress';
+import { cycleProgress, discProgress, extractorFlash, flashStrength } from '../cycleProgress';
 import { itemColor } from '../itemColor';
 import { LOD } from '../lod';
 import { chalkSquare, shade, tileSeed } from '../chalk';
@@ -109,18 +109,18 @@ export function drawBuilding(
   } else if (isOperator(b.type)) {
     // Copieur (docs/objets/copier.md): the band of light follows the cycle in progress.
     // Zoomed out, no band: like the letters and the symbol, it would only read as a belt.
-    // The other operators have a ring around their symbol instead, one turn per operation.
+    // The other operators fill the disc behind their symbol instead, one turn per operation.
     const shown = time !== undefined && cam.zoom >= LOD.buildingText;
     const copier = b.type === 'copier';
     const scan = shown && copier ? cycleProgress(b) : undefined;
-    const ring = shown && !copier ? ringProgress(b, time) : undefined;
+    const fill = shown && !copier ? discProgress(b, time) : undefined;
     drawOperator(ctx, cam, b.type, b.x, b.y, b.rot, {
       flash,
       mirror: b.mirror === true,
       // Totaliseur (docs/objets/totalizer.md): numbers held so far, out of N.
       ...(b.type === 'totalizer' ? { badge: `${b.totalCount ?? 0}/${totalSizeOf(b)}` } : {}),
       ...(scan === undefined ? {} : { scan }),
-      ...(ring === undefined ? {} : { ring }),
+      ...(fill === undefined ? {} : { fill }),
     });
   }
 }
