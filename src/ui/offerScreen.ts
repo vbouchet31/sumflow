@@ -35,8 +35,6 @@ export interface OfferScreenHandlers {
 export class OfferScreen {
   private readonly overlay: HTMLElement;
   private readonly sheet = el('section', 'offer-sheet');
-  private readonly kicker = el('p', 'offer-kicker');
-  private readonly intro = el('p', 'offer-intro', t('offer.intro'));
   private readonly count = el('span', 'offer-count');
   private readonly row = el('div', 'offer-cards');
   private readonly laterBtn: HTMLButtonElement;
@@ -60,7 +58,7 @@ export class OfferScreen {
     this.count.setAttribute('aria-live', 'polite');
     this.sheet.tabIndex = -1;
     this.sheet.append(
-      el('header', 'offer-head', this.kicker, title, this.intro, this.count),
+      el('header', 'offer-head', title, this.count),
       this.row,
       el('footer', 'offer-foot', this.laterBtn),
     );
@@ -94,13 +92,11 @@ export class OfferScreen {
     if (!opening && key === this.key) return;
     this.key = key;
     this.level = view.level;
-    this.kicker.textContent = t('offer.kicker', { n: view.level, i: view.palier, m: view.paliers });
-    this.intro.hidden = !view.intro;
     this.count.hidden = view.total <= 1;
     this.count.textContent = t('offer.count', { n: view.index, total: view.total });
     this.row.replaceChildren(...view.cards.map((c, i) => this.slot(c, i)));
     // First shop only: the left card shows its back once, by itself (issue 170).
-    if (view.intro) this.hintFlip();
+    if (view.hint) this.hintFlip();
     this.row.dataset['cards'] = String(view.cards.length);
     this.overlay.classList.toggle('is-opening', opening);
     this.overlay.hidden = false;

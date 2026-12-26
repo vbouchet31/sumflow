@@ -222,9 +222,7 @@ Les **pistes d'amélioration** restent liées aux bâtiments ordinaires débloqu
 
 ```
 ┌───────────────────────────────────────────────────┐
-│                NIVEAU 8 TERMINÉ                   │
 │              Choisis ta récompense                │
-│    (Tu gardes ce choix pour toute la partie.)     │  ← 1re fois seulement
 │                                                   │
 │   ┌─────────────┐   ┌─────────────┐               │
 │   │             │   │      ✦      │               │
