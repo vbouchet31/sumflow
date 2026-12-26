@@ -86,6 +86,18 @@ test('with a tool one finger draws, and the map stays still', async ({ page }) =
   expect(drawn.hover).toBeNull();
 });
 
+test('with a building tool one finger adjusts the place, and one building is put down', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  const touch = await touchDriver(page);
+  await page.evaluate(() => window.__chalkflow?.unlockAll());
+  await pickTool(page, 'adder', 'tap');
+  const before = (await state(page)).buildings;
+  await touch.drag(tileCentre(page, 5, -3), tileCentre(page, 9, -3));
+  expect((await state(page)).buildings).toBe(before + 1);
+});
+
 test('with "follows the finger", one stroke draws several turns', async ({ page }) => {
   await page.addInitScript(() =>
     localStorage.setItem('chalkflow.settings', JSON.stringify({ beltDraw: 'free' })),

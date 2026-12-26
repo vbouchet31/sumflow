@@ -952,6 +952,9 @@ export class ToolController {
       this.drag = this.cornerDrag(x, y, mods.reach ?? 0);
       if (this.drag) return;
     }
+    // A finger has no hover to aim with: dragging moves the ghost, and one building is placed
+    // on release. Only the mouse lays a row.
+    if (isFreeBuilding(t) && mods.touch) return;
     if (t === 'belt' || t === 'paste' || isAreaTool(t) || isFreeBuilding(t)) {
       this.drag = { x, y, moved: false };
       if (t === 'belt' && this.beltMode === 'free') this.drag.trail = [{ x, y }];

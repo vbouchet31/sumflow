@@ -53,7 +53,7 @@ Le jeu se joue au doigt sur tablette et sur téléphone tenu en paysage (en port
 | ------------------------------- | ------------------------------------------------------------------------------------ |
 | Déplacer la carte               | glisser à un doigt sans outil, ou à deux doigts                                      |
 | Zoom                            | pincer à deux doigts                                                                 |
-| Construire                      | choisir un outil, puis toucher ou glisser à un doigt                                 |
+| Construire                      | toucher pour poser ; glisser trace un tapis ou ajuste un bâtiment avant de lâcher    |
 | Tracer plus loin que l'écran    | amener le doigt près du bord : la carte défile                                       |
 | Abandonner un tracé             | poser un deuxième doigt                                                              |
 | Pivoter, miroir, coude, quitter | boutons au-dessus de la barre de construction                                        |
