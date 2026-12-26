@@ -89,6 +89,26 @@ export function drawVeinShape(
   ctx.restore();
 }
 
+/**
+ * White overlay of an extractor or a vein giving out a number, `flash` ∈ 0..1, as the one of
+ * the operators: over the 3×3 square of side `side` at `(x, y)`.
+ */
+export function drawBlockFlash(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  side: number,
+  flash: number,
+): void {
+  if (flash <= 0) return;
+  const s = side / 3;
+  const inset = 0.1 * s;
+  ctx.fillStyle = `rgba(242, 239, 230, ${0.35 * flash})`;
+  ctx.beginPath();
+  ctx.roundRect(x + inset, y + inset, side - 2 * inset, side - 2 * inset, 0.18 * s);
+  ctx.fill();
+}
+
 /** A placed vein on the board, fading with its time. */
 export function drawVeinBuilding(
   ctx: CanvasRenderingContext2D,
@@ -97,6 +117,7 @@ export function drawVeinBuilding(
   y: number,
   value: number | undefined,
   secondsLeft: number,
+  flash = 0,
 ): void {
   const p = cam.worldToScreen(x, y);
   drawVeinShape(ctx, p.x, p.y, 3 * cam.scale, {
@@ -106,4 +127,5 @@ export function drawVeinBuilding(
     text: cam.zoom >= LOD.buildingText,
     seed: tileSeed(x, y),
   });
+  drawBlockFlash(ctx, p.x, p.y, 3 * cam.scale, flash);
 }

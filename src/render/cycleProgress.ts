@@ -1,6 +1,27 @@
 import { TICK_RATE } from '../config/balance';
-import { CYCLE_RING } from '../config/colors';
+import { CYCLE_RING, EXTRACTOR_FLASH } from '../config/colors';
 import type { Building } from '../sim/entities';
+
+/** Cycle-end flash duration in ticks (150 ms, PLAN §6.2). */
+const FLASH_TICKS = 9;
+
+/** Strength of the flash at `tick`, from 1 at the end of a cycle down to 0. */
+export function flashStrength(b: Pick<Building, 'flashTick'>, tick: number): number {
+  const age = b.flashTick === undefined ? Infinity : tick - b.flashTick;
+  return age < FLASH_TICKS ? 1 - age / FLASH_TICKS : 0;
+}
+
+/**
+ * Same for an extractor (or a vein): one flash per number given out, or a still glow above
+ * `EXTRACTOR_FLASH.steadyAbove` numbers per second. Blocked, it goes out.
+ */
+export function extractorFlash(b: Pick<Building, 'flashTick' | 'cycleLen'>, tick: number): number {
+  // Tolerance: a rate that is a product of factors may fall just over the threshold.
+  const fast = b.cycleLen !== undefined && 1 / b.cycleLen > EXTRACTOR_FLASH.steadyAbove + 1e-9;
+  if (!fast) return flashStrength(b, tick);
+  const age = b.flashTick === undefined ? Infinity : (tick - b.flashTick) / TICK_RATE;
+  return age < EXTRACTOR_FLASH.hold ? EXTRACTOR_FLASH.steady : 0;
+}
 
 /**
  * Progress of the cycle in progress, 0..1, or undefined when idle (or just loaded: the

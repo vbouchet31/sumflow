@@ -34,6 +34,8 @@ export function stepExtractors(world: World): void {
         break;
       }
       acc -= 1;
+      b.flashTick = world.state.tick;
+      b.cycleLen = 1 / own;
     }
     b.extractAcc = Math.max(0, acc);
   }
@@ -64,6 +66,8 @@ export function stepVeins(world: World): void {
       }
       acc -= 1;
       made += 1;
+      b.flashTick = state.tick;
+      b.cycleLen = 1 / rate;
     }
     b.extractAcc = Math.max(0, acc);
     b.veinMade = made;

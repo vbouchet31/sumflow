@@ -107,9 +107,9 @@ export interface Building {
   outR?: number[];
   /** Seconds left in the current cycle, -1 when idle. */
   cycle?: number;
-  /** Tick of the last completed cycle (drawing the flash; runtime only). */
+  /** Tick of the last completed cycle or number extracted (drawing the flash; runtime only). */
   flashTick?: number;
-  /** Seconds of the current cycle when it started (drawing its progress; runtime only). */
+  /** Seconds of the current cycle when it started, or per number extracted (drawing; runtime only). */
   cycleLen?: number;
   /**
    * Trieur (docs/objets/sorter.md): its filter. It uses `inA` for its input and `outQ` (✓,
