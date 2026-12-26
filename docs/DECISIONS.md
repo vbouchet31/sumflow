@@ -839,3 +839,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **E2e répartis sur 4 machines** (`--shard`), en parallèle des vérifications. Chacune refait l'installation et le build : quelques secondes, moins que d'attendre un build partagé.
 - **2 workers par machine, comme avant** : 4 workers saturent les 4 cœurs pour un gain de 1,4 seulement, et des tests mesurent de vrais gestes (lancer de carte, animations).
 - **`npm ci --no-audit`** : l'audit prenait l'essentiel de l'installation et ne bloquait rien. À lancer à la main avec `npm audit`.
+
+## Budgets de dessin (2026-12-26)
+
+- **Constat** : le rendu a ralenti sans que rien ne le signale. `npm run bench` ne mesure que la simulation.
+- **Compter plutôt que chronométrer** (`tests/e2e/render-budget.spec.ts`) : tracés et textes, images collées et bitmaps créés pour une image d'une usine dense, à quatre situations (loin, normal, écran dense, pendant un zoom). Le compte est le même sur toutes les machines, un temps ne l'est pas. Plafonds à environ 20 % au-dessus de l'état actuel.
+- **Vérifié** : le rendu d'avant « Performance du rendu » dépasse les quatre plafonds de tracés, de 4 à 8 fois.
+- **Limite** : un seul tracé très lourd passe inaperçu. D'où `npm run bench:render`, des temps à comparer à la main entre deux branches, sans seuil.
+- **Usine dense** (`src/debug/denseScene.ts`) : le scénario de référence espace trop ses bâtiments pour mesurer le dessin. Celle-ci contient tous les types sauf le Filon ; rien n'y est simulé, ses images sont toujours les mêmes.

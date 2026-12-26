@@ -77,20 +77,21 @@ npm install
 npm run dev
 ```
 
-| Script                        | Rôle                                                                                  |
-| ----------------------------- | ------------------------------------------------------------------------------------- |
-| `npm run dev`                 | Serveur de dev Vite                                                                   |
-| `npm run build`               | Typecheck + build de production dans `dist/`                                          |
-| `npm run preview`             | Sert le build                                                                         |
-| `npm test`                    | Tests unitaires (Vitest)                                                              |
-| `npm run test:e2e`            | Tests e2e (Playwright, Chromium) contre `vite preview` ; lancer `npm run build` avant |
-| `node scripts/make-icons.mjs` | Régénère les icônes d'installation (PNG) depuis `public/favicon.svg`                  |
-| `npm run lint`                | ESLint + Prettier (vérification)                                                      |
-| `npm run format`              | Formate le code avec Prettier                                                         |
-| `npm run typecheck`           | `tsc --noEmit`                                                                        |
-| `npm run bench`               | Bench de la simulation : scénario de référence, échoue au-delà de 4 ms par tick       |
-| `npm run sim`                 | Simulateur d'équilibre : parties simulées, rapport des critères (voir plus bas)       |
-| `npm run tune -- <id>`        | Régleur d'un objet : propose des valeurs ; `--apply` les écrit dans `tuning.json`     |
+| Script                        | Rôle                                                                                      |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `npm run dev`                 | Serveur de dev Vite                                                                       |
+| `npm run build`               | Typecheck + build de production dans `dist/`                                              |
+| `npm run preview`             | Sert le build                                                                             |
+| `npm test`                    | Tests unitaires (Vitest)                                                                  |
+| `npm run test:e2e`            | Tests e2e (Playwright, Chromium) contre `vite preview` ; lancer `npm run build` avant     |
+| `node scripts/make-icons.mjs` | Régénère les icônes d'installation (PNG) depuis `public/favicon.svg`                      |
+| `npm run lint`                | ESLint + Prettier (vérification)                                                          |
+| `npm run format`              | Formate le code avec Prettier                                                             |
+| `npm run typecheck`           | `tsc --noEmit`                                                                            |
+| `npm run bench`               | Bench de la simulation : scénario de référence, échoue au-delà de 4 ms par tick           |
+| `npm run bench:render`        | Temps de dessin d'une usine dense, après `npm run build` (à comparer entre deux branches) |
+| `npm run sim`                 | Simulateur d'équilibre : parties simulées, rapport des critères (voir plus bas)           |
+| `npm run tune -- <id>`        | Régleur d'un objet : propose des valeurs ; `--apply` les écrit dans `tuning.json`         |
 
 ## Simulateur et régleur
 

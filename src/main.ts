@@ -856,8 +856,7 @@ async function bootstrap(): Promise<void> {
   let wheelAcc = 0;
   const debug = isDebugEnabled(location.search);
   const debugPanel = debug ? new DebugPanel(uiRoot, () => world.state) : null;
-  if (debug)
-    installDebugApi({ world, camera, loop, tools, saves, perf, effects: renderer.effects });
+  if (debug) installDebugApi({ world, camera, loop, tools, saves, perf, renderer });
 
   const resize = (): void => {
     renderer.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
