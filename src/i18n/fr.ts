@@ -294,6 +294,7 @@ export const fr = {
   'btn.resume': 'Reprendre (Espace)',
   'hint.marker': 'Poser ou modifier un marqueur',
   'hint.tooFar': 'Trop loin : touche la carte pour zoomer',
+  'hint.selectOnly': 'Glisser : sélectionner une zone, puis la supprimer',
   'hint.select': 'Glisser : sélectionner une zone, puis la copier, la couper ou la supprimer',
   'marker.title': 'Marqueur',
   'marker.placeholder': 'Texte du marqueur',
@@ -451,7 +452,7 @@ export const fr = {
   'ctl.clear': 'Tampon : effacer les nombres (zone)',
   'ctlKey.clear': 'C puis glisser',
   'ctl.copy': 'Copier / couper',
-  'ctlKey.copy': 'Ctrl+C / Ctrl+X puis glisser, ou sur la sélection',
+  'ctlKey.copy': 'Ctrl+C / Ctrl+X puis glisser, ou sur la sélection (dès la carte Copier-coller)',
   'ctl.paste': 'Coller',
   'ctlKey.paste': 'Ctrl+V ; R pivote, F miroir, Maj+molette historique',
   'ctl.marker': 'Marqueur',
@@ -515,6 +516,10 @@ export const fr = {
   'tut.era.wipe': 'Les vieux 1 restent. Avec le Tampon, glisse dessus',
   'tut.era.line': 'Le tapis est vide, prêt pour la nouvelle ligne',
   'tut.era.done': 'Seuls les 2 arrivent au Hub',
+  'tut.copy.select': 'Avec l’outil Sélection, glisse sur ta ligne',
+  'tut.copy.copy': 'Copie-la : bouton Copier, ou Ctrl+C',
+  'tut.copy.paste': 'Pose la copie sur un autre gisement de 1',
+  'tut.copy.done': 'Deux lignes, et deux fois plus de 2 au Hub',
   'tut.mark.tool': 'L’outil Marqueur (touche B)',
   'tut.mark.place': 'Clique une case, près d’une ligne lointaine',
   'tut.mark.write': 'Écris une note, puis Entrée',
@@ -536,6 +541,8 @@ export const fr = {
     'Dans le panneau ∑, clique un nombre : la vue va au bâtiment qui le fabrique, encadré à la craie. S’il y en a plusieurs, ‹ et › passent de l’un à l’autre.',
   'help.magnifier':
     'Loupe : clique ⌕ (touche L) et tape une valeur. La vue va au gisement le plus proche du Hub, ‹ et › passent aux suivants. Tant que la loupe est ouverte, ces gisements restent cerclés et lisibles même tout dézoomé.',
+  'help.clipboard':
+    'Copier-coller : avec l’outil Sélection, glisse sur une zone, puis choisis Copier ou Couper (Ctrl+C, Ctrl+X). Place la copie où tu veux : R la fait pivoter, F la retourne. Chaque copie est gardée dans tes Plans, que tu peux partager.',
   'help.eraser':
     'Tampon : avec l’outil Tampon (touche C), glisse sur une zone. Les nombres s’effacent des tapis, des bâtiments et des stockages. Rien n’est démoli.',
   'help.markers':
@@ -669,6 +676,8 @@ export const fr = {
     'Dans le panneau **Nombres livrés**, montre les bâtiments qui fabriquent un nombre.',
   'card.magnifier.title': 'Loupe',
   'card.magnifier.text': 'Met en évidence les **gisements** pour une valeur donnée.',
+  'card.clipboard.title': 'Copier-coller',
+  'card.clipboard.text': 'Permet de **copier**, **couper** et **coller** une partie de ton usine.',
   'card.eraser.title': 'Tampon',
   'card.eraser.text': 'Efface **tous les nombres** d’une zone, sans rien démolir.',
   'card.markers.title': 'Marqueurs',

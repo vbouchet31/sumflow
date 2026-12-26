@@ -207,6 +207,15 @@ export function mergeShared(from: Shared): WriteResult {
   return writeStorage(SHARED_KEY, sharedText(shared));
 }
 
+/**
+ * A game saved before copy and paste came with a card (docs/objets/clipboard.md) keeps them if
+ * the player ever copied something. `state` already holds the shared plans.
+ */
+export function keepOldCopy(state: GameState, data: SaveData): void {
+  if (data.copyCard || state.clipboard.length === 0) return;
+  if (!state.unlockedFeatures.includes('clipboard')) state.unlockedFeatures.push('clipboard');
+}
+
 // ---- migration and upkeep --------------------------------------------------
 
 /**

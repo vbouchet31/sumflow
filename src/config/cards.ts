@@ -668,6 +668,20 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.magnifier.text',
   },
   {
+    // Copier-coller (docs/objets/clipboard.md): copy, cut, paste and the shared plans. A big
+    // comfort, so it comes early and is forced after 3 offers.
+    id: 'clipboard',
+    drawable: true,
+    effect: { kind: 'feature', feature: 'clipboard' },
+    minLevel: 8,
+    maxPicks: 1,
+    weight: flat(5),
+    pity: 3,
+    icon: 'feature:clipboard',
+    title: 'card.clipboard.title',
+    text: 'card.clipboard.text',
+  },
+  {
     // Tampon (docs/objets/eraser.md): the clear tool (C). Of little use early, when stray
     // numbers all end in the hub; from the ÷ on, outputs can jam (then the storage, level 23).
     id: 'eraser',

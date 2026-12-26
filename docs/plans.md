@@ -4,6 +4,7 @@ Reprise du concept de la proposition 20 (PR 53), réécrite pour la DA « tablea
 
 ## Principe
 
+- **Les plans arrivent avec la carte Copier-coller** ([objets/clipboard.md](objets/clipboard.md)) : avant elle, ni copie, ni boutons, ni entrée de menu, ni import. Les plans des autres parties sont gardés.
 - **Chaque copie est un plan.** Le presse-papiers (20 entrées) est la liste des plans.
 - **Créer un plan depuis son usine** : outil Sélection, glisser sur une zone, puis « Créer un plan » dans le plateau au-dessus de la barre. Le plan est copié sans passer en mode collage, et la fenêtre « Plans partagés » s'ouvre sur lui, son nom sélectionné, prêt à être remplacé.
 - **Nom** : par défaut, la taille et le nombre d'objets (`19×17 · 33 objets`), calculé dans la langue courante tant que le joueur n'a rien tapé. Un nom vide, ou égal au nom par défaut, revient au nom par défaut. 40 caractères au plus.

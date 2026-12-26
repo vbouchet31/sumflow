@@ -281,6 +281,15 @@ export const HELP_TIPS: readonly HelpTip[] = [
     when: (s) => isFeatureUnlocked(s, 'markers'),
   },
   {
+    // Copier-coller (docs/objets/clipboard.md): a line selected, copied, pasted on another 1.
+    id: 'clipboard',
+    title: 'card.clipboard.title',
+    text: 'help.clipboard',
+    demo: 'clipboard',
+    icon: '⧉',
+    when: (s) => isFeatureUnlocked(s, 'clipboard'),
+  },
+  {
     // Tampon (docs/objets/eraser.md): old numbers wiped off a belt, for a new line.
     id: 'eraser',
     title: 'card.eraser.title',
@@ -455,6 +464,18 @@ export function eraserHint(state: GameState): boolean {
     isFeatureUnlocked(state, 'eraser') &&
     state.helpSeen.includes('eraser') &&
     !state.helpSeen.includes(ERASER_USED_ID)
+  );
+}
+
+/** Seen once something was copied or cut (docs/objets/clipboard.md). */
+export const CLIPBOARD_USED_ID = 'clipboard-used';
+
+/** Keep an eye on the Sélection tool once the Copier-coller card is closed, until a first copy. */
+export function clipboardHint(state: GameState): boolean {
+  return (
+    isFeatureUnlocked(state, 'clipboard') &&
+    state.helpSeen.includes('clipboard') &&
+    !state.helpSeen.includes(CLIPBOARD_USED_ID)
   );
 }
 

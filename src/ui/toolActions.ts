@@ -290,7 +290,9 @@ export class ToolActions {
       }
       case 'select': {
         const size = tools.dragArea ?? zoneSize(tools.selectedZone);
-        return size ? t('hint.areaSize', size) : t('hint.select');
+        return size
+          ? t('hint.areaSize', size)
+          : t(tools.canCopy ? 'hint.select' : 'hint.selectOnly');
       }
       case 'marker':
         return t('hint.marker');

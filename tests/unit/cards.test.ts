@@ -58,6 +58,7 @@ describe('card catalogue', () => {
       sources: [{ feature: 'delivered' }],
       markers: [],
       magnifier: [],
+      clipboard: [],
       eraser: [],
       eventail: [],
       'eventail-2': [{ card: 'eventail' }],
@@ -148,6 +149,10 @@ describe('card catalogue', () => {
     expect(card('eraser')).toMatchObject({ drawable: true, minLevel: 18, maxPicks: 1, pity: 5 });
     expect(card('eraser').effect).toEqual({ kind: 'feature', feature: 'eraser' });
     expect(at('eraser', 30)).toBe(4);
+    // Copier-coller (docs/objets/clipboard.md): early, and forced after 3 offers.
+    expect(card('clipboard')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 3 });
+    expect(card('clipboard').effect).toEqual({ kind: 'feature', feature: 'clipboard' });
+    expect(at('clipboard', 30)).toBe(5);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.
     expect(CARDS.some((c) => c.placeholder)).toBe(false);
   });

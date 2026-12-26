@@ -11,6 +11,8 @@ import {
   knownTips,
   pendingTips,
   DELIVERED_OPENED_ID,
+  CLIPBOARD_USED_ID,
+  clipboardHint,
   ERASER_USED_ID,
   eraserHint,
   MARKER_PLACED_ID,
@@ -221,6 +223,18 @@ describe('markers hint', () => {
     expect(markersHint(s)).toBe(true);
     s.helpSeen.push(MARKER_PLACED_ID);
     expect(markersHint(s)).toBe(false);
+  });
+});
+
+describe('clipboard hint', () => {
+  it('shows once the card is won and its tutorial card closed, until a first copy', () => {
+    const s = fresh();
+    s.helpSeen.push('clipboard');
+    expect(clipboardHint(s)).toBe(false);
+    s.unlockedFeatures.push('clipboard');
+    expect(clipboardHint(s)).toBe(true);
+    s.helpSeen.push(CLIPBOARD_USED_ID);
+    expect(clipboardHint(s)).toBe(false);
   });
 });
 

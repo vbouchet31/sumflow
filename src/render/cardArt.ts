@@ -5,6 +5,7 @@
  * get a chalk icon of their own.
  */
 import type { Edition } from '../config/cards';
+import { drawCopy } from './copyArt';
 import { BUILDINGS, isSpecial } from '../config/buildings';
 import {
   BUILDING_COLORS,
@@ -38,6 +39,8 @@ export type CardArt =
   | { kind: 'markers' }
   /** Loupe (docs/objets/magnifier.md): a magnifying glass over a deposit circled in yellow. */
   | { kind: 'magnifier' }
+  /** Copier-coller (docs/objets/clipboard.md): a piece of factory and its copy. */
+  | { kind: 'clipboard' }
   | { kind: 'passive' }
   | { kind: 'eventail' }
   /** A balise (docs/objets/beacon.md): its pulsar, in its edition, with the number it burns. */
@@ -86,7 +89,8 @@ export function cardArt(icon: string, edition: Edition, value?: number, caption?
         name === 'delivered' ||
         name === 'sources' ||
         name === 'markers' ||
-        name === 'magnifier'
+        name === 'magnifier' ||
+        name === 'clipboard'
       ) {
         return { kind: name };
       }
@@ -199,6 +203,9 @@ export function drawCardArt(
       break;
     case 'magnifier':
       drawMagnifierCard(ctx, size);
+      break;
+    case 'clipboard':
+      drawCopy(ctx, size);
       break;
     case 'passive':
       drawPassive(ctx, size);

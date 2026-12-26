@@ -1128,7 +1128,7 @@ export class BuildBar {
     const { tools } = this;
     const target = tools.copyTarget !== null && !this.bubbleOnly;
     const zone = tools.selectedZone !== null;
-    const paste = tools.clipboardSize > 0;
+    const paste = tools.isAvailable('paste');
     const key = `${target}|${zone}|${paste}|${tools.tool === 'paste'}`;
     if (key === this.trayKey) return;
     this.trayKey = key;

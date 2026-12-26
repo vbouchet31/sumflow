@@ -11,6 +11,7 @@ import {
   gameInfo,
   gameKey,
   hasGame,
+  keepOldCopy,
   listGames,
   mergeShared,
   readShared,
@@ -184,6 +185,29 @@ describe('plans and cards seen, shared by every game', () => {
     expect(readShared()).toEqual({ clipboard: [clip('a')], helpSeen: [] });
     store.setItem(SHARED_KEY, '{broken');
     expect(readShared()).toEqual({ clipboard: [], helpSeen: [] });
+  });
+});
+
+describe('a game saved before copy and paste came with a card', () => {
+  /** What the game unlocks once loaded, with `plans` in the clipboard shared by the games. */
+  const loaded = async (old: boolean, plans: Clip[]): Promise<string[]> => {
+    const { copyCard, ...before } = serialize(world(42), CAM, '2026-01-01T00:00:00.000Z');
+    expect(copyCard).toBe(true);
+    const text = encodeSaveSync((old ? before : { ...before, copyCard }) as SaveData);
+    const data = await decodeSave(text);
+    const { state } = deserialize(data);
+    state.clipboard = plans;
+    keepOldCopy(state, data);
+    return state.unlockedFeatures;
+  };
+
+  it('keeps them if the player already copied something', async () => {
+    expect(await loaded(true, [clip('plan')])).toContain('clipboard');
+    expect(await loaded(true, [])).not.toContain('clipboard');
+  });
+
+  it('a newer game waits for the card, whatever the plans of the other games', async () => {
+    expect(await loaded(false, [clip('plan')])).not.toContain('clipboard');
   });
 });
 

@@ -92,6 +92,7 @@ import {
   hasGame,
   idOfSave,
   listGames,
+  keepOldCopy,
   mergeShared,
   readShared,
   setCurrentGame,
@@ -104,6 +105,8 @@ import { defaultSettings, loadSettings, storeSettings } from './save/settings';
 import {
   DELIVERED_OPENED_ID,
   deliveredHint,
+  CLIPBOARD_USED_ID,
+  clipboardHint,
   ERASER_USED_ID,
   eraserHint,
   MARKER_PLACED_ID,
@@ -180,9 +183,11 @@ async function loadGame(search: string): Promise<Loaded> {
   let state = createInitialState(choice.seed, choice.name, choice.rules);
   let camera: CameraState | null = null;
   const text = id === null ? null : readStorage(gameKey(id));
+  let saved: SaveData | null = null;
   if (text !== null) {
     try {
-      ({ state, camera } = deserialize(await decodeSave(text)));
+      saved = await decodeSave(text);
+      ({ state, camera } = deserialize(saved));
       // A game made before names were kept gets its own when opened by it.
       if (state.seedName === undefined && choice.name !== undefined) state.seedName = choice.name;
     } catch (e) {
@@ -192,6 +197,7 @@ async function loadGame(search: string): Promise<Loaded> {
     }
   }
   Object.assign(state, readShared());
+  if (saved) keepOldCopy(state, saved);
   setCurrentGame(gameId(state));
   return { state, camera, error };
 }
@@ -247,6 +253,7 @@ async function bootstrap(): Promise<void> {
       fx.onDemolish(touched);
     },
     onError: () => sfx.error(),
+    onCopy: () => markSeen(state, CLIPBOARD_USED_ID),
     onClear: (n, area) => {
       if (n > 0) {
         sfx.demolish();
@@ -636,6 +643,7 @@ async function bootstrap(): Promise<void> {
         });
     },
     openPlans: () => plansWindow.open(),
+    plansAvailable: () => tools.canCopy,
     settings: () => settings,
     changeSettings: (next) => {
       const localeChanged = next.locale !== settings.locale;
@@ -750,7 +758,10 @@ async function bootstrap(): Promise<void> {
         } else if (tool === 'beacon') {
           // O: the balise tool, then the next free balise (docs/objets/big-beacon.md).
           if (!tools.beaconKey()) sfx.error();
-        } else if (tool === 'paste' && !tools.isAvailable('paste')) sfx.error();
+        } else if (tool === 'paste' && !tools.isAvailable('paste')) {
+          // Nothing to paste. Before the Copier-coller card, the key does nothing at all.
+          if (tools.canCopy) sfx.error();
+        }
         // Ctrl+C / Ctrl+X on a selected zone or building copy it at once.
         else if ((tool === 'copy' || tool === 'cut') && tools.copyTarget) {
           tools.copyTargetRect(tool === 'cut');
@@ -968,6 +979,8 @@ async function bootstrap(): Promise<void> {
     // Tampon (docs/objets/eraser.md): same rule.
     if (!tools.isAvailable('clear') && tools.tool === 'clear') tools.setTool('none');
     buildBar.setHint('clear', eraserHint(state));
+    // Copier-coller (docs/objets/clipboard.md): it starts with the Sélection tool.
+    buildBar.setHint('select', clipboardHint(state));
     topBar.setReward(choiceScreen && !offerScreen.isOpen ? state.pendingOffers.length : 0);
     topBar.setBadge(
       'upgrades',

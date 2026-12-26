@@ -163,6 +163,8 @@ export const UNMODELED: Readonly<Record<string, string>> = {
     'une note posée sur une case pour retrouver une ligne : le modèle ne simule pas d’usine, elle ne change aucun coût',
   magnifier:
     'une aide pour trouver un gisement sur la carte : le modèle ne simule pas de carte, elle ne change aucun coût',
+  clipboard:
+    'un confort de construction (copier, couper, coller) : le modèle ne simule pas d’usine, il ne change aucun coût',
   eraser:
     'un outil qui efface les nombres d’une zone : le modèle ne simule ni tapis ni nombres bloqués, il ne change aucun coût',
 };
@@ -232,6 +234,8 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   markers: 16,
   // Loupe (docs/objets/magnifier.md): offered from level 20, forced after 5 offers.
   magnifier: 25,
+  // Copier-coller (docs/objets/clipboard.md): offered from level 8, forced after 3 offers.
+  clipboard: 14,
   // Tampon (docs/objets/eraser.md): offered from level 18, forced after 5 offers.
   eraser: 24,
 };

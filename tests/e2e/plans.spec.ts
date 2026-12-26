@@ -90,6 +90,7 @@ test('create a plan from the factory, name it, share its code, preview and paste
 
 test('the plans window opens from the menu, even with no plan', async ({ page }) => {
   await page.goto(gameUrl());
+  await page.evaluate(() => window.__chalkflow?.grant('clipboard'));
   await page.locator('.top-btn[data-action="menu"]').click();
   await page.locator('.menu-btn', { hasText: /Shared plans|Plans partagés/ }).click();
   await expect(page.locator('.plans-card')).toBeVisible();
