@@ -636,7 +636,7 @@ export const fr = {
   'card.concat.text': 'Colle deux nombres l’un derrière l’autre (**4 et 7 → 47**).',
   'card.totalizer.title': 'Totaliseur',
   'card.totalizer.text':
-    'Additionne les nombres d’un même tapis (**2 + 5 + 4 → 11**). Tu choisis combien à la fois, **de 2 à 9**.',
+    'Additionne les nombres d’un même tapis (**2 + 5 + 4 → 11**). Tu choisis combien de nombres additionner, **de 2 à 9**.',
   'card.copier.title': 'Copieur',
   'card.copier.text': '**Copie** un nombre en détruisant un autre nombre quelconque.',
   'card.reverse.title': 'Inverseur',

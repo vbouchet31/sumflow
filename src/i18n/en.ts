@@ -629,7 +629,7 @@ export const en: Record<MessageKey, string> = {
   'card.concat.text': 'Joins two numbers one after the other (**4 and 7 → 47**).',
   'card.totalizer.title': 'Totalizer',
   'card.totalizer.text':
-    'Adds up the numbers of a single belt (**2 + 5 + 4 → 11**). You choose how many at a time, **from 2 to 9**.',
+    'Adds up the numbers of a single belt (**2 + 5 + 4 → 11**). You choose how many numbers to add, **from 2 to 9**.',
   'card.copier.title': 'Copier',
   'card.copier.text': '**Copies** a number by destroying any other number.',
   'card.reverse.title': 'Reverser',
