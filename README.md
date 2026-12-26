@@ -39,7 +39,7 @@ Spécification complète dans [`PLAN.md`](PLAN.md), avancement dans [`docs/PROGR
 | Annuler / rétablir                               | `Ctrl+Z` / `Ctrl+Y` (ou `Ctrl+Shift+Z`)                                                                                                                      |
 | Panneaux                                         | `U` améliorations, `N` nombres livrés (après la carte Nombres livrés)                                                                                        |
 | Menu (sauvegarde, export, import, options, aide) | `Échap` (sans outil actif)                                                                                                                                   |
-| Écran de choix de récompense                     | clic, `Entrée` ou `Espace` sur une carte : la retourner ; « Choisir » ; `Échap` = voir la carte                                                              |
+| Écran de choix de récompense                     | clic, `Entrée` ou `Espace` sur une carte : la retourner ; « Choisir » ; `Échap` = choisir plus tard                                                          |
 | Pause                                            | `Espace`                                                                                                                                                     |
 | Performances (FPS, temps de simulation, objets)  | `F3`                                                                                                                                                         |
 

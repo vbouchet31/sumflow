@@ -3,7 +3,7 @@ import { gameUrl } from './helpers';
 
 /**
  * Reward choice screen (PLAN-recompenses §4.2, §4.4, §5.5): opening rules, flipping and
- * choosing with the mouse, the keyboard and a finger, "See the map" and the badge, several
+ * choosing with the mouse, the keyboard and a finger, "Choose later" and the badge, several
  * offers in a row, reload, and the phone layout.
  */
 test.use({ locale: 'fr-FR' });
@@ -185,7 +185,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   const choose = screen.locator('.offer-choose');
   await expect(choose.first()).toBeEnabled();
 
-  // Tab: card, its button, the next card, its button, See the map, then round again.
+  // Tab: card, its button, the next card, its button, Choose later, then round again.
   await expect(cards.first()).toBeFocused();
   for (const next of [
     choose.first(),
@@ -208,7 +208,7 @@ test('keyboard: Tab order, digits never choose, Escape shows the map, the badge 
   expect(await pending(page)).toEqual(['6/1']);
   expect(await page.evaluate(() => window.__chalkflow?.getState().tool)).toBe('none');
 
-  // Escape = See the map: the offer stays pending, the badge appears, nothing reopens alone.
+  // Escape = Choose later: the offer stays pending, the badge appears, nothing reopens alone.
   await page.keyboard.press('Escape');
   await expect(screen).toBeHidden();
   const badge = page.locator('.top-reward');
@@ -497,7 +497,7 @@ test('tutorial cards come first: the offer waits for them, the next offer for th
   await expect(screen.locator('.offer-count')).toHaveText('2 / 2');
 });
 
-test('after See the map, the next palier opens the screen again', async ({ page }) => {
+test('after Choose later, the next palier opens the screen again', async ({ page }) => {
   await page.goto(URL);
   await reachPaliers(page, 1);
   const screen = page.locator('.offer-overlay');

@@ -693,7 +693,7 @@ export const fr = {
   'offer.count': '{n} / {total}',
   'offer.choose': 'Choisir',
   'offer.chooseNamed': 'Choisir {name}',
-  'offer.later': 'Voir la carte',
+  'offer.later': 'Choisir plus tard',
   'offer.flipHint': 'Retourner la carte',
   'offer.copies.one': '{n} exemplaire',
   'offer.copies.many': '{n} exemplaires',

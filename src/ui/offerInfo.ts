@@ -222,7 +222,7 @@ export interface OfferGate {
   /** Level of the newest offer waiting, or null when none waits. */
   newest: number | null;
   /**
-   * Newest waiting level when the player closed the screen with "See the map": those offers
+   * Newest waiting level when the player closed the screen with "Choose later": those offers
    * wait for the badge; a level completed afterwards opens the screen again.
    */
   minimized: number | null;
