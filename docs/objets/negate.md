@@ -48,7 +48,7 @@ Comme tout opérateur ordinaire : une carte Édition s'applique sur un Opposé p
 
 | Bouton                       | Valeur de départ | Borne basse | Borne haute |
 | ---------------------------- | ---------------- | ----------- | ----------- |
-| Facteur de poids de la carte | 1                | 0,2         | 3           |
+| Facteur de poids de la carte | 1 (réglé : 1,5)  | 0,2         | 3           |
 
 Pas de bouton de vitesse : comme les autres opérateurs ordinaires, il suit sa piste.
 
@@ -67,6 +67,7 @@ Critère 2 (pas inutile) **sorti pour le moment** (`UNMODELED`, décision de l'a
 | 2026-12-12 | `npm run sim -- --object negate` (critère 2 sorti)              | ✓ 100 % / n/a / ✓ 53 % / n/a   | `weightScale` = 1               | OK                                                                                                                                                                                 |
 | 2026-12-12 | `npm run tune -- negate` (critère 2 sorti)                      | ✓ 100 % / n/a / ✓ 58 % / n/a   | `weightScale` = 1 (inchangé)    | les valeurs de départ respectent déjà les critères : rien à appliquer                                                                                                              |
 | 2026-12-12 | `npm run sim` (tout le catalogue, avec / sans l'Opposé)         | 20 sur 22 / 20 sur 21 OK       | inchangées                      | Réducteur visible 55 % → 45 % (une carte de plus au tirage dès le niveau 15) : dans la marge de bruit (12,9 points), à surveiller. Filon éphémère : critère 2 déjà ✗ sans l'Opposé |
+| 2026-12-26 | `npm run tune -- negate --apply`                                | critère 3 : ✗ 40 % → ✓ 58 %    | `weightScale` 1 → 1,5           | après la carte Copier-coller, qui rend les autres un peu plus rares                                                                                                                |
 
 ## 8. Décisions
 

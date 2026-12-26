@@ -29,7 +29,7 @@
       "weightScale": 1
     },
     "negate": {
-      "weightScale": 1
+      "weightScale": 1.5
     },
     "sorter": {
       "weightScale": 1
