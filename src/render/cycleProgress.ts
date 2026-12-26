@@ -1,5 +1,5 @@
 import { TICK_RATE } from '../config/balance';
-import { CYCLE_RING, EXTRACTOR_FLASH } from '../config/colors';
+import { CYCLE_DISC, EXTRACTOR_FLASH } from '../config/colors';
 import type { Building } from '../sim/entities';
 
 /** Cycle-end flash duration in ticks (150 ms, PLAN §6.2). */
@@ -35,19 +35,19 @@ export function cycleProgress(b: Pick<Building, 'cycle' | 'cycleLen'>): number |
 }
 
 /**
- * Part of the ring drawn around the symbol, 0..1: one full turn per operation. From
- * `CYCLE_RING.steadyFrom` operations per second, a full ring that no longer moves; it stays
- * for `CYCLE_RING.hold` seconds after the last operation, so that a fast building short of
+ * Part of the disc behind the symbol filled in, 0..1: one full turn per operation. From
+ * `CYCLE_DISC.steadyFrom` operations per second, a full disc that no longer moves; it stays
+ * for `CYCLE_DISC.hold` seconds after the last operation, so that a fast building short of
  * numbers does not blink. `time`: simulated time, in seconds.
  */
-export function ringProgress(
+export function discProgress(
   b: Pick<Building, 'cycle' | 'cycleLen' | 'flashTick'>,
   time: number,
 ): number | undefined {
   const progress = cycleProgress(b);
   // Tolerance: a speed that is a product of factors may fall just under the threshold.
-  const fast = b.cycleLen !== undefined && 1 / b.cycleLen >= CYCLE_RING.steadyFrom - 1e-9;
+  const fast = b.cycleLen !== undefined && 1 / b.cycleLen >= CYCLE_DISC.steadyFrom - 1e-9;
   if (!fast) return progress;
-  const held = b.flashTick !== undefined && time - b.flashTick / TICK_RATE < CYCLE_RING.hold;
+  const held = b.flashTick !== undefined && time - b.flashTick / TICK_RATE < CYCLE_DISC.hold;
   return progress !== undefined || held ? 1 : undefined;
 }

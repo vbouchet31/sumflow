@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TICK_RATE } from '../../src/config/balance';
-import { CYCLE_RING, EXTRACTOR_FLASH } from '../../src/config/colors';
-import { cycleProgress, extractorFlash, ringProgress } from '../../src/render/cycleProgress';
+import { CYCLE_DISC, EXTRACTOR_FLASH } from '../../src/config/colors';
+import { cycleProgress, extractorFlash, discProgress } from '../../src/render/cycleProgress';
 import { W } from '../../src/core/grid';
 import { runTicks } from '../../src/sim/tick';
 import { beltLine, makeWorld } from './helpers/scenario';
@@ -17,29 +17,29 @@ describe('cycle progress', () => {
     expect(cycleProgress({ cycle: -1, cycleLen: 4 })).toBeUndefined();
     expect(cycleProgress({ cycleLen: 4 })).toBeUndefined();
     expect(cycleProgress({ cycle: 2 })).toBeUndefined();
-    expect(ringProgress({ cycle: -1, cycleLen: 0.1 }, 0)).toBeUndefined();
+    expect(discProgress({ cycle: -1, cycleLen: 0.1 }, 0)).toBeUndefined();
   });
 });
 
-describe('ring around the symbol', () => {
+describe('disc behind the symbol', () => {
   it('turns with the cycle under the threshold', () => {
-    expect(ringProgress({ cycle: 0.25, cycleLen: 0.5 }, 0)).toBe(0.5);
-    const len = 1 / (CYCLE_RING.steadyFrom - 0.1);
-    expect(ringProgress({ cycle: len / 2, cycleLen: len }, 0)).toBeCloseTo(0.5);
+    expect(discProgress({ cycle: 0.25, cycleLen: 0.5 }, 0)).toBe(0.5);
+    const len = 1 / (CYCLE_DISC.steadyFrom - 0.1);
+    expect(discProgress({ cycle: len / 2, cycleLen: len }, 0)).toBeCloseTo(0.5);
   });
 
   it('stays full from the threshold on', () => {
-    for (const speed of [CYCLE_RING.steadyFrom, CYCLE_RING.steadyFrom * 2]) {
-      expect(ringProgress({ cycle: 0.5 / speed, cycleLen: 1 / speed }, 0)).toBe(1);
+    for (const speed of [CYCLE_DISC.steadyFrom, CYCLE_DISC.steadyFrom * 2]) {
+      expect(discProgress({ cycle: 0.5 / speed, cycleLen: 1 / speed }, 0)).toBe(1);
     }
   });
 
-  it('holds the still ring for a moment between two operations, and only that one', () => {
+  it('holds the still disc for a moment between two operations, and only that one', () => {
     const at = (cycleLen: number, time: number) =>
-      ringProgress({ cycle: -1, cycleLen, flashTick: 0 }, time);
-    const fast = 1 / CYCLE_RING.steadyFrom;
-    expect(at(fast, CYCLE_RING.hold - 0.1)).toBe(1);
-    expect(at(fast, CYCLE_RING.hold + 0.1)).toBeUndefined();
+      discProgress({ cycle: -1, cycleLen, flashTick: 0 }, time);
+    const fast = 1 / CYCLE_DISC.steadyFrom;
+    expect(at(fast, CYCLE_DISC.hold - 0.1)).toBe(1);
+    expect(at(fast, CYCLE_DISC.hold + 0.1)).toBeUndefined();
     expect(at(1, 0)).toBeUndefined();
   });
 });

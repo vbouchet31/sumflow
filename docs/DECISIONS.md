@@ -801,6 +801,8 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 
 ## Contour de progression des opérateurs (2026-12-26)
 
+> Le contour est remplacé par un disque qui se remplit : voir « Disque de progression » plus bas. Les règles (un tour par opération, seuil, Copieur, animations réduites) restent.
+
 - **Constat de l'auteur** : au début, une opération dure 4 à 5 secondes et rien ne dit si le bâtiment avance. Un trait de craie jaune fait maintenant le tour du symbole, **un tour par opération**. En attente (entrée vide ou sortie pleine), pas de contour : « lent » et « bloqué » se distinguent.
 - **Fixe à partir de 4 op/s** (`CYCLE_RING.steadyFrom`, vitesse réelle, éditions et balises comprises) : contour plein et immobile, « en marche ». Il reste 1,5 s après la dernière opération (`hold`), sinon il clignoterait sur un bâtiment rapide mal alimenté. À voir en jeu : descendre le seuil à 2 op/s si les tours rapides fatiguent.
 - **Copieur** : il garde sa barre de lumière, sans contour. **Totaliseur** : un tour par nombre avalé, sa pastille compte les nombres.
@@ -813,3 +815,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Fixe au-dessus de 4 nombres/s** (`EXTRACTOR_FLASH.steadyAbove`, vitesse réelle, éditions et balises comprises) : une lueur constante, sinon le bloc scintille (12 flashs par seconde au niveau 8). À 4/s tout juste, il flashe encore. La lueur reste 1,5 s après le dernier nombre (`hold`), pour ne pas clignoter sur un tapis lent.
 - **« Réduire les animations »** : ni flash ni lueur, comme les opérateurs.
 - **Pistes écartées pour l'instant** : anneau, encoches de sortie allumées une par une, cadre, hachures qui se colorient, bâtons comptés à la craie.
+
+## Disque de progression des opérateurs (2026-12-26)
+
+- **L'anneau jaune était trop lourd** en jeu (constat de l'auteur). À la place, le disque sombre derrière le symbole se remplit en jaune léger (`CYCLE_DISC`, opacité 0,34), un tour par opération. Ni aiguille ni contour.
+- **Mêmes règles que l'anneau** : plein et immobile à partir de 4 op/s (gardé 1,5 s après la dernière opération), vide en attente ou bloqué, rien sur le Copieur, ni de loin, ni avec « Réduire les animations ».
+- **Limite acceptée** : sur le ×, le − et le ^, le disque est plus petit et passe sous les gouttes de sortie.
+- **Piste écartée** : disque blanc (il se confond avec le flash de fin d'opération).
