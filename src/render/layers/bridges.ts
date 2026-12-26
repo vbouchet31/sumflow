@@ -17,12 +17,13 @@ export function drawBridges(
   bridges: readonly Bridge[],
   phase: number,
   itemValuesAlways = false,
+  settled = true,
 ): void {
   if (bridges.length === 0) return;
   const s = cam.scale;
   const vertical = bridges.map((b) => b.v).filter((l): l is Belt => l !== null);
   drawBelts(ctx, cam, vertical, phase);
-  drawItems(ctx, cam, vertical, itemValuesAlways);
+  drawItems(ctx, cam, vertical, itemValuesAlways, settled);
   if (cam.zoom >= LOD.buildingText) {
     const lw = Math.max(1, 0.06 * s);
     for (const b of bridges) {
@@ -51,7 +52,7 @@ export function drawBridges(
   }
   const horizontal = bridges.map((b) => b.h).filter((l): l is Belt => l !== null);
   drawBelts(ctx, cam, horizontal, phase, 'chevrons');
-  drawItems(ctx, cam, horizontal, itemValuesAlways);
+  drawItems(ctx, cam, horizontal, itemValuesAlways, settled);
 }
 
 /** Green diamonds on prioritised output tiles (PLAN §6.6). */

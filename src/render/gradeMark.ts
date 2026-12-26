@@ -20,6 +20,7 @@ import { type Graded, type Shape, outlineCorners, shapeOf } from './buildingOutl
 import { type Point, powderStroke } from './chalkPowder';
 import { drawDust } from './editionDust';
 import { editionGradient } from './editions';
+import { pictureScale } from './pictures';
 
 /** Radius of the grade on a building's picture, in tiles. */
 export const GRADE_RADIUS = 0.36;
@@ -288,8 +289,9 @@ function drawSettledLines(
   cam: Camera,
   b: Graded,
   edition: SpecialEdition,
+  settled: boolean,
 ): void {
-  const s = step(cam.scale);
+  const s = settled ? step(cam.scale) : pictureScale(cam.scale, false);
   const shape = shapeOf(b);
   const pad = OUTLINE_PAD;
   const key = `settled|${edition}|${shape.key}|${s.toFixed(2)}`;
@@ -405,7 +407,7 @@ function drawEditionLines(
 
 /**
  * A building of the map in an edition: its chalk outline and the dust fizzing off it. Without
- * `time` (reduced motion, ghosts), the outline alone.
+ * `time` (reduced motion, ghosts), the outline alone. `settled`: the zoom is not changing.
  */
 export function drawBuildingEdition(
   ctx: CanvasRenderingContext2D,
@@ -413,8 +415,9 @@ export function drawBuildingEdition(
   b: Graded,
   edition: SpecialEdition,
   time?: number,
+  settled = true,
 ): void {
-  drawSettledLines(ctx, cam, b, edition);
+  drawSettledLines(ctx, cam, b, edition, settled);
   if (time !== undefined) drawDust(ctx, cam, b, edition, time, pixelRatio(ctx));
 }
 

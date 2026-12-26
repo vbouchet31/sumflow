@@ -203,6 +203,7 @@ export function drawTunnelXray(
   inputsOf: InputsOf,
   links: BeltLinks,
   valuesAlways: boolean,
+  settled = true,
 ): void {
   if (under.length === 0) return;
   const s = cam.scale;
@@ -238,5 +239,5 @@ export function drawTunnelXray(
   ctx.stroke();
   ctx.restore();
   drawBelts(ctx, cam, under, phase, 'all', inputsOf, links);
-  drawItems(ctx, cam, under, valuesAlways);
+  drawItems(ctx, cam, under, valuesAlways, settled);
 }

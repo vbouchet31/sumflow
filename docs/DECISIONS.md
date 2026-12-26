@@ -141,8 +141,8 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Tableaux typés pour les items** (§10.4) : non retenus. Le budget est tenu avec une marge de 3,5 sans changer le modèle de données.
 - **Recalcul du réseau** : toujours complet après une modification (environ 18 ms pour 20 000 tapis, soit une image perdue au pire). Un recalcul partiel n'est pas justifié à cette taille.
 - **Rattrapage** : la durée d'absence est mesurée entre `visibilitychange → hidden` et le retour. Moins d'une seconde : ignoré. Rien n'est dû si le jeu est en pause. Pendant le rattrapage, une image s'arrête de simuler au bout de **24 ms** même si le lot de 600 ticks n'est pas fini : sans cela, une grosse usine figerait l'écran (600 ticks × 1 ms). Le plan demande une barre « non bloquante », d'où ce plafond. Pas de rattrapage après une fermeture de l'onglet.
-- **Cache par régions** : une région couvre 1, 2, 4… chunks de côté pour que son image fasse entre 256 et 512 px. Elle est collée sans redimensionnement, alignée sur les pixels de l'écran. Les caches ne servent qu'une fois le zoom stable depuis 3 images (pendant un zoom continu, chaque image aurait une nouvelle échelle) et tant qu'un chunk fait au plus 1 024 px. Un tapis posé ou retiré n'invalide que sa région (événement `beltChanged`) ; les gisements se redessinent quand `maxExtraction` change.
-- **Ce qui n'est pas en cache** : bâtiments (peu nombreux, ils clignotent et peuvent chevaucher deux régions), ponts, chevrons animés (zoom ≥ 0,6 : seule la base des tapis est en cache).
+- **Cache par régions** : une région couvre 1, 2, 4… chunks de côté pour que son image fasse entre 256 et 512 px. Elle est collée sans redimensionnement, alignée sur les pixels de l'écran. Les caches ne servent qu'une fois le zoom stable depuis 3 images (pendant un zoom continu, chaque image aurait une nouvelle échelle) (la limite d'un chunk de 1 024 px a été levée depuis : voir « Performance du rendu »). Un tapis posé ou retiré n'invalide que sa région (événement `beltChanged`) ; les gisements se redessinent quand `maxExtraction` change.
+- **Ce qui n'est pas en cache** : ponts, chevrons animés (zoom ≥ 0,6 : seule la base des tapis est en cache). Les bâtiments ont leurs propres images depuis le 2026-12-26, voir « Performance du rendu ».
 - **Chevrons** : extrémités arrondies seulement quand ils sont en cache ou au zoom ≥ 1. Entre 0,6 et 1, le trait fait moins de 2 px et l'arrondi coûtait cher pour rien.
 - **Items avec valeur** : un sprite par valeur et par échelle, collé aligné sur les pixels pour garder des chiffres nets.
 - **Overlay `F3`** : disponible sans `?debug=1` (lecture seule, utile pour signaler un problème de performance). Chiffres rafraîchis toutes les 500 ms. Placé au-dessus du panneau debug, en bas à droite.
@@ -797,7 +797,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Quand on applique** (`GRADING`, 3,5 s, une seule fois) : la craie fait le tour, la note s'écrit au centre du bâtiment, devant les nombres, puis s'efface ; le contour reste. Seulement pour une carte appliquée par le joueur : ni au chargement, ni après annuler ou rétablir.
 - **Mouvement** : la poussière suit le temps de la simulation, donc elle s'arrête en pause. « Réduire les animations » : le contour seul, tout de suite.
 - **Craie fine** : les traits sont faits de grains (`render/chalkPowder.ts`), avec des trous là où l'ardoise n'accroche pas. Chaque contour et chaque note est dessiné une fois par taille, puis gardé en image ; deux bâtiments de même forme partagent leurs images.
-- **La poussière est un petit film** (`render/editionDust.ts`) : 30 images en boucle de 2,4 s, dessinées une fois. Quatre prises, avec les grains à d'autres endroits, et chaque bâtiment commence la sienne à un autre moment, d'après sa position : 120 aspects différents, l'usine ne scintille pas d'un bloc. Un bâtiment en édition coûte deux images à dessiner (contour, poussière), au lieu d'une vingtaine de tracés. Mémoire : 64 Mo de films au plus, sauf si tous sont à l'écran.
+- **La poussière est un petit film** (`render/editionDust.ts`) : 30 images en boucle de 2,4 s, calculées une fois. Quatre prises, avec les grains à d'autres endroits, et chaque bâtiment commence la sienne à un autre moment, d'après sa position : 120 aspects différents, l'usine ne scintille pas d'un bloc. Une image du film est une **liste de grains**, plus un bitmap : voir « Performance du rendu ».
 
 ## Contour de progression des opérateurs (2026-12-26)
 
@@ -822,6 +822,16 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Mêmes règles que l'anneau** : plein et immobile à partir de 4 op/s (gardé 1,5 s après la dernière opération), vide en attente ou bloqué, rien sur le Copieur, ni de loin, ni avec « Réduire les animations ».
 - **Limite acceptée** : sur le ×, le − et le ^, le disque est plus petit et passe sous les gouttes de sortie.
 - **Piste écartée** : disque blanc (il se confond avec le flash de fin d'opération).
+
+## Performance du rendu (2026-12-26)
+
+- **Constat** : le coût ne venait pas surtout des animations. Chaque bâtiment, même à l'arrêt, était redessiné en entier à chaque image (hachures, contour à main levée, gouttes, lettres).
+- **Un bâtiment est une image** (`render/pictures.ts`) : extracteurs, stockages et opérateurs sont dessinés une fois, puis collés, alignés sur les pixels. Un opérateur a deux images, sous et sur le remplissage de son disque. Le disque (72 images) et le flash sont aussi des images rejouées. Restent en direct : les textes du stockage, la pastille du Totaliseur, le Copieur, la balise, le Brûleur, les téléporteurs (peu nombreux ou toujours différents).
+- **Six mains par type** (`DRAWN_HANDS`) : les bâtiments d'un même type partagent leurs images, avec six tracés différents choisis d'après la position. Avant, chaque bâtiment avait son propre tremblement : le changement ne se voit pas, et la mémoire reste bornée (64 Mo).
+- **Pendant un zoom** : images par paliers d'un quart d'octave, mises à l'échelle ; le dessin net revient dès que le zoom s'arrête. Pareil pour les nombres et les contours d'édition.
+- **Caches des tapis et des gisements sur écran dense** : une région peut maintenant être plus petite qu'un chunk. Avant, le cache s'arrêtait au zoom 0,5 sur une tablette ou un écran Retina (1 sur un écran ordinaire), et tout était redessiné au zoom normal. Mémoire : 64 Mo par cache, sauf si tout est à l'écran.
+- **Poussière des éditions en listes de grains** : plus rapide que les bitmaps à toutes les tailles mesurées, nette à tous les zooms, et sans les dizaines de Mo de films.
+- **Écarté après mesure** : les chevrons des tapis en images. Ils partent déjà tous dans un seul tracé ; des milliers de petites images coûtent autant ou plus.
 
 ## CI en parallèle (2026-12-26)
 

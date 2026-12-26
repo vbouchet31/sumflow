@@ -20,12 +20,14 @@ interface Region {
 /** Smallest and largest side of a cached bitmap, in device pixels. */
 const MIN_REGION_PX = 256;
 const MAX_REGION_PX = 1024;
+/** Pixels a cache may hold (4 bytes each): 64 MB, more only if all are on screen. */
+const MAX_CACHE_PX = 16_000_000;
 
 /**
- * Off-screen cache of a static layer (PLAN §10.1, §10.2), cut in square regions of whole
- * chunks. A region is painted once, then blitted every frame until it is invalidated, the
- * zoom changes or `signature` changes. Regions cover more chunks as the zoom goes down, so
- * their bitmaps stay between 256 and 512 pixels wide.
+ * Off-screen cache of a static layer (PLAN §10.1, §10.2), cut in square regions: a
+ * chunk, several of them zoomed out, a part of one zoomed in. A region is painted once, then blitted every frame until it is invalidated, the
+ * zoom changes or `signature` changes. Their bitmaps stay between 256 and 1024
+ * pixels wide at every zoom, on dense screens too.
  */
 export class RegionCache {
   private readonly regions = new Map<string, Region>();
@@ -35,11 +37,6 @@ export class RegionCache {
   /** Region side in tiles. */
   private span = CHUNK_SIZE;
   private frame = 0;
-
-  /** True when the layer can be cached at this zoom (bitmaps would not be too large). */
-  static usable(cam: Camera, dpr: number): boolean {
-    return CHUNK_SIZE * cam.scale * dpr <= MAX_REGION_PX;
-  }
 
   /** Number of bitmaps currently held (for tests and debugging). */
   get size(): number {
@@ -92,6 +89,7 @@ export class RegionCache {
       this.signature = signature;
       let span = CHUNK_SIZE;
       while (span * cam.scale * dpr < MIN_REGION_PX) span *= 2;
+      while (span > 1 && span * cam.scale * dpr > MAX_REGION_PX) span /= 2;
       this.span = span;
     }
     this.frame++;
@@ -124,7 +122,7 @@ export class RegionCache {
       }
     }
     const visible = (rx1 - rx0 + 1) * (ry1 - ry0 + 1);
-    if (this.regions.size > Math.max(32, visible * 3)) {
+    if (this.regions.size > Math.max(visible * 1.5, MAX_CACHE_PX / sizePx ** 2)) {
       for (const [id, r] of this.regions) {
         if (r.usedAt === this.frame) continue;
         r.canvas.width = 0;
@@ -162,42 +160,5 @@ export class RegionCache {
       y1: (ry + 1) * span - 1,
     });
     return canvas;
-  }
-}
-
-/**
- * Small pre-rendered pictures keyed by a number (an item value), all for one `scale`:
- * the cache empties itself when the scale changes or when it grows too large.
- */
-export class SpriteCache {
-  private readonly sprites = new Map<number, HTMLCanvasElement>();
-  private scale = '';
-
-  constructor(private readonly limit = 1024) {}
-
-  clear(): void {
-    this.sprites.clear();
-  }
-
-  get(
-    key: number,
-    scale: string,
-    sizePx: number,
-    paint: (ctx: CanvasRenderingContext2D) => void,
-  ): HTMLCanvasElement {
-    if (scale !== this.scale || this.sprites.size >= this.limit) {
-      this.sprites.clear();
-      this.scale = scale;
-    }
-    let sprite = this.sprites.get(key);
-    if (!sprite) {
-      sprite = document.createElement('canvas');
-      sprite.width = sizePx;
-      sprite.height = sizePx;
-      const ctx = sprite.getContext('2d');
-      if (ctx) paint(ctx);
-      this.sprites.set(key, sprite);
-    }
-    return sprite;
   }
 }

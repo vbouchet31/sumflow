@@ -9,7 +9,7 @@ import {
   SCAN_LIGHT,
   SPECIAL_ORNAMENT,
 } from '../../config/colors';
-import { type Rot, transformLocal } from '../../core/grid';
+import { type Rot, rotatedSize, transformLocal } from '../../core/grid';
 import {
   type DrawnOperator,
   PORT_MARK_SHAPE,
@@ -22,6 +22,7 @@ export { type DrawnOperator, portLetter } from '../portMarks';
 import type { Camera } from '../camera';
 import { chalkSquare, dropPath, sketchRect, shade, tileSeed } from '../chalk';
 import { LOD } from '../lod';
+import { drawPicture } from '../pictures';
 
 /** A tile of a building on screen: its top-left corner and side, in pixels. */
 interface ScreenTile {
@@ -54,10 +55,22 @@ export interface OperatorDrawOptions {
   scan?: number;
   /** Part of the symbol's disc filled in, 0..1 (one turn per operation). Absent = idle. */
   fill?: number;
+  /**
+   * Only what is under the fill of the symbol's disc (`base`: tiles, drops, the disc) or over
+   * it (`face`: the symbol and the drops hanging on it). Absent = everything.
+   */
+  layer?: 'base' | 'face';
+  /** Zoom the level of detail follows; the camera's by default. */
+  lodZoom?: number;
+  /** Tile the wobble of the chalk is drawn from; `(ox, oy)` by default. */
+  seedAt?: { x: number; y: number };
 }
 
 /** Glyph of a Trieur that has no filter to show (tool icon, card picture). */
 export const SORTER_SYMBOL = '⑂';
+
+/** From the edge of a tile to its outline, in tiles. */
+const FRAME_INSET = 0.06;
 
 /** Symbol in the centre: the operation's, or the Trieur's. */
 export function centreSymbol(type: DrawnOperator): string {
@@ -89,10 +102,23 @@ export function drawOperator(
   const anchor = symbolAnchor(type, rot, mirror);
   const center = cam.worldToScreen(ox + anchor.x, oy + anchor.y);
   ctx.globalAlpha = opts.alpha ?? 1;
-  const inset = 0.06 * s;
+  const inset = FRAME_INSET * s;
   const special = isSpecial(type);
   const drawn: ScreenTile[] = [];
+  const zoom = opts.lodZoom ?? cam.zoom;
+  const text = zoom >= LOD.buildingText;
+  // Port drops: shapes from LOD.depositText, letters with the other text.
+  const marks = opts.tint || zoom < LOD.depositText ? [] : portMarks(type, rot, mirror);
+  // The ×, − and ^ give out under their symbol: a smaller disc, drops hanging on it.
+  const onOutput = marks.some((m) => m.size === 'symbol');
+  if (opts.layer === 'face') {
+    if (text && opts.label === undefined)
+      drawSymbol(ctx, cam, type, ox, oy, center, marks, onOutput);
+    ctx.globalAlpha = 1;
+    return;
+  }
 
+  const seedAt = opts.seedAt ?? { x: ox, y: oy };
   for (const t of def.tiles) {
     const p = transformLocal(t.x, t.y, def.w, def.h, rot, mirror);
     const sp = cam.worldToScreen(ox + p.x, oy + p.y);
@@ -105,7 +131,7 @@ export function drawOperator(
       ctx.fill();
       continue;
     }
-    const seed = tileSeed(ox + p.x, oy + p.y);
+    const seed = tileSeed(seedAt.x + p.x, seedAt.y + p.y);
     const side = s - 2 * inset;
     // Inputs are coloured in darker than the body and the outputs.
     chalkSquare(
@@ -124,12 +150,7 @@ export function drawOperator(
   if (opts.scan !== undefined && !opts.tint)
     drawScan(ctx, cam, type, ox, oy, rot, mirror, drawn, opts.scan);
 
-  // Port drops: shapes from LOD.depositText, letters with the other text.
-  const marks = opts.tint || cam.zoom < LOD.depositText ? [] : portMarks(type, rot, mirror);
-  const text = cam.zoom >= LOD.buildingText;
   drawPortMarks(ctx, cam, ox, oy, marks, text, false);
-  // The ×, − and ^ give out under their symbol: a smaller disc, drops hanging on it.
-  const onOutput = marks.some((m) => m.size === 'symbol');
   if (!text && onOutput) drawPortMarks(ctx, cam, ox, oy, marks, false, true);
 
   if (text && !opts.tint) {
@@ -153,28 +174,153 @@ export function drawOperator(
     // Operator symbol in a disc at the centre of the footprint box (ringed on a special one).
     ctx.fillStyle = CHALK.shadow;
     ctx.beginPath();
-    const disc = onOutput ? PORT_MARK_SHAPE.discOnOutput : PORT_MARK_SHAPE.disc;
-    ctx.arc(center.x, center.y, disc * s, 0, Math.PI * 2);
+    const disc = discRadius(onOutput) * s;
+    ctx.arc(center.x, center.y, disc, 0, Math.PI * 2);
     ctx.fill();
-    if (opts.fill !== undefined) fillDisc(ctx, center.x, center.y, disc * s, opts.fill);
-    if (special) {
-      ctx.strokeStyle = SPECIAL_ORNAMENT;
-      ctx.lineWidth = Math.max(1, 0.05 * s);
-      ctx.beginPath();
-      ctx.arc(center.x, center.y, 0.44 * s, 0, Math.PI * 2);
-      ctx.stroke();
+    if (opts.layer === 'base') {
+      ctx.globalAlpha = 1;
+      return;
     }
-    if (onOutput) drawPortMarks(ctx, cam, ox, oy, marks, true, true);
-    ctx.fillStyle = COLORS.text;
-    const font = onOutput ? PORT_MARK_SHAPE.fontOnOutput : PORT_MARK_SHAPE.font;
-    ctx.font = `700 ${font * s}px ${FONT_NUM}`;
-    ctx.fillText(centreSymbol(type), center.x, center.y + 0.04 * s);
+    if (opts.fill !== undefined) fillDisc(ctx, center.x, center.y, disc, opts.fill);
+    drawSymbol(ctx, cam, type, ox, oy, center, marks, onOutput);
     if (opts.badge !== undefined)
       drawBadge(ctx, cam, type, ox, oy, rot, mirror, center, opts.badge);
   }
 
   drawFlash(ctx, cam, type, ox, oy, rot, mirror, inset, opts.flash);
   ctx.globalAlpha = 1;
+}
+
+/** Radius of the disc behind the symbol, in tiles. */
+function discRadius(onOutput: boolean): number {
+  return onOutput ? PORT_MARK_SHAPE.discOnOutput : PORT_MARK_SHAPE.disc;
+}
+
+/** The symbol at `center`, over its disc: ringed on a special one, with its output drops. */
+function drawSymbol(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  type: DrawnOperator,
+  ox: number,
+  oy: number,
+  center: { x: number; y: number },
+  marks: readonly PortMark[],
+  onOutput: boolean,
+): void {
+  const s = cam.scale;
+  if (isSpecial(type)) {
+    ctx.strokeStyle = SPECIAL_ORNAMENT;
+    ctx.lineWidth = Math.max(1, 0.05 * s);
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, 0.44 * s, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (onOutput) drawPortMarks(ctx, cam, ox, oy, marks, true, true);
+  ctx.fillStyle = COLORS.text;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const font = onOutput ? PORT_MARK_SHAPE.fontOnOutput : PORT_MARK_SHAPE.font;
+  ctx.font = `700 ${font * s}px ${FONT_NUM}`;
+  ctx.fillText(centreSymbol(type), center.x, center.y + 0.04 * s);
+}
+
+/** Different hands a building is drawn with: neighbours of a type do not look copied. */
+export const DRAWN_HANDS = 6;
+
+/** Which hand draws the building at `(x, y)`. */
+export function drawnHand(x: number, y: number): number {
+  return tileSeed(x, y) % DRAWN_HANDS;
+}
+
+/** Images of the film of the symbol's disc, one turn. */
+const DISC_FRAMES = 72;
+
+/**
+ * An operator of the map: the same as `drawOperator`, from pictures drawn once. Only what
+ * moves changes from one frame to the next: the disc filling up and the flash are films too.
+ * Buildings of a type share their pictures, drawn by `DRAWN_HANDS` different hands.
+ */
+export function drawOperatorPictures(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  type: DrawnOperator,
+  ox: number,
+  oy: number,
+  rot: Rot,
+  opts: Pick<OperatorDrawOptions, 'flash' | 'mirror' | 'label' | 'badge' | 'fill'>,
+  settled: boolean,
+): void {
+  const mirror = opts.mirror === true;
+  const { label } = opts;
+  const lodZoom = cam.zoom;
+  const text = lodZoom >= LOD.buildingText;
+  const { w, h } = rotatedSize(BUILDINGS[type].w, BUILDINGS[type].h, rot);
+  const box = { x: ox, y: oy, w, h, pad: 0.1 };
+  // The level of detail counts too: close to a threshold, two zooms share a scale.
+  const lod = text ? 2 : lodZoom >= LOD.depositText ? 1 : 0;
+  const shape = `${type}|${rot}|${mirror}|${lod}`;
+  const hand = drawnHand(ox, oy);
+  drawPicture(ctx, cam, settled, {
+    ...box,
+    // The filter of a Trieur may be wider than the building.
+    pad: label === undefined ? box.pad : 1,
+    key: `base|${shape}|${hand}|${label ?? ''}`,
+    paint: (c, local) =>
+      drawOperator(c, local, type, 0, 0, rot, {
+        mirror,
+        layer: 'base',
+        lodZoom,
+        seedAt: { x: hand * 64, y: 0 },
+        ...(label === undefined ? {} : { label }),
+      }),
+  });
+  if (text && label === undefined) {
+    const anchor = symbolAnchor(type, rot, mirror);
+    if (opts.fill !== undefined && opts.fill > 0) {
+      const onOutput = portMarks(type, rot, mirror).some((m) => m.size === 'symbol');
+      const r = discRadius(onOutput);
+      const frame = Math.max(1, Math.round(Math.min(1, opts.fill) * DISC_FRAMES));
+      drawPicture(ctx, cam, settled, {
+        key: `disc|${r}|${frame}`,
+        x: ox,
+        y: oy,
+        dx: anchor.x - r,
+        dy: anchor.y - r,
+        w: 2 * r,
+        h: 2 * r,
+        pad: 0.03,
+        paint: (c, local) =>
+          fillDisc(c, ...point(local, r, r), r * local.scale, frame / DISC_FRAMES),
+      });
+    }
+    drawPicture(ctx, cam, settled, {
+      ...box,
+      key: `face|${shape}`,
+      paint: (c, local) =>
+        drawOperator(c, local, type, 0, 0, rot, { mirror, layer: 'face', lodZoom }),
+    });
+    if (opts.badge !== undefined) {
+      const center = cam.worldToScreen(ox + anchor.x, oy + anchor.y);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      drawBadge(ctx, cam, type, ox, oy, rot, mirror, center, opts.badge);
+    }
+  }
+  if (opts.flash !== undefined && opts.flash > 0) {
+    ctx.globalAlpha = opts.flash;
+    drawPicture(ctx, cam, settled, {
+      ...box,
+      key: `flash|${type}|${rot}|${mirror}`,
+      paint: (c, local) =>
+        drawFlash(c, local, type, 0, 0, rot, mirror, FRAME_INSET * local.scale, 1),
+    });
+    ctx.globalAlpha = 1;
+  }
+}
+
+function point(cam: Camera, x: number, y: number): [number, number] {
+  const p = cam.worldToScreen(x, y);
+  return [p.x, p.y];
 }
 
 /**

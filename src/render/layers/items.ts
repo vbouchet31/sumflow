@@ -3,10 +3,10 @@ import { sketchCircle } from '../chalk';
 import { type Dir, DX, DY, opposite } from '../../core/grid';
 import { formatCompact } from '../../core/format';
 import { type Belt, hasOutput } from '../../sim/entities';
-import { SpriteCache } from '../cache';
 import type { Camera } from '../camera';
 import { itemColor } from '../itemColor';
 import { LOD } from '../lod';
+import { PictureCache, pictureScale } from '../pictures';
 import { curvePoint } from './belts';
 
 /** Output the item is heading to, for drawing: round-robin's next output. */
@@ -49,7 +49,8 @@ function itemPosition(
   return cam.worldToScreen(b.x + 0.5 + ox, b.y + 0.5 + oy);
 }
 
-const sprites = new SpriteCache();
+/** One picture per value and size: 16 MB, more only if all are on screen. */
+const sprites = new PictureCache(4_000_000);
 
 /** Forget the item pictures (they hold their number, drawn with the font of the time). */
 export function clearItemSprites(): void {
@@ -101,12 +102,14 @@ function paintItem(ctx: CanvasRenderingContext2D, value: number, s: number, size
  * Items layer (PLAN §10.2 layer 5) with LOD (§10.3). `valuesAlways` (option) draws the
  * numbers on every disc instead of only from zoom 0.6. Discs with a number come from a
  * sprite cache (one picture per value); plain discs and dots are filled one colour at a time.
+ * `settled`: the zoom is not changing (see `pictureScale`).
  */
 export function drawItems(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
   belts: Iterable<Belt>,
   valuesAlways = false,
+  settled = true,
 ): void {
   if (cam.zoom < LOD.depositText) return;
   const s = cam.scale;
@@ -115,17 +118,19 @@ export function drawItems(
 
   if (withText) {
     const dpr = ctx.getTransform().a;
-    const sd = s * dpr;
+    const sd = pictureScale(s * dpr, settled);
+    const k = (s * dpr) / sd;
     // Room for the disc (radius 0.36) and its shadow, plus a pixel of margin.
     const sizePx = Math.ceil(0.86 * sd) + 2;
-    const sizeCss = sizePx / dpr;
-    const scaleKey = `${sd}`;
+    const sizeCss = (sizePx * k) / dpr;
     for (const b of belts) {
       const item = b.item;
       if (!item) continue;
       const p = itemPosition(cam, b, item.progress, item.from);
       const value = item.value;
-      const sprite = sprites.get(value, scaleKey, sizePx, (c) => paintItem(c, value, sd, sizePx));
+      const sprite = sprites.get(`${value}|${sd}`, sizePx, sizePx, (c) =>
+        paintItem(c, value, sd, sizePx),
+      );
       // Snapped to device pixels so the numbers stay sharp.
       ctx.drawImage(
         sprite,

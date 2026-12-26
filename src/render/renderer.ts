@@ -3,12 +3,13 @@ import { TICK_DT } from '../config/balance';
 import { COLORS } from '../config/colors';
 import { currentBeltSpeed } from '../sim/upgrades';
 import type { World } from '../sim/world';
-import type { Belt, Building } from '../sim/entities';
+import { type Belt, type Building, buildingSize } from '../sim/entities';
 import type { SpecialEdition } from '../config/cards';
 import { BoardMarks } from './boardMarks';
-import { RegionCache } from './cache';
+import { RegionCache, type TileRect } from './cache';
 import type { Camera } from './camera';
 import { LOD } from './lod';
+import { clearPictures } from './pictures';
 import { drawBelts, type InputsOf, straightInputs } from './layers/belts';
 import { beltInputs, type BeltLinks, beltLinks, NO_BELT_LINKS } from './beltLinks';
 import { drawBridges, drawPriorities } from './layers/bridges';
@@ -43,6 +44,19 @@ const MAX_DPR = 2;
  * has a new scale and cached bitmaps would be thrown away at once.
  */
 const STABLE_FRAMES = 3;
+
+/** Belts within `margin` tiles of a rectangle (the world finds them by whole chunks). */
+function beltsAround(world: World, r: TileRect, margin: number): Belt[] {
+  const x0 = r.x0 - margin;
+  const y0 = r.y0 - margin;
+  const x1 = r.x1 + margin;
+  const y1 = r.y1 + margin;
+  const out: Belt[] = [];
+  for (const b of world.beltsInRect(x0, y0, x1, y1)) {
+    if (b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push(b);
+  }
+  return out;
+}
 
 export class Renderer {
   private readonly ctx: CanvasRenderingContext2D;
@@ -126,6 +140,7 @@ export class Renderer {
   refreshText(): void {
     this.depositCache.clear();
     clearItemSprites();
+    clearPictures();
   }
 
   /**
@@ -138,12 +153,12 @@ export class Renderer {
     this.watch(world);
     this.stableFrames = camera.zoom === this.lastZoom ? this.stableFrames + 1 : 0;
     this.lastZoom = camera.zoom;
-    const cached = this.stableFrames >= STABLE_FRAMES && RegionCache.usable(camera, dpr);
+    const settled = this.stableFrames >= STABLE_FRAMES;
 
     ctx.fillStyle = COLORS.background;
     ctx.fillRect(0, 0, camera.viewW, camera.viewH);
     if (this.showGrid) drawGrid(ctx, camera);
-    if (cached) {
+    if (settled) {
       this.depositCache.draw(ctx, camera, dpr, `${state.maxExtraction}`, (c, cam) =>
         drawDeposits(c, cam, world.deposits, state),
       );
@@ -168,21 +183,21 @@ export class Renderer {
     // From zoom 0.6 chevrons move: only the tile bases are cached, chevrons are drawn live.
     const liveChevrons = camera.zoom >= LOD.full;
     // Below zoom 0.12 items and priorities are hidden: cached belts need no belt list at all.
-    const needBelts = !cached || camera.zoom >= LOD.depositText;
+    const needBelts = !settled || camera.zoom >= LOD.depositText;
     // Belts under an object or a building (tunnels) are hidden by it: drawn apart, through
     // an X-ray.
-    const all = needBelts ? [...world.beltsInRect(v.x0, v.y0, v.x1, v.y1)] : [];
+    const all = needBelts ? beltsAround(world, v, 3) : [];
     const under = all.filter(isUnder);
     const belts = under.length > 0 ? all.filter((b) => !isUnder(b)) : all;
     // Chevrons follow simulation time, so they stop when the game is paused.
     const phase = (state.tick * TICK_DT * currentBeltSpeed(state)) % 1;
-    if (cached) {
+    if (settled) {
       this.beltCache.draw(ctx, camera, dpr, '', (c, cam, r) =>
         drawBelts(
           c,
           cam,
           // A margin: belt chains (chalk rails) run on across region edges.
-          [...world.beltsInRect(r.x0 - 3, r.y0 - 3, r.x1 + 3, r.y1 + 3)].filter((b) => !isUnder(b)),
+          beltsAround(world, r, 3).filter((b) => !isUnder(b)),
           0,
           liveChevrons ? 'base' : 'all',
           this.inputsOf,
@@ -196,8 +211,11 @@ export class Renderer {
     const ends = under.length > 0 ? tunnelEnds(world, under) : [];
     drawTunnelGround(ctx, camera, under, ends);
     const bridges = [...world.bridgesInRect(v.x0, v.y0, v.x1, v.y1)];
-    drawBridges(ctx, camera, bridges, phase, this.itemValuesAlways);
-    const buildings = [...world.buildingsInRect(v.x0, v.y0, v.x1, v.y1)];
+    drawBridges(ctx, camera, bridges, phase, this.itemValuesAlways, settled);
+    const buildings = [...world.buildingsInRect(v.x0, v.y0, v.x1, v.y1)].filter((b) => {
+      const { w, h } = buildingSize(b.type, b.rot);
+      return b.x <= v.x1 && b.y <= v.y1 && b.x + w > v.x0 && b.y + h > v.y0;
+    });
     // Balises (docs/objets/beacon.md): their zone under the buildings, the echoes over them.
     // Sim time: the waves stop with the game, as the belt chevrons do.
     const simTime = this.reducedMotion ? undefined : state.tick * TICK_DT;
@@ -210,17 +228,17 @@ export class Renderer {
       drawBeaconZone(ctx, camera, z.x, z.y, z.chalk, z.radius);
     }
     if (beacons.length > 0) drawBeaconWaves(ctx, camera, beacons, simTime);
-    drawBuildings(ctx, camera, buildings, state, this.reducedMotion);
-    if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime);
+    drawBuildings(ctx, camera, buildings, state, this.reducedMotion, settled);
+    if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime, settled);
     // Editions: their outline, over every building (it stands across the edges).
     const grading: { b: Building; edition: SpecialEdition; age: number }[] = [];
     for (const b of buildings) {
       if (b.edition === undefined || b.id === ghost.preview?.id) continue;
       const age = this.effects.gradingAge(b.id, b.edition, nowMs);
-      if (age === null) drawBuildingEdition(ctx, camera, b, b.edition, simTime);
+      if (age === null) drawBuildingEdition(ctx, camera, b, b.edition, simTime, settled);
       else grading.push({ b, edition: b.edition, age });
     }
-    drawItems(ctx, camera, belts, this.itemValuesAlways);
+    drawItems(ctx, camera, belts, this.itemValuesAlways, settled);
     // A grade being written passes in front of the numbers: it is there for a moment only.
     for (const g of grading) drawGrading(ctx, camera, g.b, g.edition, g.age, simTime);
     drawTunnelShade(ctx, camera, ends);
@@ -235,6 +253,7 @@ export class Renderer {
         this.inputsOf,
         this.links,
         this.itemValuesAlways,
+        settled,
       );
     }
     if (camera.zoom >= LOD.depositText) {
