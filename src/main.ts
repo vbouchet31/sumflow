@@ -456,7 +456,7 @@ async function bootstrap(): Promise<void> {
 
   // ---- Reward choice screen (PLAN-recompenses §4.2, §4.4) ----
   /**
-   * Newest waiting offer (`offerKey`) when the screen was closed with "See the map": those
+   * Newest waiting offer (`offerKey`) when the screen was closed with "Choose later": those
    * offers wait for the badge or the hub, the next palier reached opens the screen again.
    */
   let minimizedLevel: number | null = null;

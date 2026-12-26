@@ -686,7 +686,7 @@ export const en: Record<MessageKey, string> = {
   'offer.count': '{n} / {total}',
   'offer.choose': 'Choose',
   'offer.chooseNamed': 'Choose {name}',
-  'offer.later': 'See the map',
+  'offer.later': 'Choose later',
   'offer.flipHint': 'Turn the card over',
   'offer.copies.one': '{n} copy',
   'offer.copies.many': '{n} copies',

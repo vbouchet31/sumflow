@@ -19,7 +19,7 @@ const ART_H = 128;
 export interface OfferScreenHandlers {
   /** Card `index` of the offer was chosen. */
   choose: (index: number) => void;
-  /** "See the map" (or Escape): closed without choosing. */
+  /** "Choose later" (or Escape): closed without choosing. */
   later: () => void;
   /** A card was turned over (for the sound). */
   flip?: () => void;
@@ -29,8 +29,8 @@ export interface OfferScreenHandlers {
  * Reward choice screen, called the **magasin** (shop, boutique) when we talk about the game
  * (PLAN-paliers §2): it shows one palier offer (PLAN-recompenses §4.2), one card per slot, its picture and name on
  * the front, its explanation on the back (a click, a tap, Enter or Space turns it over), a
- * "Choose" button under each card, and "See the map" to look at the factory first. A modal
- * dialog: Tab stays inside, Escape is "See the map", and no game shortcut gets through.
+ * "Choose" button under each card, and "Choose later" to look at the factory first. A modal
+ * dialog: Tab stays inside, Escape is "Choose later", and no game shortcut gets through.
  */
 export class OfferScreen {
   private readonly overlay: HTMLElement;
