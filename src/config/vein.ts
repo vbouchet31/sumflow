@@ -1,7 +1,8 @@
 /**
  * Filon éphémère (docs/objets/ephemeral-vein.md): a palier card gives a golden 3×3 vein of
  * one number something asks for (a level target, an upgrade term). It is held until placed;
- * once placed it gives out its numbers by itself for `seconds` of game time, then fades.
+ * once placed it gives out its numbers by itself, as fast as an extractor, for `seconds` of game
+ * time, then fades.
  * Balance and drawing values only; the rules are in `sim/vein.ts`.
  */
 import type { Track } from './balance';
@@ -19,8 +20,6 @@ export const EPHEMERAL_VEIN = {
    * level's, the one after, and an upgrade term (shared among the open ones).
    */
   sources: { current: 3, next: 2, afterNext: 1, upgrade: 2 },
-  /** The numbers a vein gives in all are rounded to this step (at least one step). */
-  rounding: 10,
   /** Last seconds drawn in red chalk. */
   warnSeconds: 10,
 } as const;

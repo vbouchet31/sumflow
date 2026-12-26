@@ -598,12 +598,10 @@ export const CARDS: readonly CardDef[] = [
     id: 'ephemeral-vein',
     drawable: true,
     effect: { kind: 'vein' },
-    minLevel: 12,
-    weight: [
-      { level: 12, w: 3 },
-      { level: 17, w: 4 },
-      { level: 30, w: 4 },
-    ],
+    // Before level 16, two minutes of an extractor finish a level alone.
+    minLevel: 16,
+    // High: it helps one level at a time, so it has to come back.
+    weight: flat(10),
     tip: 'vein',
     icon: 'vein:vein',
     title: 'card.vein.title',

@@ -155,7 +155,7 @@ export interface DebugApi {
    * (docs/objets/ephemeral-vein.md). False when no vein is held there or the ground is taken.
    */
   placeVein: (slot: number, x: number, y: number) => boolean;
-  /** The veins obtained: index, number, goal, amount, and whether each one is placed. */
+  /** The veins obtained: index, number, goal, and whether each one is placed. */
   veins: () => (OwnedVein & { placed: boolean })[];
   /** Simulate `seconds` immediately (synchronously). */
   step: (seconds: number) => void;

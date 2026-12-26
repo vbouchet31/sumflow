@@ -9,15 +9,16 @@ import { BUILDINGS } from '../../src/config/buildings';
 import { CARDS } from '../../src/config/cards';
 import { EPHEMERAL_VEIN, VEIN_CARD, VEIN_CHALK, VEIN_TOOLS } from '../../src/config/vein';
 import { veinFade } from '../../src/render/layers/vein';
-import { W } from '../../src/core/grid';
+import { E, N, S, W } from '../../src/core/grid';
 import { mulberry32 } from '../../src/core/rng';
 import { validateSave } from '../../src/save/schema';
 import { deserialize, serialize } from '../../src/save/serialize';
 import { portFaces } from '../../src/sim/entities';
-import { ensureLevels, quantityFor } from '../../src/sim/levels';
+import { ensureLevels } from '../../src/sim/levels';
 import { drawOffer, isAvailable } from '../../src/sim/offers';
 import { grantCard, obtainCard, offerContext } from '../../src/sim/rewards';
 import { runTicks } from '../../src/sim/tick';
+import { currentExtractorRate } from '../../src/sim/upgrades';
 import {
   goalOf,
   heldVeins,
@@ -25,7 +26,6 @@ import {
   ownedVeins,
   secondsLeft,
   VEIN_TICKS,
-  veinAmount,
   veinCandidates,
 } from '../../src/sim/vein';
 import type { World } from '../../src/sim/world';
@@ -70,8 +70,8 @@ describe('Filon éphémère (docs/objets/ephemeral-vein.md)', () => {
     );
   });
 
-  it('a drawable card without limit from level 12, no edition', () => {
-    expect(card).toMatchObject({ drawable: true, minLevel: 12, effect: { kind: 'vein' } });
+  it('a drawable card without limit from level 16, no edition', () => {
+    expect(card).toMatchObject({ drawable: true, minLevel: 16, effect: { kind: 'vein' } });
     expect(card?.maxPicks).toBeUndefined();
     expect(card?.pity).toBeUndefined();
     expect(VEIN_TOOLS).toHaveLength(EPHEMERAL_VEIN.maxHeld);
@@ -95,18 +95,6 @@ describe('Filon éphémère (docs/objets/ephemeral-vein.md)', () => {
     // Never a number already extracted.
     s.maxExtraction = 50;
     expect(veinCandidates(s).some((x) => x.value === 45)).toBe(false);
-  });
-
-  it('gives 15 % of the quantity of the level it serves, rounded to ten', () => {
-    expect(veinAmount({ kind: 'level', level: 18 }, 18, 0.15)).toBe(
-      Math.round((0.15 * quantityFor(18)) / 10) * 10,
-    );
-    expect(veinAmount({ kind: 'level', level: 20 }, 18, 0.15)).toBe(
-      Math.round((0.15 * quantityFor(20)) / 10) * 10,
-    );
-    expect(veinAmount({ kind: 'upgrade', track: 'belt' }, 18, 0.15)).toBe(
-      veinAmount({ kind: 'level', level: 18 }, 18, 0.15),
-    );
   });
 
   it('the number is drawn with the offer and kept by the pick; its goal is worked out again', () => {
@@ -178,14 +166,28 @@ describe('Filon éphémère (docs/objets/ephemeral-vein.md)', () => {
     expect(heldVeins(world.state)).toHaveLength(0);
   });
 
-  it('never gives more than its amount', () => {
-    const world = withVeins(1);
-    const vein = ownedVeins(world.state)[0];
-    const b = place(world);
-    for (let y = -1; y <= 3; y++) beltLine(world, b.x - 1, b.y + y, W, 1);
-    // Only the west face is fed into a sink that never fills: the run ends before it fades.
-    runTicks(world, VEIN_TICKS - 1);
-    expect(b.veinMade ?? 0).toBeLessThanOrEqual(vein?.amount ?? 0);
+  it('gives as much as an extractor of the same upgrade level, at any level of the game', () => {
+    for (const [belt, extractor] of [
+      [2, 1],
+      [4, 4],
+      [8, 9],
+    ] as const) {
+      const world = withVeins(1);
+      world.state.upgrades.belt = belt;
+      world.state.upgrades.extractor = extractor;
+      const b = place(world);
+      // Belts away from its 12 faces: nothing holds the numbers back.
+      for (let i = 0; i < 3; i++) {
+        beltLine(world, b.x - 1, b.y + i, W, 60);
+        beltLine(world, b.x + 3, b.y + i, E, 60);
+        beltLine(world, b.x + i, b.y - 1, N, 60);
+        beltLine(world, b.x + i, b.y + 3, S, 60);
+      }
+      const rate = currentExtractorRate(world.state);
+      runTicks(world, 5 * TICK_RATE);
+      expect(b.veinMade ?? 0).toBeGreaterThanOrEqual(Math.floor(5 * rate) - 12);
+      expect(b.veinMade ?? 0).toBeLessThanOrEqual(Math.ceil(5 * rate));
+    }
   });
 
   it('demolishing it is for good: undo never brings it back, nor anything under it', () => {

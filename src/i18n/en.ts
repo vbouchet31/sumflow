@@ -221,7 +221,7 @@ export const en: Record<MessageKey, string> = {
   'card.vein.forUpgrade': ' (goal of the {track} upgrade)',
   'offer.genre.vein': 'Vein',
   'help.vein':
-    'Fleeting vein: a golden vein that gives a number something asks for by itself, without an extractor. Keep it in hand and place it whenever you like, on free ground. Its outline wears away as time passes; at the end, it disappears. Demolished, it does not come back.',
+    'Fleeting vein: a golden vein that gives a number something asks for by itself, as fast as an extractor. Keep it in hand and place it whenever you like, on free ground. Its outline wears away as time passes; at the end, it disappears. Demolished, it does not come back.',
   'help.teleporter':
     'Teleporter: place the start, then the arrival, anywhere on the map. What enters the start leaves the arrival at once. Click one of the circles to see the dotted line to the other. Demolishing one removes the pair and gives it back.',
   'tool.storage': 'Storage',

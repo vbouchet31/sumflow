@@ -1,20 +1,19 @@
 /**
  * Filon éphémère (docs/objets/ephemeral-vein.md). A palier card gives a vein of one number
  * something asks for: a level target (the current level or one of the next two) or an upgrade
- * term. The number is drawn with the offer and kept in the pick; its goal and the numbers it
- * gives in all are worked out from it. A vein is held until placed; placing it starts its
+ * term. The number is drawn with the offer and kept in the pick; its goal is worked
+ * out from it. A vein is held until placed; placing it starts its
  * timer and spends it for good (demolishing gives nothing back, undo never brings it back).
  * The only saved state: the indices of the veins placed (`GameState.veinsPlaced`) and, on
  * each vein of the map, its index, the tick it fades at and the numbers it gave. Veins give
- * out their numbers in `sim/extractor.ts`.
+ * out their numbers at the pace of an extractor (`sim/extractor.ts`).
  */
 import { LEVELS, TICK_RATE, type Track, TRACKS } from '../config/balance';
-import { veinShare } from '../config/tuning';
 import { NO_RULES, type Rules, rulesText } from '../config/rules';
 import { EPHEMERAL_VEIN, VEIN_CARD, type VeinGoal } from '../config/vein';
 import { isMember } from '../core/families';
 import type { Building } from './entities';
-import { ensureLevels, type GeneratedLevel, quantityFor } from './levels';
+import { ensureLevels, type GeneratedLevel } from './levels';
 import type { GameState } from './state';
 import { ensureSequence, isTrackMaxed, isTrackUnlocked } from './upgrades';
 
@@ -113,50 +112,32 @@ export function goalOf(
   return null;
 }
 
-/**
- * Numbers a vein gives in all: `share` of the quantity of the level it serves (the level it
- * was picked at for an upgrade term), rounded, at least one step.
- */
-export function veinAmount(goal: VeinGoal | null, level: number, share = veinShare()): number {
-  const n = goal?.kind === 'level' ? goal.level : Math.max(1, level);
-  const step = EPHEMERAL_VEIN.rounding;
-  return Math.max(step, Math.round((share * quantityFor(n)) / step) * step);
-}
-
 // ---- what the player owns --------------------------------------------------
 
-/** A vein obtained: its index among the vein picks (0-based), number, goal and amount. */
+/** A vein obtained: its index among the vein picks (0-based), number and goal. */
 export interface OwnedVein {
   index: number;
   value: number;
   /** Level of the offer it was picked in. */
   level: number;
   goal: VeinGoal | null;
-  /** Numbers it gives in all. */
-  amount: number;
 }
 
 type VeinState = Pick<GameState, 'picks' | 'seed' | 'rules'>;
 
-const ownedCache = new WeakMap<object, { n: number; share: number; veins: OwnedVein[] }>();
+const ownedCache = new WeakMap<object, { n: number; veins: OwnedVein[] }>();
 
 /** Veins obtained so far, in the order of the picks (memoised on the picks list). */
-export function ownedVeins(state: VeinState, share = veinShare()): readonly OwnedVein[] {
+export function ownedVeins(state: VeinState): readonly OwnedVein[] {
   const cached = ownedCache.get(state.picks);
-  if (cached && cached.n === state.picks.length && cached.share === share) return cached.veins;
+  if (cached && cached.n === state.picks.length) return cached.veins;
   const veins: OwnedVein[] = [];
   for (const p of state.picks) {
     if (p.card !== VEIN_CARD || p.value === undefined) continue;
     const goal = goalOf(state.seed, p.value, p.level, state.rules);
-    veins.push({
-      index: veins.length,
-      value: p.value,
-      level: p.level,
-      goal,
-      amount: veinAmount(goal, p.level, share),
-    });
+    veins.push({ index: veins.length, value: p.value, level: p.level, goal });
   }
-  ownedCache.set(state.picks, { n: state.picks.length, share, veins });
+  ownedCache.set(state.picks, { n: state.picks.length, veins });
   return veins;
 }
 
@@ -213,11 +194,6 @@ export function secondsLeft(state: GameState, b: Pick<Building, 'veinEnd'>): num
 /** Share of its time a placed vein still has, from 1 (just placed) to 0. */
 export function timeLeftShare(state: GameState, b: Pick<Building, 'veinEnd'>): number {
   return Math.min(1, secondsLeft(state, b) / EPHEMERAL_VEIN.seconds);
-}
-
-/** Numbers per second a vein gives: its amount spread over its time. */
-export function veinRate(vein: Pick<OwnedVein, 'amount'>): number {
-  return vein.amount / EPHEMERAL_VEIN.seconds;
 }
 
 /** Start the timer of a vein just placed and spend it for good. */

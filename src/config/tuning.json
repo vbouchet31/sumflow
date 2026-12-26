@@ -57,8 +57,7 @@
       "weightScale": 1
     },
     "ephemeral-vein": {
-      "weightScale": 1,
-      "share": 0.15
+      "weightScale": 1
     },
     "delivered": {
       "weightScale": 1

@@ -1,5 +1,5 @@
 import { TICK_DT } from '../config/balance';
-import { veinOf, veinRate } from './vein';
+import { veinOf } from './vein';
 import { EPS } from './belts';
 import { editionEffect } from './inventory';
 import { beaconSpeed } from './beacon';
@@ -40,12 +40,13 @@ export function stepExtractors(world: World): void {
 }
 
 /**
- * Veins give out their number at their own rate (PLAN §11.2, with the extractors), never
- * more than their amount, and fade at the end of their time: the building goes away (no
+ * Veins give out their number at the upgraded rate of a plain extractor, without edition nor
+ * balise (docs/objets/ephemeral-vein.md), and fade at the end of their time: the building goes away (no
  * undo brings it back) and `veinSpent` is emitted.
  */
 export function stepVeins(world: World): void {
   const { state } = world;
+  const rate = currentExtractorRate(state);
   let spent: Building[] | null = null;
   for (const b of simLists(world).veins) {
     if (state.tick >= (b.veinEnd ?? 0)) {
@@ -55,8 +56,8 @@ export function stepVeins(world: World): void {
     const vein = veinOf(state, b);
     if (!vein) continue;
     let made = b.veinMade ?? 0;
-    let acc = (b.extractAcc ?? 0) + veinRate(vein) * TICK_DT;
-    while (acc >= 1 - EPS && made < vein.amount) {
+    let acc = (b.extractAcc ?? 0) + rate * TICK_DT;
+    while (acc >= 1 - EPS) {
       if (!pushOut(world, b, 'out', vein.value)) {
         acc = Math.min(acc, 1);
         break;
