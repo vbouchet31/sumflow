@@ -774,3 +774,9 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Trois cartes relevées** : Opposé (`weightScale` 1,5), Grande balise (courbe × 1,5), Réducteur (`flat(4)` → `flat(5)`). Le Réducteur a suivi : relever l'Opposé le faisait passer sous le seuil de visibilité.
 - **Contrôle sur trois lots de 60 parties** (graines 1, 1001, 100001) : un seul lot ne suffit pas, le résultat y varie de 10 points et plus. Seul le Copieur touche 48 % sur un lot (54 % en moyenne), dans la marge de bruit.
 - **Premier magasin laissé au niveau 6** : l'avancer au niveau 5 a été essayé, sans gain pour ces cartes, qui arrivent après le niveau 15.
+
+## Titres : un double trait à la place de la vague (issue 185)
+
+- **Le même soulignement que le Hub** : un trait long, puis un plus court, à la craie jaune. La vague rappelait les fautes d'orthographe dans un traitement de texte. Pistes écartées : un trait unique à main levée (il se resserre en vague sous un mot court), aucun soulignement (plus de touche de jaune).
+- **Un seul dessin** : la variable `--title-underline` et une règle commune à tous les titres soulignés, dans `src/ui/styles.css`.
+- **Téléphone en paysage** : le titre du magasin reste sans soulignement, faute de place.
