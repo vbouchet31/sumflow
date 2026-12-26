@@ -545,7 +545,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 
 - **Un filon d'un nombre demandé, à durée limitée** (proposition de l'auteur, à la place des filons riches de la PR 35) : une carte de palier donne un filon doré 3×3 qui sort tout seul un nombre (pas d'extracteur), pendant 2 min de jeu après sa pose. Genre `vein`, à part (règle de diversité), niveau 12, sans limite de prises, sans filet, poids `[(12,3), (17,4), (30,4)]`, repère 18, **pas d'édition**.
 - **Le nombre** est tiré avec l'offre (`veinCandidates`, poids : cible du niveau en cours 3, suivant 2, d'après 1, termes d'amélioration ouverts 2 en tout) ; jamais un nombre déjà extractible ni celui d'un filon en main ou posé. Il voyage dans `OfferCard.value` et reste dans le choix ; l'objectif et la quantité se recalculent depuis la graine (`goalOf`, `ownedVeins`), donc rien de plus dans le format des choix.
-- **Bonus fixé en quantité**, pas en débit d'extracteur (70 à 100 /s en milieu de partie) : 15 % (bouton `share` du régleur, 0,08 à 0,25) de la quantité du niveau visé, en 2 min. Le débit en découle (4,7 /s au niveau 18, 2 tapis dès le 22).
+- **Débit d'un extracteur normal** pendant 2 min depuis l'issue 189 (avant : 15 % de la quantité du niveau, bouton `share`, retiré). Voir « Filon éphémère : le débit d'un extracteur ».
 - **En main** : 2 au plus (`maxHeld`) ; la carte n'est plus proposée tant que la main est pleine. Les filons posés ne comptent pas. Un bouton par filon dans la barre (`vein-0`, `vein-1`, « Filon 622 »).
 - **Pose définitive** : sur un sol nu (ni bâtiment, ni objet du tableau, ni tapis, ni pont, ni gisement), hors du journal d'annulation : l'index va dans `GameState.veinsPlaced` (sauvegardé, absent des anciennes sauvegardes) et ne revient jamais. Démolir ne rend rien (pas de boîte de confirmation : le jeu n'en a pas, l'info-bulle le dit) ; une annulation ne remet jamais un filon, ni un tapis ou un bâtiment sous un filon (`overlapsVein`). Ni déplaçable, ni copiable ; un couper le laisse en place.
 - **Interface** (retours de l'auteur sur les maquettes) : anneau de craie qui s'efface dans le sens des aiguilles d'une montre, rouge les 10 dernières secondes, **sans chrono sur le tableau** ; le temps restant est dans les détails (info-bulle, survol ou clic). Rien dans le panneau Prochains niveaux ni dans le HUD. Carte allégée : recto = filon + ruban de l'objectif ; verso = « Filon éphémère », l'objectif en jaune, « 2 minutes » en vert, une phrase de règle. À la fin : effet éponge et toast.
@@ -774,3 +774,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Trois cartes relevées** : Opposé (`weightScale` 1,5), Grande balise (courbe × 1,5), Réducteur (`flat(4)` → `flat(5)`). Le Réducteur a suivi : relever l'Opposé le faisait passer sous le seuil de visibilité.
 - **Contrôle sur trois lots de 60 parties** (graines 1, 1001, 100001) : un seul lot ne suffit pas, le résultat y varie de 10 points et plus. Seul le Copieur touche 48 % sur un lot (54 % en moyenne), dans la marge de bruit.
 - **Premier magasin laissé au niveau 6** : l'avancer au niveau 5 a été essayé, sans gain pour ces cartes, qui arrivent après le niveau 15.
+
+## Filon éphémère : le débit d'un extracteur (issue 189)
+
+- **Proposition de l'auteur** : 2 minutes, au débit d'un extracteur normal, sans quantité maximale. Il suit les améliorations de l'extracteur, pas les éditions ni les balises.
+- **Possible grâce à la cadence propre des extracteurs** : avec l'ancien débit, un filon finissait un niveau à lui seul (230 % du niveau 18, contre 40 % maintenant).
+- **Niveau 16** au lieu de 12 : avant, il finirait encore le niveau seul. **`flat(10)`** au lieu de 3 à 4 : il n'aide qu'un niveau à la fois.
+- **Parties en cours** : les filons en main ou posés prennent le nouveau débit. Format de sauvegarde inchangé.

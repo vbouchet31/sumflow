@@ -219,7 +219,7 @@ export const fr = {
   'card.vein.forUpgrade': ' (objectif de l’amélioration {track})',
   'offer.genre.vein': 'Filon',
   'help.vein':
-    'Filon éphémère : un filon doré qui donne tout seul un nombre demandé, sans extracteur. Garde-le en main et pose-le quand tu veux, sur un terrain libre. Le tour du filon s’efface à mesure que le temps passe ; à la fin, il disparaît. Démoli, il ne revient pas.',
+    'Filon éphémère : un filon doré qui donne tout seul un nombre demandé, aussi vite qu’un extracteur. Garde-le en main et pose-le quand tu veux, sur un terrain libre. Le tour du filon s’efface à mesure que le temps passe ; à la fin, il disparaît. Démoli, il ne revient pas.',
   'help.teleporter':
     'Téléporteur : pose le départ, puis l’arrivée, où tu veux sur la carte. Ce qui entre dans le départ sort aussitôt de l’arrivée. Clique sur un des ronds pour voir les pointillés vers l’autre. Démolir un rond retire la paire et te la rend.',
   'tool.storage': 'Stockage',

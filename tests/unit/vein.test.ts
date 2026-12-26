@@ -70,8 +70,8 @@ describe('Filon éphémère (docs/objets/ephemeral-vein.md)', () => {
     );
   });
 
-  it('a drawable card without limit from level 12, no edition', () => {
-    expect(card).toMatchObject({ drawable: true, minLevel: 12, effect: { kind: 'vein' } });
+  it('a drawable card without limit from level 16, no edition', () => {
+    expect(card).toMatchObject({ drawable: true, minLevel: 16, effect: { kind: 'vein' } });
     expect(card?.maxPicks).toBeUndefined();
     expect(card?.pity).toBeUndefined();
     expect(VEIN_TOOLS).toHaveLength(EPHEMERAL_VEIN.maxHeld);

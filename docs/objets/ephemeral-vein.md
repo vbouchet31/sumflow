@@ -1,6 +1,6 @@
 # Filon éphémère (`ephemeral-vein`)
 
-> **État** : en révision (issue 189). Le filon sort désormais au débit d'un extracteur normal pendant 2 minutes ; la quantité fixe (15 % du niveau, `share`) et ce qui en parle ci-dessous ne s'appliquent plus. À fusionner après la PR 188.
+> **État** : réglé (codé le 2026-12-01, débit revu le 2026-12-26, issue 189 ; partie de test à faire)
 > Proposition de l'auteur (2026-12-01), en réponse à la PR 35 (filons riches ×2, jugés peu utiles : on est rarement limité par la vitesse des filons). À la place : une carte d'offre qui donne **un filon d'une valeur précise**, choisie au moment de l'offre selon les objectifs ; **durée limitée**, le minuteur part **à la pose** ; on n'est pas obligé de le poser tout de suite ; la carte peut revenir plusieurs fois avec d'autres valeurs. Les maquettes (`01` à `11` : offre, tirages, pose, minuteurs, fin, fondu, infobulle) et les captures du jeu (`jeu-1` à `jeu-6`) ont été retirées du dépôt (issue 143) ; les choix qu'elles ont permis sont notés ci-dessous.
 
 ## 1. Idée et effet
@@ -9,12 +9,11 @@
 - **Pourquoi il rend les parties différentes** :
   - un **choix de moment** : le poser maintenant, ou le garder pour le niveau 19 dont la carte annonce la cible ;
   - un **choix de place** : pas de gisement imposé, on le pose au bout d'une ligne déjà prête, ou au bord du Hub ;
-  - un **petit défi de débit** : à partir du niveau 22, il sort plus vite qu'un tapis ; il faut deux sorties pour tout récupérer.
-- **Pourquoi pas un extracteur normal** : un extracteur sort déjà 72 nombres/s au niveau 18 (capacité × vitesse du tapis). Un filon de la cible à ce débit finirait le niveau (3 750) en moins d'une minute. Le filon a donc **son propre débit**, calculé pour un bonus fixe.
-- **Exemples** (graine 42) :
-  - Niveau 18, cible 622, quantité 3 750. Le filon de 622 donne **≈ 560 nombres en 2 min** (4,7/s, un tapis suffit), soit 15 % du niveau : environ **1,5 min** de gagnée sur un niveau d'environ 10 min.
-  - Même offre, la carte tombe sur **743, cible du niveau 19**. On la garde : au niveau 19 elle donne ≈ 680 nombres (15 % de 4 500).
-  - Niveau 26 (quantité 8 630) : ≈ 1 290 nombres en 2 min, soit 10,8/s pour des tapis à 8,2/s. Avec une seule sortie, on n'en récupère que ≈ 980.
+  - un **petit défi de débit** : il sort aussi vite qu'un extracteur, donc plus vite qu'un tapis ; il faut plusieurs sorties pour tout récupérer.
+- **Débit** : celui d'un extracteur normal, au niveau d'amélioration du joueur (issue 189). Avant, une quantité fixe (15 % du niveau visé) étalée sur 2 minutes : trop faible.
+- **Exemples** (graine 42, améliorations du modèle) :
+  - Niveau 18, cible 622 (3 750 à livrer) : 12,5 nombres/s, soit 1 500 en 2 min (40 % du niveau). Avec un seul tapis (8/s), 960.
+  - Niveau 30 : 17/s, soit 2 040 en 2 min (20 % du niveau).
 
 ## 2. Carte
 
@@ -25,8 +24,8 @@
 | Exemplaires par carte     | 1 filon                                                                                                                                                                            |
 | Carte unique (`maxPicks`) | non (illimitée) ; **2 filons en main au plus** (`maxHeld`) : la carte n'est plus proposée tant qu'on en tient 2 non posés. Les filons posés ne comptent pas (démolir ne rend rien) |
 | Prérequis                 | aucun (hors niveau minimum)                                                                                                                                                        |
-| Niveau minimum            | 12 (avant, 15 % d'un niveau, c'est 50 à 90 nombres : sans intérêt)                                                                                                                 |
-| Courbe de poids de départ | `[(12, 3), (17, 4), (30, 4)]`                                                                                                                                                      |
+| Niveau minimum            | 16 (avant, 2 minutes d'extracteur finissent le niveau)                                                                                                                             |
+| Courbe de poids de départ | `flat(10)` : il n'aide qu'un niveau à la fois, il doit donc revenir                                                                                                                |
 | **Niveau repère**         | 18                                                                                                                                                                                 |
 
 ### La valeur (tirée avec l'offre, affichée sur la carte)
@@ -41,20 +40,20 @@
 | Terme d'amélioration demandé | 2     | 216 (Extracteur), en tout      |
 
 - **Exclus** : une valeur déjà extractible (≤ valeur max, elle ne servirait à rien) ; la valeur d'un filon en main ou posé et encore actif (pas deux filons pour la même cible). Le poids « amélioration » se partage entre les termes des fenêtres ouvertes des pistes débloquées et non terminées.
-- **Quantité** : 15 % (`share`) de la quantité **du niveau visé** (du niveau en cours pour une amélioration), arrondie à la dizaine. Débit = quantité / durée.
+- **Débit** : celui d'un extracteur normal, sans édition ni balise, pendant 2 minutes. Pas de quantité maximale.
 - **Si l'objectif disparaît avant la pose** (niveau passé, amélioration achetée) : le filon reste en main, garde sa valeur et sa quantité ; l'indication de l'outil dit « n'est plus demandé ». C'est le prix de l'attente. Il peut encore servir de brique.
 
 ## 3. Bâtiment
 
 | Champ                | Valeur                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Règle                | Pas d'opération. Un bâtiment 3×3 qui **extrait lui-même** (pas d'extracteur à poser) : il sort sa valeur à son débit propre sur ses sorties, comme un extracteur (toutes les faces). Le minuteur part à la pose et suit le temps de jeu (pause et rattrapage compris).                                                                                                                                                             |
+| Règle                | Pas d'opération. Un bâtiment 3×3 qui **extrait lui-même** (pas d'extracteur à poser) : il sort sa valeur au débit d'un extracteur sur ses sorties, comme un extracteur (toutes les faces). Le minuteur part à la pose et suit le temps de jeu (pause et rattrapage compris).                                                                                                                                                       |
 | Fin                  | À 0 : le filon s'efface (effet éponge de la démolition), les nombres déjà sur les tapis continuent. Toast : « Filon de 622 épuisé ». Les 10 dernières secondes, sa craie passe au rouge.                                                                                                                                                                                                                                           |
-| Pose                 | Sur toute zone libre 3×3, **y compris près du Hub** (le bonus est borné par la quantité, pas par la distance). Pas sur un gisement ni un obstacle.                                                                                                                                                                                                                                                                                 |
+| Pose                 | Sur toute zone libre 3×3, **y compris près du Hub** (le bonus est borné par la durée, pas par la distance). Pas sur un gisement ni un obstacle.                                                                                                                                                                                                                                                                                    |
 | Manipulation         | **Ne se déplace pas** (comme un extracteur, il reste où il a été posé). **Démolir = perdu**, sans boîte de confirmation (le jeu n'en a pas) : l'info-bulle le dit. La pose ne s'annule pas (sinon : poser puis annuler mettrait le sablier en pause), et une annulation ne fait jamais revenir un filon démoli. Pas de copier, et un couper le laisse en place.                                                                    |
 | Empreinte et ports   | 3×3, non pivotable, sorties sur toutes les faces (comme l'extracteur).                                                                                                                                                                                                                                                                                                                                                             |
-| Piste d'amélioration | aucune (débit propre, indépendant des améliorations de l'extracteur)                                                                                                                                                                                                                                                                                                                                                               |
-| Vitesse              | quantité / 120 s. Repères : niveau 18, 4,7/s (1 tapis) ; niveau 22, 8,4/s (2 tapis à partir d'ici) ; niveau 30, 12,7/s ; niveau 40, 14,8/s.                                                                                                                                                                                                                                                                                        |
+| Piste d'amélioration | celle de l'extracteur                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Vitesse              | celle d'un extracteur : 12,5/s au niveau 18, 17/s au niveau 30 (améliorations du modèle)                                                                                                                                                                                                                                                                                                                                           |
 | Dessin               | Un **extracteur posé sur son gisement**, en **craie dorée** (carré esquissé, hachures, encoches de sortie), nombre en blanc (#127). Minuteur : voir §3.1. En main : un bouton par filon dans la barre de construction (« Filon 622 »). Détails (survol ou clic, comme les autres bâtiments) : valeur, **temps restant** et « Démoli, il ne revient pas », rien de plus (ni objectif, ni sorties reliées, ni nombres sortis, #128). |
 
 ### 3.1 Minuteur sur le tableau (3 variantes)
@@ -84,7 +83,6 @@ Aucune (choix de l'auteur, pour simplifier) : pas d'édition d'origine, et les c
 | Bouton                             | Valeur de départ | Borne basse | Borne haute |
 | ---------------------------------- | ---------------- | ----------- | ----------- |
 | Facteur de poids, `ephemeral-vein` | 1                | 0,2         | 3           |
-| Part d'un niveau (`share`)         | 0,15             | 0,08        | 0,25        |
 
 La durée (120 s), le maximum en main (2), les poids des sources et le niveau minimum sont des constantes (`EPHEMERAL_VEIN`, à côté de `BEACON`), réglées à la main après la partie de test :
 
@@ -92,8 +90,6 @@ La durée (120 s), le maximum en main (2), les poids des sources et le niveau mi
 export const EPHEMERAL_VEIN = {
   /** Secondes de jeu entre la pose et l'effacement. */
   seconds: 120,
-  /** Nombres extraits en tout : part de la quantité du niveau visé (bouton du régleur). */
-  share: 0.15,
   /** Filons non posés tenus au plus : au-delà, la carte n'est plus proposée. */
   maxHeld: 2,
   /** Poids des objectifs possibles quand la carte est tirée. */
@@ -105,10 +101,10 @@ export const EPHEMERAL_VEIN = {
 
 ## 6. Critères particuliers
 
-- **Modèle** : un filon pris au niveau `n` pour l'objectif du niveau `m` retire `share × quantité(m)` items au niveau `m` (gain de temps `share × temps(m)`). Pour une amélioration : non modélisé (le modèle suit un calendrier d'améliorations fixe), donc compté comme un filon du niveau en cours. Hypothèse : la stratégie `object` le pose dès que son objectif est en cours.
+- **Modèle** : un filon retire `débit de l'extracteur × 120` nombres au niveau qu'il vise. Pour une amélioration : non modélisé (le modèle suit un calendrier d'améliorations fixe), donc compté comme un filon du niveau en cours. Hypothèse : la stratégie `object` le pose dès que son objectif est en cours, toutes ses sorties reliées.
 - **Critère 2 (pas inutile)** : à adapter. `once` ne prend qu'un filon : il aide un seul niveau, donc échouerait par construction (« sous 1 sur un tiers des niveaux suivants »). Proposition : le juger avec `object` (indice sous 1 sur au moins un tiers des niveaux à partir du 12).
 - **Critère 4 (pas envahissant)** : s'applique (carte illimitée), seuil standard 40 %.
-- **Ordre de grandeur attendu** (à confirmer au simulateur) : environ un filon par niveau à partir du 17 (3 paliers, carte dans environ une offre sur trois), soit 15 % d'un niveau : indice ≈ 0,85 avec `object`. Loin du seuil « indispensable » (0,5).
+- **Ordre de grandeur** : 40 % d'un niveau au 18, 20 % au 30, 17 % au 50.
 
 ## 7. Historique des simulations
 
@@ -132,12 +128,14 @@ Part d'un niveau donnée par un filon en 2 minutes (toutes les sorties reliées,
 | 30     | 122 %          | 20 %           | 15 %                  |
 | 40     | 107 %          | 18 %           | 15 %                  |
 
-- **Sans la PR 188**, un seul filon finit un niveau : `simCost.test.ts` échoue (un niveau prend 0 s). Il faut donc fusionner la 188 d'abord.
-- **Critère 2** : le débit ne le change pas (18 %), car il compte les niveaux aidés, pas de combien. Seule la fréquence de la carte le change.
-- **Réglage à l'étude**, avec la PR 188 : poids × 2,5 (critère 2 à 36 %) et niveau minimum 16, car aux niveaux 12 à 15 un filon finit encore le niveau seul.
+- **Le nouveau débit des extracteurs (PR 188) est nécessaire** : avec l'ancien, un seul filon finissait un niveau.
+- **Le débit seul ne change pas le critère 2** (18 %) : il compte les niveaux aidés, pas de combien. D'où une carte plus fréquente.
+- **`npm run sim`, graines 1, 1001 et 100001** (niveau 16, `flat(10)`) : critère 2 ✓ 36 / 36 / 34 %, critère 3 ✓ 63 / 58 / 65 %, critère 4 ✓ 13 / 14 / 13 %. Autres cartes sous le seuil de visibilité : aucune / `reducer` 43 % et `sorter-multiple` 40 % / `copier` 42 %.
 
 ## 8. Décisions
 
+- 2026-12-26, issue 189 (auteur) : **2 minutes au débit d'un extracteur normal**. Remplace la quantité fixe ci-dessous ; le bouton `share` disparaît.
+- 2026-12-26 : **niveau 16 et `flat(10)`**, pour qu'un filon ne finisse pas un niveau seul et revienne assez souvent.
 - 2026-12-01, proposition (à valider) :
   - **Bonus fixé en quantité** (15 % du niveau visé, en 2 min) plutôt qu'un extracteur ordinaire à durée limitée : le débit d'un extracteur grimpe à 70-100/s ; à durée égale, le bonus irait de rien (niveau 12) à un niveau entier (niveau 20). Avec une quantité fixe, le bonus reste le même à toute la partie et la pose près du Hub ne déséquilibre rien.
   - **Cibles des 2 niveaux suivants dans le tirage** : c'est ce qui donne du sens à « pas obligé de le poser tout de suite ». La carte du filon annonce la cible visée (le panneau Niveaux, qui les listait, a été retiré).
