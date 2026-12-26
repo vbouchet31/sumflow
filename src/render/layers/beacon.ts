@@ -26,6 +26,7 @@ import type { World } from '../../sim/world';
 import type { Camera } from '../camera';
 import { sketchCircle, sketchRect, tileSeed } from '../chalk';
 import { LOD } from '../lod';
+import { drawPicture } from '../pictures';
 
 /** Seconds for one ring of the pulsar to go from the disc to the edge. */
 const PULSE_SECONDS = 2.4;
@@ -305,6 +306,7 @@ export function drawBeaconMarks(
   world: World,
   buildings: readonly Building[],
   time: number | undefined,
+  settled = true,
 ): void {
   if (cam.zoom < LOD.buildingText) return;
   const cover = beaconCoverage(world);
@@ -330,6 +332,17 @@ export function drawBeaconMarks(
         ctx.restore();
       }
     }
-    drawEcho(ctx, p.x + 0.3 * s, p.y + size.h * s - 0.3 * s, s, chalk);
+    drawPicture(ctx, cam, settled, {
+      key: `echo|${chalk}`,
+      x: b.x,
+      y: b.y + size.h - 1,
+      w: 1,
+      h: 1,
+      pad: 0,
+      paint: (c, local) => {
+        const at = local.worldToScreen(0.3, 0.7);
+        drawEcho(c, at.x, at.y, local.scale, chalk);
+      },
+    });
   }
 }

@@ -11,9 +11,10 @@ import type { Camera } from '../camera';
 import { cycleProgress, discProgress, extractorFlash, flashStrength } from '../cycleProgress';
 import { itemColor } from '../itemColor';
 import { LOD } from '../lod';
+import { drawPicture } from '../pictures';
 import { chalkSquare, shade, tileSeed } from '../chalk';
 import { drawHub, drawSatellite } from './hub';
-import { drawOperator } from './operators';
+import { drawnHand, drawOperator, drawOperatorPictures } from './operators';
 import { drawStorage } from './storage';
 import { drawTeleporterTile } from './teleporter';
 import { drawBeaconBuilding } from './beacon';
@@ -43,18 +44,46 @@ function extractorChalk(value: number | undefined): {
  * Extractor: a 3×3 block coloured with the chalk of its value (the colour of its items), its
  * value in white and notches on its 12 output faces.
  */
-function drawExtractor(ctx: CanvasRenderingContext2D, cam: Camera, b: Building, flash = 0): void {
-  const s = cam.scale;
-  const p = cam.worldToScreen(b.x, b.y);
-  const inset = 0.1 * s;
+function drawExtractor(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  b: Building,
+  flash: number,
+  settled: boolean,
+): void {
   const value = b.extractValue;
+  const text = cam.zoom >= LOD.buildingText;
+  const hand = drawnHand(b.x, b.y);
+  drawPicture(ctx, cam, settled, {
+    key: `extractor|${value}|${text}|${hand}`,
+    x: b.x,
+    y: b.y,
+    w: 3,
+    h: 3,
+    pad: 0.25,
+    paint: (c, local) => paintExtractor(c, local, value, text, hand),
+  });
+  drawBlockFlash(ctx, cam, b.x, b.y, flash, settled);
+}
+
+/** The still part of an extractor, its top-left tile at (0, 0) of `cam`. */
+function paintExtractor(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  value: number | undefined,
+  details: boolean,
+  hand: number,
+): void {
+  const s = cam.scale;
+  const p = cam.worldToScreen(0, 0);
+  const inset = 0.1 * s;
   const side = 3 * s - 2 * inset;
-  const seed = tileSeed(b.x, b.y);
+  const seed = tileSeed(hand * 64, 0);
   chalkSquare(ctx, p.x + inset, p.y + inset, side, seed, extractorChalk(value), {
     hatch: Math.max(1, 0.09 * s),
     outline: Math.max(1.5, 0.09 * s),
   });
-  if (cam.zoom >= LOD.buildingText) {
+  if (details) {
     // Output notches: small light bars on each outer face.
     ctx.fillStyle = CHALK.markFaint;
     const len = 0.36 * s;
@@ -67,7 +96,7 @@ function drawExtractor(ctx: CanvasRenderingContext2D, cam: Camera, b: Building, 
       ctx.fillRect(p.x + 3 * s - inset - th, p.y + mid - len / 2, th, len);
     }
   }
-  if (cam.zoom >= LOD.buildingText && value !== undefined) {
+  if (details && value !== undefined) {
     ctx.fillStyle = COLORS.text;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -75,12 +104,12 @@ function drawExtractor(ctx: CanvasRenderingContext2D, cam: Camera, b: Building, 
     ctx.font = `700 ${(text.length >= 3 ? 1.0 : 1.3) * s}px ${FONT_NUM}`;
     ctx.fillText(text, p.x + 1.5 * s, p.y + 1.55 * s);
   }
-  drawBlockFlash(ctx, p.x, p.y, 3 * s, flash);
 }
 
 /**
  * One building as on the map (the hub excepted): also used for the ghost of the Edition
- * tool, a copy of the hovered building with its new edition.
+ * tool, a copy of the hovered building with its new edition. `settled`: the zoom is not
+ * changing (see `pictureScale`).
  */
 export function drawBuilding(
   ctx: CanvasRenderingContext2D,
@@ -89,8 +118,9 @@ export function drawBuilding(
   flash = 0,
   time?: number,
   state?: GameState,
+  settled = true,
 ): void {
-  if (b.type === 'extractor') drawExtractor(ctx, cam, b, flash);
+  if (b.type === 'extractor') drawExtractor(ctx, cam, b, flash, settled);
   else if (isBeaconType(b.type)) drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
   else if (b.type === 'burner') drawBurner(ctx, cam, b.x, b.y, 0, time);
   else if (isTeleporter(b.type)) {
@@ -99,29 +129,34 @@ export function drawBuilding(
     drawTeleporterTile(ctx, cam, b.type, b.x, b.y, b.pair ?? 0, {
       ...(moving ? { time, flash } : {}),
     });
-  } else if (b.type === 'storage') drawStorage(ctx, cam, b);
+  } else if (b.type === 'storage') drawStorage(ctx, cam, b, settled);
   else if (b.type === 'sorter') {
-    drawOperator(ctx, cam, 'sorter', b.x, b.y, b.rot, {
-      flash,
-      mirror: b.mirror === true,
-      label: filterLabel(b.filter ?? DEFAULT_SORTER_FILTER, formatCompact),
-    });
+    const label = filterLabel(b.filter ?? DEFAULT_SORTER_FILTER, formatCompact);
+    const opts = { flash, mirror: b.mirror === true, label };
+    drawOperatorPictures(ctx, cam, 'sorter', b.x, b.y, b.rot, opts, settled);
   } else if (isOperator(b.type)) {
     // Copieur (docs/objets/copier.md): the band of light follows the cycle in progress.
     // Zoomed out, no band: like the letters and the symbol, it would only read as a belt.
     // The other operators fill the disc behind their symbol instead, one turn per operation.
     const shown = time !== undefined && cam.zoom >= LOD.buildingText;
-    const copier = b.type === 'copier';
-    const scan = shown && copier ? cycleProgress(b) : undefined;
-    const fill = shown && !copier ? discProgress(b, time) : undefined;
-    drawOperator(ctx, cam, b.type, b.x, b.y, b.rot, {
-      flash,
-      mirror: b.mirror === true,
+    const look = { flash, mirror: b.mirror === true };
+    if (b.type === 'copier') {
+      // Its band passes under the letters: drawn live, there are only a few copies.
+      const scan = shown ? cycleProgress(b) : undefined;
+      drawOperator(ctx, cam, b.type, b.x, b.y, b.rot, {
+        ...look,
+        ...(scan === undefined ? {} : { scan }),
+      });
+      return;
+    }
+    const fill = shown ? discProgress(b, time) : undefined;
+    const opts = {
+      ...look,
       // Totaliseur (docs/objets/totalizer.md): numbers held so far, out of N.
       ...(b.type === 'totalizer' ? { badge: `${b.totalCount ?? 0}/${totalSizeOf(b)}` } : {}),
-      ...(scan === undefined ? {} : { scan }),
       ...(fill === undefined ? {} : { fill }),
-    });
+    };
+    drawOperatorPictures(ctx, cam, b.type, b.x, b.y, b.rot, opts, settled);
   }
 }
 
@@ -132,6 +167,7 @@ export function drawBuildings(
   buildings: Iterable<Building>,
   state: GameState,
   reducedMotion = false,
+  settled = true,
 ): void {
   for (const b of buildings) {
     const size = buildingSize(b.type, b.rot);
@@ -185,6 +221,7 @@ export function drawBuildings(
         veinOf(state, b)?.value,
         secondsLeft(state, b),
         reducedMotion ? 0 : extractorFlash(b, state.tick),
+        settled,
       );
       continue;
     }
@@ -195,6 +232,8 @@ export function drawBuildings(
       b,
       reducedMotion ? 0 : strength(b, state.tick),
       reducedMotion ? undefined : state.tick / TICK_RATE,
+      undefined,
+      settled,
     );
   }
 }

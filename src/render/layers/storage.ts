@@ -4,26 +4,43 @@ import { storageCapacity } from '../../sim/belts';
 import type { Building } from '../../sim/entities';
 import type { Camera } from '../camera';
 import { LOD } from '../lod';
+import { drawPicture } from '../pictures';
+import { drawnHand } from './operators';
 import { chalkSquare, shade, tileSeed } from '../chalk';
 import { roundRect } from '../shapes';
 
 /** Storage (PLAN §6.3): a grey 3×3 block coloured in chalk, stored value, fill bar and count. */
-export function drawStorage(ctx: CanvasRenderingContext2D, cam: Camera, b: Building): void {
+export function drawStorage(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  b: Building,
+  settled = true,
+): void {
   const s = cam.scale;
   const p = cam.worldToScreen(b.x, b.y);
-  const inset = 0.1 * s;
-  const base = BUILDING_COLORS.storage;
-  const side = 3 * s - 2 * inset;
-  const seed = tileSeed(b.x, b.y);
-  chalkSquare(
-    ctx,
-    p.x + inset,
-    p.y + inset,
-    side,
-    seed,
-    { wash: base, hatch: shade(base, -0.25), outline: shade(base, 0.5) },
-    { hatch: Math.max(1, 0.09 * s), outline: Math.max(1.5, 0.09 * s) },
-  );
+  const hand = drawnHand(b.x, b.y);
+  drawPicture(ctx, cam, settled, {
+    key: `storage|${hand}`,
+    x: b.x,
+    y: b.y,
+    w: 3,
+    h: 3,
+    pad: 0.25,
+    paint: (c, local) => {
+      const ls = local.scale;
+      const at = local.worldToScreen(0.1, 0.1);
+      const base = BUILDING_COLORS.storage;
+      chalkSquare(
+        c,
+        at.x,
+        at.y,
+        2.8 * ls,
+        tileSeed(hand * 64, 0),
+        { wash: base, hatch: shade(base, -0.25), outline: shade(base, 0.5) },
+        { hatch: Math.max(1, 0.09 * ls), outline: Math.max(1.5, 0.09 * ls) },
+      );
+    },
+  });
   if (cam.zoom < LOD.buildingText) return;
   const capacity = storageCapacity(b);
 

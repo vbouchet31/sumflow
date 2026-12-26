@@ -1,8 +1,8 @@
 /**
- * Chalk dust fizzing off the outline of a building in an edition, all the time. Drawn once as
- * a short film that loops, then played back as one image per building: a factory may hold
- * hundreds of them. So that they do not sparkle alike, there are a few takes of the film, with
- * the grains elsewhere, and each building starts its own at another moment.
+ * Chalk dust fizzing off the outline of a building in an edition, all the time. Worked out once
+ * as a short film that loops, then played back: a factory may hold hundreds of them. So that
+ * they do not sparkle alike, there are a few takes of the film, with the grains elsewhere, and
+ * each building starts its own at another moment.
  */
 import type { SpecialEdition } from '../config/cards';
 import { EDITION_COLORS } from '../config/colors';
@@ -70,55 +70,20 @@ export function dustGrains(
   return grains;
 }
 
-/** A take: its frames side by side on one canvas, each drawn the first time it is shown. */
-interface Film {
-  canvas: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
-  done: boolean[];
-  /** Size of a frame, in pixels of the canvas. */
-  w: number;
-  h: number;
-  usedAt: number;
-}
-const films = new Map<string, Film>();
-let filmPixels = 0;
-const COLUMNS = 6;
-/** Room round the shape, in tiles: the reach of a grain and its size. */
-const PAD = 0.5;
-/** Films over the budget go once unused for this long: never one that is on screen. */
-const IDLE_MS = 1000;
+/**
+ * The images of the film, as lists of grains: a few squares each, cheaper to draw and far
+ * lighter to keep than bitmaps, and sharp at every zoom. Buildings of one footprint share them.
+ */
+const images = new Map<string, readonly Grain[]>();
 
-/** Pixels per tile of the films: a few sizes only, the drawing is scaled in between. */
-function filmScale(devicePxPerTile: number): number {
-  const sizes = EDITION_FIZZ.filmScales;
-  return sizes.find((v) => v >= devicePxPerTile) ?? (sizes[sizes.length - 1] as number);
-}
-
-function film(key: string, shape: Shape, scale: number): Film | null {
-  const now = performance.now();
-  let hit = films.get(key);
-  if (hit) {
-    hit.usedAt = now;
-    return hit;
+function image(shape: Shape, edition: SpecialEdition, take: number, frame: number) {
+  const key = `${edition}|${shape.key}|${take}|${frame}`;
+  let grains = images.get(key);
+  if (!grains) {
+    grains = dustGrains(shape, edition, take, frame / EDITION_FIZZ.frames);
+    images.set(key, grains);
   }
-  const w = Math.ceil((shape.w + 2 * PAD) * scale);
-  const h = Math.ceil((shape.h + 2 * PAD) * scale);
-  const canvas = document.createElement('canvas');
-  canvas.width = w * COLUMNS;
-  canvas.height = h * Math.ceil(EDITION_FIZZ.frames / COLUMNS);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  hit = { canvas, ctx, done: [], w, h, usedAt: now };
-  films.set(key, hit);
-  filmPixels += canvas.width * canvas.height;
-  for (const [old, o] of films) {
-    if (filmPixels <= EDITION_FIZZ.maxFilmPixels) break;
-    if (now - o.usedAt < IDLE_MS) continue;
-    filmPixels -= o.canvas.width * o.canvas.height;
-    o.canvas.width = 0;
-    films.delete(old);
-  }
-  return hit;
+  return grains;
 }
 
 /**
@@ -134,23 +99,15 @@ export function drawDust(
   ratio: number,
 ): void {
   if (cam.zoom < EDITION_FIZZ.minZoom) return;
-  const shape = shapeOf(b);
-  const scale = filmScale(cam.scale * ratio);
+  const s = cam.scale;
   const { take, frame } = dustFrame(b, time);
-  const m = film(`${edition}|${shape.key}|${take}|${scale}`, shape, scale);
-  if (!m) return;
-  const fx = (frame % COLUMNS) * m.w;
-  const fy = Math.floor(frame / COLUMNS) * m.h;
-  if (!m.done[frame]) {
-    m.done[frame] = true;
-    for (const g of dustGrains(shape, edition, take, frame / EDITION_FIZZ.frames)) {
-      const px = Math.max(1.5, g.size * scale);
-      m.ctx.globalAlpha = g.alpha;
-      m.ctx.fillStyle = g.color;
-      m.ctx.fillRect(fx + (g.x + PAD) * scale - px / 2, fy + (g.y + PAD) * scale - px / 2, px, px);
-    }
+  const o = cam.worldToScreen(b.x, b.y);
+  const alpha = ctx.globalAlpha;
+  for (const g of image(shapeOf(b), edition, take, frame)) {
+    const px = Math.max(1.5 / ratio, g.size * s);
+    ctx.globalAlpha = alpha * g.alpha;
+    ctx.fillStyle = g.color;
+    ctx.fillRect(o.x + g.x * s - px / 2, o.y + g.y * s - px / 2, px, px);
   }
-  const p = cam.worldToScreen(b.x - PAD, b.y - PAD);
-  const k = cam.scale / scale;
-  ctx.drawImage(m.canvas, fx, fy, m.w, m.h, p.x, p.y, m.w * k, m.h * k);
+  ctx.globalAlpha = alpha;
 }

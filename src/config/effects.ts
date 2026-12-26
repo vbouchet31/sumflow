@@ -135,10 +135,6 @@ export const EDITION_FIZZ = {
   maxSize: 0.1,
   /** Smallest zoom at which it is drawn: below, grains are sub-pixel. */
   minZoom: 0.3,
-  /** Sizes of the films, in pixels per tile. */
-  filmScales: [12, 18, 27, 40, 56],
-  /** Films kept, in pixels (4 bytes each): 64 MB, more only if all are on screen. */
-  maxFilmPixels: 16_000_000,
 } as const;
 
 /**

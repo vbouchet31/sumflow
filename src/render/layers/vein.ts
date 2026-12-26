@@ -10,6 +10,7 @@ import { formatCompact } from '../../core/format';
 import type { Camera } from '../camera';
 import { chalkSquare, tileSeed } from '../chalk';
 import { LOD } from '../lod';
+import { drawPicture } from '../pictures';
 
 export interface VeinDrawOptions {
   /** Its number; absent: none (the help picture). */
@@ -91,22 +92,35 @@ export function drawVeinShape(
 
 /**
  * White overlay of an extractor or a vein giving out a number, `flash` ∈ 0..1, as the one of
- * the operators: over the 3×3 square of side `side` at `(x, y)`.
+ * the operators: over the 3×3 square whose top-left tile is `(x, y)`.
  */
 export function drawBlockFlash(
   ctx: CanvasRenderingContext2D,
+  cam: Camera,
   x: number,
   y: number,
-  side: number,
   flash: number,
+  settled: boolean,
 ): void {
   if (flash <= 0) return;
-  const s = side / 3;
-  const inset = 0.1 * s;
-  ctx.fillStyle = `rgba(242, 239, 230, ${0.35 * flash})`;
-  ctx.beginPath();
-  ctx.roundRect(x + inset, y + inset, side - 2 * inset, side - 2 * inset, 0.18 * s);
-  ctx.fill();
+  ctx.globalAlpha = flash;
+  drawPicture(ctx, cam, settled, {
+    key: 'block-flash',
+    x,
+    y,
+    w: 3,
+    h: 3,
+    pad: 0,
+    paint: (c, local) => {
+      const s = local.scale;
+      const p = local.worldToScreen(0.1, 0.1);
+      c.fillStyle = 'rgba(242, 239, 230, 0.35)';
+      c.beginPath();
+      c.roundRect(p.x, p.y, 2.8 * s, 2.8 * s, 0.18 * s);
+      c.fill();
+    },
+  });
+  ctx.globalAlpha = 1;
 }
 
 /** A placed vein on the board, fading with its time. */
@@ -118,6 +132,7 @@ export function drawVeinBuilding(
   value: number | undefined,
   secondsLeft: number,
   flash = 0,
+  settled = true,
 ): void {
   const p = cam.worldToScreen(x, y);
   drawVeinShape(ctx, p.x, p.y, 3 * cam.scale, {
@@ -127,5 +142,5 @@ export function drawVeinBuilding(
     text: cam.zoom >= LOD.buildingText,
     seed: tileSeed(x, y),
   });
-  drawBlockFlash(ctx, p.x, p.y, 3 * cam.scale, flash);
+  drawBlockFlash(ctx, cam, x, y, flash, settled);
 }
