@@ -18,10 +18,13 @@ export interface Pt {
  */
 export type DemoAction =
   | { kind: 'tool'; tool: ToolId }
-  | { kind: 'tap'; at: Pt }
+  /** `aim`: how long the ghost stays in view before it is built (ms), when it is worth a look. */
+  | { kind: 'tap'; at: Pt; aim?: number }
   /** Press at `from`, follow the L-shaped belt path to `to`, release. */
   | { kind: 'drag'; from: Pt; to: Pt }
   | { kind: 'wait'; ms: number }
+  /** Copy the selected zone, as the Copy button does; a `tap` then pastes it. */
+  | { kind: 'copy' }
   /**
    * Click a piece of the game's interface (scenes with `ui`): the pointer glides to it,
    * presses, releases, and the interface reacts as in the game. `still` marks the moment
@@ -133,7 +136,8 @@ export type DemoId =
   | 'delivered'
   | 'sources'
   | 'markers'
-  | 'eraser';
+  | 'eraser'
+  | 'clipboard';
 
 const tool = (t: ToolId): DemoAction => ({ kind: 'tool', tool: t });
 const tap = (x: number, y: number): DemoAction => ({ kind: 'tap', at: { x, y } });
@@ -449,6 +453,35 @@ export const DEMOS: Record<DemoId, DemoScene> = {
     target: 2,
     view: { x0: -3, y0: -6, x1: 13, y1: 2 },
     features: ['eraser'],
+    warmup: 12,
+  },
+  // Copier-coller (docs/objets/clipboard.md): a line that makes 1 + 1 = 2 from one deposit is
+  // selected, copied, and pasted on the next deposit of 1. The hub takes both.
+  clipboard: {
+    deposits: [
+      { x: 10, y: -4, value: 1 },
+      { x: 10, y: 1, value: 1 },
+    ],
+    unlock: ['adder'],
+    prebuilt: [
+      extractor(10, -4),
+      adder(5, -4),
+      belt(9, -6, 5, -5),
+      belt(8, -4, 7, -4),
+      belt(4, -3, 3, -3),
+    ],
+    steps: [
+      { caption: 'tut.copy.select', actions: [tool('select'), drag(3, -6, 11, -3), wait(900)] },
+      { caption: 'tut.copy.copy', actions: [{ kind: 'copy' }, wait(1100)] },
+      {
+        caption: 'tut.copy.paste',
+        actions: [{ kind: 'tap', at: { x: 7, y: 0 }, aim: 1300 }, wait(700)],
+      },
+      { caption: 'tut.copy.done', actions: [tool('none'), wait(4500)] },
+    ],
+    target: 2,
+    view: { x0: -3, y0: -6, x1: 12, y1: 3 },
+    features: ['clipboard'],
     warmup: 12,
   },
   // Marqueurs (docs/objets/markers.md): an outpost on a 47 far right of the hub. A marker

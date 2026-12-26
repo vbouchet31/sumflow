@@ -20,28 +20,28 @@ Spécification complète dans [`PLAN.md`](PLAN.md), avancement dans [`docs/PROGR
 
 ## Commandes
 
-| Action                                           | Entrée                                                                                                                             |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Déplacer la caméra                               | `W A S D` (touches physiques, donc `Z Q S D` en AZERTY) ou flèches ; `Shift` = ×3                                                  |
-| Déplacer à la souris                             | clic droit ou molette maintenus + glisser                                                                                          |
-| Zoom                                             | molette, centré sur le curseur                                                                                                     |
-| Retour au Hub                                    | `H`                                                                                                                                |
-| Bâtiments                                        | `1` à `9` (tapis, extracteur, opérateurs, stockage, pont), `P` priorité, `R` / `Shift+R` pivoter                                   |
-| Bâtiment spécial                                 | `0` (dès le premier exemplaire, pastille = exemplaires libres) ; `0` de nouveau : l'édition suivante (Base, Brillante, Légendaire) |
-| Démolir, effacer                                 | `X` / `C` (dès la carte Tampon) puis glisser une zone (clic = un objet) ; `Suppr` = démolir l'objet survolé                        |
-| Copier / couper / coller                         | `Ctrl+C` / `Ctrl+X` puis glisser ; `Ctrl+V` : clic ou glisser, `R` pivoter, `F` miroir, `Shift+molette` historique                 |
-| Sélection d'une zone                             | outil Sélection puis glisser : Copier et Couper apparaissent au-dessus de la barre (ou `Ctrl+C` / `Ctrl+X`)                        |
-| Plans partagés                                   | outil Sélection, glisser, « Créer un plan » ; bouton « Plans » ou Menu › Plans partagés (nom, code à partager, aperçu zoomable)    |
-| Loupe (chercher un gisement)                     | `L` (dès la carte Loupe), une valeur puis `Entrée` ; `‹` `›` pour les suivants                                                     |
-| Marqueur, pipette                                | `B` puis clic (dès la carte Marqueurs) ; `E` sur un objet                                                                          |
-| Éditions                                         | `G` (dès la première carte Édition) puis clic sur un bâtiment ; `G` de nouveau : l'autre variante (Brillante, Légendaire)          |
-| Bâtiment sélectionné                             | clic sans outil : une bulle à côté propose Pivoter, Copier (même orientation), les éditions libres, Retirer l'édition et Supprimer |
-| Annuler / rétablir                               | `Ctrl+Z` / `Ctrl+Y` (ou `Ctrl+Shift+Z`)                                                                                            |
-| Panneaux                                         | `U` améliorations, `N` nombres livrés (après la carte Nombres livrés)                                                              |
-| Menu (sauvegarde, export, import, options, aide) | `Échap` (sans outil actif)                                                                                                         |
-| Écran de choix de récompense                     | clic, `Entrée` ou `Espace` sur une carte : la retourner ; « Choisir » ; `Échap` = voir la carte                                    |
-| Pause                                            | `Espace`                                                                                                                           |
-| Performances (FPS, temps de simulation, objets)  | `F3`                                                                                                                               |
+| Action                                           | Entrée                                                                                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Déplacer la caméra                               | `W A S D` (touches physiques, donc `Z Q S D` en AZERTY) ou flèches ; `Shift` = ×3                                                                            |
+| Déplacer à la souris                             | clic droit ou molette maintenus + glisser                                                                                                                    |
+| Zoom                                             | molette, centré sur le curseur                                                                                                                               |
+| Retour au Hub                                    | `H`                                                                                                                                                          |
+| Bâtiments                                        | `1` à `9` (tapis, extracteur, opérateurs, stockage, pont), `P` priorité, `R` / `Shift+R` pivoter                                                             |
+| Bâtiment spécial                                 | `0` (dès le premier exemplaire, pastille = exemplaires libres) ; `0` de nouveau : l'édition suivante (Base, Brillante, Légendaire)                           |
+| Démolir, effacer                                 | `X` / `C` (dès la carte Tampon) puis glisser une zone (clic = un objet) ; `Suppr` = démolir l'objet survolé                                                  |
+| Copier / couper / coller                         | dès la carte Copier-coller : `Ctrl+C` / `Ctrl+X` puis glisser ; `Ctrl+V` : clic ou glisser, `R` pivoter, `F` miroir, `Shift+molette` historique              |
+| Sélection d'une zone                             | outil Sélection puis glisser : Copier et Couper apparaissent au-dessus de la barre (ou `Ctrl+C` / `Ctrl+X`)                                                  |
+| Plans partagés                                   | dès la carte Copier-coller : outil Sélection, glisser, « Créer un plan » ; bouton « Plans » ou Menu › Plans partagés (nom, code à partager, aperçu zoomable) |
+| Loupe (chercher un gisement)                     | `L` (dès la carte Loupe), une valeur puis `Entrée` ; `‹` `›` pour les suivants                                                                               |
+| Marqueur, pipette                                | `B` puis clic (dès la carte Marqueurs) ; `E` sur un objet                                                                                                    |
+| Éditions                                         | `G` (dès la première carte Édition) puis clic sur un bâtiment ; `G` de nouveau : l'autre variante (Brillante, Légendaire)                                    |
+| Bâtiment sélectionné                             | clic sans outil : une bulle à côté propose Pivoter, Copier (même orientation), les éditions libres, Retirer l'édition et Supprimer                           |
+| Annuler / rétablir                               | `Ctrl+Z` / `Ctrl+Y` (ou `Ctrl+Shift+Z`)                                                                                                                      |
+| Panneaux                                         | `U` améliorations, `N` nombres livrés (après la carte Nombres livrés)                                                                                        |
+| Menu (sauvegarde, export, import, options, aide) | `Échap` (sans outil actif)                                                                                                                                   |
+| Écran de choix de récompense                     | clic, `Entrée` ou `Espace` sur une carte : la retourner ; « Choisir » ; `Échap` = voir la carte                                                              |
+| Pause                                            | `Espace`                                                                                                                                                     |
+| Performances (FPS, temps de simulation, objets)  | `F3`                                                                                                                                                         |
 
 Les panneaux et le menu s'utilisent aussi au clavier seul : `Tab`, `Entrée`, `Échap`.
 

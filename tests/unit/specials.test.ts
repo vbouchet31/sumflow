@@ -238,6 +238,7 @@ describe('special buildings: demolish, move, undo, paste, pipette (§3.5)', () =
     // None left: blocked, and the paste tool shows it in red.
     expect(planPaste(s.world, clip, 40, 40).buildings[0]?.ok).toBe(false);
     s.world.state.clipboard.unshift(clip);
+    s.world.state.unlockedFeatures.push('clipboard');
     s.tools.setTool('paste');
     s.tools.pointerMove(41, 41, NO_MODS);
     expect(s.tools.ghost().buildings).toMatchObject([{ ok: false }]);

@@ -31,7 +31,7 @@ function unlockAll(world: WorldType): void {
     'storage',
     'bridge',
   );
-  world.state.unlockedFeatures.push('priorities');
+  world.state.unlockedFeatures.push('priorities', 'clipboard');
 }
 
 /** A tool controller whose events are recorded. */

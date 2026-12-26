@@ -24,6 +24,8 @@ export interface MenuActions {
   importGame: (file: File) => void;
   /** Shared plans (docs/plans.md): the menu closes and the plans window opens. */
   openPlans: () => void;
+  /** The shared plans are unlocked: their button shows. */
+  plansAvailable: () => boolean;
   /** Current settings; `changeSettings` receives the full updated object. */
   settings: () => Settings;
   changeSettings: (next: Settings) => void;
@@ -247,10 +249,15 @@ export class GameMenu {
           a.exportGame();
         }),
         this.button('menu.import', () => this.fileInput.click()),
-        this.button('plans.menu', () => {
-          this.close();
-          a.openPlans();
-        }),
+        // Plans are pasted: they come with the Copier-coller card (docs/objets/clipboard.md).
+        ...(a.plansAvailable()
+          ? [
+              this.button('plans.menu', () => {
+                this.close();
+                a.openPlans();
+              }),
+            ]
+          : []),
         this.button('menu.options', () => this.show('options')),
         this.button('menu.help', () => this.show('help')),
         this.button('menu.about', () => this.show('about')),

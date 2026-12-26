@@ -150,6 +150,7 @@ export function serialize(world: World, camera: CameraState, savedAt = ''): Save
     maxExtraction: s.maxExtraction,
     unlockedBuildings: [...s.unlockedBuildings],
     unlockedFeatures: [...s.unlockedFeatures],
+    copyCard: true,
     upgrades: { ...s.upgrades },
     upgradeSeqs: copyTrack(s.upgradeSeqs, (v) => [...v]) as SaveData['upgradeSeqs'],
     upgradeReqs: copyTrack(s.upgradeReqs, (v) =>

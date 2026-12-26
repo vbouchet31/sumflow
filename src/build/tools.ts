@@ -157,6 +157,8 @@ export interface ToolEvents {
   onBuild?: (touched: Touched) => void;
   onDemolish?: (touched: Touched) => void;
   onError?: () => void;
+  /** Something was copied or cut into the clipboard. */
+  onCopy?: () => void;
   /** Items removed by the clear tool, in the zone swept. */
   onClear?: (items: number, area: Rect) => void;
   /** Undo or redo changed the layout. */
@@ -301,6 +303,11 @@ export class ToolController {
     this.touchPaste = false;
   }
 
+  /** Copy, cut, paste and the shared plans are unlocked (docs/objets/clipboard.md). */
+  get canCopy(): boolean {
+    return isFeatureUnlocked(this.world.state, 'clipboard');
+  }
+
   /** Locked buildings and features cannot be selected; paste needs a clipboard entry. */
   isAvailable(tool: ToolId): boolean {
     const { state } = this.world;
@@ -318,7 +325,9 @@ export class ToolController {
     if (tool === 'marker') return isFeatureUnlocked(state, 'markers');
     // Tampon (docs/objets/eraser.md): the clear tool and its C key come with the card.
     if (tool === 'clear') return isFeatureUnlocked(state, 'eraser');
-    if (tool === 'paste') return state.clipboard.length > 0;
+    // Copier-coller (docs/objets/clipboard.md): the three tools come with the card.
+    if (tool === 'copy' || tool === 'cut') return this.canCopy;
+    if (tool === 'paste') return this.canCopy && state.clipboard.length > 0;
     if (tool === 'edition') return hasEditionCards(state);
     return true;
   }
@@ -629,6 +638,7 @@ export class ToolController {
     const b = this.selectedBuilding;
     // A téléporteur piece is one of a limited pair: it is moved or demolished, never copied.
     return (
+      this.canCopy &&
       b !== null &&
       b.type !== 'hub' &&
       !isTeleporter(b.type) &&
@@ -699,9 +709,11 @@ export class ToolController {
 
   /**
    * What copy and cut act on: the selected zone, else the selected building (not the hub).
-   * Null when nothing is selected: the selection tray then hides them.
+   * Null when nothing is selected, or without the Copier-coller card: the selection tray then
+   * hides them.
    */
   get copyTarget(): Rect | null {
+    if (!this.canCopy) return null;
     if (this.selectedZone) return this.selectedZone;
     return this.tool === 'none' && this.canCopySelection ? this.selectionRect : null;
   }
@@ -779,7 +791,7 @@ export class ToolController {
 
   /** Paste plan `index` of the clipboard: paste mode on it, unturned. */
   usePlan(index: number): void {
-    if (!this.world.state.clipboard[index]) return;
+    if (!this.canCopy || !this.world.state.clipboard[index]) return;
     this.clipIndex = index;
     this.pasteRot = 0;
     this.pasteMirror = false;
@@ -809,6 +821,7 @@ export class ToolController {
     this.pasteMirror = false;
     if (cut) this.history.run(() => demolishArea(this.world, rect, { keepTeleporters: true }));
     this.forceTool('paste');
+    this.events.onCopy?.();
     return true;
   }
 

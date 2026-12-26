@@ -270,6 +270,9 @@ export class DemoScript {
       case 'wait':
         this.segments.push({ ms: action.ms });
         break;
+      case 'copy':
+        this.segments.push({ ms: PAUSE_MS, start: () => tools.copyTargetRect(false) });
+        break;
       case 'click':
         this.compileClick(action.target, action.still ?? false);
         break;
@@ -329,7 +332,7 @@ export class DemoScript {
         break;
       }
       case 'tap':
-        this.moveTo(action.at);
+        this.moveTo(action.at, this.touch ? undefined : action.aim);
         this.segments.push({
           ms: PRESS_MS,
           start: () => {
@@ -343,7 +346,11 @@ export class DemoScript {
             tools.clearHover();
           },
         });
-        this.segments.push({ ms: PAUSE_MS });
+        // A finger only puts a paste down: the Paste button then builds it.
+        this.segments.push({
+          ms: (this.touch && action.aim) || PAUSE_MS,
+          end: () => void tools.confirmPaste(),
+        });
         break;
       case 'drag': {
         const { from, to } = action;
@@ -463,7 +470,7 @@ export class DemoScript {
   }
 
   /** Glide the pointer from where it is to the centre of `to`. */
-  private moveTo(to: Pt): void {
+  private moveTo(to: Pt, aim = AIM_MS): void {
     const from = this.cursor;
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
     const mods = { ctrl: false, shift: false, alt: false, touch: this.touch };
@@ -486,7 +493,7 @@ export class DemoScript {
       },
     });
     // Aim for a moment before pressing.
-    this.segments.push({ ms: AIM_MS });
+    this.segments.push({ ms: aim });
     this.cursor = to;
   }
 }

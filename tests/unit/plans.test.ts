@@ -128,6 +128,7 @@ describe('clipboard with named plans', () => {
 
   it('"Create a plan" copies the selection and keeps the tool', () => {
     const world = makeWorld();
+    world.state.unlockedFeatures.push('clipboard');
     world.setBelt(30, 30, dirMask(E));
     const tools = new ToolController(world);
     tools.setTool('select');

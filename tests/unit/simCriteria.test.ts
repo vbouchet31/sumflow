@@ -275,6 +275,7 @@ describe('criteria', () => {
       'sources',
       'markers',
       'magnifier',
+      'clipboard',
       'eraser',
       'eventail',
       'eventail-2',

@@ -57,6 +57,15 @@ describe('tutorial demos', () => {
     }
   }
 
+  it('the clipboard demo pastes a second line, with the mouse and with a finger', () => {
+    for (const touch of [false, true]) {
+      const { state } = play('clipboard', touch).world;
+      const types = [...state.buildings.values()].map((b) => b.type).sort();
+      expect(types).toEqual(['adder', 'adder', 'extractor', 'extractor', 'hub']);
+      expect(state.belts.size % 2).toBe(0);
+    }
+  });
+
   it('the eraser demo wipes every old number before the new line reaches the hub', () => {
     const script = play('eraser', false, 10);
     expect([...script.delivered.keys()]).toEqual([2]);

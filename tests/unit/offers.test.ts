@@ -50,9 +50,10 @@ function ctxAt(level: number, over: Partial<Ctx> = {}): Ctx {
     level,
     maxExtraction: START_MAX_EXTRACTION,
     unlockedBuildings: [...START_BUILDINGS, 'adder'],
-    // The comfort cards (Nombres livrés, Origine des nombres, Marqueurs, Tampon) are out of the way:
+    // The comfort cards (Nombres livrés, Origine des nombres, Marqueurs, Tampon,
+    // Copier-coller) are out of the way:
     // their own tests clear these features.
-    unlockedFeatures: ['upgrades', 'delivered', 'sources', 'markers', 'eraser'],
+    unlockedFeatures: ['upgrades', 'delivered', 'sources', 'markers', 'eraser', 'clipboard'],
     palier: 0,
     picks: {},
     pity: {},
@@ -230,6 +231,14 @@ describe('availability (PLAN-paliers §3.4)', () => {
     expect(isAvailable(markers, ctxAt(12, none))).toBe(true);
     // Obtained (the feature is on the state): never offered again.
     expect(isAvailable(markers, ctxAt(13))).toBe(false);
+  });
+
+  it('Copier-coller from level 8, once', () => {
+    const clipboard = card('clipboard');
+    const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
+    expect(isAvailable(clipboard, ctxAt(7, none))).toBe(false);
+    expect(isAvailable(clipboard, ctxAt(8, none))).toBe(true);
+    expect(isAvailable(clipboard, ctxAt(9))).toBe(false);
   });
 
   it('Tampon from level 18, once', () => {
@@ -414,7 +423,7 @@ describe('safety net (PLAN-paliers §3.5)', () => {
 
   it('forces Nombres livrés after 3 offers without it', () => {
     const none = {
-      unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'],
+      unlockedFeatures: ['upgrades', 'clipboard'] as Ctx['unlockedFeatures'],
       unlockedBuildings: [...START_BUILDINGS, 'adder', 'sorter'] as Ctx['unlockedBuildings'],
     };
     for (let seed = 0; seed < 100; seed++) {

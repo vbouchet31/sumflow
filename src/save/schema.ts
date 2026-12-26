@@ -147,6 +147,11 @@ export interface SaveData {
   maxExtraction: number;
   unlockedBuildings: PlaceableType[];
   unlockedFeatures: Feature[];
+  /**
+   * Written since copy and paste come with a card (docs/objets/clipboard.md). A save without
+   * it is older: `keepOldCopy` (save/library.ts) then decides.
+   */
+  copyCard?: true;
   upgrades: Record<Track, number>;
   upgradeSeqs: Record<Track, number[]>;
   upgradeReqs: Record<Track, SavedRequirement[]>;
@@ -614,6 +619,7 @@ export function validateSave(raw: unknown): SaveData {
     unlockedFeatures: arr(o['unlockedFeatures'], '$.unlockedFeatures').map((x, i) =>
       oneOf(x, FEATURES, `$.unlockedFeatures[${i}]`),
     ),
+    ...(o['copyCard'] === true ? { copyCard: true as const } : {}),
     upgrades: perTrack(o['upgrades'], '$.upgrades', (x, p) => int(x, p, 1), 1),
     upgradeSeqs: perTrack(
       o['upgradeSeqs'],

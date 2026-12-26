@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { copyArea } from '../../src/build/clipboard';
 import { ToolController } from '../../src/build/tools';
 import { E, S } from '../../src/core/grid';
 import { dirMask } from '../../src/sim/entities';
-import { makeWorld } from './helpers/scenario';
+import { makeWorld as emptyWorld } from './helpers/scenario';
+
+/** A world with the Copier-coller card (docs/objets/clipboard.md). */
+function makeWorld(): ReturnType<typeof emptyWorld> {
+  const world = emptyWorld();
+  world.state.unlockedFeatures.push('clipboard');
+  return world;
+}
 
 const NO_MODS = { ctrl: false, shift: false, alt: false };
 
@@ -142,6 +150,34 @@ function drag(tools: ToolController, from: [number, number], to: [number, number
 }
 
 describe('zone selection (select tool) and the copy target', () => {
+  it('without the Copier-coller card: select and delete, but no copy, cut, paste or plan', () => {
+    const world = emptyWorld();
+    world.state.unlockedBuildings.push('adder');
+    world.addBuilding('adder', 20, 20, 0);
+    const plan = copyArea(world, { x0: 20, y0: 20, x1: 21, y1: 21 });
+    if (!plan) throw new Error('nothing copied');
+    world.state.clipboard.push(plan); // a plan of another game: the clipboard is shared
+    const tools = new ToolController(world);
+    click(tools, 21, 21);
+    expect(tools.canCopySelection).toBe(false);
+    expect(tools.copyTarget).toBeNull();
+    for (const tool of ['copy', 'cut', 'paste'] as const) {
+      tools.setTool(tool);
+      expect(tools.tool).toBe('none');
+    }
+    tools.usePlan(0);
+    expect(tools.tool).toBe('none');
+    expect(tools.canPickSelection).toBe(true);
+    tools.setTool('select');
+    drag(tools, [19, 19], [22, 22]);
+    expect(tools.copyTarget).toBeNull();
+    expect(tools.savePlan()).toBeNull();
+    expect(tools.deleteZone()).toBe(true);
+    world.state.unlockedFeatures.push('clipboard');
+    tools.setTool('paste');
+    expect(tools.tool).toBe('paste');
+  });
+
   it('nothing selected: no copy target', () => {
     const tools = new ToolController(makeWorld());
     expect(tools.copyTarget).toBeNull();

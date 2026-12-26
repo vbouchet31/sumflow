@@ -79,6 +79,7 @@ Récompenses plus fréquentes : le fil rouge est donné d'office, les choix vien
 | Marqueurs (`markers`)                 | 🚧 codé, partie de test à faire |
 | Loupe (`magnifier`)                   | 🚧 codé, partie de test à faire |
 | Tampon (`eraser`)                     | 🚧 codé, partie de test à faire |
+| Copier-coller (`clipboard`)           | 🚧 codé, partie de test à faire |
 | 2c Retour d'expérience                | ⏳ à faire                      |
 
 ## Obstacles et tunnels (docs/obstacles)

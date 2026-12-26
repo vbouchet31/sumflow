@@ -250,7 +250,10 @@ test('select tool: a zone, then copy with Ctrl+C or cut from the selection tray'
   ];
   const tray = page.locator('.sel-tray');
   const trayBtn = (a: string) => tray.locator(`.build-btn[data-action="${a}"]`);
-  await page.evaluate(() => window.__chalkflow?.beltPath(6, -4, 9, -4));
+  await page.evaluate(() => {
+    window.__chalkflow?.grant('clipboard');
+    window.__chalkflow?.beltPath(6, -4, 9, -4);
+  });
 
   // Nothing selected, empty clipboard: no tray, and no copy, cut or paste in the bar.
   await expect(tray).toBeHidden();

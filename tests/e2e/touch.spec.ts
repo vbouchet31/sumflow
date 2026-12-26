@@ -152,6 +152,7 @@ test('the mouse still works on a touch device', async ({ page }) => {
 
 test('the action bar replaces the keys: rotate, elbow, clipboard, quit', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
+  await page.evaluate(() => window.__chalkflow?.grant('clipboard'));
   const touch = await touchDriver(page);
   const bar = page.locator('.tool-hint');
   const action = (id: string) => bar.locator(`.hint-btn[data-action="${id}"]`);
@@ -357,6 +358,7 @@ test('pasting with a finger: the preview is put down, moved, then confirmed', as
   const touch = await touchDriver(page);
   const place = page.locator('.hint-btn[data-action="place"]');
   await page.evaluate(() => {
+    window.__chalkflow?.grant('clipboard');
     window.__chalkflow?.place('belt', 4, -3, 0);
     window.__chalkflow?.place('belt', 5, -3, 0);
   });
@@ -668,7 +670,7 @@ test('the tutorial card plays a finger demo and closes with a tap, on the card o
   await page.evaluate(() => window.__chalkflow?.unlockAll());
   const next = page.locator('.tut-card[data-tip="adder"]');
   await expect(next).toBeVisible();
-  await expect(next.locator('.tut-count')).toHaveText('1 / 23');
+  await expect(next.locator('.tut-count')).toHaveText('1 / 24');
   await touch.tap([4, 4]);
   await expect(page.locator('.tut-card[data-tip="upgrades"]')).toBeVisible();
 });

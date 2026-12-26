@@ -295,6 +295,7 @@ export const en: Record<MessageKey, string> = {
   'btn.resume': 'Resume (Space)',
   'hint.marker': 'Place or edit a marker',
   'hint.tooFar': 'Too far: tap the map to zoom in',
+  'hint.selectOnly': 'Drag: select an area, then delete it',
   'hint.select': 'Drag: select an area, then copy, cut or delete it',
   'marker.title': 'Marker',
   'marker.placeholder': 'Marker text',
@@ -450,7 +451,7 @@ export const en: Record<MessageKey, string> = {
   'ctl.clear': 'Eraser: erase numbers (area)',
   'ctlKey.clear': 'C then drag',
   'ctl.copy': 'Copy / cut',
-  'ctlKey.copy': 'Ctrl+C / Ctrl+X then drag, or on the selection',
+  'ctlKey.copy': 'Ctrl+C / Ctrl+X then drag, or on the selection (from the Copy and paste card)',
   'ctl.paste': 'Paste',
   'ctlKey.paste': 'Ctrl+V; R rotates, F mirrors, Shift+wheel history',
   'ctl.marker': 'Marker',
@@ -514,6 +515,10 @@ export const en: Record<MessageKey, string> = {
   'tut.era.wipe': 'The old 1s stay. Drag over them with the Eraser',
   'tut.era.line': 'The belt is empty, ready for the new line',
   'tut.era.done': 'Only the 2s reach the Hub',
+  'tut.copy.select': 'With the Select tool, drag over your line',
+  'tut.copy.copy': 'Copy it: the Copy button, or Ctrl+C',
+  'tut.copy.paste': 'Place the copy on another deposit of 1',
+  'tut.copy.done': 'Two lines, and twice as many 2s in the Hub',
   'tut.mark.tool': 'The Marker tool (B key)',
   'tut.mark.place': 'Click a tile, next to a faraway line',
   'tut.mark.write': 'Write a note, then Enter',
@@ -534,6 +539,8 @@ export const en: Record<MessageKey, string> = {
     'In the ∑ panel, click a number: the view goes to the building that makes it, framed in chalk. When there are several, ‹ and › go from one to the next.',
   'help.magnifier':
     'Magnifier: click ⌕ (L key) and type a value. The view goes to the deposit nearest to the Hub, ‹ and › go to the next ones. While the magnifier is open, those deposits stay circled and readable even fully zoomed out.',
+  'help.clipboard':
+    'Copy and paste: with the Select tool, drag over an area, then choose Copy or Cut (Ctrl+C, Ctrl+X). Place the copy wherever you want: R turns it, F mirrors it. Every copy is kept in your Plans, which you can share.',
   'help.eraser':
     'Eraser: with the Eraser tool (C key), drag over an area. The numbers are erased from belts, buildings and storages. Nothing is demolished.',
   'help.markers':
@@ -662,6 +669,8 @@ export const en: Record<MessageKey, string> = {
     'In the **Delivered numbers** panel, shows the buildings that make a number.',
   'card.magnifier.title': 'Magnifier',
   'card.magnifier.text': 'Highlights the **deposits** of a given value.',
+  'card.clipboard.title': 'Copy and paste',
+  'card.clipboard.text': 'Lets you **copy**, **cut** and **paste** a part of your factory.',
   'card.eraser.title': 'Eraser',
   'card.eraser.text': 'Erases **every number** in an area, without demolishing anything.',
   'card.markers.title': 'Markers',

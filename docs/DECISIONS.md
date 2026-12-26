@@ -751,3 +751,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Icône** : un tampon effaceur en trait de craie blanc, à la place du ○ que rien n'expliquait. Un seul dessin (`render/eraserArt.ts`) pour la barre, la carte et la démo.
 - **Dos de carte simplifié** : genre, nom, une phrase. Le Tampon a été la première carte à ce format, devenu celui de toutes (issue 170, `plainBack` retiré).
 - **Effacer sans auditeur** : `onClear?.(clearArea(…))` n'effaçait rien quand personne n'écoutait l'événement (`?.()` n'évalue pas ses arguments). Invisible en jeu, trouvé par le test de la démo.
+
+## Copier-coller : une carte pour copier, couper, coller et les plans (issue 171, docs/objets/clipboard.md)
+
+- **Une seule carte** pour les trois actions et les plans partagés, qui n'ont pas de sens l'un sans l'autre. `FEATURES` gagne `clipboard`. Niveau 8, `flat(5)`, `pity: 3`, repère 14, une prise.
+- **Sélectionner, déplacer, démolir une zone et la pipette restent libres** dès le début.
+- **Point de passage** : `ToolController.canCopy`, lu par les outils, la cible de copie, la bulle, le plateau et le menu. Sans la carte, les touches ne font rien, sans son d'erreur.
+- **Parties en cours** : une sauvegarde sans le champ `copyCard` date d'avant la carte. Elle garde la fonction si le joueur a déjà un plan. Les plans sont partagés entre les parties : sans ce champ, une partie neuve recevrait la fonction d'office. `SAVE_VERSION` est inchangée (champ facultatif).

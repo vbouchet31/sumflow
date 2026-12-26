@@ -72,6 +72,9 @@
     "magnifier": {
       "weightScale": 1
     },
+    "clipboard": {
+      "weightScale": 1
+    },
     "eraser": {
       "weightScale": 1
     },
