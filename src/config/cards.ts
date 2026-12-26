@@ -708,6 +708,6 @@ export const CARDS: readonly CardDef[] = [
     tip: 'eventail',
     icon: 'meta:eventail',
     title: 'card.eventail2.title',
-    text: 'card.eventail2.text',
+    text: 'card.eventail.text',
   },
 ];
