@@ -192,7 +192,7 @@ export class UpgradesOverlay implements DemoOverlay {
             'tut-ui-rt',
             `${t('track.extractor')} · ${t('upg.level', { n: script.world.state.upgrades.extractor })}`,
           ),
-          el('span', 'tut-ui-re', t('upg.unitExtractor', { v: trackValue('extractor', 1) })),
+          el('span', 'tut-ui-re', t('upg.unitItems', { v: trackValue('extractor', 1) })),
         ),
         this.requirements(extractor),
         el('div', 'tut-ui-buy is-off', t('upg.buy')),

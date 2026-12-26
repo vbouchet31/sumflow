@@ -6,8 +6,7 @@
  * edition effect is picked up without code here.
  */
 import {
-  beltSpeed,
-  extractorCapacity,
+  extractorSpeed,
   LEVEL_TABLE,
   LEVELS,
   MAPGEN,
@@ -140,7 +139,7 @@ export function throughputOf(
       (EDITION_EFFECTS[type]?.[edition as Exclude<Edition, 'base'>]?.speed ?? 1);
     limited[op] = (limited[op] ?? 0) + count * v;
   }
-  const extractorRate = extractorCapacity(up.extractor) * beltSpeed(up.belt);
+  const extractorRate = extractorSpeed(up.extractor);
   return { ordinary, limited, editionBonus, extractorRate };
 }
 

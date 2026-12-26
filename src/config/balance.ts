@@ -236,6 +236,8 @@ export const TRACKS: readonly Track[] = [
 const BELT_SPEED = [1, 2, 3, 4, 5, 6, 7, 8];
 const ADDER_SPEED = [0.25, 0.333, 0.4, 0.5, 0.667, 1, 1.5, 2];
 const OPERATOR_SPEED = [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1];
+/** Extractor output in items/s: follows the belts up to level 4, then runs ahead of one belt. */
+const EXTRACTOR_RATE = [1, 2, 3, 4, 6, 8, 10, 12];
 /** Trieur (docs/objets/sorter.md): items sorted per second, close to the belt speed. */
 const SORTER_SPEED = [2, 3, 4, 5, 6, 7, 8, 10];
 
@@ -244,7 +246,7 @@ export const UPGRADE_CAPS = {
   adderSpeed: 4,
   operatorSpeed: 3,
   sorterSpeed: 20,
-  extractorLevel: 12,
+  extractorRate: 20,
 } as const;
 
 /** Belt speed in tiles/s at upgrade level L. */
@@ -254,9 +256,11 @@ export function beltSpeed(level: number): number {
   return Math.min(UPGRADE_CAPS.beltSpeed, v);
 }
 
-/** Extractor capacity in full belts at upgrade level L. */
-export function extractorCapacity(level: number): number {
-  return Math.min(UPGRADE_CAPS.extractorLevel, Math.max(1, Math.floor(level)));
+/** Items per second of an extractor at upgrade level L, whatever the belt speed. */
+export function extractorSpeed(level: number): number {
+  const L = Math.max(1, Math.floor(level));
+  const v = L <= 8 ? (EXTRACTOR_RATE[L - 1] ?? 1) : 12 + 0.5 * (L - 8);
+  return Math.min(UPGRADE_CAPS.extractorRate, v);
 }
 
 /** Operations per second of a track's operator at upgrade level L. */

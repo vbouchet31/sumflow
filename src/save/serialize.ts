@@ -4,6 +4,7 @@ import { type Dir, key, unkey } from '../core/grid';
 import { DepositMap } from '../world/chunks';
 import { type Belt, type Building, footprintTiles, type Item } from '../sim/entities';
 import { createInitialState, type GameState } from '../sim/state';
+import { buildUpgradeRequirements } from '../sim/upgrades';
 import { singleOutput, type World } from '../sim/world';
 import {
   SAVE_VERSION,
@@ -211,6 +212,10 @@ export function deserialize(data: SaveData): { state: GameState; camera: CameraS
   state.upgrades = { ...data.upgrades };
   state.upgradeSeqs = structuredClone(data.upgradeSeqs);
   state.upgradeReqs = structuredClone(data.upgradeReqs);
+  // The extractor used to stop at level 12 and now goes further: such a game asked for nothing.
+  if (state.upgradeReqs.extractor.length === 0) {
+    state.upgradeReqs.extractor = buildUpgradeRequirements(state, 'extractor');
+  }
   state.autoBuyUpgrades = data.autoBuyUpgrades;
   state.totalDelivered = data.totalDelivered;
   state.nextBuildingId = data.nextBuildingId;

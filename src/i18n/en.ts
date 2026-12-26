@@ -127,7 +127,6 @@ export const en: Record<MessageKey, string> = {
   'upg.level': 'lvl {n}',
   'upg.max': 'Max',
   'upg.unitBelt': '{v} tiles/s',
-  'upg.unitExtractor': '{v} belts',
   'upg.unitOps': '{v} ops/s',
   'upg.unitItems': '{v} items/s',
   'track.belt': 'Belt',
