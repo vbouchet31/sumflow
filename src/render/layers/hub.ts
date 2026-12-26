@@ -202,6 +202,22 @@ function drawTitle(
   );
 }
 
+/** The level's target, large, centred on `(cx, cy)`. */
+function drawTarget(
+  ctx: CanvasRenderingContext2D,
+  value: number,
+  cx: number,
+  cy: number,
+  s: number,
+): void {
+  const text = formatCompact(value);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = COLORS.text;
+  ctx.font = `700 ${targetSize(text, 1.8, 1.4) * s}px ${FONT_NUM}`;
+  ctx.fillText(text, cx, cy);
+}
+
 export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameState): void {
   const s = cam.scale;
   const tl = cam.worldToScreen(HUB.x, HUB.y);
@@ -212,13 +228,16 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
   const w = size - 2 * inset;
 
   const frameInset = drawFrame(ctx, x, y, w, s);
+  const cx = x + w / 2;
+  const req = state.levelRequirement;
   if (cam.zoom < LOD.buildingText) {
+    // The target alone, down to the zoom where the extractors lose their number too (there it
+    // is the one of their deposit, seen through the chalk).
+    if (req && cam.zoom >= LOD.depositText) drawTarget(ctx, req.value, cx, y + 2.75 * s, s);
     drawFarProgress(ctx, state, x, y, w, frameInset, s);
     return;
   }
 
-  const cx = x + w / 2;
-  const req = state.levelRequirement;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
@@ -236,11 +255,7 @@ export function drawHub(ctx: CanvasRenderingContext2D, cam: Camera, state: GameS
   // Level number. No reward shown: it stays a surprise until the level is complete.
   drawTitle(ctx, t('hub.level', { n: state.level }), cx, y + 1.2 * s, s);
 
-  // Target, large.
-  const text = formatCompact(req.value);
-  ctx.fillStyle = COLORS.text;
-  ctx.font = `700 ${targetSize(text, 1.8, 1.4) * s}px ${FONT_NUM}`;
-  ctx.fillText(text, cx, y + 2.9 * s);
+  drawTarget(ctx, req.value, cx, y + 2.9 * s, s);
 
   // Quantity.
   ctx.fillStyle = HUB_COLORS.textMuted;

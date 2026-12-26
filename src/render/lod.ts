@@ -4,6 +4,6 @@ export const LOD = {
   full: 0.6,
   /** Discs without text; building and deposit text still drawn. */
   buildingText: 0.3,
-  /** Only deposit text remains. Below this, only markers. */
+  /** Only deposit text and the hub's target remain. Below this, only markers. */
   depositText: 0.12,
 } as const;

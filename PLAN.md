@@ -596,7 +596,7 @@ Une ardoise verte sur laquelle on écrit à la craie. Ce que le joueur construit
 |---|---|---|---|
 | ≥ 0,6 | disque + valeur | chevrons | tout |
 | 0,3 à 0,6 | disque sans texte | chevrons simplifiés | gisements, bâtiments |
-| 0,12 à 0,3 | point coloré 2 px | trait | gisements seulement |
+| 0,12 à 0,3 | point coloré 2 px | trait | gisements, cible du Hub |
 | < 0,12 | masqués | trait fin | marqueurs uniquement |
 
 Les gouttes des ports (10.1) suivent le texte pour leurs lettres et restent dessinées seules jusqu'à 0,12.

@@ -24,3 +24,43 @@ test('a seeded map is reproducible and shows the seed in the debug panel', async
   ] as const);
   expect(covered).toEqual(first.one);
 });
+
+test('zoomed out, the hub keeps its target as long as the deposits keep theirs', async ({
+  page,
+}) => {
+  await page.goto('./?debug=1&seed=42&tutorial=0');
+  await page.waitForFunction(() => window.__chalkflow !== undefined);
+  // Texts written in the middle of the view (the hub) during one frame.
+  const hubTexts = (zoom: number): Promise<string[]> =>
+    page.evaluate((z) => {
+      const api = window.__chalkflow;
+      if (!api) throw new Error('debug API missing');
+      api.setLevel(6);
+      api.lookAt(0, 0, z);
+      const texts: string[] = [];
+      const proto = CanvasRenderingContext2D.prototype;
+      const real = proto.fillText;
+      proto.fillText = function (text, x, y) {
+        const near = 3 * 32 * z;
+        if (
+          this.canvas.id === 'world' &&
+          Math.abs(x - innerWidth / 2) < near &&
+          Math.abs(y - innerHeight / 2) < near
+        )
+          texts.push(text);
+        real.call(this, text, x, y);
+      };
+      api.drawDense(1);
+      proto.fillText = real;
+      return texts;
+    }, zoom);
+  const target = await page.evaluate(() => {
+    window.__chalkflow?.setLevel(6);
+    return String(window.__chalkflow?.getState().levelRequirement?.value);
+  });
+
+  expect((await hubTexts(0.31)).length).toBeGreaterThan(2);
+  expect(await hubTexts(0.29)).toEqual([target]);
+  expect(await hubTexts(0.13)).toEqual([target]);
+  expect(await hubTexts(0.11)).toEqual([]);
+});

@@ -677,7 +677,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Toujours réglé, mais à la craie** : la règle « ce que le jeu donne est net » tient. Les traits sont droits, sans tremblement, mais cassés par le grain du tableau (`chalkStroke`). Coins vifs ; les quatre traits extérieurs dépassent un peu des coins, comme des traits de construction ; filet intérieur jaune.
 - **Titre en lettres de tableau** : « Niveau 8 » en Fredericka the Great (la police des titres de l'interface, `FONT_TITLE`), souligné deux fois en jaune. La police est demandée au démarrage ; le Hub étant redessiné à chaque image, il la prend dès qu'elle arrive.
 - **Barre** : contour de craie à la règle, remplissage en hachures jaunes, paliers roses qui la traversent (blanc pâle une fois passés). Le contour se voit dès 0 %. La hachure est tracée pour toute la barre puis découpée à la progression : elle ne bouge pas quand la barre avance.
-- **De loin** (sous `LOD.buildingText`) : en plus du cadre, un trait jaune en bas du Hub montre la progression. Le satellite garde le cadre seul.
+- **De loin** (sous `LOD.buildingText`) : en plus du cadre, un trait jaune en bas du Hub montre la progression (et sa cible reste écrite, voir « Cible du Hub de loin »). Le satellite garde le cadre seul.
 - **Plus d'étiquette « À choisir »** sur le Hub : elle doublait le bouton « Récompense à choisir » de la barre du haut, et un clic sur le Hub rouvre toujours le magasin. Libellés `hub.pending*` retirés.
 - **Satellites et icône** : le satellite utilise les mêmes fonctions de dessin (`drawFrame`, `drawProgressBar`), à l'échelle 0,6. L'icône d'outil reprend le cadre et la barre hachurée.
 
@@ -847,3 +847,9 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Vérifié** : le rendu d'avant « Performance du rendu » dépasse les quatre plafonds de tracés, de 4 à 8 fois.
 - **Limite** : un seul tracé très lourd passe inaperçu. D'où `npm run bench:render`, des temps à comparer à la main entre deux branches, sans seuil.
 - **Usine dense** (`src/debug/denseScene.ts`) : le scénario de référence espace trop ses bâtiments pour mesurer le dessin. Celle-ci contient tous les types sauf le Filon ; rien n'y est simulé, ses images sont toujours les mêmes.
+
+## Cible du Hub de loin (2026-12-26)
+
+- **Constat** : en dézoomant, le nombre du Hub disparaissait à 0,3, alors que ceux des extracteurs, plus petits, restaient lisibles jusqu'à 0,12. Les extracteurs masquent aussi leur texte à 0,3, mais le nombre de leur gisement se voit à travers la craie.
+- **Choix de l'auteur** : la cible du Hub reste écrite jusqu'à `LOD.depositText` (0,12), comme les extracteurs. Entre 0,12 et 0,3, elle est seule, à la même taille en cases, avec le trait de progression : le niveau et la quantité seraient illisibles.
+- **Écarté** : cible agrandie de loin, tous les textes gardés. Le satellite garde le cadre seul : sa cible, trois fois plus petite, ne se lirait pas.
