@@ -202,10 +202,10 @@ export const fr = {
   'tool.vein': 'Filon éphémère',
   'tool.veinValue': 'Filon {value}',
   'tool.veinTitle': 'Filon éphémère de {value} · {goal}',
-  'vein.goalLevel': 'la cible du niveau {n}',
+  'vein.goalLevel': 'l’objectif du niveau {n}',
   'vein.goalUpgrade': 'amélioration {track}',
   'vein.goalNone': 'n’est plus demandé',
-  'vein.ribbonLevel': 'Cible du niveau {n}',
+  'vein.ribbonLevel': 'Objectif du niveau {n}',
   'vein.ribbonUpgrade': 'Amélioration {track}',
   'hint.vein': 'Pose le filon de {value} ({goal}). Le sablier démarre à la pose.',
   'hint.veinStale':
@@ -655,9 +655,11 @@ export const fr = {
   'card.satellite.title': 'Hub satellite',
   'card.satellite.text': 'Reçoit les livraisons **comme le Hub**, où tu veux sur le tableau.',
   'card.sorterCompare.title': 'Tri : comparer',
+  'card.sorterCompare.short': 'Comparer',
   'card.sorterCompare.text':
     'Permet aux Trieurs de filtrer les nombres **plus grands** ou **plus petits** qu’une valeur.',
   'card.sorterMultiple.title': 'Tri : multiples',
+  'card.sorterMultiple.short': 'Multiples',
   'card.sorterMultiple.text': 'Permet aux Trieurs de filtrer les **multiples** d’un nombre.',
   'card.delivered.title': 'Nombres livrés',
   'card.delivered.text':

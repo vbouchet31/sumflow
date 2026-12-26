@@ -648,9 +648,11 @@ export const en: Record<MessageKey, string> = {
   'card.satellite.title': 'Satellite hub',
   'card.satellite.text': 'Takes deliveries **like the Hub**, anywhere on the board.',
   'card.sorterCompare.title': 'Sort: compare',
+  'card.sorterCompare.short': 'Compare',
   'card.sorterCompare.text':
     'Lets Sorters filter the numbers **greater** or **smaller** than a value.',
   'card.sorterMultiple.title': 'Sort: multiples',
+  'card.sorterMultiple.short': 'Multiples',
   'card.sorterMultiple.text': 'Lets Sorters filter the **multiples** of a number.',
   'card.delivered.title': 'Delivered numbers',
   'card.delivered.text':
