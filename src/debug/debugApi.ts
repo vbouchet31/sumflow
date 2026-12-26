@@ -21,7 +21,7 @@ import type { Edition, SpecialEdition } from '../config/cards';
 import { CHUNK_SIZE, type Dir, normalizeRot, rotateDir } from '../core/grid';
 import { traceCacheStats } from '../render/obstacleArt';
 import type { Camera } from '../render/camera';
-import type { Effects } from '../render/layers/effects';
+import type { Renderer } from '../render/renderer';
 import { dirMask, type FreeBuildingType } from '../sim/entities';
 import {
   appliedEditions,
@@ -51,6 +51,7 @@ import { layoutString } from '../sim/layout';
 import type { SaveManager } from '../save/manager';
 import { stateHash } from '../save/serialize';
 import type { Deposit } from '../world/deposits';
+import { animateDense, buildDenseScene } from './denseScene';
 import type { PerfMeter, PerfStats } from './perfMeter';
 import { buildReferenceScenario, countItems, REFERENCE } from './reference';
 
@@ -61,7 +62,7 @@ export interface DebugContext {
   tools: ToolController;
   saves: SaveManager;
   perf: PerfMeter;
-  effects: Effects;
+  renderer: Renderer;
 }
 
 export interface DebugSnapshot {
@@ -219,6 +220,14 @@ export interface DebugApi {
    * items) in the current game, warmed up. For a fresh game only.
    */
   loadReference: () => void;
+  /**
+   * Build the dense factory of the drawing measures and pause the game. For a fresh game only.
+   * `drawDense` then draws `frames` frames of it at once, from tick `from`, and returns the
+   * mean time of a frame in milliseconds, its pixels included. `zooming`: the zoom changes on
+   * every frame, as during a gesture.
+   */
+  loadDense: () => void;
+  drawDense: (frames: number, opts?: { from?: number; zooming?: boolean }) => number;
   /** Frame timings of the last half second (the numbers of the F3 overlay). */
   perf: () => PerfStats;
   /** Move the camera (tiles) and optionally set the zoom. */
@@ -241,7 +250,8 @@ export function isDebugEnabled(search: string): boolean {
 
 /** Expose `window.__chalkflow` (PLAN §13.4). Grows with each milestone. */
 export function installDebugApi(ctx: DebugContext): void {
-  const { world, camera, loop, tools, saves, perf, effects } = ctx;
+  const { world, camera, loop, tools, saves, perf, renderer } = ctx;
+  const { effects } = renderer;
   const { history } = tools;
   const rect = (x0: number, y0: number, x1: number, y1: number) =>
     selectionRect({ x: x0, y: y0 }, { x: x1, y: y1 });
@@ -387,6 +397,29 @@ export function installDebugApi(ctx: DebugContext): void {
     loadReference: () => {
       buildReferenceScenario(world);
       runTicks(world, REFERENCE.warmupSeconds * TICK_RATE);
+    },
+    loadDense: () => {
+      loop.paused = true;
+      buildDenseScene(world);
+    },
+    drawDense: (frames, { from = 0, zooming = false } = {}) => {
+      const canvas = document.querySelector<HTMLCanvasElement>('canvas#world');
+      const ctx = canvas?.getContext('2d');
+      if (!ctx) throw new Error('no map canvas');
+      const { zoom } = camera;
+      let ms = 0;
+      for (let i = 0; i < frames; i++) {
+        const tick = from + i;
+        animateDense(world, tick);
+        if (zooming) camera.zoom = zoom * (1 + 0.2 * Math.sin(tick / 8));
+        const start = performance.now();
+        renderer.draw(world, tools.ghost(), start);
+        // Reading a pixel back waits for the drawing to be done, not only recorded.
+        ctx.getImageData(0, 0, 1, 1);
+        ms += performance.now() - start;
+      }
+      camera.zoom = zoom;
+      return ms / frames;
     },
     perf: () => ({ ...perf.stats }),
     effects: () => {

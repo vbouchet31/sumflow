@@ -20,6 +20,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "bench": "vitest run --mode bench",
+    "bench:render": "node scripts/bench-render.mjs",
     "sim": "node scripts/run-ts.mjs src/simtools/cli.ts sim",
     "tune": "node scripts/run-ts.mjs src/simtools/cli.ts tune"
   },
