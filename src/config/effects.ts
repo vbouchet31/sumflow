@@ -117,9 +117,15 @@ export const EDITION_OUTLINE = {
   rest: { brillante: 0.95, legendaire: 0.75, second: 0.6 },
 } as const;
 
-/** Chalk dust fizzing off those lines, all the time. Tiles and seconds. */
+/**
+ * Chalk dust fizzing off those lines, all the time (`render/editionDust.ts`): a film of
+ * `frames` images that lasts `loop`, in several `takes`. Tiles and simulated seconds.
+ */
 export const EDITION_FIZZ = {
-  grainsPerEdgeTile: { brillante: 1.4, legendaire: 2 },
+  loop: 2.4,
+  frames: 30,
+  takes: 4,
+  grainsPerEdgeTile: { brillante: 1.8, legendaire: 2.6 },
   minLife: 0.9,
   maxLife: 1.6,
   /** How far a grain goes from the line, and how much it may drift sideways. */
@@ -129,6 +135,10 @@ export const EDITION_FIZZ = {
   maxSize: 0.1,
   /** Smallest zoom at which it is drawn: below, grains are sub-pixel. */
   minZoom: 0.3,
+  /** Sizes of the films, in pixels per tile. */
+  filmScales: [12, 18, 27, 40, 56],
+  /** Films kept, in pixels (4 bytes each): 64 MB, more only if all are on screen. */
+  maxFilmPixels: 16_000_000,
 } as const;
 
 /**

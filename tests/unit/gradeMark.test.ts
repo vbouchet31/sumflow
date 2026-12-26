@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BUILDINGS } from '../../src/config/buildings';
 import { GRADING } from '../../src/config/effects';
 import { Effects } from '../../src/render/layers/effects';
-import { gradeCentre, gradingAt, outlineCorners } from '../../src/render/gradeMark';
+import { outlineCorners } from '../../src/render/buildingOutline';
+import { gradeCentre, gradingAt } from '../../src/render/gradeMark';
 
 const at = { x: 0, y: 0 } as const;
 

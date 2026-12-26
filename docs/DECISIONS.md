@@ -796,7 +796,8 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Écarté après essai en jeu** : la note laissée au coin du bâtiment (trop déportée) ; un pétillement en étincelles ou un reflet qui tourne.
 - **Quand on applique** (`GRADING`, 3,5 s, une seule fois) : la craie fait le tour, la note s'écrit au centre du bâtiment, devant les nombres, puis s'efface ; le contour reste. Seulement pour une carte appliquée par le joueur : ni au chargement, ni après annuler ou rétablir.
 - **Mouvement** : la poussière suit le temps de la simulation, donc elle s'arrête en pause. « Réduire les animations » : le contour seul, tout de suite.
-- **Craie fine** : les traits sont faits de grains (`render/chalkPowder.ts`), avec des trous là où l'ardoise n'accroche pas. Chaque contour et chaque note est dessiné une fois par taille, puis gardé en image ; seule la poussière est dessinée à chaque image. **À optimiser** si les grandes usines ralentissent.
+- **Craie fine** : les traits sont faits de grains (`render/chalkPowder.ts`), avec des trous là où l'ardoise n'accroche pas. Chaque contour et chaque note est dessiné une fois par taille, puis gardé en image ; deux bâtiments de même forme partagent leurs images.
+- **La poussière est un petit film** (`render/editionDust.ts`) : 30 images en boucle de 2,4 s, dessinées une fois. Quatre prises, avec les grains à d'autres endroits, et chaque bâtiment commence la sienne à un autre moment, d'après sa position : 120 aspects différents, l'usine ne scintille pas d'un bloc. Un bâtiment en édition coûte deux images à dessiner (contour, poussière), au lieu d'une vingtaine de tracés. Mémoire : 64 Mo de films au plus, sauf si tous sont à l'écran.
 
 ## Contour de progression des opérateurs (2026-12-26)
 
