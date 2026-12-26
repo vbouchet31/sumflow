@@ -165,11 +165,13 @@ describe('the back of a card', () => {
   });
 
   it('names the genre of the card', () => {
-    expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Bâtiment spécial');
+    // Every building says so, limited or not: the pill of copies tells them apart (issue 170).
+    for (const card of ['concat', 'teleporter', 'beacon', 'big-beacon', 'sorter'])
+      expect(genreLabel({ card, edition: 'base' }), card).toBe('Bâtiment');
     expect(genreLabel({ card: 'edition-brillante', edition: 'brillante' })).toBe('Édition');
     expect(genreLabel({ card: 'eventail-2', edition: 'base' })).toBe('Magasin');
     setLocale('en');
-    expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Special building');
+    expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Building');
   });
 });
 
