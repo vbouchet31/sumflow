@@ -788,3 +788,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Le même soulignement que le Hub** : un trait long, puis un plus court, à la craie jaune. La vague rappelait les fautes d'orthographe dans un traitement de texte. Pistes écartées : un trait unique à main levée (il se resserre en vague sous un mot court), aucun soulignement (plus de touche de jaune).
 - **Un seul dessin** : la variable `--title-underline` et une règle commune à tous les titres soulignés, dans `src/ui/styles.css`.
 - **Téléphone en paysage** : le titre du magasin reste sans soulignement, faute de place.
+
+## Contour de progression des opérateurs (2026-12-26)
+
+- **Constat de l'auteur** : au début, une opération dure 4 à 5 secondes et rien ne dit si le bâtiment avance. Un trait de craie jaune fait maintenant le tour du symbole, **un tour par opération**. En attente (entrée vide ou sortie pleine), pas de contour : « lent » et « bloqué » se distinguent.
+- **Fixe à partir de 4 op/s** (`CYCLE_RING.steadyFrom`, vitesse réelle, éditions et balises comprises) : contour plein et immobile, « en marche ». Il reste 1,5 s après la dernière opération (`hold`), sinon il clignoterait sur un bâtiment rapide mal alimenté. À voir en jeu : descendre le seuil à 2 op/s si les tours rapides fatiguent.
+- **Copieur** : il garde sa barre de lumière, sans contour. **Totaliseur** : un tour par nombre avalé, sa pastille compte les nombres.
+- **Même règle que la barre du Copieur** : rien sous `LOD.buildingText`, ni avec « Réduire les animations » ; après un chargement, il revient au cycle suivant (`cycleLen` n'est pas sauvegardé).
+- **Pistes écartées** : disque qui se remplit (symbole moins lisible), point qui tourne (on voit mal ce qui reste), huit graduations (trop fines de loin), symbole recoloré (trop discret).
