@@ -72,7 +72,7 @@ Révision (#127) : le filon se dessine désormais comme un extracteur doré, et 
 ### 3.2 Repères ailleurs
 
 - **Panneau Niveaux** : rien (choix de l'auteur : ça l'alourdirait pour rien).
-- **Carte d'offre, recto** : le gisement doré avec sa valeur et un ruban avec l'objectif (« Cible du niveau 18 », « Amélioration Extracteur »). Ni sablier, ni durée, ni quantité.
+- **Carte d'offre, recto** : le gisement doré avec sa valeur et un ruban avec l'objectif (« Objectif du niveau 18 », « Amélioration Extracteur »). Ni sablier, ni durée, ni quantité.
 - **Carte d'offre, verso** (issue 170) : une phrase, « Génère des **622** (objectif du niveau 18) pendant **2 minutes**. » ou « … (objectif de l'amélioration Extracteur) … ». Le nombre et la durée sont en gras.
 
 ## 4. Éditions

@@ -141,9 +141,17 @@ export function genreLabel(card: OfferCard): string {
   return kind ? t(`offer.genre.${kind}`) : '';
 }
 
-/** Name on the back of a card: an Édition card does not repeat its genre (issue 170). */
+/** Names on the back of the sorting cards: their title without its genre. */
+const BACK_NAME: Readonly<Record<string, MessageKey>> = {
+  'sorter-compare': 'card.sorterCompare.short',
+  'sorter-multiple': 'card.sorterMultiple.short',
+};
+
+/** Name on the back of a card, which never repeats its genre (issue 170). */
 function backName(card: OfferCard): string {
   const e = cardDef(card.card)?.effect;
+  const short = BACK_NAME[card.card];
+  if (short) return t(short);
   if (e?.kind !== 'edition') return cardLabel(card);
   const name = t(`edition.${e.edition}`);
   return name.charAt(0).toLocaleUpperCase(getLocale()) + name.slice(1);

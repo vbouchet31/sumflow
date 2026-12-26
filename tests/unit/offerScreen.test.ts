@@ -225,6 +225,19 @@ describe('offer view', () => {
     expect(view()).toMatchObject({ name: 'Shiny edition', genre: 'Edition', backName: 'Shiny' });
   });
 
+  it('a sorting card does not repeat its genre on the back (issue 170)', () => {
+    const s = withOffer();
+    const cards = ['sorter-compare', 'sorter-multiple'].map((card) => ({
+      card,
+      edition: 'base' as const,
+    }));
+    const view = offerView(s, { level: 6, palier: 1, cards }, { index: 1, total: 1 });
+    expect(view.cards.map((c) => [c.name, c.genre, c.backName])).toEqual([
+      ['Tri : comparer', 'Tri', 'Comparer'],
+      ['Tri : multiples', 'Tri', 'Multiples'],
+    ]);
+  });
+
   it('no card says its limit or its lack of one on its back (issue 170)', () => {
     const s = withOffer();
     const offer = ensureOffer(s) as StoredOffer;
