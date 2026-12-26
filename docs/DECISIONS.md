@@ -806,3 +806,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Copieur** : il garde sa barre de lumière, sans contour. **Totaliseur** : un tour par nombre avalé, sa pastille compte les nombres.
 - **Même règle que la barre du Copieur** : rien sous `LOD.buildingText`, ni avec « Réduire les animations » ; après un chargement, il revient au cycle suivant (`cycleLen` n'est pas sauvegardé).
 - **Pistes écartées** : disque qui se remplit (symbole moins lisible), point qui tourne (on voit mal ce qui reste), huit graduations (trop fines de loin), symbole recoloré (trop discret).
+
+## Flash des extracteurs (2026-12-26)
+
+- **Le flash des opérateurs** (blanc, 150 ms), une fois par nombre produit : on voit qu'un extracteur travaille, et à quel rythme. Bloqué, il ne flashe pas. Le Filon éphémère fait pareil.
+- **Fixe au-dessus de 4 nombres/s** (`EXTRACTOR_FLASH.steadyAbove`, vitesse réelle, éditions et balises comprises) : une lueur constante, sinon le bloc scintille (12 flashs par seconde au niveau 8). À 4/s tout juste, il flashe encore. La lueur reste 1,5 s après le dernier nombre (`hold`), pour ne pas clignoter sur un tapis lent.
+- **« Réduire les animations »** : ni flash ni lueur, comme les opérateurs.
+- **Pistes écartées pour l'instant** : anneau, encoches de sortie allumées une par une, cadre, hachures qui se colorient, bâtons comptés à la craie.

@@ -117,6 +117,19 @@ export const CYCLE_RING = {
   hold: 1.5,
 } as const;
 
+/**
+ * White flash of an extractor at each number it gives out, the one of the operators (DECISIONS
+ * "Flash des extracteurs").
+ */
+export const EXTRACTOR_FLASH = {
+  /** Above this many numbers per second, a still glow instead: the flashes would flicker. */
+  steadyAbove: 4,
+  /** Strength of that glow, as a share of a full flash. */
+  steady: 0.45,
+  /** Seconds the glow stays after the last number. */
+  hold: 1.5,
+} as const;
+
 /** Ornament of the special buildings: a second, inner frame and studs in its corners. */
 export const SPECIAL_ORNAMENT = 'rgba(242, 226, 190, 0.75)';
 

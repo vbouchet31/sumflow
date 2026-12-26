@@ -8,7 +8,7 @@ import { buildingSize, type Building, isOperator } from '../../sim/entities';
 import { totalSizeOf } from '../../sim/totalizer';
 import type { GameState } from '../../sim/state';
 import type { Camera } from '../camera';
-import { cycleProgress, ringProgress } from '../cycleProgress';
+import { cycleProgress, extractorFlash, flashStrength, ringProgress } from '../cycleProgress';
 import { itemColor } from '../itemColor';
 import { LOD } from '../lod';
 import { chalkSquare, shade, tileSeed } from '../chalk';
@@ -20,7 +20,7 @@ import { drawBeaconBuilding } from './beacon';
 import { BURN_TICKS, drawBurner } from './burner';
 import { fuelOf } from '../../sim/beacon';
 import { secondsLeft, veinOf } from '../../sim/vein';
-import { drawVeinBuilding } from './vein';
+import { drawBlockFlash, drawVeinBuilding } from './vein';
 
 /**
  * Chalk colours of an extractor: the colour of its items, a little darker for the hatching.
@@ -39,19 +39,15 @@ function extractorChalk(value: number | undefined): {
   return { wash: c, hatch: shade(c, -0.38), outline: shade(c, -0.12) };
 }
 
-/** Cycle-end flash duration in ticks (150 ms, PLAN §6.2). */
-const FLASH_TICKS = 9;
-
 /**
  * Extractor: a 3×3 block coloured with the chalk of its value (the colour of its items), its
  * value in white and notches on its 12 output faces.
  */
-function drawExtractor(ctx: CanvasRenderingContext2D, cam: Camera, b: Building, alpha = 1): void {
+function drawExtractor(ctx: CanvasRenderingContext2D, cam: Camera, b: Building, flash = 0): void {
   const s = cam.scale;
   const p = cam.worldToScreen(b.x, b.y);
   const inset = 0.1 * s;
   const value = b.extractValue;
-  ctx.globalAlpha = alpha;
   const side = 3 * s - 2 * inset;
   const seed = tileSeed(b.x, b.y);
   chalkSquare(ctx, p.x + inset, p.y + inset, side, seed, extractorChalk(value), {
@@ -79,7 +75,7 @@ function drawExtractor(ctx: CanvasRenderingContext2D, cam: Camera, b: Building, 
     ctx.font = `700 ${(text.length >= 3 ? 1.0 : 1.3) * s}px ${FONT_NUM}`;
     ctx.fillText(text, p.x + 1.5 * s, p.y + 1.55 * s);
   }
-  ctx.globalAlpha = 1;
+  drawBlockFlash(ctx, p.x, p.y, 3 * s, flash);
 }
 
 /**
@@ -94,7 +90,7 @@ export function drawBuilding(
   time?: number,
   state?: GameState,
 ): void {
-  if (b.type === 'extractor') drawExtractor(ctx, cam, b);
+  if (b.type === 'extractor') drawExtractor(ctx, cam, b, flash);
   else if (isBeaconType(b.type)) drawBeaconBuilding(ctx, cam, b, state && fuelOf(state, b), time);
   else if (b.type === 'burner') drawBurner(ctx, cam, b.x, b.y, 0, time);
   else if (isTeleporter(b.type)) {
@@ -181,15 +177,23 @@ export function drawBuildings(
     }
     if (b.type === 'vein') {
       // Filon éphémère (docs/objets/ephemeral-vein.md): an extractor in golden chalk, fading.
-      drawVeinBuilding(ctx, cam, b.x, b.y, veinOf(state, b)?.value, secondsLeft(state, b));
+      drawVeinBuilding(
+        ctx,
+        cam,
+        b.x,
+        b.y,
+        veinOf(state, b)?.value,
+        secondsLeft(state, b),
+        reducedMotion ? 0 : extractorFlash(b, state.tick),
+      );
       continue;
     }
-    const age = b.flashTick === undefined ? Infinity : state.tick - b.flashTick;
+    const strength = b.type === 'extractor' ? extractorFlash : flashStrength;
     drawBuilding(
       ctx,
       cam,
       b,
-      !reducedMotion && age < FLASH_TICKS ? 1 - age / FLASH_TICKS : 0,
+      reducedMotion ? 0 : strength(b, state.tick),
       reducedMotion ? undefined : state.tick / TICK_RATE,
     );
   }
