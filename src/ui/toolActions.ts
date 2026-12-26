@@ -146,8 +146,11 @@ const ACTIONS: readonly ActionDef[] = [
  * can be done to it (a building's rotate, copy and delete are in its bubble). Shown for
  * every kind of pointer.
  */
-/** Glyph of each edition, as on its card and in the build bar badge. */
-const EDITION_GLYPH: Readonly<Record<SpecialEdition, string>> = { brillante: '✦', legendaire: '★' };
+/** Grade of each edition, as on its card and on the buildings. */
+const EDITION_GLYPH: Readonly<Record<SpecialEdition, string>> = {
+  brillante: 'A+',
+  legendaire: 'A++',
+};
 const VARIANT_LABEL: Readonly<Record<SpecialEdition, MessageKey>> = {
   brillante: 'act.editionBrillante',
   legendaire: 'act.editionLegendaire',

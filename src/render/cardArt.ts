@@ -11,16 +11,15 @@ import {
   BUILDING_COLORS,
   CHALK,
   COLORS,
-  EDITION_COLORS,
   FONT_NUM,
   HUB_COLORS,
   MARKER_COLORS,
 } from '../config/colors';
 import { formatCompact } from '../core/format';
 import { chalkLine, chalkStroke, sketchCircle, sketchRect } from './chalk';
-import { drawEditionSparkle, drawEditionStar, editionGradient } from './editions';
+import { drawGradeMark } from './gradeMark';
 import { itemColor } from './itemColor';
-import { drawToolIcon, type IconTool, isIconTool } from './toolIcons';
+import { drawIconGrade, drawToolIcon, type IconTool, isIconTool } from './toolIcons';
 import { drawPulsar } from './layers/beacon';
 import { drawVeinShape } from './layers/vein';
 import { VEIN_CHALK } from '../config/vein';
@@ -187,7 +186,8 @@ export function drawCardArt(
       drawValue(ctx, art.value, size);
       break;
     case 'edition':
-      drawChalkStick(ctx, art.edition, size);
+      // The grade it gives (issue 186), alone on the board.
+      drawGradeMark(ctx, art.edition, size / 2, size / 2, size * 0.42, false);
       break;
     case 'upgrades':
       drawUpgrades(ctx, size);
@@ -223,6 +223,8 @@ export function drawCardArt(
         fuel: art.value,
         ...(art.big ? { big: true } : {}),
       });
+      if (art.edition !== 'base')
+        drawIconGrade(ctx, art.big ? 'big-beacon' : 'beacon', 0, size, art.edition);
       break;
     case 'unknown':
       ctx.fillStyle = COLORS.text;
@@ -237,11 +239,14 @@ export function drawCardArt(
 
 /** Share of the rectangle a building picture fills, leaving room for the chalk wobble. */
 const BUILDING_FILL = 0.92;
+/** Smaller in an edition: its grade stands across the building's corner. */
+const GRADED_FILL = 0.84;
 
 /**
  * The build-bar picture, as large as its footprint allows in `w` × `h`, in its edition (its
- * own colours, the edition frame, glint and mark). The bar draws a building with its longest side across a square: that square is
- * scaled so the drawn tiles reach the rectangle's width or height, whichever comes first.
+ * own colours, with its grade). The bar draws a building with its longest side across a
+ * square: that square is scaled so the drawn tiles reach the rectangle's width or height,
+ * whichever comes first.
  */
 function drawBuilding(
   ctx: CanvasRenderingContext2D,
@@ -254,7 +259,8 @@ function drawBuilding(
   const bw = def?.w ?? 1;
   const bh = def?.h ?? 1;
   const long = Math.max(bw, bh);
-  const square = BUILDING_FILL * Math.min((w * long) / bw, (h * long) / bh);
+  const square =
+    (edition === 'base' ? BUILDING_FILL : GRADED_FILL) * Math.min((w * long) / bw, (h * long) / bh);
   ctx.save();
   ctx.translate((w - square) / 2, (h - square) / 2);
   drawToolIcon(ctx, tool, 0, square, 0, edition === 'base' ? undefined : edition);
@@ -278,62 +284,6 @@ function drawValue(ctx: CanvasRenderingContext2D, value: number, size: number): 
   const fit = text.length <= 1 ? 0.5 : text.length === 2 ? 0.42 : 0.3;
   ctx.font = `700 ${size * fit}px ${FONT_NUM}`;
   ctx.fillText(text, c, c + size * 0.02);
-}
-
-/**
- * A stick of edition chalk lying across the square, its tip worn round, with the line it
- * has just drawn on the board. Légendaire adds its star, brillante its sparkle.
- */
-function drawChalkStick(
-  ctx: CanvasRenderingContext2D,
-  edition: Exclude<Edition, 'base'>,
-  size: number,
-): void {
-  const colors = EDITION_COLORS[edition];
-  // The stroke left on the board, under the stick.
-  ctx.save();
-  ctx.globalAlpha = 0.85;
-  ctx.beginPath();
-  // It ends under the worn tip of the stick.
-  ctx.moveTo(size * 0.1, size * 0.84);
-  ctx.quadraticCurveTo(size * 0.15, size * 0.64, size * 0.28, size * 0.66);
-  chalkStroke(ctx, colors.stops[1], Math.max(2, size * 0.045));
-  ctx.restore();
-
-  const len = size * 0.66;
-  const thick = size * 0.17;
-  ctx.save();
-  ctx.translate(size * 0.55, size * 0.44);
-  ctx.rotate(-Math.PI / 5);
-  const x0 = -len / 2;
-  const y0 = -thick / 2;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-  ctx.shadowBlur = size * 0.04;
-  ctx.shadowOffsetY = size * 0.02;
-  ctx.fillStyle = editionGradient(ctx, edition, x0, y0, len, thick);
-  ctx.beginPath();
-  // Square back end, rounded (worn) writing end on the left.
-  ctx.roundRect(x0, y0, len, thick, [thick / 2, thick * 0.12, thick * 0.12, thick / 2]);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  // Shading along the lower edge and a light along the top: a round stick.
-  ctx.fillStyle = colors.deep;
-  ctx.globalAlpha = 0.45;
-  ctx.fillRect(x0 + thick * 0.4, y0 + thick * 0.68, len - thick * 0.5, thick * 0.22);
-  ctx.fillStyle = colors.glint;
-  ctx.globalAlpha = 0.8;
-  ctx.fillRect(x0 + thick * 0.5, y0 + thick * 0.16, len - thick * 0.8, thick * 0.16);
-  ctx.globalAlpha = 1;
-  // The back end, seen from the side.
-  ctx.fillStyle = colors.deep;
-  ctx.beginPath();
-  ctx.ellipse(-x0 - thick * 0.06, 0, thick * 0.12, thick / 2, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  const r = size * 0.1;
-  if (edition === 'legendaire') drawEditionStar(ctx, size * 0.8, size * 0.18, r);
-  else drawEditionSparkle(ctx, size * 0.8, size * 0.18, r * 1.2);
 }
 
 /** Upgrades: a chalk arrow going up a flight of steps. */

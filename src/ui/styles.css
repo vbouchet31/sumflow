@@ -486,7 +486,7 @@ body::before {
   padding-top: 5px;
 }
 
-/* Edition tool: free cards of each edition obtained (✦ 1 · ★ 2). */
+/* Free copies left: special buildings, edition cards of the variant chosen (×1). */
 .build-badge {
   position: absolute;
   top: 1px;
@@ -496,7 +496,7 @@ body::before {
   white-space: nowrap;
 }
 
-/* No free card left: the stick is greyed, the tool still shows what is applied. */
+/* No free card left: the picture is greyed, the tool still shows what is applied. */
 .build-btn-empty .build-piece {
   opacity: 0.45;
 }
@@ -1615,12 +1615,10 @@ body::before {
 /* Edition buttons in the chalk of their edition (EDITION_COLORS). */
 .sel-bubble-brillante svg {
   stroke: #d6e4f7;
-  fill: rgb(214 228 247 / 25%);
 }
 
 .sel-bubble-legendaire svg {
   stroke: #f0c95a;
-  fill: rgb(240 201 90 / 25%);
 }
 
 /* Totaliseur (docs/objets/totalizer.md): « − N = 5 + », a stepper among the buttons. */

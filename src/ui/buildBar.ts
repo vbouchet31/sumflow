@@ -6,7 +6,7 @@ import {
   SPECIAL_TYPES,
   type SpecialType,
 } from '../config/buildings';
-import { type Edition, SPECIAL_EDITIONS } from '../config/cards';
+import { SPECIAL_EDITIONS } from '../config/cards';
 import { TOOL_CODES } from '../config/keymap';
 import { isVeinTool, VEIN_TOOLS, type VeinTool } from '../config/vein';
 import { drawVeinShape } from '../render/layers/vein';
@@ -28,6 +28,7 @@ import {
   shownTool,
 } from './buildFamilies';
 import {
+  drawIconGrade,
   drawToolIcon,
   iconAnimated,
   iconRotates,
@@ -90,7 +91,7 @@ const BUTTONS: readonly ToolButton[] = [
   ...VEIN_TOOLS.map((tool): ToolButton => ({ tool, label: 'tool.vein', icon: '✦' })),
   ...SPECIAL_BUTTONS,
   { tool: 'priority', label: 'tool.priority', key: 'P', icon: '◆' },
-  { tool: 'edition', label: 'tool.edition', key: 'G', icon: '✦' },
+  { tool: 'edition', label: 'tool.edition', key: 'G', icon: 'A+' },
   { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
   { tool: 'select', label: 'tool.select', icon: '⬚' },
   { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '✕' },
@@ -271,13 +272,6 @@ interface Press {
   opened: boolean;
 }
 
-/** Badge glyph of each native edition (as on the edition cards). */
-const EDITION_MARK: Readonly<Record<Edition, string>> = {
-  base: '',
-  brillante: '✦',
-  legendaire: '★',
-};
-
 /**
  * Bottom-centre build bar (PLAN §9.1). Buildings are pictured as they will be built, in the
  * current rotation, each in a fixed square slot so that turning a piece never moves the
@@ -306,7 +300,7 @@ export class BuildBar {
   private fitFrame = 0;
   private trayLift = false;
   private trayKey = '';
-  /** Edition tool: its chalk stick picture and its counter of free cards. */
+  /** Edition tool: its grade picture and its counter of free cards. */
   private edition: { canvas: HTMLCanvasElement; badge: HTMLElement; drawn: string } | null = null;
   private editionKey = '';
   /** Filons éphémères held (docs/objets/ephemeral-vein.md): picture and label of each slot. */
@@ -894,14 +888,24 @@ export class BuildBar {
         label: `${t(`beacon.short.${b.size}`)} ${fuel}`,
         title: t('tip.beacon', { name: t(`beacon.name.${b.size}`), n: b.index + 1, fuel }),
         pressed: b.index === next?.index,
-        draw: (ctx, size) =>
+        draw: (ctx, size) => {
           drawPulsar(ctx, 1, 1, size - 2, {
             lit: true,
             edition: b.edition === 'base' ? undefined : b.edition,
             fuel: b.fuel,
             index: b.index,
             big: b.size === 'big',
-          }),
+          });
+          if (b.edition !== 'base')
+            drawIconGrade(
+              ctx,
+              b.size === 'big' ? 'big-beacon' : 'beacon',
+              0,
+              size,
+              b.edition,
+              true,
+            );
+        },
       };
     });
     this.strip.show(anchor, t('beacon.choose'), items, true);
@@ -958,7 +962,7 @@ export class BuildBar {
       const key = `${variant}|${stock.map((s) => `${s.edition}:${s.free}`).join()}`;
       if (key === sp.key) continue;
       sp.key = key;
-      sp.badge.textContent = `${EDITION_MARK[variant]}×${free}`;
+      sp.badge.textContent = `×${free}`;
       const name = t(`tool.${sp.type}` as MessageKey);
       const list = stock
         .map(
@@ -1063,8 +1067,8 @@ export class BuildBar {
   }
 
   /**
-   * Edition tool (PLAN-recompenses §4.5): the chalk stick of its variant and the free cards
-   * of each edition obtained (✦ 1 · ★ 2) in its badge.
+   * Edition tool (PLAN-recompenses §4.5): the grade of its variant and its free cards in
+   * its badge (the title counts both editions).
    */
   private updateEdition(): void {
     const e = this.edition;
@@ -1072,12 +1076,10 @@ export class BuildBar {
     if (!e || !btn || btn.hidden) return;
     const { tools } = this;
     const free = SPECIAL_EDITIONS.map((ed) => tools.freeEditions(ed));
-    const key = `${free.join()}|${SPECIAL_EDITIONS.map((ed) => tools.ownsEdition(ed)).join()}`;
+    const key = `${free.join()}|${tools.editionVariant}`;
     if (key !== this.editionKey) {
       this.editionKey = key;
-      e.badge.textContent = SPECIAL_EDITIONS.filter((ed) => tools.ownsEdition(ed))
-        .map((ed) => `${ed === 'brillante' ? '✦' : '★'}${tools.freeEditions(ed)}`)
-        .join(' · ');
+      e.badge.textContent = `×${tools.freeEditions(tools.editionVariant)}`;
       const [b = 0, l = 0] = free;
       btn.title = `${t('tool.edition')} (G) · ${t('tool.editionFree', { b, l })}`;
       btn.classList.toggle(

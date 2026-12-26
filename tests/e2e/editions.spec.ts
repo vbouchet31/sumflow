@@ -50,7 +50,7 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
   await expect(button).toBeHidden();
   await page.evaluate(() => window.__chalkflow?.grant('edition-legendaire'));
   await expect(button).toBeVisible();
-  await expect(button.locator('.build-badge')).toHaveText('★1');
+  await expect(button.locator('.build-badge')).toHaveText('×1');
 
   await page.keyboard.press('g');
   expect((await state(page)).tool).toBe('edition');
@@ -63,7 +63,7 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
   await page.mouse.click(...tileCentre(page, 7, -6));
   expect(await editionAt(page, 7, -6)).toBe('legendaire');
   expect((await state(page)).editions.free.legendaire).toBe(0);
-  await expect(button.locator('.build-badge')).toHaveText('★0');
+  await expect(button.locator('.build-badge')).toHaveText('×0');
   await expect(legendary).toBeDisabled();
 
   // Undo and redo the application.
@@ -85,7 +85,7 @@ test('Edition tool: apply on a multiplier, undo, redo, demolish gives the card b
   await page.mouse.click(...tileCentre(page, 7, -6));
   expect(await editionAt(page, 7, -6)).toBeNull();
   expect((await state(page)).editions.free.legendaire).toBe(1);
-  await expect(button.locator('.build-badge')).toHaveText('★1');
+  await expect(button.locator('.build-badge')).toHaveText('×1');
   expect(errors).toEqual([]);
 });
 
@@ -123,7 +123,7 @@ test('selection bubble: apply an edition, swap it, take it back', async ({ page 
   expect(await editionAt(page, 6, -6)).toBe('brillante');
 });
 
-test('a légendaire building is drawn in golden chalk', async ({ page }) => {
+test('a légendaire building carries a golden grade at its corner', async ({ page }) => {
   await page.goto(gameUrl());
   await page.evaluate(() => {
     const api = window.__chalkflow;
@@ -139,8 +139,31 @@ test('a légendaire building is drawn in golden chalk', async ({ page }) => {
   await page.waitForTimeout(100);
   const [gx, gy] = tileCentre(page, 6, -6);
   const [bx, by] = tileCentre(page, 10, -6);
-  const golden = await goldIn(page, { x: gx - 16, y: gy - 16, w: 64, h: 64 });
-  const base = await goldIn(page, { x: bx - 16, y: by - 16, w: 64, h: 64 });
-  expect(golden).toBeGreaterThan(150);
+  const golden = await goldIn(page, { x: gx - 34, y: gy - 34, w: 40, h: 40 });
+  const base = await goldIn(page, { x: bx - 34, y: by - 34, w: 40, h: 40 });
+  expect(golden).toBeGreaterThan(80);
   expect(base).toBeLessThan(golden / 10);
+});
+
+test('applying an edition writes its grade once: the outline goes, the grade stays', async ({
+  page,
+}) => {
+  await page.goto(gameUrl());
+  await page.evaluate(() => {
+    const api = window.__chalkflow;
+    if (!api) throw new Error('debug API missing');
+    api.unlockAll();
+    api.grant('edition-legendaire');
+    api.place('adder', 6, -6, 0);
+  });
+  await page.keyboard.press('g');
+  const [x, y] = tileCentre(page, 6, -6);
+  await page.mouse.click(x, y);
+  await page.mouse.move(5, 300);
+  // Bottom edge of the building, far from the grade: golden while the chalk goes round it.
+  const edge = { x: x - 16, y: y + 44, w: 64, h: 12 };
+  const grade = { x: x - 34, y: y - 34, w: 40, h: 40 };
+  await expect.poll(() => goldIn(page, edge)).toBeGreaterThan(40);
+  await expect.poll(() => goldIn(page, edge), { timeout: 8000 }).toBe(0);
+  expect(await goldIn(page, grade)).toBeGreaterThan(80);
 });

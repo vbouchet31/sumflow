@@ -107,3 +107,29 @@ export const EFFECTS = {
     maxPuffsPerAction: 8,
   },
 } as const;
+
+/**
+ * An edition being applied by the player (`render/gradeMark.ts`): the chalk goes round the
+ * building, the grade is circled and written, then the outline fades and only the grade stays.
+ * Played once. Times are `[from, to]` in milliseconds after the click.
+ */
+export const GRADING = {
+  outline: [0, 750],
+  /** Second line round a légendaire. */
+  second: [400, 1000],
+  ring: [750, 1200],
+  letters: [1200, 1800],
+  underline: [1800, 2000],
+  pop: [2000, 2300],
+  puff: [2020, 2600],
+  glint: [2350, 3150],
+  /** The outline fades and the grade shrinks to its final size. */
+  settle: [3000, 3900],
+  lifeMs: 3900,
+  /** Lines round the building, in tiles: distance to its edge and width. */
+  line: { out: 0.045, width: 0.11 },
+  secondLine: { out: 0.17, width: 0.05 },
+  /** Size of the grade while it is written, and how much more it swells on the last stroke. */
+  scale: 1.28,
+  popScale: 0.2,
+} as const;

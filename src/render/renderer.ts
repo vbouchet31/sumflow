@@ -17,6 +17,7 @@ import { drawDepositHighlight, drawDeposits } from './layers/deposits';
 import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
 import { drawTeleporterLink } from './layers/teleporter';
+import { drawBuildingGrade, drawGrading } from './gradeMark';
 import { drawBeaconMarks, drawBeaconWaves, drawBeaconZone } from './layers/beacon';
 import { BEACON, BIG_BEACON } from '../config/beacon';
 import { isBeaconType } from '../config/buildings';
@@ -210,6 +211,13 @@ export class Renderer {
     if (beacons.length > 0) drawBeaconWaves(ctx, camera, beacons, simTime);
     drawBuildings(ctx, camera, buildings, state, this.reducedMotion);
     if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime);
+    // Editions: their grade, over every building (it stands across a corner).
+    for (const b of buildings) {
+      if (b.edition === undefined || b.id === ghost.preview?.id) continue;
+      const age = this.effects.gradingAge(b.id, b.edition, nowMs);
+      if (age === null) drawBuildingGrade(ctx, camera, b, b.edition);
+      else drawGrading(ctx, camera, b, b.edition, age);
+    }
     drawItems(ctx, camera, belts, this.itemValuesAlways);
     drawTunnelShade(ctx, camera, ends);
     drawObstacles(ctx, camera, obstacles);

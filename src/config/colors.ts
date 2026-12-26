@@ -160,28 +160,24 @@ export const HUB_COLORS = {
 } as const;
 
 /**
- * Edition chalks (PLAN-recompenses §3.4): pearly with a glint for brillante, golden with a
- * small star for légendaire. Base keeps the usual colours. Shared by the choice screen and,
- * later, the buildings on the map, the ghost and the build bar.
+ * Edition chalks (PLAN-recompenses §3.4): pearly for brillante, golden for légendaire. Base
+ * keeps the usual colours. Shared by the edition cards, the grade written on a building, its
+ * ghosts and the build bar.
  */
 export const EDITION_COLORS = {
   brillante: {
     /** Gradient across the object, from one corner to the other. */
     stops: ['#cfe0f5', '#f3d6ec', '#d6f1e2', '#e3d9f7'],
-    /** Darker edge of a chalk stick. */
-    deep: '#9aa9c4',
-    glint: 'rgba(255, 255, 255, 0.85)',
-    /** Outline of a building drawn in this chalk on the map. */
+    /** Letters of the grade, from left to right: lighter, to stay readable. */
+    letters: ['#f6dff0', '#ffffff', '#def5e8'],
+    /** Trail of the glint that runs round a building being graded. */
     outline: '#f1f4ff',
   },
   legendaire: {
     stops: ['#d9a23a', '#f8dc84', '#e9b949', '#c98f2c'],
-    deep: '#8f6420',
-    glint: 'rgba(255, 244, 205, 0.9)',
+    letters: ['#f8dc84', '#fff1b8', '#f8dc84'],
     outline: '#ffe9a3',
   },
-  star: '#fff1b8',
-  starLine: '#8f6420',
 } as const;
 
 export const FONT_NUM = '"Patrick Hand", cursive';
