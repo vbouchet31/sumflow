@@ -822,3 +822,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Mêmes règles que l'anneau** : plein et immobile à partir de 4 op/s (gardé 1,5 s après la dernière opération), vide en attente ou bloqué, rien sur le Copieur, ni de loin, ni avec « Réduire les animations ».
 - **Limite acceptée** : sur le ×, le − et le ^, le disque est plus petit et passe sous les gouttes de sortie.
 - **Piste écartée** : disque blanc (il se confond avec le flash de fin d'opération).
+
+## CI en parallèle (2026-12-26)
+
+- **Constat** : plus de 4 minutes, dont près de 3 pour les e2e, tout à la suite sur une seule machine.
+- **E2e répartis sur 4 machines** (`--shard`), en parallèle des vérifications. Chacune refait l'installation et le build : quelques secondes, moins que d'attendre un build partagé.
+- **2 workers par machine, comme avant** : 4 workers saturent les 4 cœurs pour un gain de 1,4 seulement, et des tests mesurent de vrais gestes (lancer de carte, animations).
+- **`npm ci --no-audit`** : l'audit prenait l'essentiel de l'installation et ne bloquait rien. À lancer à la main avec `npm audit`.
