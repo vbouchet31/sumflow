@@ -510,6 +510,47 @@ describe('touch replacements for keys', () => {
   });
 });
 
+describe('dragging a building tool', () => {
+  const TOUCH_MODS = { ...NO_MODS, touch: true };
+
+  function drag(mods: typeof NO_MODS): { world: World; tools: ToolController } {
+    const world = makeWorld();
+    const tools = new ToolController(world);
+    world.state.unlockedBuildings.push('storage');
+    tools.setTool('storage');
+    tools.pointerDown(30, 30, mods);
+    tools.pointerMove(42, 30, mods);
+    return { world, tools };
+  }
+
+  it('with a finger, moves the ghost and places one building where it lifts', () => {
+    const { world, tools } = drag(TOUCH_MODS);
+    expect(tools.ghost().buildings).toHaveLength(1);
+    tools.pointerMove(42, 35, TOUCH_MODS);
+    tools.pointerUp(42, 35, TOUCH_MODS);
+    expect(world.buildingAt(42, 35)?.type).toBe('storage');
+    expect(world.buildingAt(30, 30)).toBeNull();
+    expect(tools.undo()).toBe(true);
+    expect(world.buildingAt(42, 35)).toBeNull();
+  });
+
+  it('with a finger, a cancelled gesture places nothing', () => {
+    const { world, tools } = drag(TOUCH_MODS);
+    tools.pointerCancel();
+    tools.clearHover();
+    expect(tools.ghost().buildings).toEqual([]);
+    expect(world.buildingAt(42, 30)).toBeNull();
+  });
+
+  it('with the mouse, still lays a row', () => {
+    const { world, tools } = drag(NO_MODS);
+    expect(tools.ghost().buildings.length).toBeGreaterThan(1);
+    tools.pointerUp(42, 30, NO_MODS);
+    expect(world.buildingAt(30, 30)?.type).toBe('storage');
+    expect(world.buildingAt(42, 30)?.type).toBe('storage');
+  });
+});
+
 describe('pasting with a finger: put down, then confirm', () => {
   const TOUCH_MODS = { ...NO_MODS, touch: true };
 

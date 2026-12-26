@@ -162,6 +162,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Appui long** : 450 ms sans dépasser le seuil. Il abandonne l'appui en cours avant de se déclencher.
 - **Pas de minuteur dans les gestes** : `Gestures.update(now)` est appelé à chaque image, avec l'horloge des événements. Tout est testable sans DOM.
 - **Outils sans glisser (extracteur, pont, priorité, marqueur)** : un doigt qui glisse déplace le fantôme, l'objet est posé là où le doigt se lève. Cela permet d'ajuster la position avant de lâcher.
+- **Bâtiments au doigt : glisser déplace, une seule pose** : tous les bâtiments suivent la règle ci-dessus. Avant, glisser posait une rangée, alors qu'on voulait ajuster la place avant de lâcher. La rangée reste à la souris. Écartés : appui long puis glisser pour une rangée (on garde souvent le doigt immobile pour viser), et un bouton « Rangée » (un mode de plus). Le tapis et les outils de zone gardent leur glisser.
 - **Barre d'actions pour tout le monde** : pas de détection d'appareil. Le texte de la barre ne cite plus de touches (elles sont dans les infobulles des boutons).
 - **Appui long sans outil = sélection** (voir « Sélection et déplacement ») : la pipette au doigt ressemblait trop à « en poser un autre ». Avec un outil, l'appui long reste la pipette.
 - **Appui long sur rien** : le geste continue comme si de rien n'était. Garder le doigt immobile pour viser, puis lâcher, pose bien l'objet. L'appui long ne prend la main que s'il y a un objet à prendre à la pipette.
