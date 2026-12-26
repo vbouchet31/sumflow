@@ -171,7 +171,7 @@ export const fr = {
   'act.teleGoTitle': 'Centrer la vue sur l’autre point de la paire',
   'card.teleporter.title': 'Téléporteur',
   'card.teleporter.text':
-    'Une paire de ronds : tout ce qui entre dans le départ sort aussitôt de l’arrivée.',
+    'Transporte **instantanément** les nombres d’un départ à une arrivée, **sans limite de distance**.',
   'offer.genre.teleporter': 'Téléporteur',
   'tool.beacon': 'Balises',
   'tool.beaconFree': 'Balises libres : {n} sur {total}',
@@ -633,53 +633,47 @@ export const fr = {
   'card.editionLegendaire.text':
     'Applique une accélération **× {x}** à un opérateur ou un extracteur.',
   'card.concat.title': 'Concaténateur',
-  'card.concat.text': 'Écrit les chiffres de B après ceux de A : 4 ‖ 7 = 47. Démolir le rend.',
+  'card.concat.text': 'Colle deux nombres l’un derrière l’autre (**4 et 7 → 47**).',
   'card.totalizer.title': 'Totaliseur',
   'card.totalizer.text':
-    'Additionne N nombres à la suite sur une seule entrée, puis sort le total : cinq 2 donnent 10.',
+    'Additionne les nombres d’un même tapis (**2 + 5 + 4 → 11**). Tu choisis combien de nombres additionner, **de 2 à 9**.',
   'card.copier.title': 'Copieur',
-  'card.copier.text':
-    'Brûle le nombre reçu en B pour sortir deux copies de A : un 1 brûlé, et ton 631 vaut double.',
+  'card.copier.text': '**Copie** un nombre en détruisant un autre nombre quelconque.',
   'card.reverse.title': 'Inverseur',
-  'card.reverse.text':
-    'Un opérateur à une seule entrée : il retourne l’ordre des chiffres (27 ⇆ 72).',
+  'card.reverse.text': 'Inverse l’ordre des chiffres d’un nombre (**27 → 72**).',
   'card.reducer.title': 'Réducteur',
-  'card.reducer.text': 'Un opérateur à une seule entrée : il additionne les chiffres (1 234 → 10).',
+  'card.reducer.text': 'Additionne les chiffres d’un nombre (**1 234 → 10**).',
   'card.square.title': 'Carré',
-  'card.square.text':
-    'Un opérateur à une seule entrée : il élève au carré (18 → 324), à la vitesse du Multiplicateur.',
+  'card.square.text': 'Multiplie un nombre par lui-même (**9 → 81**).',
   'card.negate.title': 'Opposé',
-  'card.negate.text':
-    'Un opérateur à une seule entrée : il change le signe (8 → −8). Avec un Additionneur, une soustraction à la vitesse de l’Additionneur.',
+  'card.negate.text': 'Change le signe d’un nombre (**8 → −8**).',
   'card.sorter.title': 'Trieur',
-  'card.sorter.text': '✓ pour les nombres qui passent son filtre (= n), ✗ pour le reste.',
+  'card.sorter.text':
+    'Trie les nombres d’un tapis : **celui que tu choisis** sort d’un côté, **tous les autres** de l’autre.',
   'card.burner.title': 'Brûleur',
-  'card.burner.text':
-    'Fait disparaître les nombres inutiles (reste, quotient), sans tapis jusqu’au Hub.',
+  'card.burner.text': 'Détruit **tous les nombres** qu’il reçoit.',
   'card.satellite.title': 'Hub satellite',
-  'card.satellite.text': 'Un petit Hub : il livre sur place, sans long tapis jusqu’au centre.',
+  'card.satellite.text': 'Reçoit les livraisons **comme le Hub**, où tu veux sur le tableau.',
   'card.sorterCompare.title': 'Tri : comparer',
-  'card.sorterCompare.text': 'Tes Trieurs savent filtrer « > n » et « < n ».',
+  'card.sorterCompare.text':
+    'Permet aux Trieurs de filtrer les nombres **plus grands** ou **plus petits** qu’une valeur.',
   'card.sorterMultiple.title': 'Tri : multiples',
-  'card.sorterMultiple.text': 'Tes Trieurs savent filtrer les multiples d’un nombre (« ÷ 3 »).',
+  'card.sorterMultiple.text': 'Permet aux Trieurs de filtrer les **multiples** d’un nombre.',
   'card.delivered.title': 'Nombres livrés',
   'card.delivered.text':
-    'Le panneau ∑ (touche N) : chaque nombre livré, à quoi il sert, son débit.',
+    'Ajoute un **nouveau panneau** avec la liste des nombres livrés, leur utilité et leur débit.',
   'card.sources.title': 'Origine des nombres',
   'card.sources.text':
-    'Dans le panneau ∑, clique un nombre pour voir les bâtiments qui le fabriquent.',
+    'Dans le panneau **Nombres livrés**, montre les bâtiments qui fabriquent un nombre.',
   'card.magnifier.title': 'Loupe',
-  'card.magnifier.text':
-    'Tape une valeur (touche L) : la vue va au gisement le plus proche. Ces gisements restent lisibles même dézoomé.',
+  'card.magnifier.text': 'Met en évidence les **gisements** pour une valeur donnée.',
   'card.eraser.title': 'Tampon',
-  'card.eraser.text': 'Efface tous les nombres d’une zone, sans rien démolir.',
+  'card.eraser.text': 'Efface **tous les nombres** d’une zone, sans rien démolir.',
   'card.markers.title': 'Marqueurs',
-  'card.markers.text':
-    'Plante un drapeau avec un texte sur une case (touche B). Il reste lisible de très loin.',
+  'card.markers.text': 'Place des drapeaux avec **un texte de ton choix**, lisibles de loin.',
   'card.eventail.title': 'Éventail',
-  'card.eventail.text': 'Les magasins suivants proposent une carte de plus.',
+  'card.eventail.text': 'Ajoute **1 carte** au choix dans les prochains magasins.',
   'card.eventail2.title': 'Éventail II',
-  'card.eventail2.text': 'Les magasins suivants proposent encore une carte de plus (4 au plus).',
   'btn.reward': 'Récompense à choisir',
   'btn.rewardCount': '{n} récompenses à choisir',
   'offer.kicker': 'Magasin · niveau {n} · palier {i} / {m}',

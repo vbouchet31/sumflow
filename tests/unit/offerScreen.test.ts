@@ -104,6 +104,18 @@ describe('the back of a card', () => {
     expect(editionEffectLines({ card: 'concat', edition: 'legendaire' })).toEqual(['Speed × 1.5']);
   });
 
+  it('every shop card has something in bold, and no keyboard shortcut (issue 170)', () => {
+    for (const locale of ['fr', 'en'] as const) {
+      setLocale(locale);
+      for (const def of CARDS.filter((c) => c.drawable)) {
+        const text = t(def.text);
+        expect(text.split('**').length, def.id).toBeGreaterThanOrEqual(3);
+        expect(text.split('**').length % 2, def.id).toBe(1); // every ** is closed
+        expect(text, def.id).not.toMatch(/\btouche\b|\bkey\b/i);
+      }
+    }
+  });
+
   it('says editions, balises and veins in one sentence, their numbers read from the config', () => {
     const s = withOffer();
     const text = (card: OfferCard, level = 6): string =>
@@ -191,7 +203,7 @@ describe('offer view', () => {
     expect(eraser).toMatchObject({
       genre: 'Fonction',
       fullName: 'Tampon',
-      text: 'Efface tous les nombres d’une zone, sans rien démolir.',
+      text: 'Efface **tous les nombres** d’une zone, sans rien démolir.',
       effects: [],
     });
   });
@@ -208,7 +220,7 @@ describe('offer view', () => {
       );
       for (const c of cards) {
         expect(c.text, c.card.card).not.toMatch(
-          /sans limite|dans la partie|without limit|no limit/,
+          /sans limite(?! de distance)|dans la partie|without limit|no limit/,
         );
       }
     }
