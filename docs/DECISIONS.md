@@ -758,3 +758,9 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Sélectionner, déplacer, démolir une zone et la pipette restent libres** dès le début.
 - **Point de passage** : `ToolController.canCopy`, lu par les outils, la cible de copie, la bulle, le plateau et le menu. Sans la carte, les touches ne font rien, sans son d'erreur.
 - **Parties en cours** : une sauvegarde sans le champ `copyCard` date d'avant la carte. Elle garde la fonction si le joueur a déjà un plan. Les plans sont partagés entre les parties : sans ce champ, une partie neuve recevrait la fonction d'office. `SAVE_VERSION` est inchangée (champ facultatif).
+
+## Rééquilibrage après la carte Copier-coller (2026-12-26)
+
+- **Trois cartes relevées** : Opposé (`weightScale` 1,5), Grande balise (courbe × 1,5), Réducteur (`flat(4)` → `flat(5)`). Le Réducteur a suivi : relever l'Opposé le faisait passer sous le seuil de visibilité.
+- **Contrôle sur trois lots de 60 parties** (graines 1, 1001, 100001) : un seul lot ne suffit pas, le résultat y varie de 10 points et plus. Seul le Copieur touche 48 % sur un lot (54 % en moyenne), dans la marge de bruit.
+- **Premier magasin laissé au niveau 6** : l'avancer au niveau 5 a été essayé, sans gain pour ces cartes, qui arrivent après le niveau 15.

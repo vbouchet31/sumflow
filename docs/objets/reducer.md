@@ -14,16 +14,16 @@
 
 ## 2. Carte
 
-| Champ                     | Valeur                                                          |
-| ------------------------- | --------------------------------------------------------------- |
-| Genre                     | `unlock` tirable (débloque pour de bon, comme l'Inverseur)      |
-| Filet de sécurité         | aucun                                                           |
-| Exemplaires par carte     | sans objet : posé sans limite une fois débloqué                 |
-| Carte unique (`maxPicks`) | oui (1)                                                         |
-| Prérequis                 | × débloquée (`requires: [{ building: 'multiplier' }]`)          |
-| Niveau minimum            | 16                                                              |
-| Courbe de poids de départ | `flat(4)` (un cran sous l'Inverseur, 5 : outil plus spécialisé) |
-| **Niveau repère**         | 22 (`BENCHMARK_LEVELS`)                                         |
+| Champ                     | Valeur                                                       |
+| ------------------------- | ------------------------------------------------------------ |
+| Genre                     | `unlock` tirable (débloque pour de bon, comme l'Inverseur)   |
+| Filet de sécurité         | aucun                                                        |
+| Exemplaires par carte     | sans objet : posé sans limite une fois débloqué              |
+| Carte unique (`maxPicks`) | oui (1)                                                      |
+| Prérequis                 | × débloquée (`requires: [{ building: 'multiplier' }]`)       |
+| Niveau minimum            | 16                                                           |
+| Courbe de poids de départ | `flat(5)`, comme l'Inverseur (`flat(4)` jusqu'au 2026-12-26) |
+| **Niveau repère**         | 22 (`BENCHMARK_LEVELS`)                                      |
 
 ## 3. Bâtiment
 
@@ -54,12 +54,13 @@ Aucun seuil adapté. **Critère 2 n/a** : le Réducteur est listé dans `UNMODEL
 
 ## 7. Historique des simulations
 
-| Date       | Commande                          | Verdict (1 / 2 / 3 / 4)               | Valeurs                      | Remarque                                                                    |
-| ---------- | --------------------------------- | ------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
-| 2026-11-30 | `npm run sim -- --object reducer` | ✓ 100 % / n/a / ✗ 0 % / n/a           | `weightScale` = 1, repère 15 | repère par défaut (15) avant son niveau minimum (16) : critère 3 impossible |
-| 2026-11-30 | `npm run sim -- --object reducer` | ✓ 100 % / n/a / ✓ 80 % / n/a          | `weightScale` = 1, repère 22 | 1re offre au niveau 18 en médiane                                           |
-| 2026-11-30 | `npm run sim` (tout le catalogue) | 13 objets sur 13 OK                   | inchangées                   | aucune régression                                                           |
-| 2026-11-30 | `npm run tune -- reducer`         | contrôle ✓ 100 % / n/a / ✓ 85 % / n/a | `weightScale` = 1 (inchangé) | les valeurs de départ respectent déjà les critères : rien à appliquer       |
+| Date       | Commande                                 | Verdict (1 / 2 / 3 / 4)                         | Valeurs                      | Remarque                                                                    |
+| ---------- | ---------------------------------------- | ----------------------------------------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| 2026-11-30 | `npm run sim -- --object reducer`        | ✓ 100 % / n/a / ✗ 0 % / n/a                     | `weightScale` = 1, repère 15 | repère par défaut (15) avant son niveau minimum (16) : critère 3 impossible |
+| 2026-11-30 | `npm run sim -- --object reducer`        | ✓ 100 % / n/a / ✓ 80 % / n/a                    | `weightScale` = 1, repère 22 | 1re offre au niveau 18 en médiane                                           |
+| 2026-11-30 | `npm run sim` (tout le catalogue)        | 13 objets sur 13 OK                             | inchangées                   | aucune régression                                                           |
+| 2026-11-30 | `npm run tune -- reducer`                | contrôle ✓ 100 % / n/a / ✓ 85 % / n/a           | `weightScale` = 1 (inchangé) | les valeurs de départ respectent déjà les critères : rien à appliquer       |
+| 2026-12-26 | `npm run sim`, graines 1, 1001 et 100001 | critère 3 : ✗ 45 / 42 / 47 % → ✓ 57 / 53 / 58 % | courbe `flat(4)` → `flat(5)` | passé sous le seuil quand l'Opposé a été relevé                             |
 
 ## 8. Décisions
 

@@ -24,7 +24,7 @@
 | Magasin                   | **Jamais avec la Petite balise dans la même offre** : nouveau champ de carte `exclusiveGroup: 'beacon'`, respecté même quand la règle de diversité manque de cartes      |
 | Prérequis                 | au moins une Petite balise possédée                                                                                                                                      |
 | Niveau minimum            | 20                                                                                                                                                                       |
-| Courbe de poids de départ | `[(20, 2), (24, 4), (30, 4), (40, 3)]`                                                                                                                                   |
+| Courbe de poids de départ | `[(20, 3), (24, 6), (30, 6), (40, 4.5)]`                                                                                                                                 |
 | **Niveau repère**         | 26                                                                                                                                                                       |
 
 ## 3. Bâtiment
@@ -71,10 +71,11 @@ L'accélération (`boost`) reste un seul bouton, sur la carte `beacon`, commun a
 
 ## 7. Historique des simulations
 
-| Date       | Commande                                                      | Verdict (1 / 2 / 3 / 4)              | Valeurs                                              | Remarque                                                                                                                        |
-| ---------- | ------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-15 | `npm run sim -- --object beacon` (part et combustion forcées) | ✓ / ✓ / ✓ / n/a pour chaque variante | portée 6 : `share` 0,375, 1 s ; portée 8 : 0,64, 1 s | évaluation avant code, toutes balises grandes : indice `once` 0,90 → 0,82 (portée 6), 0,72 (portée 8)                           |
-| 2026-12-17 | `npm run tune -- big-beacon`                                  | ✓ 100 % / ✓ 100 % / ✓ 63 % / n/a     | `weightScale` 1 (inchangé)                           | après implémentation, graines de contrôle ; indice `object` 0,82 → 0,69 du niveau 20 au niveau 60 ; aucun autre objet ne change |
+| Date       | Commande                                                      | Verdict (1 / 2 / 3 / 4)                                | Valeurs                                              | Remarque                                                                                                                                |
+| ---------- | ------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-15 | `npm run sim -- --object beacon` (part et combustion forcées) | ✓ / ✓ / ✓ / n/a pour chaque variante                   | portée 6 : `share` 0,375, 1 s ; portée 8 : 0,64, 1 s | évaluation avant code, toutes balises grandes : indice `once` 0,90 → 0,82 (portée 6), 0,72 (portée 8)                                   |
+| 2026-12-17 | `npm run tune -- big-beacon`                                  | ✓ 100 % / ✓ 100 % / ✓ 63 % / n/a                       | `weightScale` 1 (inchangé)                           | après implémentation, graines de contrôle ; indice `object` 0,82 → 0,69 du niveau 20 au niveau 60 ; aucun autre objet ne change         |
+| 2026-12-26 | `npm run sim`, graines 1, 1001 et 100001                      | critère 3 : ✓ 67 / 57 / 67 % (✗ 43 % avant, graines 1) | courbe × 1,5, `weightScale` 1                        | après la carte Copier-coller, qui rend les autres un peu plus rares ; le régleur proposait 1,07, trop juste sur d'autres graines (43 %) |
 
 ## 8. Décisions
 
