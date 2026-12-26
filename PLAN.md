@@ -504,7 +504,7 @@ Le type de pointeur décide (`pointerType`), pas l'appareil : une souris garde l
 | Coller | l'aperçu se pose, se déplace au doigt, puis bouton « Poser » |
 
 - Seuil de 10 px entre appui et glisser ; appui long à 450 ms.
-- Tout raccourci a un bouton : barre d'actions au-dessus de la barre de construction (Pivoter, Miroir, Inverser le coude, historique du presse-papiers, Retirer, Poser, Quitter) et bouton Pause en haut à droite.
+- Tout raccourci a un bouton : barre d'actions au-dessus de la barre de construction (Pivoter, Miroir, Inverser le coude, historique du presse-papiers, Retirer, Poser, Fermer) et bouton Pause en haut à droite.
 - Liste des gestes dans Options > Commandes.
 
 ### 8.4 Sélection

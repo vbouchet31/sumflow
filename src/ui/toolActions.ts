@@ -20,7 +20,6 @@ type ActionId =
   | 'removeClip'
   | 'place'
   | 'deleteZone'
-  | 'undo'
   | 'quit'
   | 'pick'
   | 'delete'
@@ -35,8 +34,6 @@ interface ActionDef {
   shown: (tools: ToolController) => boolean;
   /** Toggle buttons report their state. */
   pressed?: (tools: ToolController) => boolean;
-  /** Greyed out rather than hidden: the buttons next to it stay in place. */
-  enabled?: (tools: ToolController) => boolean;
 }
 
 const ACTIONS: readonly ActionDef[] = [
@@ -99,15 +96,6 @@ const ACTIONS: readonly ActionDef[] = [
     shown: (tools) => tools.selectedZone !== null,
   },
   {
-    // Touch screens only (style sheet): the top bar is far from the thumb.
-    id: 'undo',
-    label: 'act.undo',
-    icon: '↶',
-    run: (tools) => tools.undo(),
-    shown: (tools) => tools.tool !== 'none',
-    enabled: (tools) => tools.history.canUndo,
-  },
-  {
     id: 'quit',
     label: 'act.quit',
     icon: null,
@@ -142,7 +130,7 @@ const ACTIONS: readonly ActionDef[] = [
 /**
  * Contextual action bar above the build bar (PLAN-tactile §4.1): the name or hint of the
  * active tool, and a button for everything that otherwise needs a key (rotate, mirror,
- * elbow, clipboard history, quit). Without a tool, it shows the selected object and what
+ * elbow, clipboard history, close). Without a tool, it shows the selected object and what
  * can be done to it (a building's rotate, copy and delete are in its bubble). Shown for
  * every kind of pointer.
  */
@@ -339,7 +327,6 @@ export class ToolActions {
     const active = tools.tool !== 'none' || (tools.selection !== null && !this.bubbleOnly);
     const shown = ACTIONS.map((def) => active && def.shown(tools));
     const pressed = ACTIONS.map((def) => def.pressed?.(tools) ?? false);
-    const enabled = ACTIONS.map((def) => def.enabled?.(tools) ?? true);
     const editing = tools.tool === 'edition';
     const free = SPECIAL_EDITIONS.map((e) => (editing ? tools.freeEditions(e) : 0));
     const variant = editing ? `${tools.editionVariant}|${free.join()}` : '';
@@ -348,7 +335,7 @@ export class ToolActions {
     const native = special ? tools.specialVariant(special) : 'base';
     const natives =
       stock.length > 1 ? `${native}|${stock.map((s) => `${s.edition}:${s.free}`).join()}` : '';
-    const key = `${text}|${shown.join()}|${pressed.join()}|${enabled.join()}|${variant}|${natives}`;
+    const key = `${text}|${shown.join()}|${pressed.join()}|${variant}|${natives}`;
     if (key === this.last) return;
     this.last = key;
     this.natives.hidden = natives === '';
@@ -388,7 +375,6 @@ export class ToolActions {
       const btn = this.buttons.get(def.id);
       if (!btn) return;
       btn.hidden = !shown[i];
-      btn.disabled = !enabled[i];
       if (def.pressed) btn.setAttribute('aria-pressed', String(pressed[i]));
     });
   }

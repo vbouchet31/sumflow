@@ -445,11 +445,13 @@ test('drawing a belt down to the build bar scrolls the map before hiding behind 
   await touch.end();
 });
 
-test('undo within reach: the action bar button, and a two-finger tap', async ({ page }) => {
+test('undo by touch: the top bar button, and a two-finger tap', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
   await pickTool(page, 'belt', 'tap');
-  const button = page.locator('.hint-btn[data-action="undo"]');
+  // Undo is in the top bar only, not repeated in the action bar.
+  await expect(page.locator('.tool-hint [data-action="undo"]')).toHaveCount(0);
+  const button = page.locator('.top-btn[data-action="undo"]');
   await expect(button).toBeDisabled();
   await touch.tap(tileCentre(page, 5, -2));
   await touch.tap(tileCentre(page, 6, -2));
