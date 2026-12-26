@@ -188,7 +188,7 @@ export class OfferScreen {
       'span',
       'offer-face offer-back',
       el('span', 'offer-genre', view.genre),
-      el('span', 'offer-full-name', view.fullName),
+      el('span', 'offer-full-name', view.backName),
       ...view.effects.map((line) => el('span', 'offer-effect', line)),
       el('span', 'offer-text', ...boldParts(view.text)),
       flipMark('text'),

@@ -27,6 +27,8 @@ export interface OfferCardView {
   name: string;
   /** Name with its edition, on the back. */
   fullName: string;
+  /** Name on the back, under the genre: "Brillante" under "Édition", else the full name. */
+  backName: string;
   /** Copies of a building placed a limited number of times ("2 copies"), on both faces. */
   copies?: { n: number; label: string };
   /** Genre of the card (special building, edition, passive…), first line of the back. */
@@ -139,6 +141,14 @@ export function genreLabel(card: OfferCard): string {
   return kind ? t(`offer.genre.${kind}`) : '';
 }
 
+/** Name on the back of a card: an Édition card does not repeat its genre (issue 170). */
+function backName(card: OfferCard): string {
+  const e = cardDef(card.card)?.effect;
+  if (e?.kind !== 'edition') return cardLabel(card);
+  const name = t(`edition.${e.edition}`);
+  return name.charAt(0).toLocaleUpperCase(getLocale()) + name.slice(1);
+}
+
 /** Everything the screen shows for `offer`, the first pending one. */
 export function offerView(
   state: GameState,
@@ -160,6 +170,7 @@ export function offerView(
       icon: def?.icon ?? '',
       name: def ? t(def.title, params) : card.card,
       fullName: cardLabel(card),
+      backName: backName(card),
       genre: genreLabel(card),
       effects: editionEffectLines(card),
       text: cardText(card, goal),
