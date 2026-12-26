@@ -781,3 +781,9 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Possible grâce à la cadence propre des extracteurs** : avec l'ancien débit, un filon finissait un niveau à lui seul (230 % du niveau 18, contre 40 % maintenant).
 - **Niveau 16** au lieu de 12 : avant, il finirait encore le niveau seul. **`flat(10)`** au lieu de 3 à 4 : il n'aide qu'un niveau à la fois.
 - **Parties en cours** : les filons en main ou posés prennent le nouveau débit. Format de sauvegarde inchangé.
+
+## Titres : un double trait à la place de la vague (issue 185)
+
+- **Le même soulignement que le Hub** : un trait long, puis un plus court, à la craie jaune. La vague rappelait les fautes d'orthographe dans un traitement de texte. Pistes écartées : un trait unique à main levée (il se resserre en vague sous un mot court), aucun soulignement (plus de touche de jaune).
+- **Un seul dessin** : la variable `--title-underline` et une règle commune à tous les titres soulignés, dans `src/ui/styles.css`.
+- **Téléphone en paysage** : le titre du magasin reste sans soulignement, faute de place.
