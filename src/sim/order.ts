@@ -131,11 +131,9 @@ export function feederWaiting(world: World, f: Feeder): boolean {
     case 'extractor':
       return b.extractValue !== undefined && (b.extractAcc ?? 0) >= 1 - EPS;
     case 'vein': {
-      const vein = veinOf(world.state, b);
       return (
-        vein !== null &&
+        veinOf(world.state, b) !== null &&
         (b.extractAcc ?? 0) >= 1 - EPS &&
-        (b.veinMade ?? 0) < vein.amount &&
         world.state.tick < (b.veinEnd ?? 0)
       );
     }

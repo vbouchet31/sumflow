@@ -17,7 +17,7 @@ import { type CostCache, explain, rawPrice } from './cost';
 import { pickIndex, type Strategy, strategyName } from './strategies';
 import { beaconCapacity, costTools } from './tools';
 import { heldVeins } from '../sim/vein';
-import { veinShare } from '../config/tuning';
+import { EPHEMERAL_VEIN } from '../config/vein';
 
 export interface PickRecord {
   /** Level and palier (1-based) of the offer. */
@@ -115,7 +115,7 @@ export function playGame(opts: GameOptions): GameRecord {
         capacity,
         copierLine(state, throughput.limited),
       );
-      free += placeVeins(state, level, tuning);
+      free += placeVeins(state, level, throughput.extractorRate);
       const items = share * quantity;
       const given = Math.min(items, free);
       free -= given;
@@ -133,12 +133,12 @@ export function playGame(opts: GameOptions): GameRecord {
 /**
  * Place the veins held that serve `level` (docs/objets/ephemeral-vein.md): a level target when
  * that level is played, an upgrade term at once (the model has no upgrade to feed: it counts
- * as numbers of the level). Returns the numbers they give.
+ * as numbers of the level). Returns the numbers they give: an extractor's, for their whole time.
  */
 function placeVeins(
   state: ReturnType<typeof createInitialState>,
   level: number,
-  tuning: TuningValues,
+  extractorRate: number,
 ): number {
   let given = 0;
   for (const v of heldVeins(state)) {
@@ -146,7 +146,7 @@ function placeVeins(
     state.veinsPlaced.push(v.index);
     // A level gone by: the player places it for nothing (its number is no longer asked for).
     if (v.goal?.kind === 'level' && v.goal.level < level) continue;
-    given += Math.round((v.amount * veinShare(tuning)) / veinShare());
+    given += Math.round(extractorRate * EPHEMERAL_VEIN.seconds);
   }
   return given;
 }

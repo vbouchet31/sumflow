@@ -1,6 +1,6 @@
 # Filon éphémère (`ephemeral-vein`)
 
-> **État** : réglé (codé et simulé le 2026-12-01 ; partie de test à faire)
+> **État** : en révision (issue 189). Le filon sort désormais au débit d'un extracteur normal pendant 2 minutes ; la quantité fixe (15 % du niveau, `share`) et ce qui en parle ci-dessous ne s'appliquent plus. À fusionner après la PR 188.
 > Proposition de l'auteur (2026-12-01), en réponse à la PR 35 (filons riches ×2, jugés peu utiles : on est rarement limité par la vitesse des filons). À la place : une carte d'offre qui donne **un filon d'une valeur précise**, choisie au moment de l'offre selon les objectifs ; **durée limitée**, le minuteur part **à la pose** ; on n'est pas obligé de le poser tout de suite ; la carte peut revenir plusieurs fois avec d'autres valeurs. Les maquettes (`01` à `11` : offre, tirages, pose, minuteurs, fin, fondu, infobulle) et les captures du jeu (`jeu-1` à `jeu-6`) ont été retirées du dépôt (issue 143) ; les choix qu'elles ont permis sont notés ci-dessous.
 
 ## 1. Idée et effet
@@ -117,6 +117,24 @@ export const EPHEMERAL_VEIN = {
 | 2026-12-01 | `npm run sim -- --object ephemeral-vein`                                                | ✓ 100 % / ✓ 41 % / ✓ 100 % / ✓ 16 % | `weightScale` 1, `share` 0,15            | 1re offre au niveau 14 (médiane) ; indice médian 1,00 (p10 0,85) en prenant chaque filon : un bonus ponctuel |
 | 2026-12-01 | `npm run tune -- ephemeral-vein`                                                        | réglage et contrôle ✓               | `weightScale` 1 → 1, `share` 0,15 → 0,15 | rien à changer ; aucune régression sur les 14 objets                                                         |
 | 2026-12-01 | `npm run sim -- --object ephemeral-vein` (après fusion de `main` : Brûleur, Totaliseur) | ✓ 100 % / ✓ 35 % / ✓ 95 % / ✓ 13 %  | inchangées                               | critère 2 plus proche du seuil (33 %) : le catalogue grandit, à surveiller                                   |
+
+### Révision de l'issue 189 (2026-12-26) : débit d'un extracteur normal
+
+Part d'un niveau donnée par un filon en 2 minutes (toutes les sorties reliées, améliorations du modèle) :
+
+| Niveau | Sans la PR 188 | Avec la PR 188 | Avant (quantité fixe) |
+| ------ | -------------- | -------------- | --------------------- |
+| 12     | 500 %          | 120 %          | 15 %                  |
+| 14     | 504 %          | 120 %          | 15 %                  |
+| 16     | 224 %          | 48 %           | 15 %                  |
+| 18     | 230 %          | 40 %           | 15 %                  |
+| 20     | 165 %          | 29 %           | 15 %                  |
+| 30     | 122 %          | 20 %           | 15 %                  |
+| 40     | 107 %          | 18 %           | 15 %                  |
+
+- **Sans la PR 188**, un seul filon finit un niveau : `simCost.test.ts` échoue (un niveau prend 0 s). Il faut donc fusionner la 188 d'abord.
+- **Critère 2** : le débit ne le change pas (18 %), car il compte les niveaux aidés, pas de combien. Seule la fréquence de la carte le change.
+- **Réglage à l'étude**, avec la PR 188 : poids × 2,5 (critère 2 à 36 %) et niveau minimum 16, car aux niveaux 12 à 15 un filon finit encore le niveau seul.
 
 ## 8. Décisions
 
