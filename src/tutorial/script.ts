@@ -32,7 +32,7 @@ const AIM_MS = 250;
 /** Pointer speed over the interface of a `ui` scene, in its own units per second. */
 const UI_SPEED = 300;
 /** Upgrade levels of the demo factory: quick results, belts slow enough to follow. */
-const DEMO_UPGRADES = { belt: 3, extractor: 2, adder: 8, multiplier: 8, subdiv: 8, exponent: 8 };
+const DEMO_UPGRADES = { belt: 3, extractor: 5, adder: 8, multiplier: 8, subdiv: 8, exponent: 8 };
 /** Simulated time used for the still picture shown when animations are reduced. */
 const STILL_SECONDS = 6;
 

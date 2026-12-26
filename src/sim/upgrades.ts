@@ -1,6 +1,6 @@
 import {
   beltSpeed,
-  extractorCapacity,
+  extractorSpeed,
   MAPGEN,
   operatorSpeed,
   sorterSpeed,
@@ -24,15 +24,15 @@ export function currentBeltSpeed(state: GameState): number {
   return beltSpeed(state.upgrades.belt);
 }
 
-/** Current extractor output in items/s: capacity (full belts) × belt speed (PLAN §6.3). */
+/** Current extractor output in items/s, whatever the belt speed (PLAN §6.3). */
 export function currentExtractorRate(state: GameState): number {
-  return extractorCapacity(state.upgrades.extractor) * currentBeltSpeed(state);
+  return extractorSpeed(state.upgrades.extractor);
 }
 
-/** Effect value of a track at an upgrade level (tiles/s, belts or op/s). */
+/** Effect value of a track at an upgrade level (tiles/s, items/s or op/s). */
 export function trackValue(track: Track, level: number): number {
   if (track === 'belt') return beltSpeed(level);
-  if (track === 'extractor') return extractorCapacity(level);
+  if (track === 'extractor') return extractorSpeed(level);
   if (track === 'sorter') return sorterSpeed(level);
   return operatorSpeed(track, level);
 }
@@ -115,15 +115,16 @@ export function isTrackUnlocked(state: GameState, track: Track): boolean {
   }
 }
 
-/** True when the track cannot go further (extractor 12, soft caps, or terms over 2e9). */
+/** True when the track cannot go further (soft caps, or terms over 2e9). */
 export function isTrackMaxed(state: GameState, track: Track): boolean {
   const L = state.upgrades[track];
-  if (track === 'extractor') return L >= UPGRADE_CAPS.extractorLevel;
+  if (track === 'extractor' && extractorSpeed(L) >= UPGRADE_CAPS.extractorRate) return true;
   if (track === 'belt' && beltSpeed(L) >= UPGRADE_CAPS.beltSpeed) return true;
   if (track === 'adder' && operatorSpeed(track, L) >= UPGRADE_CAPS.adderSpeed) return true;
   if (track === 'sorter' && sorterSpeed(L) >= UPGRADE_CAPS.sorterSpeed) return true;
   if (
     track !== 'belt' &&
+    track !== 'extractor' &&
     track !== 'adder' &&
     track !== 'sorter' &&
     operatorSpeed(track, L) >= UPGRADE_CAPS.operatorSpeed

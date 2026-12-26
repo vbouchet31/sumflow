@@ -10,7 +10,7 @@ import { Panel } from './panel';
 
 const UNIT: Record<Track, MessageKey> = {
   belt: 'upg.unitBelt',
-  extractor: 'upg.unitExtractor',
+  extractor: 'upg.unitItems',
   adder: 'upg.unitOps',
   multiplier: 'upg.unitOps',
   subdiv: 'upg.unitOps',

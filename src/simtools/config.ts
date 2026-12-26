@@ -52,7 +52,7 @@ export const TUNER = {
  *   docs/objets/concat.md);
  * - a raw item of value v costs `raw.weight × (1 + raw.valuePenalty × (v − 1)) /
  *   (extractor rate × G)` (higher values lie farther from the hub); the extractor rate is
- *   capacity × belt speed at the scheduled upgrade levels.
+ *   that of its scheduled upgrade level.
  *
  * Speeds come from `config/balance.ts` (`operatorSpeed` per track and upgrade level), the
  * passives (`PASSIVE_EFFECTS`), the editions (`EDITION_EFFECTS`) and the tuned `speed` knob.

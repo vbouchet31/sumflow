@@ -155,7 +155,7 @@ describe('reward tips (PLAN-recompenses §4.3)', () => {
     expect(ids.indexOf('edition.legendaire')).toBeGreaterThan(ids.indexOf('edition.brillante'));
   });
 
-  it('the offer screen intro line is never a tip of the Help menu', () => {
+  it('the hint of the first shop is never a tip of the Help menu', () => {
     const s = fresh();
     s.helpSeen.push(OFFER_INTRO_ID);
     expect(knownTips(s).map((t) => t.id)).not.toContain(OFFER_INTRO_ID);
