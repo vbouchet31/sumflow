@@ -123,7 +123,7 @@ Outils de debug : `?debug=1` expose `window.__chalkflow` (poser des bâtiments, 
 
 ## Déploiement
 
-GitHub Actions (`.github/workflows/deploy.yml`) lance lint, typecheck, tests, build et e2e sur chaque push et PR, puis déploie sur GitHub Pages à chaque push sur `main`.
+GitHub Actions (`.github/workflows/deploy.yml`) lance lint, typecheck, tests et build, et en parallèle les e2e répartis sur 4 machines, sur chaque PR et chaque push sur `main`, puis déploie sur GitHub Pages (`main` seulement).
 
 Réglage requis une fois : **Settings > Pages > Source : GitHub Actions**.
 

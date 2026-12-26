@@ -777,8 +777,9 @@ Chaque jalon se termine par : CI verte, déploiement Pages fonctionnel, `docs/PR
 
 `.github/workflows/deploy.yml` :
 - Déclencheurs : `push` sur `main`, `pull_request` (sans déploiement), `workflow_dispatch`.
-- Job `ci` : Node 22, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, puis `npx playwright install --with-deps chromium` et `npm run test:e2e` (contre `vite preview`).
-- Job `deploy` (seulement sur `main`, dépend de `ci`) : `actions/configure-pages`, `actions/upload-pages-artifact` (dossier `dist`), `actions/deploy-pages`. Permissions : `pages: write`, `id-token: write`. Environnement `github-pages`.
+- Job `checks` : Node 22, `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run bench`, puis le build.
+- Job `e2e`, en parallèle de `checks` : 4 machines, chacune construit le jeu et lance un quart des tests (`npm run test:e2e -- --shard=n/4`, contre `vite preview`).
+- Job `deploy` (seulement sur `main`, dépend de `checks` et `e2e`) : `actions/configure-pages`, `actions/upload-pages-artifact` (dossier `dist`), `actions/deploy-pages`. Permissions : `pages: write`, `id-token: write`. Environnement `github-pages`.
 - Réglage du repo à documenter dans le README : Settings > Pages > Source : **GitHub Actions**.
 
 ---
