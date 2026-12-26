@@ -87,6 +87,13 @@ describe('save round trip', () => {
     expect(back.state.unlockedFeatures).toEqual(['upgrades', 'priorities', 'delivered', 'sources']);
   });
 
+  it('a game at the former last level of the extractor can upgrade it again', () => {
+    const world = busyWorld();
+    world.state.upgrades.extractor = 12;
+    world.state.upgradeReqs.extractor = [];
+    expect(reload(serialize(world, CAM)).state.upgradeReqs.extractor).toHaveLength(3);
+  });
+
   it('a loaded game keeps running like the original', () => {
     const world = busyWorld();
     const copy = reload(serialize(world, CAM));

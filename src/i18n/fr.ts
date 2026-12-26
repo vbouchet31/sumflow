@@ -125,7 +125,6 @@ export const fr = {
   'upg.level': 'niv. {n}',
   'upg.max': 'Max',
   'upg.unitBelt': '{v} tuiles/s',
-  'upg.unitExtractor': '{v} tapis',
   'upg.unitOps': '{v} op/s',
   'upg.unitItems': '{v} items/s',
   'track.belt': 'Tapis',

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   beltSpeed,
-  extractorCapacity,
+  extractorSpeed,
   operatorSpeed,
   TRACKS,
   UPGRADE_SEQUENCES,
@@ -12,6 +12,7 @@ import { createInitialState, type GameState } from '../../src/sim/state';
 import {
   buildUpgradeRequirements,
   buyUpgrade,
+  currentExtractorRate,
   ensureSequence,
   isTrackMaxed,
   isTrackUnlocked,
@@ -130,14 +131,21 @@ describe('upgrade requirements', () => {
 });
 
 describe('caps', () => {
-  it('extractor is capped at 12', () => {
-    expect(extractorCapacity(12)).toBe(12);
-    expect(extractorCapacity(30)).toBe(12);
+  it('extractor has its own rate, whatever the belts, capped at 20 items/s', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9].map(extractorSpeed)).toEqual([
+      1, 2, 3, 4, 6, 8, 10, 12, 12.5,
+    ]);
+    expect(extractorSpeed(24)).toBe(20);
+    expect(extractorSpeed(30)).toBe(20);
     const s = withUpgrades();
-    setUpgradeLevel(s, 'extractor', 12);
+    setUpgradeLevel(s, 'extractor', 4);
+    const rate = currentExtractorRate(s);
+    setUpgradeLevel(s, 'belt', 8);
+    expect(currentExtractorRate(s)).toBe(rate);
+    setUpgradeLevel(s, 'extractor', 24);
     expect(isTrackMaxed(s, 'extractor')).toBe(true);
     expect(s.upgradeReqs.extractor).toEqual([]);
-    setUpgradeLevel(s, 'extractor', 11);
+    setUpgradeLevel(s, 'extractor', 23);
     expect(isTrackMaxed(s, 'extractor')).toBe(false);
   });
 

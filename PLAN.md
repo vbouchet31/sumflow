@@ -177,8 +177,8 @@ Légende : `A` entrée A, `B` entrée B, `O` sortie, `Q` quotient, `R` reste, `#
 #### Extracteur (dès le départ)
 - **3×3**, doit couvrir exactement un gisement extractible (le fantôme s'aimante au gisement survolé).
 - Ses **12 faces extérieures sont des sorties**.
-- Débit total : `capacitéBelts(niveauExtracteur) × vitesseTapis` items/s, accumulé tick par tick (accumulateur flottant).
-- Distribution : **tourniquet** entre les sorties connectées qui ont de la place, avec priorité éventuelle (section 6.6). Si plus de sorties connectées que la capacité, chacune reçoit moins (débit total inchangé).
+- Débit total : `cadence(niveauExtracteur)` items/s (7.3), indépendant de la vitesse des tapis, accumulé tick par tick (accumulateur flottant). Une sortie ne débite jamais plus qu'un tapis plein.
+- Distribution : **tourniquet** entre les sorties connectées qui ont de la place, avec priorité éventuelle (section 6.6). Avec plus de sorties connectées, chacune reçoit moins (débit total inchangé).
 - Pas de tampon interne au-delà d'un item en attente (si aucune sortie n'a de place, la production s'arrête, l'accumulateur est plafonné à 1).
 
 #### Additionneur `+` (récompense du niveau 1)
@@ -371,7 +371,7 @@ Voir 6.5.
 | Piste | Débloquée par | Effet | Niveau max |
 |---|---|---|---|
 | Tapis | niveau 2 | vitesse des tapis (tuiles/s) | infini |
-| Extracteur | niveau 2 | capacité en tapis pleins | 12 |
+| Extracteur | niveau 2 | items/s | 24 |
 | Additionneur | niveau 2 | opérations/s | infini |
 | Multiplicateur | niveau 7 | opérations/s | infini |
 | Soustracteur/Diviseur | niveau 13 | opérations/s (les deux) | infini |
@@ -379,19 +379,19 @@ Voir 6.5.
 
 **Valeurs par niveau d'amélioration `L`** (le niveau 1 est l'état initial) :
 
-| L | Tapis (tuiles/s) | Extracteur (tapis) | Additionneur (op/s) | Mult., Sous./Div., Exposant (op/s) |
+| L | Tapis (tuiles/s) | Extracteur (items/s) | Additionneur (op/s) | Mult., Sous./Div., Exposant (op/s) |
 |---|---|---|---|---|
 | 1 | 1 | 1 | 0,25 | 0,2 |
 | 2 | 2 | 2 | 0,333 | 0,3 |
 | 3 | 3 | 3 | 0,4 | 0,4 |
 | 4 | 4 | 4 | 0,5 | 0,5 |
-| 5 | 5 | 5 | 0,667 | 0,6 |
-| 6 | 6 | 6 | 1 | 0,7 |
-| 7 | 7 | 7 | 1,5 | 0,8 |
-| 8 | 8 | 8 | 2 | 1 |
-| 9+ | 8 + 0,1 × (L-8) | L (max 12) | 2 + 0,02 × (L-8) | 1 + 0,02 × (L-8) |
+| 5 | 5 | 6 | 0,667 | 0,6 |
+| 6 | 6 | 8 | 1 | 0,7 |
+| 7 | 7 | 10 | 1,5 | 0,8 |
+| 8 | 8 | 12 | 2 | 1 |
+| 9+ | 8 + 0,1 × (L-8) | 12 + 0,5 × (L-8) | 2 + 0,02 × (L-8) | 1 + 0,02 × (L-8) |
 
-- Plafonds doux : tapis plafonné à **20 tuiles/s**, opérateurs à **4 op/s** (additionneur) et **3 op/s** (autres). Atteint, la piste affiche « Max ».
+- Plafonds doux : tapis plafonné à **20 tuiles/s**, extracteur à **20 items/s**, opérateurs à **4 op/s** (additionneur) et **3 op/s** (autres). Atteint, la piste affiche « Max ».
 - Les gros gains (niveaux 1 à 8) puis les petits paliers infinis sont **voulus** : cela donne une longue traîne idle.
 
 **Coût d'une amélioration** (passer du niveau `L` au niveau `L+1`) :
@@ -753,7 +753,7 @@ Chaque jalon se termine par : CI verte, déploiement Pages fonctionnel, `docs/PR
 
 ### M7 : Améliorations et statistiques
 - Pistes, suites `t_k`, fenêtres glissantes, quantités, panneau Améliorations, badge, achat (manuel et auto), effets immédiats ; panneau Nombres livrés avec unités.
-- ✅ Tests : un item compte pour toutes les exigences actives de même valeur ; nouvelle exigence à 0 ; fenêtres `[t1]`, `[t1,t2]`, `[t(L-2)..t(L)]` ; extracteur plafonné à 12 ; plafonds doux.
+- ✅ Tests : un item compte pour toutes les exigences actives de même valeur ; nouvelle exigence à 0 ; fenêtres `[t1]`, `[t1,t2]`, `[t(L-2)..t(L)]` ; extracteur plafonné à 20 items/s ; plafonds doux.
 
 ### M8 : Stockage
 - Règles 6.3 (faces auto entrée/sortie, valeur unique, 10 000, sortie saturée), affichage du remplissage.
@@ -807,7 +807,7 @@ Chaque jalon se termine par : CI verte, déploiement Pages fonctionnel, `docs/PR
 
 ## Annexe A : exemples de calcul (pour vérifier l'équilibrage)
 
-- **Niveau 1** : 1 extracteur de 1 (1 tapis, vitesse 1) → 10 items en ~10 s + temps de trajet.
+- **Niveau 1** : 1 extracteur de 1 (1 item/s) → 10 items en ~10 s + temps de trajet.
 - **Additionneur niveau 1** : consomme 2 items toutes les 4 s, soit 0,5 item/s = la moitié d'un tapis de vitesse 1. Il faut donc 2 additionneurs pour absorber un tapis plein à vitesse 1.
 - **Fabriquer 7 avec des 1** : 6 additionneurs en série (1+1+1+1+1+1+1). Avec Extraction 7 (niveau 11), on l'extrait directement.
 - **Fabriquer 891 (niveau 19)** avec 9 et 11 : `9 × 9 = 81`, `81 × 11 = 891` (2 multiplicateurs).
