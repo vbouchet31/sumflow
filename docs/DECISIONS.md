@@ -763,7 +763,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 
 - **Constat de l'auteur** : l'extracteur cessait très vite d'être un frein, et « 1 tapis → 2 tapis » n'était pas clair. Son débit valait niveau × vitesse des tapis : du niveau 1 au niveau 8, × 64, contre × 8 pour l'additionneur et les tapis.
 - **Cadence en items/s** (`extractorSpeed`) : 1, 2, 3, 4, 6, 8, 10, 12, puis + 0,5 par niveau, plafond 20 (niveau 24, au lieu d'un arrêt au 12). À niveau égal, un extracteur remplit un tapis jusqu'au niveau 4. Le tapis transporte, l'extracteur produit.
-- **Affichage** : « 4 items/s → 6 items/s », l'unité du Trieur, dans le panneau et la démo du tutoriel.
+- **Affichage** : « 4 nombres/s → 6 nombres/s », l'unité du Trieur, dans le panneau et la démo du tutoriel. « Item » est un mot du code et de l'anglais : l'interface française dit « nombre » partout.
 - **Démos** : extracteur au niveau 5 (6 items/s), le débit qu'elles avaient déjà.
 - **Parties en cours** : elles ralentissent (4 fois moins par extracteur au niveau 4, 5 fois au niveau 8, tapis au même niveau). Une partie au niveau 12, l'ancien dernier, reçoit au chargement les exigences du suivant. `SAVE_VERSION` est inchangée.
 - **Simulateur** (60 graines, avant et après) : niveau 20 fini en 2,0 h au lieu de 1,8 h, niveau 30 en 4,7 h au lieu de 4,4 h ; tous les objets gardent leur verdict. Il ne voit ni le placement ni les tapis : le ressenti reste à juger en jeu.
