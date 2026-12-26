@@ -832,3 +832,10 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Caches des tapis et des gisements sur écran dense** : une région peut maintenant être plus petite qu'un chunk. Avant, le cache s'arrêtait au zoom 0,5 sur une tablette ou un écran Retina (1 sur un écran ordinaire), et tout était redessiné au zoom normal. Mémoire : 64 Mo par cache, sauf si tout est à l'écran.
 - **Poussière des éditions en listes de grains** : plus rapide que les bitmaps à toutes les tailles mesurées, nette à tous les zooms, et sans les dizaines de Mo de films.
 - **Écarté après mesure** : les chevrons des tapis en images. Ils partent déjà tous dans un seul tracé ; des milliers de petites images coûtent autant ou plus.
+
+## CI en parallèle (2026-12-26)
+
+- **Constat** : plus de 4 minutes, dont près de 3 pour les e2e, tout à la suite sur une seule machine.
+- **E2e répartis sur 4 machines** (`--shard`), en parallèle des vérifications. Chacune refait l'installation et le build : quelques secondes, moins que d'attendre un build partagé.
+- **2 workers par machine, comme avant** : 4 workers saturent les 4 cœurs pour un gain de 1,4 seulement, et des tests mesurent de vrais gestes (lancer de carte, animations).
+- **`npm ci --no-audit`** : l'audit prenait l'essentiel de l'installation et ne bloquait rien. À lancer à la main avec `npm audit`.
