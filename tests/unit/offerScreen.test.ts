@@ -165,11 +165,13 @@ describe('the back of a card', () => {
   });
 
   it('names the genre of the card', () => {
-    expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Bâtiment spécial');
+    // Every building says so, limited or not: the pill of copies tells them apart (issue 170).
+    for (const card of ['concat', 'teleporter', 'beacon', 'big-beacon', 'sorter'])
+      expect(genreLabel({ card, edition: 'base' }), card).toBe('Bâtiment');
     expect(genreLabel({ card: 'edition-brillante', edition: 'brillante' })).toBe('Édition');
     expect(genreLabel({ card: 'eventail-2', edition: 'base' })).toBe('Magasin');
     setLocale('en');
-    expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Special building');
+    expect(genreLabel({ card: 'concat', edition: 'base' })).toBe('Building');
   });
 });
 
@@ -203,9 +205,24 @@ describe('offer view', () => {
     expect(eraser).toMatchObject({
       genre: 'Fonction',
       fullName: 'Tampon',
+      backName: 'Tampon',
       text: 'Efface **tous les nombres** d’une zone, sans rien démolir.',
       effects: [],
     });
+  });
+
+  it('an Édition card does not repeat its genre in its name on the back (issue 170)', () => {
+    const s = withOffer();
+    const card: OfferCard = { card: 'edition-brillante', edition: 'brillante' };
+    const view = (): unknown =>
+      offerView(s, { level: 6, palier: 1, cards: [card] }, { index: 1, total: 1 }).cards[0];
+    expect(view()).toMatchObject({
+      name: 'Édition brillante',
+      genre: 'Édition',
+      backName: 'Brillante',
+    });
+    setLocale('en');
+    expect(view()).toMatchObject({ name: 'Shiny edition', genre: 'Edition', backName: 'Shiny' });
   });
 
   it('no card says its limit or its lack of one on its back (issue 170)', () => {

@@ -174,7 +174,7 @@ export const en: Record<MessageKey, string> = {
   'card.teleporter.title': 'Teleporter',
   'card.teleporter.text':
     'Carries numbers **instantly** from a start to an arrival, **at any distance**.',
-  'offer.genre.teleporter': 'Teleporter',
+  'offer.genre.teleporter': 'Building',
   'tool.beacon': 'Beacons',
   'tool.beaconFree': 'Free beacons: {n} of {total}',
   'beacon.name.small': 'Small beacon',
@@ -196,7 +196,7 @@ export const en: Record<MessageKey, string> = {
   'card.beacon.text':
     'Speeds up the operators and extractors within **{r} tiles** by **× {x}** as long as it receives **{n}**.',
   'card.bigBeacon.title': 'Large beacon',
-  'offer.genre.beacon': 'Beacon',
+  'offer.genre.beacon': 'Building',
   'help.bigBeacon':
     'Large beacon: a 3×3 building with a much wider circle. It speeds up as the small one does, but each number lights it for one second only: it needs twice as many. With the O key, or in the strip above the button, choose which beacon to place.',
   'help.beacon':
@@ -685,7 +685,7 @@ export const en: Record<MessageKey, string> = {
   'offer.genre.value': 'Value',
   'offer.genre.unlock': 'Building',
   'offer.genre.feature': 'Feature',
-  'offer.genre.special': 'Special building',
+  'offer.genre.special': 'Building',
   'offer.genre.edition': 'Edition',
   'offer.genre.passive': 'Passive',
   'offer.genre.meta': 'Shop',

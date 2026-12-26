@@ -172,7 +172,7 @@ export const fr = {
   'card.teleporter.title': 'Téléporteur',
   'card.teleporter.text':
     'Transporte **instantanément** les nombres d’un départ à une arrivée, **sans limite de distance**.',
-  'offer.genre.teleporter': 'Téléporteur',
+  'offer.genre.teleporter': 'Bâtiment',
   'tool.beacon': 'Balises',
   'tool.beaconFree': 'Balises libres : {n} sur {total}',
   'beacon.name.small': 'Petite balise',
@@ -194,7 +194,7 @@ export const fr = {
   'card.beacon.text':
     'Applique une accélération **× {x}** aux opérateurs et extracteurs dans un rayon de **{r} cases** tant qu’elle reçoit des **{n}**.',
   'card.bigBeacon.title': 'Grande balise',
-  'offer.genre.beacon': 'Balise',
+  'offer.genre.beacon': 'Bâtiment',
   'help.bigBeacon':
     'Grande balise : un bâtiment 3×3 au cercle bien plus large. Elle accélère comme la petite, mais chaque nombre ne l’éclaire qu’une seconde : il lui en faut deux fois plus. Avec la touche O, ou dans le bandeau au-dessus du bouton, choisis quelle balise poser.',
   'help.beacon':
@@ -692,7 +692,7 @@ export const fr = {
   'offer.genre.value': 'Valeur',
   'offer.genre.unlock': 'Bâtiment',
   'offer.genre.feature': 'Fonction',
-  'offer.genre.special': 'Bâtiment spécial',
+  'offer.genre.special': 'Bâtiment',
   'offer.genre.edition': 'Édition',
   'offer.genre.passive': 'Passif',
   'offer.genre.meta': 'Magasin',
