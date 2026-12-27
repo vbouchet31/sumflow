@@ -18,6 +18,7 @@ import { buildingSize } from '../sim/entities';
 import type { Camera } from './camera';
 import { type Graded, type Shape, outlineCorners, shapeOf } from './buildingOutline';
 import { type Point, powderStroke } from './chalkPowder';
+import type { DustBatch } from './dustBatch';
 import { drawDust } from './editionDust';
 import { editionGradient } from './editions';
 import { pictureScale } from './pictures';
@@ -408,6 +409,7 @@ function drawEditionLines(
 /**
  * A building of the map in an edition: its chalk outline and the dust fizzing off it. Without
  * `time` (reduced motion, ghosts), the outline alone. `settled`: the zoom is not changing.
+ * `dust`: the frame's batch, drawn later with the rest of the dust (the map).
  */
 export function drawBuildingEdition(
   ctx: CanvasRenderingContext2D,
@@ -416,9 +418,10 @@ export function drawBuildingEdition(
   edition: SpecialEdition,
   time?: number,
   settled = true,
+  dust?: DustBatch,
 ): void {
   drawSettledLines(ctx, cam, b, edition, settled);
-  if (time !== undefined) drawDust(ctx, cam, b, edition, time, pixelRatio(ctx));
+  if (time !== undefined) drawDust(ctx, cam, b, edition, time, dust);
 }
 
 /**
@@ -438,7 +441,7 @@ export function drawGrading(
   if (time !== undefined && at.settle > 0) {
     ctx.save();
     ctx.globalAlpha = at.settle;
-    drawDust(ctx, cam, b, edition, time, pixelRatio(ctx));
+    drawDust(ctx, cam, b, edition, time);
     ctx.restore();
   }
 

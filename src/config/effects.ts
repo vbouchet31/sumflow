@@ -118,6 +118,13 @@ export const EDITION_OUTLINE = {
 } as const;
 
 /**
+ * Opacity steps of the chalk dust (editions, balises: `render/dustBatch.ts`): a frame's grains
+ * are drawn in one path per colour and step. 3 keeps every frame under 40 fills; the grains
+ * are too small for the steps to show.
+ */
+export const DUST_ALPHA_STEPS = 3;
+
+/**
  * Chalk dust fizzing off those lines, all the time (`render/editionDust.ts`): a film of
  * `frames` images that lasts `loop`, in several `takes`. Tiles and simulated seconds.
  */
@@ -135,6 +142,41 @@ export const EDITION_FIZZ = {
   maxSize: 0.1,
   /** Smallest zoom at which it is drawn: below, grains are sub-pixel. */
   minZoom: 0.3,
+} as const;
+
+/**
+ * Chalk smoke rising off a building a lit balise speeds up (`render/beaconDust.ts`, issue
+ * 205), in the chalk of that balise: more grains and a faster film for a better balise. It
+ * takes the place of the echo. Tiles and simulated seconds, as `EDITION_FIZZ`.
+ */
+export const BEACON_FIZZ = {
+  loop: 2.4,
+  frames: 36,
+  takes: 4,
+  grainsPerEdgeTile: { base: 2.4, brillante: 3.2, legendaire: 4.2 },
+  /** Speed of the film: the smoke of a légendaire balise rises faster. */
+  speed: { base: 1, brillante: 1.4, legendaire: 1.8 },
+  minLife: 1,
+  maxLife: 1.8,
+  /** Distance of the line the grains leave from, out of the building's edge. */
+  out: 0.06,
+  /** How far a grain goes from that line, how high it rises, and how much it drifts. */
+  reach: 0.1,
+  rise: 1.1,
+  drift: 0.25,
+  sway: 0.12,
+  minSize: 0.06,
+  maxSize: 0.12,
+  /** Smallest zoom at which it is drawn, as the echo it replaces. */
+  minZoom: 0.3,
+  /**
+   * Zoomed out, the grains are a pixel or two and blend: one in `keep` is enough, always the
+   * same ones. The first step whose `below` is above the zoom applies.
+   */
+  thin: [
+    { below: 0.5, keep: 3 },
+    { below: 0.9, keep: 2 },
+  ],
 } as const;
 
 /**

@@ -71,7 +71,7 @@ export const BEACON_EDITION_STEP: Readonly<Record<SpecialEdition, number>> = {
   legendaire: 0.5,
 };
 
-/** Chalk of the waves and of the echo, by edition of the balise (yellow, pearly, golden). */
+/** Chalk of the waves and of the smoke, by edition of the balise (yellow, pearly, golden). */
 export const BEACON_CHALK = {
   base: '#f3e08a',
   brillante: '#e8ecff',
