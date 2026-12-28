@@ -1372,9 +1372,30 @@ body::before {
   font: 13px/1 var(--font-ui);
 }
 
-/* With a tool in hand, the panel opens above « En main »: it never covers its buttons. */
-:has(> .tool-hint:not([hidden])) > .build-fly {
-  bottom: calc(var(--edge-b) + var(--bar-h) + var(--tray-lift, 0px) + var(--hint-h, 52px) + 10px);
+/*
+ * One place above the bar: an open family takes the place of « En main » (or of the
+ * selected object's actions), docked on the bar in the same wood, and gives it back when
+ * it closes. The map keeps its room.
+ */
+.build-fly {
+  bottom: calc(var(--edge-b) + var(--bar-h) + var(--tray-lift, 0px));
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 35%);
+}
+
+.build-fly::after {
+  display: none;
+}
+
+/* Lifted above the selection tray: it floats, framed all round, like « En main ». */
+.tray-lift .build-fly {
+  border-bottom: 3px solid var(--wood-dark);
+  border-radius: 4px;
+}
+
+:has(> .build-fly:not([hidden])) > .tool-hint {
+  display: none;
 }
 
 /* A finger dragged from the family button over a tool: it is the one taken on release. */

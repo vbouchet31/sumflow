@@ -982,11 +982,12 @@ export class BuildBar {
   }
 
   /**
-   * The action bar goes above the selection tray when they would cross (see the CSS). Call
-   * every frame once the action bar is up to date.
+   * The action bar (or the open family in its place) goes above the selection tray when they
+   * would cross (see the CSS). Call every frame once the action bar is up to date.
    */
   updateTrayLift(): void {
-    const hint = this.root.querySelector<HTMLElement>('.tool-hint');
+    // An open family takes the place of the action bar (see the CSS): it lifts instead.
+    const hint = this.open ? this.fly : this.root.querySelector<HTMLElement>('.tool-hint');
     const shown = hint !== null && !hint.hidden;
     // Only the horizontal extents: the lift itself never changes them.
     const crosses = (el: HTMLElement): boolean => {

@@ -114,13 +114,20 @@ test('a narrow bar folds into families; a family opens its tools above it', asyn
   const hint = page.locator('.tool-hint');
   await expect(hint).toContainText('Multipli');
   await expect(hint.locator('.hint-pic canvas')).toBeVisible();
-  // Opening another family keeps the tool in hand, and the panel leaves « En main » visible.
+  // Opening another family keeps the tool in hand; the panel takes the place of « En main »,
+  // on the bar, and gives it back when it closes.
+  const barBox = await bar.boundingBox();
   await page.locator('.build-head[data-family="transport"]').click();
   expect(await tool(page)).toBe('multiplier');
+  await expect(hint).toBeHidden();
   const fly = await panel.boundingBox();
-  const held = await hint.boundingBox();
-  if (!fly || !held) throw new Error('no panel or no « En main »');
-  expect(fly.y + fly.height).toBeLessThanOrEqual(held.y);
+  if (!fly || !barBox) throw new Error('no panel or no bar');
+  expect(Math.abs(fly.y + fly.height - barBox.y)).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(hint).toBeVisible();
+  expect(await tool(page)).toBe('multiplier');
+  await page.locator('.build-head[data-family="transport"]').click();
   await page.locator('.build-fly .build-btn[data-tool="belt"]').click();
   expect(await tool(page)).toBe('belt');
   // The tool in hand, touched again in its panel, is put away.
