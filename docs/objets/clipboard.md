@@ -1,13 +1,13 @@
 # Copier-coller (`clipboard`)
 
 > **État** : codé
-> Copier, couper, coller et les plans partagés ne sont plus là dès le début : ils arrivent ensemble par cette carte (issue 171).
+> Copier, couper, coller, les plans partagés et l'outil Sélection ne sont plus là dès le début : ils arrivent ensemble par cette carte (issue 171).
 
 ## 1. Idée et effet
 
-- **En une phrase** : débloque Copier, Couper, Coller et les Plans partagés. Leur effet ne change pas, seule leur arrivée change.
+- **En une phrase** : débloque Copier, Couper, Coller, les Plans partagés et l'outil Sélection. Leur effet ne change pas, seule leur arrivée change.
 - **Pourquoi il rend les parties différentes** : un grand confort de construction, à prendre contre un bâtiment ou une édition.
-- **Reste libre dès le début** : sélectionner une zone, la démolir, déplacer un bâtiment, la pipette.
+- **Reste libre dès le début** : démolir une zone (Démolir), sélectionner et déplacer un bâtiment, la pipette. Sans la carte, l'outil Sélection ne ferait que supprimer, comme Démolir : il arrive avec elle.
 - **Exemples** :
   - une ligne qui fait 1 + 1 = 2 : copiée sur le gisement voisin, elle double la livraison en un clic ;
   - un plan reçu d'un autre joueur s'importe et se colle dès la carte prise ;

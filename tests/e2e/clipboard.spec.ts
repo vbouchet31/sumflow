@@ -26,21 +26,20 @@ test('the Copy and paste card brings its demo, its keys, its buttons and the pla
   await expect(tip).toBeHidden();
   await page.evaluate(() => window.__chalkflow?.beltPath(6, -4, 9, -4));
 
-  // Before the card: a zone can be selected, nothing copies it.
+  // Before the card: no Sélection tool (Démolir deletes a zone), and the keys do nothing.
   const tray = page.locator('.sel-tray');
-  await selectZone(page);
-  await expect(page.locator('.tool-hint')).toContainText('4 × 1');
+  await expect(page.locator('.build-btn[data-tool="demolish"]')).toBeVisible();
+  await expect(page.locator('.build-btn[data-tool="select"]')).toBeHidden();
   await expect(tray).toBeHidden();
   for (const key of ['c', 'x', 'v']) {
     await page.keyboard.press(`Control+${key}`);
-    expect(await tool(page)).toBe('select');
+    expect(await tool(page)).toBe('none');
   }
   expect(await page.evaluate(() => window.__chalkflow?.getState())).toMatchObject({
     clipboard: 0,
     belts: 4,
   });
-  // The zone, then the tool, then the menu.
-  for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
   await expect(page.locator('.menu-card')).toBeVisible();
   await expect(plansButton(page)).toHaveCount(0);
   await page.keyboard.press('Escape');

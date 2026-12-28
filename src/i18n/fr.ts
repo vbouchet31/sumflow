@@ -291,7 +291,6 @@ export const fr = {
   'btn.resume': 'Reprendre (Espace)',
   'hint.marker': 'Poser ou modifier un marqueur',
   'hint.tooFar': 'Trop loin : touche la carte pour zoomer',
-  'hint.selectOnly': 'Glisser : sélectionner une zone, puis la supprimer',
   'hint.select': 'Glisser : sélectionner une zone, puis la copier, la couper ou la supprimer',
   'marker.title': 'Marqueur',
   'marker.placeholder': 'Texte du marqueur',

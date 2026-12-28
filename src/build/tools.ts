@@ -327,8 +327,9 @@ export class ToolController {
     if (tool === 'marker') return isFeatureUnlocked(state, 'markers');
     // Tampon (docs/objets/eraser.md): the clear tool and its C key come with the card.
     if (tool === 'clear') return isFeatureUnlocked(state, 'eraser');
-    // Copier-coller (docs/objets/clipboard.md): the three tools come with the card.
-    if (tool === 'copy' || tool === 'cut') return this.canCopy;
+    // Copier-coller (docs/objets/clipboard.md): the three tools come with the card. So does
+    // Sélection: without it, a zone could only be deleted, which is what Démolir does.
+    if (tool === 'select' || tool === 'copy' || tool === 'cut') return this.canCopy;
     if (tool === 'paste') return this.canCopy && state.clipboard.length > 0;
     if (tool === 'edition') return hasEditionCards(state);
     return true;

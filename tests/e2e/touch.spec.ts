@@ -413,7 +413,11 @@ test('a finger that rests on a belt, then draws, keeps its tool and its drawing'
 test('the corner of a selected zone can be moved, then the zone deleted', async ({ page }) => {
   await page.goto('./?debug=1&seed=42&tutorial=0');
   const touch = await touchDriver(page);
-  await page.evaluate(() => window.__chalkflow?.beltPath(4, -2, 8, -2));
+  await page.evaluate(() => {
+    // The Sélection tool comes with the Copier-coller card (docs/objets/clipboard.md).
+    window.__chalkflow?.grant('clipboard');
+    window.__chalkflow?.beltPath(4, -2, 8, -2);
+  });
   const { belts } = await state(page);
   await pickTool(page, 'select', 'tap');
   await touch.drag(tileCentre(page, 4, -3), tileCentre(page, 6, -1));
