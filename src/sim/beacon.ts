@@ -1,7 +1,7 @@
 /**
  * Balise (docs/objets/beacon.md). A balise burns its own number, one no level and no upgrade
- * asks for; while it has some left (lit), the operators and the extractors touching its circle
- * work faster. What the player owns is read from the picks (one card = one balise, its native
+ * asks for; while it has some left (lit), the operators, the extractors and the Trieurs touching
+ * its circle work faster. What the player owns is read from the picks (one card = one balise, its native
  * edition and its number drawn with the offer), what is free from the map: the only saved
  * state is the index of each placed balise and the seconds of light it holds.
  */
@@ -213,9 +213,9 @@ export function beaconFactor(b: Pick<Building, 'edition'>, tuning = TUNED): numb
   return beaconBoost(tuning) + step;
 }
 
-/** Buildings a balise speeds up: the operators (special ones too) and the extractors. */
+/** Buildings a balise speeds up: the operators (special ones too), the extractors, the Trieurs. */
 export function isAccelerable(type: Building['type']): boolean {
-  return type === 'extractor' || isOperator(type);
+  return type === 'extractor' || type === 'sorter' || isOperator(type);
 }
 
 /**
@@ -266,9 +266,9 @@ export function buildingDistance(
 export function beaconCoverage(world: World): ReadonlyMap<number, readonly Building[]> {
   if (world.beaconCover) return world.beaconCover;
   const out = new Map<number, Building[]>();
-  const { beacons, extractors, operators } = simLists(world);
+  const { beacons, extractors, operators, sorters } = simLists(world);
   if (beacons.length > 0) {
-    for (const b of [...extractors, ...operators]) {
+    for (const b of [...extractors, ...operators, ...sorters]) {
       for (const bc of beacons) {
         if (buildingDistance(beaconCentre(bc), b) < beaconRadius(bc)) {
           const list = out.get(b.id);

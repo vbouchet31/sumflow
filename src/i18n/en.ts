@@ -193,13 +193,13 @@ export const en: Record<MessageKey, string> = {
   'tip.editionBoost': '{Edition} edition: speed-up + {x}',
   'card.beacon.title': 'Small beacon',
   'card.beacon.text':
-    'Speeds up the operators and extractors within **{r} tiles** by **× {x}** as long as it receives **{n}**.',
+    'Speeds up the operators, extractors and sorters within **{r} tiles** by **× {x}** as long as it receives **{n}**.',
   'card.bigBeacon.title': 'Large beacon',
   'offer.genre.beacon': 'Building',
   'help.bigBeacon':
     'Large beacon: a 3×3 building with a much wider circle. It speeds up as the small one does, but each number lights it for one second only: it needs twice as many. With the O key, or in the strip above the button, choose which beacon to place.',
   'help.beacon':
-    'Beacon: it takes a single number, written on it, that nothing else asks for. While it burns some, the operators and extractors touching its circle run faster (× 1.5, more with an edition). Two beacons do not stack: the best one counts.',
+    'Beacon: it takes a single number, written on it, that nothing else asks for. While it burns some, the operators, extractors and sorters touching its circle run faster (× 1.5, more with an edition). Two beacons do not stack: the best one counts.',
   'tool.vein': 'Fleeting vein',
   'tool.veinValue': 'Vein {value}',
   'tool.veinTitle': 'Fleeting vein of {value} · {goal}',

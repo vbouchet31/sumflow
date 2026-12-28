@@ -109,12 +109,12 @@ describe('Trieur building', () => {
 
   it('sorts at the speed of its track, faster with an edition', () => {
     const { world, b } = withSorter();
-    expect(1 / sorterCycle(world.state, b)).toBe(sorterSpeed(1));
+    expect(1 / sorterCycle(world, b)).toBe(sorterSpeed(1));
     world.state.upgrades.sorter = 4;
-    expect(1 / sorterCycle(world.state, b)).toBe(5);
+    expect(1 / sorterCycle(world, b)).toBe(5);
     b.edition = 'brillante';
     b.editionApplied = true;
-    expect(1 / sorterCycle(world.state, b)).toBeCloseTo(6.25);
+    expect(1 / sorterCycle(world, b)).toBeCloseTo(6.25);
     expect([1, 8, 9, 200].map(sorterSpeed)).toEqual([2, 10, 10.1, UPGRADE_CAPS.sorterSpeed]);
     // At level 1 (2 items/s), one second sorts 2 items.
     world.state.upgrades.sorter = 1;
