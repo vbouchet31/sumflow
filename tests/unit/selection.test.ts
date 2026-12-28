@@ -150,7 +150,7 @@ function drag(tools: ToolController, from: [number, number], to: [number, number
 }
 
 describe('zone selection (select tool) and the copy target', () => {
-  it('without the Copier-coller card: select and delete, but no copy, cut, paste or plan', () => {
+  it('without the Copier-coller card: no select tool, no copy, cut, paste or plan', () => {
     const world = emptyWorld();
     world.state.unlockedBuildings.push('adder');
     world.addBuilding('adder', 20, 20, 0);
@@ -168,12 +168,13 @@ describe('zone selection (select tool) and the copy target', () => {
     tools.usePlan(0);
     expect(tools.tool).toBe('none');
     expect(tools.canPickSelection).toBe(true);
+    // Sélection comes with the card too: without it, a zone could only be deleted (Démolir).
+    expect(tools.isAvailable('select')).toBe(false);
     tools.setTool('select');
-    drag(tools, [19, 19], [22, 22]);
-    expect(tools.copyTarget).toBeNull();
-    expect(tools.savePlan()).toBeNull();
-    expect(tools.deleteZone()).toBe(true);
+    expect(tools.tool).toBe('none');
+    expect(tools.isAvailable('demolish')).toBe(true);
     world.state.unlockedFeatures.push('clipboard');
+    expect(tools.isAvailable('select')).toBe(true);
     tools.setTool('paste');
     expect(tools.tool).toBe('paste');
   });

@@ -758,7 +758,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 ## Copier-coller : une carte pour copier, couper, coller et les plans (issue 171, docs/objets/clipboard.md)
 
 - **Une seule carte** pour les trois actions et les plans partagés, qui n'ont pas de sens l'un sans l'autre. `FEATURES` gagne `clipboard`. Niveau 8, `flat(5)`, `pity: 3`, repère 14, une prise.
-- **Sélectionner, déplacer, démolir une zone et la pipette restent libres** dès le début.
+- **Déplacer, démolir une zone et la pipette restent libres** dès le début. L'outil Sélection arrive aussi avec la carte (voir « Outil Sélection : avec la carte Copier-coller »).
 - **Point de passage** : `ToolController.canCopy`, lu par les outils, la cible de copie, la bulle, le plateau et le menu. Sans la carte, les touches ne font rien, sans son d'erreur.
 - **Parties en cours** : une sauvegarde sans le champ `copyCard` date d'avant la carte. Elle garde la fonction si le joueur a déjà un plan. Les plans sont partagés entre les parties : sans ce champ, une partie neuve recevrait la fonction d'office. `SAVE_VERSION` est inchangée (champ facultatif).
 
@@ -873,3 +873,11 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Pourquoi** : l'intérêt était minime (× 1,25 ou × 1,5 d'une capacité rarement atteinte), et retirer l'édition d'un stockage trop plein n'avait pas de bonne réponse (surplus perdu, bloqué ou rendu ailleurs). La balise ne l'accélérait déjà pas.
 - **Le stockage ne prend plus d'édition** : une édition sans effet serait un piège. Retirer `storage` d'`EDITION_EFFECTS` suffit : l'outil Édition le refuse comme le Hub (fantôme rouge, son d'erreur), sa bulle ne propose pas d'édition. Le champ `capacity` des effets d'édition disparaît, avec ses textes.
 - **Sauvegardes** : pas de reprise des anciennes parties où un stockage avait une édition (choix de l'auteur : il n'y en a pas).
+
+## Outil Sélection : avec la carte Copier-coller (2026-12-28)
+
+- **Constat de l'auteur** : avant la carte, l'outil Sélection ne permettait que « Supprimer la zone », comme Démolir. Deux boutons pour une seule action, surtout gênant sur téléphone.
+- **Choix** : l'outil Sélection arrive avec la carte Copier-coller, comme Copier, Couper et Coller. Un seul point de passage : `Tools.isAvailable('select')` suit `canCopy`. Ordinateur et téléphone suivent la même règle.
+- **Ce qu'on perd** : corriger les coins d'une zone avant de la supprimer. L'annulation couvre ce filet de sécurité.
+- **Sélection d'un objet inchangée** : sans outil, un tap ou un clic sélectionne toujours un bâtiment, qui se déplace, se supprime et se pipette.
+- **Parties en cours** : rien de prévu (choix de l'auteur). Le texte d'aide « sélectionner, puis supprimer » (`hint.selectOnly`) disparaît.
