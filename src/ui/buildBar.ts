@@ -642,7 +642,7 @@ export class BuildBar {
     target?.classList.add('is-target');
   }
 
-  /** Open a folded family: its tool buttons move into the panel above its button. */
+  /** Open a folded family: its tool buttons move into the panel above the bar. */
   private openFly(state: FamilyState, focus: boolean): void {
     this.closeFly();
     const fly = this.fly;
@@ -656,14 +656,13 @@ export class BuildBar {
     fly.style.width = '';
     balanceRows(fly);
     state.head.btn.setAttribute('aria-expanded', 'true');
-    // Centred over the family's button, kept inside the screen.
-    const head = state.head.btn.getBoundingClientRect();
+    // Centred over the build bar, like « En main » whose place it takes; inside the screen.
+    const bar = this.bar.getBoundingClientRect();
     const margin = 8;
     const width = fly.offsetWidth;
-    const centre = head.left + head.width / 2;
+    const centre = bar.left + bar.width / 2;
     const left = Math.max(margin, Math.min(centre - width / 2, window.innerWidth - margin - width));
     fly.style.left = `${Math.round(left)}px`;
-    fly.style.setProperty('--arrow-x', `${Math.round(centre - left)}px`);
     this.drawPictures(true);
     if (focus) fly.querySelector<HTMLElement>('.build-btn:not([hidden])')?.focus();
   }

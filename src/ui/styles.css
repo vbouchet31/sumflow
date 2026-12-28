@@ -1336,7 +1336,7 @@ body::before {
   background: var(--board-hover);
 }
 
-/* The tools of a folded family, above its button (wrapped when the screen is narrow). */
+/* The tools of a folded family, above the bar (wrapped when the screen is narrow). */
 .build-fly,
 .choice-strip {
   z-index: 16;

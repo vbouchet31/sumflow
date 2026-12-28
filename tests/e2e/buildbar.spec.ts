@@ -123,6 +123,8 @@ test('a narrow bar folds into families; a family opens its tools above it', asyn
   const fly = await panel.boundingBox();
   if (!fly || !barBox) throw new Error('no panel or no bar');
   expect(Math.abs(fly.y + fly.height - barBox.y)).toBeLessThanOrEqual(1);
+  // Centred on the bar, like « En main », not on the family's button.
+  expect(Math.abs(fly.x + fly.width / 2 - (barBox.x + barBox.width / 2))).toBeLessThanOrEqual(1);
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(hint).toBeVisible();
