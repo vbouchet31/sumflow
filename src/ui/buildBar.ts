@@ -14,9 +14,10 @@ import { formatFull } from '../core/format';
 import type { Rot } from '../core/grid';
 import { drawCardArt } from '../render/cardArt';
 import type { Clip } from '../sim/clip';
+import type { OwnedBeacon } from '../sim/beacon';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { veinGoalLabel } from './labels';
-import { ChoiceStrip, type StripItem } from './choiceStrip';
+import { addChoiceButton, ChoiceStrip, type StripItem } from './choiceStrip';
 import { drawPulsar } from '../render/layers/beacon';
 import {
   FAMILIES,
@@ -94,7 +95,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: 'A+' },
   { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
   { tool: 'select', label: 'tool.select', icon: '⬚' },
-  { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '✕' },
+  { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '⚒' },
   { tool: 'clear', label: 'tool.clear', key: 'C', icon: '▱' },
 ];
 
@@ -111,6 +112,13 @@ const TRAY: readonly (Omit<ToolButton, 'tool'> & { tool: TrayAction })[] = [
 
 /** Tray buttons that show their name: the shared plans (docs/plans.md). */
 const LABELLED: readonly TrayAction[] = ['savePlan', 'plans'];
+
+/** The face of a tool without a picture, as on its button: an SVG or a text glyph. */
+export function toolGlyph(tool: ToolId): Element {
+  if (tool === 'select') return selectIcon();
+  if (tool === 'demolish') return demolishIcon();
+  return glyphIcon(toolFace(tool)?.icon ?? '');
+}
 
 /** Icon and name of a tool, as on its build bar button. */
 export function toolFace(tool: ToolId): { icon: string; label: MessageKey } | null {
@@ -131,6 +139,20 @@ const STATUS_ROOM = 420;
 const HOLD_MS = 400;
 /** A press that moves farther than this is a drag towards the family's tools (px). */
 const DRAG_PX = 10;
+
+/** A chalk hammer: Démolir. The cross is kept for « Ranger » (put the tool away). */
+export function demolishIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('build-icon', 'build-icon-svg', 'build-icon-hammer');
+  for (const d of ['M5 7.5 11 4.5 15 8.5 12 10.5Z', 'M12 10.5 19 19.5', 'M4 20h6']) {
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
 
 /** Dashed rectangle of the selection tool. */
 function selectIcon(): SVGSVGElement {
@@ -166,7 +188,9 @@ function prepareCanvas(canvas: HTMLCanvasElement, size: number): CanvasRendering
  * narrowing it to the width of one even row.
  */
 function balanceRows(panel: HTMLElement): void {
-  const items = [...panel.querySelectorAll<HTMLElement>('.build-btn:not([hidden])')];
+  const items = [
+    ...panel.querySelectorAll<HTMLElement>('.build-btn:not([hidden]):not(.is-replaced)'),
+  ];
   // Buttons are aligned on their bottom edge: one bottom per row.
   const rows = new Set(items.map((b) => b.offsetTop + b.offsetHeight)).size;
   if (rows < 2) return;
@@ -178,6 +202,20 @@ function balanceRows(panel: HTMLElement): void {
   const frame =
     px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
   panel.style.width = `${Math.ceil(row + frame) + 1}px`;
+}
+
+/** A balise as it will be built: its pulsar with the number it burns, and its edition. */
+function drawBalise(ctx: CanvasRenderingContext2D, b: OwnedBeacon, size: number): void {
+  drawPulsar(ctx, 1, 1, size - 2, {
+    lit: true,
+    edition: b.edition === 'base' ? undefined : b.edition,
+    fuel: b.fuel,
+    index: b.index,
+    big: b.size === 'big',
+  });
+  if (b.edition !== 'base') {
+    drawIconGrade(ctx, b.size === 'big' ? 'big-beacon' : 'beacon', 0, size, b.edition, true);
+  }
 }
 
 /** Text glyph of a tool without a picture (marker, demolish, ...). */
@@ -236,14 +274,16 @@ interface Picture {
 }
 
 /**
- * The button of a folded family: the picture of the tool it would take (the last one used
- * in the family), with that tool's badge, and the family's name as label.
+ * The button of a folded family: a fixed picture (its first tool available, whatever tool
+ * is in hand), with that tool's badge, and the family's name as label, always shown. A
+ * press opens the family's tools without taking one.
  */
 interface Head {
   btn: HTMLButtonElement;
   canvas: HTMLCanvasElement;
   glyph: HTMLElement;
   svg: SVGSVGElement;
+  hammer: SVGSVGElement;
   badge: HTMLElement;
   /** Tool pictured, and the key of its last drawing. */
   shown: ToolId | null;
@@ -256,7 +296,6 @@ interface FamilyState {
   /** Holds the family's tool buttons, except while they are in the open family panel. */
   box: HTMLElement;
   head: Head;
-  last: ToolId | undefined;
   /** More than one of its tools is available: a press opens them. */
   many: boolean;
 }
@@ -343,7 +382,6 @@ export class BuildBar {
         group,
         box,
         head: this.makeHead(family),
-        last: undefined,
         many: false,
       };
       group.append(state.head.btn, box);
@@ -427,10 +465,9 @@ export class BuildBar {
         // A tool chosen by a key or the pipette may be scrolled out of the bar.
         if (pressed) btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
       }
+      // The family of the tool in hand keeps the yellow frame of a pressed button.
       for (const state of this.families) {
-        const pressed = state.family === family;
-        if (pressed) state.last = tool;
-        state.head.btn.setAttribute('aria-pressed', String(pressed));
+        state.head.btn.setAttribute('aria-pressed', String(state.family === family));
       }
       this.updateHeads();
     };
@@ -493,6 +530,8 @@ export class BuildBar {
       this.edition = { canvas, badge: addBadge(btn), drawn: '' };
     } else if (def.tool === 'select') {
       btn.prepend(selectIcon());
+    } else if (def.tool === 'demolish') {
+      btn.prepend(demolishIcon());
     } else {
       btn.prepend(glyphIcon(def.icon));
     }
@@ -513,24 +552,27 @@ export class BuildBar {
     canvas.setAttribute('aria-hidden', 'true');
     const glyph = glyphIcon('');
     const svg = selectIcon();
+    const hammer = demolishIcon();
     const label = document.createElement('span');
     label.className = 'build-label';
     label.textContent = t(family.label);
     const badge = addBadge(btn);
-    btn.prepend(canvas, glyph, svg, label);
-    return { btn, canvas, glyph, svg, badge, shown: null, drawn: '' };
-  }
-
-  /** A tool button was pressed, in the bar or in a family panel. */
-  private chooseTool(tool: ToolId): void {
-    // In a family panel, the tool already taken stays taken (the panel just closes).
-    if (this.open && this.tools.tool === tool) this.closeFly();
-    else this.tools.setTool(tool);
+    btn.prepend(canvas, glyph, svg, hammer, label);
+    return { btn, canvas, glyph, svg, hammer, badge, shown: null, drawn: '' };
   }
 
   /**
-   * A family button was pressed: it takes the family's tool (the last one used) and opens
-   * the others above it. Pressed again, the panel closes. A family of one tool is that tool.
+   * A tool button was pressed, in the bar or in a family panel: it takes the tool, or puts
+   * it away when it is the one in hand. The panel closes either way (the tool changed).
+   */
+  private chooseTool(tool: ToolId): void {
+    this.tools.setTool(tool);
+  }
+
+  /**
+   * A family button was pressed: it opens the family's tools above it, without taking one
+   * (looking is not choosing). Pressed again, the panel closes. A family of one tool is
+   * that tool: the press takes it, or puts it away.
    */
   private pressFamily(state: FamilyState, fromKeyboard: boolean): void {
     const tool = state.head.shown;
@@ -543,7 +585,6 @@ export class BuildBar {
       this.tools.setTool(tool);
       return;
     }
-    if (familyOf(this.tools.tool) !== state.family) this.tools.setTool(tool);
     this.openFly(state, fromKeyboard);
   }
 
@@ -583,8 +624,10 @@ export class BuildBar {
       if (!opened) return;
       // Released on a tool of the panel: one gesture from the family to the tool.
       this.skipClickUntil = performance.now() + 400;
+      const beacon = target?.dataset['beacon'];
       const tool = target?.dataset['tool'] as ToolId | undefined;
-      if (tool) this.chooseTool(tool);
+      if (beacon !== undefined) this.pickBeacon(Number(beacon));
+      else if (tool) this.chooseTool(tool);
     });
     btn.addEventListener('pointercancel', () => this.endPress());
   }
@@ -607,7 +650,9 @@ export class BuildBar {
 
   /** The tool button of the open panel under a point, if any. */
   private toolAt(x: number, y: number): HTMLElement | null {
-    const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('.build-btn[data-tool]');
+    const hit = document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>('.build-btn[data-tool]:not(.is-replaced), .build-btn[data-beacon]');
     return hit && this.fly.contains(hit) && !hit.hidden ? hit : null;
   }
 
@@ -618,7 +663,7 @@ export class BuildBar {
     target?.classList.add('is-target');
   }
 
-  /** Open a folded family: its tool buttons move into the panel above its button. */
+  /** Open a folded family: its tool buttons move into the panel above the bar. */
   private openFly(state: FamilyState, focus: boolean): void {
     this.closeFly();
     const fly = this.fly;
@@ -629,19 +674,20 @@ export class BuildBar {
     this.flyTitle.textContent = t(state.family.label);
     fly.append(...state.box.children);
     fly.hidden = false;
+    this.addBeaconChoices(state);
     fly.style.width = '';
     balanceRows(fly);
     state.head.btn.setAttribute('aria-expanded', 'true');
-    // Centred over the family's button, kept inside the screen.
-    const head = state.head.btn.getBoundingClientRect();
+    // Centred over the build bar, like « En main » whose place it takes; inside the screen.
+    const bar = this.bar.getBoundingClientRect();
     const margin = 8;
     const width = fly.offsetWidth;
-    const centre = head.left + head.width / 2;
+    const centre = bar.left + bar.width / 2;
     const left = Math.max(margin, Math.min(centre - width / 2, window.innerWidth - margin - width));
     fly.style.left = `${Math.round(left)}px`;
-    fly.style.setProperty('--arrow-x', `${Math.round(centre - left)}px`);
     this.drawPictures(true);
-    if (focus) fly.querySelector<HTMLElement>('.build-btn:not([hidden])')?.focus();
+    if (focus)
+      fly.querySelector<HTMLElement>('.build-btn:not([hidden]):not(.is-replaced)')?.focus();
   }
 
   private closeFly(): void {
@@ -649,6 +695,8 @@ export class BuildBar {
     if (!state) return;
     this.open = null;
     this.markTarget(null);
+    for (const b of this.fly.querySelectorAll('[data-beacon]')) b.remove();
+    this.buttons.get('beacon')?.classList.remove('is-replaced');
     state.box.append(...this.fly.querySelectorAll('.build-btn[data-tool]'));
     this.fly.hidden = true;
     state.head.btn.setAttribute('aria-expanded', 'false');
@@ -697,7 +745,7 @@ export class BuildBar {
     for (const state of this.families) {
       const head = state.head;
       if (head.btn.hidden || state.group.hidden) continue;
-      const tool = shownTool(state.family, state.last, available);
+      const tool = shownTool(state.family, undefined, available);
       if (tool !== head.shown) {
         head.shown = tool;
         head.drawn = '';
@@ -705,12 +753,15 @@ export class BuildBar {
           tool !== null && (isIconTool(tool) || tool === 'edition' || isVeinTool(tool));
         head.canvas.hidden = !pictured;
         head.svg.style.display = tool === 'select' ? '' : 'none';
-        head.glyph.hidden = pictured || tool === 'select';
+        head.hammer.style.display = tool === 'demolish' ? '' : 'none';
+        head.glyph.hidden = pictured || tool === 'select' || tool === 'demolish';
         head.glyph.textContent = tool ? (toolFace(tool)?.icon ?? '') : '';
         head.btn.classList.toggle('build-btn-piece', pictured);
         const veinLabel = tool && isVeinTool(tool) ? this.buttons.get(tool)?.title : undefined;
         const name = veinLabel ?? (tool ? t(toolFace(tool)?.label ?? 'tool.belt') : '');
-        const title = t('family.title', { family: t(state.family.label), tool: name });
+        // Several tools: the button opens them, it is named after the family alone.
+        const family = t(state.family.label);
+        const title = state.many ? family : t('family.title', { family, tool: name });
         head.btn.title = title;
         head.btn.setAttribute('aria-label', title);
       }
@@ -728,37 +779,77 @@ export class BuildBar {
     const tool = head.shown;
     const size = head.canvas.clientWidth;
     if (!tool || size === 0) return;
+    const key = this.pictureKey(tool, size);
+    if (key === null || (!force && key === head.drawn)) return;
+    head.drawn = key;
+    this.paintTool(head.canvas, tool, size);
+  }
+
+  /** The name of `tool`, as on its button (a vein slot names its number). */
+  toolName(tool: ToolId): string {
+    if (isVeinTool(tool)) {
+      const value = this.tools.veinOfTool(tool)?.vein.value;
+      return value === undefined
+        ? t('tool.vein')
+        : t('tool.veinValue', { value: formatFull(value, getLocale()) });
+    }
+    const face = toolFace(tool);
+    return face ? t(face.label) : '';
+  }
+
+  /**
+   * What the picture of `tool` depends on now (size, rotation, edition...): redraw it when
+   * this changes. Null: the tool has no picture, only a glyph.
+   */
+  pictureKey(tool: ToolId, size: number): string | null {
+    const dpr = devicePixelRatio;
+    if (tool === 'edition') return `${size}|edition|${this.tools.editionVariant}|${dpr}`;
+    if (isVeinTool(tool))
+      return `${size}|${tool}|${this.tools.veinOfTool(tool)?.vein.value}|${dpr}`;
+    if (tool === 'beacon' && this.tools.tool === 'beacon' && this.tools.nextBeacon) {
+      const b = this.tools.nextBeacon;
+      return `${size}|balise|${b.index}|${b.size}|${b.edition}|${b.fuel}|${dpr}`;
+    }
+    if (!isIconTool(tool)) return null;
+    const rot = iconRotates(tool) ? this.rot : 0;
+    const beacon = tool === 'beacon' ? this.tools.nextBeacon : null;
+    const variant = isSpecial(tool) ? this.tools.specialVariant(tool) : (beacon?.edition ?? 'base');
+    return `${size}|${tool}|${rot}|${variant}|${beacon?.size === 'big'}|${dpr}`;
+  }
+
+  /**
+   * Draw `tool` on `canvas`, `size` CSS pixels square, as on its button: in the current
+   * rotation, edition and balise. False when the tool has no picture (see `toolGlyph`).
+   */
+  paintTool(canvas: HTMLCanvasElement, tool: ToolId, size: number): boolean {
     if (tool === 'edition') {
-      const key = `${size}|edition|${this.tools.editionVariant}|${devicePixelRatio}`;
-      if (!force && key === head.drawn) return;
-      head.drawn = key;
-      const ctx = prepareCanvas(head.canvas, size);
+      const ctx = prepareCanvas(canvas, size);
       if (ctx) drawCardArt(ctx, { kind: 'edition', edition: this.tools.editionVariant }, size);
-      return;
+      return true;
     }
     if (isVeinTool(tool)) {
       // Filon éphémère (docs/objets/ephemeral-vein.md): the vein of that slot, its number.
-      const value = this.tools.veinOfTool(tool)?.vein.value;
-      const key = `${size}|${tool}|${value}|${devicePixelRatio}`;
-      if (!force && key === head.drawn) return;
-      head.drawn = key;
-      const ctx = prepareCanvas(head.canvas, size);
-      if (ctx) drawVeinShape(ctx, 0, 0, size, { value });
-      return;
+      const ctx = prepareCanvas(canvas, size);
+      if (ctx) drawVeinShape(ctx, 0, 0, size, { value: this.tools.veinOfTool(tool)?.vein.value });
+      return true;
     }
-    if (!isIconTool(tool)) return;
+    if (tool === 'beacon' && this.tools.tool === 'beacon' && this.tools.nextBeacon) {
+      // The balise in hand: the one it places, with the number it burns (« En main »).
+      const ctx = prepareCanvas(canvas, size);
+      if (ctx) drawBalise(ctx, this.tools.nextBeacon, size);
+      return true;
+    }
+    if (!isIconTool(tool)) return false;
     const rot = iconRotates(tool) ? this.rot : 0;
     // A balise: the one the tool places next, its edition and size (docs/objets/big-beacon.md).
     const beacon = tool === 'beacon' ? this.tools.nextBeacon : null;
     const variant = isSpecial(tool) ? this.tools.specialVariant(tool) : (beacon?.edition ?? 'base');
-    const big = beacon?.size === 'big';
-    const key = `${size}|${tool}|${rot}|${variant}|${big}|${devicePixelRatio}`;
-    if (!force && key === head.drawn) return;
-    head.drawn = key;
-    const ctx = prepareCanvas(head.canvas, size);
-    if (!ctx) return;
+    const ctx = prepareCanvas(canvas, size);
+    if (!ctx) return true;
     const time = this.reducedMotion ? 0 : performance.now() / 1000;
-    drawToolIcon(ctx, tool, rot, size, time, variant === 'base' ? undefined : variant, big);
+    const edition = variant === 'base' ? undefined : variant;
+    drawToolIcon(ctx, tool, rot, size, time, edition, beacon?.size === 'big');
+    return true;
   }
 
   private runTray(action: TrayAction): void {
@@ -801,7 +892,11 @@ export class BuildBar {
   refresh(): void {
     for (const [tool, btn] of this.buttons) btn.hidden = !this.tools.isAvailable(tool);
     for (const v of this.veins) v.drawn = '';
-    for (const { head } of this.families) head.drawn = '';
+    for (const { head } of this.families) {
+      head.drawn = '';
+      // Its title depends on how many tools the family has: recomputed below.
+      head.shown = null;
+    }
     for (const state of this.families) {
       const count = state.family.tools.filter((tool) => this.tools.isAvailable(tool)).length;
       state.group.hidden = count === 0;
@@ -868,47 +963,67 @@ export class BuildBar {
   }
 
   /**
-   * The balise tool taken: the free balises in a strip above its button (or above its
-   * family's button when folded), each with its number and the number it burns; the one the
-   * tool places is pressed (docs/objets/big-beacon.md). Hidden while a family panel is open.
+   * The balise tool taken while its own button is in the bar (a wide screen): the free
+   * balises in a strip above it, each with the number it burns; the one the tool places is
+   * pressed (docs/objets/big-beacon.md). Folded, the balises are in the family panel instead.
    */
   private updateStrip(): void {
     const { tools } = this;
-    const choices = tools.tool === 'beacon' && !this.open ? tools.beaconChoices : [];
+    const own = this.buttons.get('beacon');
     const anchor = this.toolAnchor('beacon');
-    if (choices.length === 0 || !anchor) {
+    const inLine = anchor !== null && anchor === own;
+    const items = tools.tool === 'beacon' && !this.open && inLine ? this.beaconItems() : [];
+    if (items.length === 0 || !anchor) {
       this.strip.hide();
       return;
     }
-    const next = tools.nextBeacon;
-    const items = choices.map((b): StripItem => {
+    this.strip.show(anchor, t('beacon.choose'), items, true);
+  }
+
+  /** The free balises, as choices: picture with the number it burns, short name and number. */
+  private beaconItems(): StripItem[] {
+    const { tools } = this;
+    const next = tools.tool === 'beacon' ? tools.nextBeacon : null;
+    return tools.beaconChoices.map((b): StripItem => {
       const fuel = formatFull(b.fuel, getLocale());
       return {
         id: String(b.index),
         label: `${t(`beacon.short.${b.size}`)} ${fuel}`,
         title: t('tip.beacon', { name: t(`beacon.name.${b.size}`), n: b.index + 1, fuel }),
         pressed: b.index === next?.index,
-        draw: (ctx, size) => {
-          drawPulsar(ctx, 1, 1, size - 2, {
-            lit: true,
-            edition: b.edition === 'base' ? undefined : b.edition,
-            fuel: b.fuel,
-            index: b.index,
-            big: b.size === 'big',
-          });
-          if (b.edition !== 'base')
-            drawIconGrade(
-              ctx,
-              b.size === 'big' ? 'big-beacon' : 'beacon',
-              0,
-              size,
-              b.edition,
-              true,
-            );
-        },
+        draw: (ctx, size) => drawBalise(ctx, b, size),
       };
     });
-    this.strip.show(anchor, t('beacon.choose'), items, true);
+  }
+
+  /**
+   * A balise of the family panel: taken with the balise tool, the panel closes and « En
+   * main » shows it. The balise in hand, touched again, is put away (like any tool).
+   */
+  private pickBeacon(index: number): void {
+    const { tools } = this;
+    if (tools.tool === 'beacon' && tools.nextBeacon?.index === index) {
+      tools.setTool('beacon');
+      return;
+    }
+    tools.chooseBeacon(index);
+    this.closeFly();
+  }
+
+  /**
+   * Folded, the balise tool is not one button in its family's panel but one per free balise
+   * (docs/objets/big-beacon.md): each is chosen at once. With none free, the tool stays.
+   */
+  private addBeaconChoices(state: FamilyState): void {
+    const btn = this.buttons.get('beacon');
+    if (!btn || !state.family.tools.includes('beacon') || btn.hidden) return;
+    const items = this.beaconItems();
+    if (items.length === 0) return;
+    btn.classList.add('is-replaced');
+    for (const item of items) {
+      const choice = addChoiceButton(this.fly, item, (id) => this.pickBeacon(Number(id)), btn);
+      choice.dataset['beacon'] = item.id;
+    }
   }
 
   /** The button `tool` shows on now: its own, or its folded family's. Null if hidden. */
@@ -921,11 +1036,12 @@ export class BuildBar {
   }
 
   /**
-   * The action bar goes above the selection tray when they would cross (see the CSS). Call
-   * every frame once the action bar is up to date.
+   * The action bar (or the open family in its place) goes above the selection tray when they
+   * would cross (see the CSS). Call every frame once the action bar is up to date.
    */
   updateTrayLift(): void {
-    const hint = this.root.querySelector<HTMLElement>('.tool-hint');
+    // An open family takes the place of the action bar (see the CSS): it lifts instead.
+    const hint = this.open ? this.fly : this.root.querySelector<HTMLElement>('.tool-hint');
     const shown = hint !== null && !hint.hidden;
     // Only the horizontal extents: the lift itself never changes them.
     const crosses = (el: HTMLElement): boolean => {

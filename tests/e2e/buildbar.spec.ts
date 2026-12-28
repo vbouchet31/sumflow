@@ -98,19 +98,47 @@ test('a narrow bar folds into families; a family opens its tools above it', asyn
   // The editing tools stay in line.
   await expect(page.locator('.build-bar .build-btn[data-tool="demolish"]')).toBeVisible();
 
-  // A click takes the family's first tool and opens the others.
+  // A click opens the family without taking a tool: looking is not choosing.
   await calc.click();
-  expect(await tool(page)).toBe('adder');
+  expect(await tool(page)).toBe('none');
   await expect(panel).toBeVisible();
   await expect(calc).toHaveAttribute('aria-expanded', 'true');
+  await expect(calc).toHaveAttribute('aria-pressed', 'false');
   await panel.locator('.build-btn[data-tool="multiplier"]').click();
   expect(await tool(page)).toBe('multiplier');
   await expect(panel).toBeHidden();
-  // The family now shows, and takes again, its last tool.
-  await expect(calc).toHaveAttribute('title', /Multipli/);
+  // The family holding the tool keeps today's yellow frame; its picture does not change.
+  await expect(calc).toHaveAttribute('aria-pressed', 'true');
+  await expect(calc).toHaveAttribute('title', /^(Calcul|Compute)$/);
+  // « En main » names the tool, with its picture, and puts it away.
+  const hint = page.locator('.tool-hint');
+  await expect(hint).toContainText('Multipli');
+  await expect(hint.locator('.hint-pic canvas')).toBeVisible();
+  // Opening another family keeps the tool in hand; the panel takes the place of « En main »,
+  // on the bar, and gives it back when it closes.
+  const barBox = await bar.boundingBox();
+  await page.locator('.build-head[data-family="transport"]').click();
+  expect(await tool(page)).toBe('multiplier');
+  await expect(hint).toBeHidden();
+  const fly = await panel.boundingBox();
+  if (!fly || !barBox) throw new Error('no panel or no bar');
+  expect(Math.abs(fly.y + fly.height - barBox.y)).toBeLessThanOrEqual(1);
+  // Centred on the bar, like « En main », not on the family's button.
+  expect(Math.abs(fly.x + fly.width / 2 - (barBox.x + barBox.width / 2))).toBeLessThanOrEqual(1);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(hint).toBeVisible();
+  expect(await tool(page)).toBe('multiplier');
   await page.locator('.build-head[data-family="transport"]').click();
   await page.locator('.build-fly .build-btn[data-tool="belt"]').click();
   expect(await tool(page)).toBe('belt');
+  // The tool in hand, touched again in its panel, is put away.
+  await page.locator('.build-head[data-family="transport"]').click();
+  await page.locator('.build-fly .build-btn[data-tool="belt"]').click();
+  expect(await tool(page)).toBe('none');
+  await expect(panel).toBeHidden();
+  await calc.click();
+  await panel.locator('.build-btn[data-tool="multiplier"]').click();
   await calc.click();
   expect(await tool(page)).toBe('multiplier');
 
@@ -121,7 +149,6 @@ test('a narrow bar folds into families; a family opens its tools above it', asyn
   await page.keyboard.press('Digit5');
   expect(await tool(page)).toBe('subtractor');
   await expect(calc).toHaveAttribute('aria-pressed', 'true');
-  await expect(calc).toHaveAttribute('title', /Subtract|Soustract/);
 
   // A press on the map closes the panel.
   await calc.click({ button: 'right' });

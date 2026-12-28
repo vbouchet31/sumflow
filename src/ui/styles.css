@@ -470,6 +470,14 @@ body::before {
   stroke-linecap: round;
 }
 
+/* Démolir: a hammer in red chalk. The cross is kept for « Ranger ». */
+.build-icon-hammer {
+  stroke: var(--chalk-red);
+  stroke-dasharray: none;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+
 /*
  * A building pictured as it will be built: a square slot of a fixed size, whatever its
  * rotation, so that turning a piece never moves the buttons.
@@ -1312,23 +1320,23 @@ body::before {
 .build-head[data-many]::after {
   content: '';
   position: absolute;
+  top: 3px;
   right: 3px;
-  bottom: 3px;
   border: 4px solid transparent;
+  border-top-color: var(--chalk-soft);
   border-right-color: var(--chalk-soft);
-  border-bottom-color: var(--chalk-soft);
 }
 
 .build-head[aria-pressed='true'][data-many]::after {
+  border-top-color: var(--chalk-yellow);
   border-right-color: var(--chalk-yellow);
-  border-bottom-color: var(--chalk-yellow);
 }
 
 .build-head[aria-expanded='true'] {
   background: var(--board-hover);
 }
 
-/* The tools of a folded family, above its button (wrapped when the screen is narrow). */
+/* The tools of a folded family, above the bar (wrapped when the screen is narrow). */
 .build-fly,
 .choice-strip {
   z-index: 16;
@@ -1364,6 +1372,59 @@ body::before {
   font: 13px/1 var(--font-ui);
 }
 
+/*
+ * One place above the bar: an open family takes the place of « En main » (or of the
+ * selected object's actions), docked on the bar in the same wood, and gives it back when
+ * it closes. The map keeps its room.
+ */
+.build-fly {
+  bottom: calc(var(--edge-b) + var(--bar-h) + var(--tray-lift, 0px));
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 35%);
+}
+
+.build-fly::after {
+  display: none;
+}
+
+/* Lifted above the selection tray: it floats, framed all round, like « En main ». */
+.tray-lift .build-fly {
+  border-bottom: 3px solid var(--wood-dark);
+  border-radius: 4px;
+}
+
+:has(> .build-fly:not([hidden])) > .tool-hint {
+  display: none;
+}
+
+/*
+ * Balises (docs/objets/big-beacon.md): in the family panel, the balise tool gives way to one
+ * button per free balise, its number drawn inside and written under it, even icons only.
+ */
+.build-fly .build-btn.is-replaced {
+  display: none;
+}
+
+.build-fly .build-btn[data-beacon] .build-label {
+  display: block;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.build-fly[data-labels='off'] .build-btn[data-beacon] {
+  width: auto;
+  height: auto;
+  min-width: 52px;
+  padding: 3px 5px 2px;
+  gap: 1px;
+}
+
+.build-fly[data-labels='off'] .build-btn[data-beacon] .build-piece {
+  --piece: 36px;
+}
+
 /* A finger dragged from the family button over a tool: it is the one taken on release. */
 .build-fly .build-btn.is-target {
   border-color: var(--chalk-yellow);
@@ -1389,15 +1450,18 @@ body::before {
 .tool-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--above-bar) + var(--tray-lift, 0px));
+  /* « En main »: docked on the build bar, in the same wood, like the selection tray. */
+  bottom: calc(var(--edge-b) + var(--bar-h) + var(--tray-lift, 0px));
   transform: translateX(-50%);
   /* Centred from the middle, it would otherwise wrap at half the screen. */
   width: max-content;
   max-width: calc(100vw - var(--edge-l) - var(--edge-r));
-  padding: 5px 12px;
-  border-radius: var(--hand-drawn);
-  background: color-mix(in srgb, var(--board) 88%, transparent);
-  border: 2px solid var(--chalk-stroke);
+  padding: 5px 8px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood-mid));
+  border: 3px solid var(--wood-dark);
+  border-bottom: none;
+  box-shadow: 0 -4px 12px rgb(0 0 0 / 35%);
   color: var(--fg);
   font: 14px/1.3 var(--font-ui);
   white-space: nowrap;
@@ -1406,8 +1470,65 @@ body::before {
   gap: 6px;
 }
 
+/* Lifted above the selection tray or a choice strip: it floats, framed all round. */
+.tray-lift .tool-hint {
+  border-bottom: 3px solid var(--wood-dark);
+  border-radius: 4px;
+}
+
 .tool-hint-text {
   padding: 0 4px;
+}
+
+/* The tool in hand: its picture, as on its button, then « En main » over its name. */
+.hint-held {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-pic,
+.hint-caption {
+  display: none;
+}
+
+.hint-held.is-holding .hint-pic {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--chalk-yellow);
+  border-radius: var(--hand-drawn);
+  background: var(--board-pressed);
+  color: var(--chalk-yellow);
+}
+
+.hint-pic-canvas {
+  width: 34px;
+  height: 34px;
+}
+
+.hint-names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hint-held.is-holding .hint-caption {
+  display: block;
+  padding: 0 4px;
+  color: var(--chalk-yellow);
+  font: 11px/1 var(--font-ui);
+}
+
+.hint-held.is-holding .tool-hint-text {
+  font-size: 16px;
+  line-height: 1.15;
+}
+
+.hint-x {
+  margin-right: 4px;
 }
 
 .hint-btn {
@@ -2906,6 +3027,29 @@ body::before {
 }
 
 /*
+ * A family button always says its name, icons only or not: a press opens the family, it
+ * takes no tool. Its picture is smaller to make room.
+ */
+[data-labels='off'] .build-head {
+  width: auto;
+  height: auto;
+  min-width: 52px;
+  min-height: 52px;
+  padding: 3px 4px 2px;
+  gap: 1px;
+}
+
+[data-labels='off'] .build-head .build-label {
+  display: block;
+  font-size: 11px;
+  line-height: 1;
+}
+
+[data-labels='off'] .build-head .build-piece {
+  --piece: 32px;
+}
+
+/*
  * On a tablet or a phone the action bar can reach the right edge: the status chips go under
  * the top bar instead (an open panel covers them).
  */
@@ -3067,13 +3211,8 @@ body::before {
   white-space: normal;
   flex-wrap: wrap;
   justify-content: center;
-  /* The text, then the buttons of a tool on one row. */
-  max-width: min(310px, calc(100vw - var(--edge-l) - var(--edge-r)));
-}
-
-.ui-narrow .tool-hint-text {
-  flex-basis: 100%;
-  text-align: center;
+  /* One row when it fits (picture, name, buttons); the buttons wrap under otherwise. */
+  max-width: calc(100vw - var(--edge-l) - var(--edge-r));
 }
 
 /* ---- Touch targets: 44 px at least (PLAN-tactile §5.5) ---------------------------------- */

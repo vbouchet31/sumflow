@@ -101,3 +101,51 @@ test('Beacons: the strip and the O key choose which one to place', async ({ page
   await expect(strip).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+/** Folded bar: the balises are in their family's panel, each taken at once (« En main »). */
+test('Beacons: a folded bar lists each balise in its family panel', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await page.goto(gameUrl());
+  await page.evaluate(() => {
+    const s = window.__chalkflow;
+    s?.unlockAll();
+    s?.setLevel(22);
+    s?.grant('beacon');
+    s?.grant('big-beacon');
+  });
+  await expect(page.locator('.build-bar')).toHaveAttribute('data-fold', 'families');
+  const head = page.locator('.build-head[data-family="production"]');
+  const panel = page.locator('.build-fly');
+  const balises = panel.locator('.build-btn[data-beacon]');
+  const tool = () => page.evaluate(() => window.__chalkflow?.getState().tool);
+
+  // The panel: one button per free balise, with the number it burns; no balise tool button.
+  await head.click();
+  await expect(balises).toHaveCount(2);
+  await expect(balises.nth(1)).toContainText('Large');
+  await expect(balises.nth(0)).toContainText(/\d/);
+  await expect(panel.locator('.build-btn[data-tool="beacon"]')).toBeHidden();
+  expect(await tool()).toBe('none');
+
+  // A balise: taken, the panel closes, « En main » shows it, no extra strip.
+  await balises.nth(1).click();
+  expect(await tool()).toBe('beacon');
+  await expect(panel).toBeHidden();
+  await expect(page.locator('.choice-strip')).toBeHidden();
+  await expect(page.locator('.tool-hint-text')).toContainText('large beacon 2');
+
+  // The other one, then the one in hand again: put away.
+  await head.click();
+  await expect(balises.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await balises.nth(0).click();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('.tool-hint-text')).toContainText('small beacon 1');
+  await head.click();
+  await balises.nth(0).click();
+  expect(await tool()).toBe('none');
+  // Back in the bar, the balise tool button is whole again.
+  await expect(page.locator('.build-btn.is-replaced')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

@@ -1,4 +1,4 @@
-import type { ToolController } from '../build/tools';
+import type { ToolController, ToolId } from '../build/tools';
 import { isSpecial } from '../config/buildings';
 import { type Edition, EDITIONS, SPECIAL_EDITIONS, type SpecialEdition } from '../config/cards';
 import { formatFull } from '../core/format';
@@ -151,9 +151,31 @@ const NATIVE_LABEL: Readonly<Record<Edition, MessageKey>> = {
   ...VARIANT_LABEL,
 };
 
+/** How the build bar draws a tool (buildBar.ts): the same picture in the bar and in hand. */
+export interface ToolPicture {
+  /** What the picture depends on now; null when the tool has a glyph only. */
+  key: (tool: ToolId, size: number) => string | null;
+  paint: (canvas: HTMLCanvasElement, tool: ToolId, size: number) => boolean;
+  glyph: (tool: ToolId) => Element;
+  /** The tool's name, as on its button. */
+  name: (tool: ToolId) => string;
+}
+
+/** Size of the picture of the tool in hand (CSS px). */
+const HELD_PX = 34;
+
 export class ToolActions {
   private readonly box = el('div', 'tool-hint');
   private readonly label = el('span', 'tool-hint-text');
+  /** The tool in hand: its picture, « En main » and its name (the label) beside it. */
+  private readonly held = el('span', 'hint-held');
+  private readonly pic = el('span', 'hint-pic');
+  private readonly canvas = document.createElement('canvas');
+  /** « En main », with the tool's name when the label below says something else. */
+  private readonly caption = el('span', 'hint-caption');
+  private picKey = '';
+  /** Set by main.ts once the build bar exists. */
+  picture: ToolPicture | null = null;
   private readonly buttons = new Map<ActionId, HTMLButtonElement>();
   /** Edition tool: one button per variant, with its free cards (PLAN-recompenses §4.5). */
   private readonly variants = el('span', 'tool-variants');
@@ -185,7 +207,11 @@ export class ToolActions {
     this.box.setAttribute('role', 'toolbar');
     this.box.setAttribute('aria-label', t('act.label'));
     this.label.setAttribute('role', 'status');
-    this.box.append(this.label);
+    this.pic.setAttribute('aria-hidden', 'true');
+    this.canvas.className = 'hint-pic-canvas';
+    this.caption.setAttribute('aria-hidden', 'true');
+    this.held.append(this.pic, el('span', 'hint-names', this.caption, this.label));
+    this.box.append(this.held);
     this.variants.setAttribute('role', 'group');
     this.variants.setAttribute('aria-label', t('act.variants'));
     for (const edition of SPECIAL_EDITIONS) {
@@ -236,6 +262,8 @@ export class ToolActions {
       btn.dataset['action'] = def.id;
       if (def.icon === null) btn.classList.add('hint-btn-text');
       if (def.id === 'place') btn.classList.add('hint-btn-primary');
+      // « Ranger »: the only cross of the bars (Démolir is a hammer).
+      if (def.id === 'quit') btn.prepend(el('span', 'hint-x', '✕'));
       btn.title = t(`${def.label}Title` as MessageKey);
       btn.setAttribute('aria-label', t(def.label));
       btn.addEventListener('click', (e) => {
@@ -333,9 +361,23 @@ export class ToolActions {
     const native = special ? tools.specialVariant(special) : 'base';
     const natives =
       stock.length > 1 ? `${native}|${stock.map((s) => `${s.edition}:${s.free}`).join()}` : '';
-    const key = `${text}|${shown.join()}|${pressed.join()}|${variant}|${natives}`;
+    const holding = tools.tool !== 'none';
+    const picKey = holding ? `${tools.tool}|${this.picture?.key(tools.tool, HELD_PX) ?? ''}` : '';
+    const key = `${text}|${shown.join()}|${pressed.join()}|${variant}|${natives}|${picKey}`;
     if (key === this.last) return;
     this.last = key;
+    this.held.classList.toggle('is-holding', holding);
+    // The label is often a hint (« Un objet, ou glisser... »): the name goes above it.
+    const name = holding ? (this.picture?.name(tools.tool) ?? '') : '';
+    this.caption.textContent =
+      name && name !== text ? t('act.inHandOf', { tool: name }) : t('act.inHand');
+    if (picKey !== this.picKey) {
+      this.picKey = picKey;
+      const pic = this.picture;
+      if (!holding || !pic) this.pic.replaceChildren();
+      else if (pic.paint(this.canvas, tools.tool, HELD_PX)) this.pic.replaceChildren(this.canvas);
+      else this.pic.replaceChildren(pic.glyph(tools.tool));
+    }
     this.natives.hidden = natives === '';
     if (special) {
       const name = t(`tool.${special}` as MessageKey);
