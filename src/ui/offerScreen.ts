@@ -178,7 +178,7 @@ export class OfferScreen {
       'offer-face offer-front',
       canvas,
       el('span', 'offer-name', view.name),
-      flipMark('art'),
+      flipMark('text'),
     );
     const back = el(
       'span',
@@ -187,7 +187,7 @@ export class OfferScreen {
       el('span', 'offer-full-name', view.backName),
       ...view.effects.map((line) => el('span', 'offer-effect', line)),
       el('span', 'offer-text', ...boldParts(view.text)),
-      flipMark('text'),
+      flipMark('art'),
     );
     back.id = backId;
 
@@ -276,8 +276,8 @@ function showsBack(inner: HTMLElement): boolean {
 }
 
 /**
- * "Two faces" mark in the top right corner (issue 170): two small cards, the face on screen
- * on top (a drawing or a text), the other one dashed under it.
+ * "Two faces" mark in the top right corner (issue 170): two small cards, the hidden face on
+ * top (a drawing or a text, what a turn would show), the face on screen dashed under it.
  */
 function flipMark(face: 'art' | 'text'): HTMLElement {
   const mark = el(

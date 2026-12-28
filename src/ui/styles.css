@@ -3367,7 +3367,7 @@ body::before {
 }
 
 /*
- * "Two faces" mark (issue 170): two small cards, the face on screen on top. Its halo keeps it
+ * "Two faces" mark (issue 170): two small cards, the hidden face on top. Its halo keeps it
  * readable over a wide drawing.
  */
 .offer-flip-mark {
