@@ -1398,6 +1398,33 @@ body::before {
   display: none;
 }
 
+/*
+ * Balises (docs/objets/big-beacon.md): in the family panel, the balise tool gives way to one
+ * button per free balise, its number drawn inside and written under it, even icons only.
+ */
+.build-fly .build-btn.is-replaced {
+  display: none;
+}
+
+.build-fly .build-btn[data-beacon] .build-label {
+  display: block;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.build-fly[data-labels='off'] .build-btn[data-beacon] {
+  width: auto;
+  height: auto;
+  min-width: 52px;
+  padding: 3px 5px 2px;
+  gap: 1px;
+}
+
+.build-fly[data-labels='off'] .build-btn[data-beacon] .build-piece {
+  --piece: 36px;
+}
+
 /* A finger dragged from the family button over a tool: it is the one taken on release. */
 .build-fly .build-btn.is-target {
   border-color: var(--chalk-yellow);

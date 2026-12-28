@@ -14,9 +14,10 @@ import { formatFull } from '../core/format';
 import type { Rot } from '../core/grid';
 import { drawCardArt } from '../render/cardArt';
 import type { Clip } from '../sim/clip';
+import type { OwnedBeacon } from '../sim/beacon';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { veinGoalLabel } from './labels';
-import { ChoiceStrip, type StripItem } from './choiceStrip';
+import { addChoiceButton, ChoiceStrip, type StripItem } from './choiceStrip';
 import { drawPulsar } from '../render/layers/beacon';
 import {
   FAMILIES,
@@ -187,7 +188,9 @@ function prepareCanvas(canvas: HTMLCanvasElement, size: number): CanvasRendering
  * narrowing it to the width of one even row.
  */
 function balanceRows(panel: HTMLElement): void {
-  const items = [...panel.querySelectorAll<HTMLElement>('.build-btn:not([hidden])')];
+  const items = [
+    ...panel.querySelectorAll<HTMLElement>('.build-btn:not([hidden]):not(.is-replaced)'),
+  ];
   // Buttons are aligned on their bottom edge: one bottom per row.
   const rows = new Set(items.map((b) => b.offsetTop + b.offsetHeight)).size;
   if (rows < 2) return;
@@ -199,6 +202,20 @@ function balanceRows(panel: HTMLElement): void {
   const frame =
     px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
   panel.style.width = `${Math.ceil(row + frame) + 1}px`;
+}
+
+/** A balise as it will be built: its pulsar with the number it burns, and its edition. */
+function drawBalise(ctx: CanvasRenderingContext2D, b: OwnedBeacon, size: number): void {
+  drawPulsar(ctx, 1, 1, size - 2, {
+    lit: true,
+    edition: b.edition === 'base' ? undefined : b.edition,
+    fuel: b.fuel,
+    index: b.index,
+    big: b.size === 'big',
+  });
+  if (b.edition !== 'base') {
+    drawIconGrade(ctx, b.size === 'big' ? 'big-beacon' : 'beacon', 0, size, b.edition, true);
+  }
 }
 
 /** Text glyph of a tool without a picture (marker, demolish, ...). */
@@ -607,8 +624,10 @@ export class BuildBar {
       if (!opened) return;
       // Released on a tool of the panel: one gesture from the family to the tool.
       this.skipClickUntil = performance.now() + 400;
+      const beacon = target?.dataset['beacon'];
       const tool = target?.dataset['tool'] as ToolId | undefined;
-      if (tool) this.chooseTool(tool);
+      if (beacon !== undefined) this.pickBeacon(Number(beacon));
+      else if (tool) this.chooseTool(tool);
     });
     btn.addEventListener('pointercancel', () => this.endPress());
   }
@@ -631,7 +650,9 @@ export class BuildBar {
 
   /** The tool button of the open panel under a point, if any. */
   private toolAt(x: number, y: number): HTMLElement | null {
-    const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('.build-btn[data-tool]');
+    const hit = document
+      .elementFromPoint(x, y)
+      ?.closest<HTMLElement>('.build-btn[data-tool]:not(.is-replaced), .build-btn[data-beacon]');
     return hit && this.fly.contains(hit) && !hit.hidden ? hit : null;
   }
 
@@ -653,6 +674,7 @@ export class BuildBar {
     this.flyTitle.textContent = t(state.family.label);
     fly.append(...state.box.children);
     fly.hidden = false;
+    this.addBeaconChoices(state);
     fly.style.width = '';
     balanceRows(fly);
     state.head.btn.setAttribute('aria-expanded', 'true');
@@ -664,7 +686,8 @@ export class BuildBar {
     const left = Math.max(margin, Math.min(centre - width / 2, window.innerWidth - margin - width));
     fly.style.left = `${Math.round(left)}px`;
     this.drawPictures(true);
-    if (focus) fly.querySelector<HTMLElement>('.build-btn:not([hidden])')?.focus();
+    if (focus)
+      fly.querySelector<HTMLElement>('.build-btn:not([hidden]):not(.is-replaced)')?.focus();
   }
 
   private closeFly(): void {
@@ -672,6 +695,8 @@ export class BuildBar {
     if (!state) return;
     this.open = null;
     this.markTarget(null);
+    for (const b of this.fly.querySelectorAll('[data-beacon]')) b.remove();
+    this.buttons.get('beacon')?.classList.remove('is-replaced');
     state.box.append(...this.fly.querySelectorAll('.build-btn[data-tool]'));
     this.fly.hidden = true;
     state.head.btn.setAttribute('aria-expanded', 'false');
@@ -781,6 +806,10 @@ export class BuildBar {
     if (tool === 'edition') return `${size}|edition|${this.tools.editionVariant}|${dpr}`;
     if (isVeinTool(tool))
       return `${size}|${tool}|${this.tools.veinOfTool(tool)?.vein.value}|${dpr}`;
+    if (tool === 'beacon' && this.tools.tool === 'beacon' && this.tools.nextBeacon) {
+      const b = this.tools.nextBeacon;
+      return `${size}|balise|${b.index}|${b.size}|${b.edition}|${b.fuel}|${dpr}`;
+    }
     if (!isIconTool(tool)) return null;
     const rot = iconRotates(tool) ? this.rot : 0;
     const beacon = tool === 'beacon' ? this.tools.nextBeacon : null;
@@ -802,6 +831,12 @@ export class BuildBar {
       // Filon éphémère (docs/objets/ephemeral-vein.md): the vein of that slot, its number.
       const ctx = prepareCanvas(canvas, size);
       if (ctx) drawVeinShape(ctx, 0, 0, size, { value: this.tools.veinOfTool(tool)?.vein.value });
+      return true;
+    }
+    if (tool === 'beacon' && this.tools.tool === 'beacon' && this.tools.nextBeacon) {
+      // The balise in hand: the one it places, with the number it burns (« En main »).
+      const ctx = prepareCanvas(canvas, size);
+      if (ctx) drawBalise(ctx, this.tools.nextBeacon, size);
       return true;
     }
     if (!isIconTool(tool)) return false;
@@ -928,47 +963,67 @@ export class BuildBar {
   }
 
   /**
-   * The balise tool taken: the free balises in a strip above its button (or above its
-   * family's button when folded), each with its number and the number it burns; the one the
-   * tool places is pressed (docs/objets/big-beacon.md). Hidden while a family panel is open.
+   * The balise tool taken while its own button is in the bar (a wide screen): the free
+   * balises in a strip above it, each with the number it burns; the one the tool places is
+   * pressed (docs/objets/big-beacon.md). Folded, the balises are in the family panel instead.
    */
   private updateStrip(): void {
     const { tools } = this;
-    const choices = tools.tool === 'beacon' && !this.open ? tools.beaconChoices : [];
+    const own = this.buttons.get('beacon');
     const anchor = this.toolAnchor('beacon');
-    if (choices.length === 0 || !anchor) {
+    const inLine = anchor !== null && anchor === own;
+    const items = tools.tool === 'beacon' && !this.open && inLine ? this.beaconItems() : [];
+    if (items.length === 0 || !anchor) {
       this.strip.hide();
       return;
     }
-    const next = tools.nextBeacon;
-    const items = choices.map((b): StripItem => {
+    this.strip.show(anchor, t('beacon.choose'), items, true);
+  }
+
+  /** The free balises, as choices: picture with the number it burns, short name and number. */
+  private beaconItems(): StripItem[] {
+    const { tools } = this;
+    const next = tools.tool === 'beacon' ? tools.nextBeacon : null;
+    return tools.beaconChoices.map((b): StripItem => {
       const fuel = formatFull(b.fuel, getLocale());
       return {
         id: String(b.index),
         label: `${t(`beacon.short.${b.size}`)} ${fuel}`,
         title: t('tip.beacon', { name: t(`beacon.name.${b.size}`), n: b.index + 1, fuel }),
         pressed: b.index === next?.index,
-        draw: (ctx, size) => {
-          drawPulsar(ctx, 1, 1, size - 2, {
-            lit: true,
-            edition: b.edition === 'base' ? undefined : b.edition,
-            fuel: b.fuel,
-            index: b.index,
-            big: b.size === 'big',
-          });
-          if (b.edition !== 'base')
-            drawIconGrade(
-              ctx,
-              b.size === 'big' ? 'big-beacon' : 'beacon',
-              0,
-              size,
-              b.edition,
-              true,
-            );
-        },
+        draw: (ctx, size) => drawBalise(ctx, b, size),
       };
     });
-    this.strip.show(anchor, t('beacon.choose'), items, true);
+  }
+
+  /**
+   * A balise of the family panel: taken with the balise tool, the panel closes and « En
+   * main » shows it. The balise in hand, touched again, is put away (like any tool).
+   */
+  private pickBeacon(index: number): void {
+    const { tools } = this;
+    if (tools.tool === 'beacon' && tools.nextBeacon?.index === index) {
+      tools.setTool('beacon');
+      return;
+    }
+    tools.chooseBeacon(index);
+    this.closeFly();
+  }
+
+  /**
+   * Folded, the balise tool is not one button in its family's panel but one per free balise
+   * (docs/objets/big-beacon.md): each is chosen at once. With none free, the tool stays.
+   */
+  private addBeaconChoices(state: FamilyState): void {
+    const btn = this.buttons.get('beacon');
+    if (!btn || !state.family.tools.includes('beacon') || btn.hidden) return;
+    const items = this.beaconItems();
+    if (items.length === 0) return;
+    btn.classList.add('is-replaced');
+    for (const item of items) {
+      const choice = addChoiceButton(this.fly, item, (id) => this.pickBeacon(Number(id)), btn);
+      choice.dataset['beacon'] = item.id;
+    }
   }
 
   /** The button `tool` shows on now: its own, or its folded family's. Null if hidden. */
