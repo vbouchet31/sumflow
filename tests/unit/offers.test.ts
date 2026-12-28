@@ -201,12 +201,24 @@ describe('availability (PLAN-paliers §3.4)', () => {
     }
   });
 
-  it('Trieur from level 6, without the ×, once', () => {
+  it('Trieur from level 13, once; its filters at 15 and 18 (Multiples with the ÷)', () => {
     const sorter = card('sorter');
-    expect(isAvailable(sorter, ctxAt(5))).toBe(false);
-    expect(isAvailable(sorter, ctxAt(6))).toBe(true); // × not unlocked
+    expect(isAvailable(sorter, ctxAt(12))).toBe(false);
+    expect(isAvailable(sorter, ctxAt(13))).toBe(true);
     const owned = [...START_BUILDINGS, 'adder', 'sorter'] as Ctx['unlockedBuildings'];
-    expect(isAvailable(sorter, ctxAt(9, { unlockedBuildings: owned }))).toBe(false);
+    expect(isAvailable(sorter, ctxAt(14, { unlockedBuildings: owned }))).toBe(false);
+    const withSorter = { picks: { sorter: 1 }, unlockedBuildings: owned };
+    const compare = card('sorter-compare');
+    expect(isAvailable(compare, ctxAt(14, withSorter))).toBe(false);
+    expect(isAvailable(compare, ctxAt(15, withSorter))).toBe(true);
+    const multiple = card('sorter-multiple');
+    expect(isAvailable(multiple, ctxAt(18, withSorter))).toBe(false); // no ÷
+    const withDiv = {
+      ...withSorter,
+      unlockedBuildings: [...owned, 'divider'] as Ctx['unlockedBuildings'],
+    };
+    expect(isAvailable(multiple, ctxAt(17, withDiv))).toBe(false);
+    expect(isAvailable(multiple, ctxAt(18, withDiv))).toBe(true);
   });
 
   it('Nombres livrés from level 6, Origine des nombres after its feature from level 13', () => {
@@ -233,11 +245,11 @@ describe('availability (PLAN-paliers §3.4)', () => {
     expect(isAvailable(markers, ctxAt(13))).toBe(false);
   });
 
-  it('Copier-coller from level 8, once', () => {
+  it('Copier-coller from level 6, once', () => {
     const clipboard = card('clipboard');
     const none = { unlockedFeatures: ['upgrades'] as Ctx['unlockedFeatures'] };
-    expect(isAvailable(clipboard, ctxAt(7, none))).toBe(false);
-    expect(isAvailable(clipboard, ctxAt(8, none))).toBe(true);
+    expect(isAvailable(clipboard, ctxAt(5, none))).toBe(false);
+    expect(isAvailable(clipboard, ctxAt(6, none))).toBe(true);
     expect(isAvailable(clipboard, ctxAt(9))).toBe(false);
   });
 

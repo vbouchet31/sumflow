@@ -200,10 +200,10 @@ export const USEFUL_ON_OBJECT_RUN: ReadonlySet<string> = new Set([
  * natural reward is the card (LEVEL_TABLE), else `DEFAULT_BENCHMARK`.
  */
 export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
-  // Trieur (docs/objets/sorter.md): seen early, its filters later.
-  sorter: 12,
-  'sorter-compare': 18,
-  'sorter-multiple': 22,
+  // Trieur (docs/objets/sorter.md): from level 13, its filters later.
+  sorter: 16,
+  'sorter-compare': 21,
+  'sorter-multiple': 24,
   // Hub satellite (docs/objets/satellite.md).
   satellite: 18,
   // Téléporteur (docs/objets/teleporter.md).
@@ -234,7 +234,7 @@ export const BENCHMARK_LEVELS: Readonly<Record<string, number>> = {
   markers: 16,
   // Loupe (docs/objets/magnifier.md): offered from level 20, forced after 5 offers.
   magnifier: 25,
-  // Copier-coller (docs/objets/clipboard.md): offered from level 8, forced after 3 offers.
+  // Copier-coller (docs/objets/clipboard.md): offered from level 6, forced after 3 offers.
   clipboard: 14,
   // Tampon (docs/objets/eraser.md): offered from level 18, forced after 5 offers.
   eraser: 24,
