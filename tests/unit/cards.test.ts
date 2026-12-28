@@ -45,7 +45,7 @@ describe('card catalogue', () => {
       negate: [{ building: 'subtractor' }],
       sorter: [],
       'sorter-compare': [{ card: 'sorter' }],
-      'sorter-multiple': [{ card: 'sorter' }],
+      'sorter-multiple': [{ card: 'sorter' }, { building: 'divider' }],
       satellite: [{ building: 'multiplier' }],
       burner: [{ building: 'divider' }],
       teleporter: [],
@@ -107,13 +107,13 @@ describe('card catalogue', () => {
     expect(card('negate').pity).toBeUndefined();
     expect(at('negate', 30)).toBe(5);
     // Trieur (docs/objets/sorter.md): unlocked for good, then its two filter cards.
-    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 6, maxPicks: 1, pity: 4 });
+    expect(card('sorter')).toMatchObject({ drawable: true, minLevel: 13, maxPicks: 1, pity: 4 });
     expect(card('sorter').effect).toEqual({ kind: 'unlock', building: 'sorter' });
     expect(at('sorter', 30)).toBe(6);
-    expect(card('sorter-compare')).toMatchObject({ minLevel: 12, maxPicks: 1 });
+    expect(card('sorter-compare')).toMatchObject({ minLevel: 15, maxPicks: 1 });
     expect(card('sorter-compare').effect).toEqual({ kind: 'filter', modes: ['gt', 'lt'] });
     expect(at('sorter-compare', 30)).toBe(5);
-    expect(card('sorter-multiple')).toMatchObject({ minLevel: 16, maxPicks: 1 });
+    expect(card('sorter-multiple')).toMatchObject({ minLevel: 18, maxPicks: 1 });
     expect(card('sorter-multiple').effect).toEqual({ kind: 'filter', modes: ['mul'] });
     expect(at('sorter-multiple', 30)).toBe(4);
     // Hub satellite (docs/objets/satellite.md): unlocked for good, placed without limit.
@@ -149,8 +149,8 @@ describe('card catalogue', () => {
     expect(card('eraser')).toMatchObject({ drawable: true, minLevel: 18, maxPicks: 1, pity: 5 });
     expect(card('eraser').effect).toEqual({ kind: 'feature', feature: 'eraser' });
     expect(at('eraser', 30)).toBe(4);
-    // Copier-coller (docs/objets/clipboard.md): early, and forced after 3 offers.
-    expect(card('clipboard')).toMatchObject({ drawable: true, minLevel: 8, maxPicks: 1, pity: 3 });
+    // Copier-coller (docs/objets/clipboard.md): from the 1st magasin, forced after 3 offers.
+    expect(card('clipboard')).toMatchObject({ drawable: true, minLevel: 6, maxPicks: 1, pity: 3 });
     expect(card('clipboard').effect).toEqual({ kind: 'feature', feature: 'clipboard' });
     expect(at('clipboard', 30)).toBe(5);
     // The placeholder passive was removed (PLAN-paliers, P6): no placeholder left.

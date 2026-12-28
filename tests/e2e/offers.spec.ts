@@ -89,8 +89,10 @@ test('opens at the first palier, half of level 6, never at the end of a level', 
     await expect(card).toHaveAttribute('data-card', offer?.cards[i]?.card ?? '');
     await expect(card).toHaveAttribute('aria-pressed', 'false');
     const name = (await card.getAttribute('aria-label')) ?? '';
-    const back = page.locator(`#${await card.getAttribute('aria-describedby')}`);
-    await expect(back).toContainText(name);
+    // The back, read as the card's description, names it. An Edition writes its genre and its
+    // name in two blocks (« Édition », « Légendaire »): read as « Édition Légendaire ».
+    const said = new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    await expect(card).toHaveAccessibleDescription(said);
     await expect(screen.locator('.offer-choose').nth(i)).toHaveAttribute(
       'aria-label',
       `Choisir ${name}`,

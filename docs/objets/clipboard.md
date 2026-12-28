@@ -11,7 +11,7 @@
 - **Exemples** :
   - une ligne qui fait 1 + 1 = 2 : copiée sur le gisement voisin, elle double la livraison en un clic ;
   - un plan reçu d'un autre joueur s'importe et se colle dès la carte prise ;
-  - au tout début, l'usine tient en quelques tapis : copier ne ferait rien gagner.
+  - aux niveaux 1 à 5, l'usine tient en quelques tapis : copier ne ferait rien gagner. Au niveau 6 (cible 19, 100 nombres), doubler une ligne double déjà la livraison.
 
 ## 2. Carte
 
@@ -21,7 +21,7 @@
 | Filet de sécurité         | `pity: 3`                                                              |
 | Carte unique (`maxPicks`) | oui (1)                                                                |
 | Prérequis                 | aucun                                                                  |
-| Niveau minimum            | 8                                                                      |
+| Niveau minimum            | 6 (8 jusqu'au 2026-12-28)                                              |
 | Courbe de poids de départ | `flat(5)`                                                              |
 | **Niveau repère**         | 14                                                                     |
 
@@ -67,11 +67,15 @@ Sur le vrai code (niveau 8) :
 - 2026-12-26, `npm run tune -- clipboard` : `weightScale` = 1, rien à changer.
 - 2026-12-26, `npm run sim` complet : une carte de plus dans le tas rend les autres un peu plus rares. `negate` passe de 53 % à 40 % et `big-beacon` de 57 % à 43 % de parties où la carte est vue avant son repère (seuil 50 %). Ils sont donc « à revoir », comme `ephemeral-vein` qui l'était déjà.
 
+- 2026-12-28, `npm run sim` complet (niveau 6, Trieur repoussé au niveau 13) : ✓ 100 % / n/a / ✓ 100 % / n/a, première offre au niveau 6 (médiane). Voir `docs/objets/sorter.md` pour le reste du catalogue.
+
 ## 8. Décisions
+
+- 2026-12-28, **niveau minimum 8 → 6** (choix de l'auteur) : il remplace le Trieur au 1er magasin. Sans lui, le tas des niveaux 6 et 7 ne compterait que les 2 Éditions et Nombres livrés, et le 2e magasin pourrait montrer deux Éditions côte à côte (issue 116). Avec lui, le 1er magasin tire dans 4 cartes de 2 genres (Édition, fonction) et le test des 4 premiers magasins reste vert.
 
 - Une seule carte pour les trois actions et les plans.
 - Parties en cours : elles gardent la fonction si le joueur a déjà un plan. Une sauvegarde d'avant la carte se reconnaît à l'absence du champ `copyCard`. Les plans étant partagés entre les parties, avoir un plan ne suffit pas à débloquer une partie neuve.
 
 ## 9. Retours de parties de test
 
-- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(8)` et `__chalkflow.forceOffer(['clipboard', 'burner'])`.
+- Partie proposée : `?debug=1`, puis dans la console `__chalkflow.setLevel(6)` et `__chalkflow.forceOffer(['clipboard', 'burner'])`.

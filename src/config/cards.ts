@@ -457,12 +457,12 @@ export const CARDS: readonly CardDef[] = [
     text: 'card.negate.text',
   },
   {
-    // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter. No ×
-    // prerequisite (its track is its own): from the 1st magasin, so it is never too narrow.
+    // Trieur (docs/objets/sorter.md): unlocked for good, with the « = n » filter. From level
+    // 13, when the target doubles (82 → 174): before, every line carries a single number.
     id: 'sorter',
     drawable: true,
     effect: { kind: 'unlock', building: 'sorter' },
-    minLevel: 6,
+    minLevel: 13,
     maxPicks: 1,
     weight: flat(6),
     pity: 4,
@@ -476,7 +476,7 @@ export const CARDS: readonly CardDef[] = [
     drawable: true,
     effect: { kind: 'filter', modes: ['gt', 'lt'] },
     requires: [{ card: 'sorter' }],
-    minLevel: 12,
+    minLevel: 15,
     maxPicks: 1,
     weight: flat(5),
     tip: 'sorter.compare',
@@ -488,8 +488,9 @@ export const CARDS: readonly CardDef[] = [
     id: 'sorter-multiple',
     drawable: true,
     effect: { kind: 'filter', modes: ['mul'] },
-    requires: [{ card: 'sorter' }],
-    minLevel: 16,
+    // With the ÷: isolate the multiples of k before a ÷ k.
+    requires: [{ card: 'sorter' }, { building: 'divider' }],
+    minLevel: 18,
     maxPicks: 1,
     weight: flat(4),
     tip: 'sorter.multiple',
@@ -664,11 +665,12 @@ export const CARDS: readonly CardDef[] = [
   },
   {
     // Copier-coller (docs/objets/clipboard.md): copy, cut, paste and the shared plans. A big
-    // comfort, so it comes early and is forced after 3 offers.
+    // comfort, so it comes early (from the 1st magasin, in place of the Trieur) and is forced
+    // after 3 offers.
     id: 'clipboard',
     drawable: true,
     effect: { kind: 'feature', feature: 'clipboard' },
-    minLevel: 8,
+    minLevel: 6,
     maxPicks: 1,
     weight: flat(5),
     pity: 3,

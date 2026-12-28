@@ -470,7 +470,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 ## Trieur (docs/objets/sorter.md)
 
 - **Un bâtiment ordinaire hors registre des opérations** : le Trieur (`sorter`) se pose sans limite une fois débloqué. Une entrée, aucun calcul : il a sa propre étape dans le tick (`sim/sorter.ts`, après les opérateurs) et réutilise les ports et tampons du diviseur (`A` en entrée, `Q` = ✓, `R` = ✗).
-- **Une carte de déblocage tirable** : `{ kind: 'unlock', building: 'sorter' }` avec `drawable: true`, `maxPicks: 1` et `pity: 4`. Seules les cartes du fil rouge restent interdites au tirage ; un déblocage hors fil rouge passe par les offres.
+- **Une carte de déblocage tirable** : `{ kind: 'unlock', building: 'sorter' }` avec `drawable: true`, `maxPicks: 1` et `pity: 4`. Elle arrive au niveau 13 (2026-12-28) : avant, chaque ligne sort un seul nombre et il n'y a rien à trier. Seules les cartes du fil rouge restent interdites au tirage ; un déblocage hors fil rouge passe par les offres.
 - **Nouveau genre de carte `filter`** : `{ kind: 'filter', modes }` ajoute des filtres à tous les Trieurs. Les filtres possédés se lisent dans les choix (`ownedFilterModes`), sans état sauvegardé en plus.
 - **Nouvelle piste d'amélioration `sorter`** : vitesse en items par seconde (2 à 10, puis + 0,1 par niveau, plafond 20). Ajoutée en dernier dans `TRACKS`. Une sauvegarde de version 3 sans elle se charge (piste au niveau 1).
 - **Réglage d'un bâtiment** : premier bâtiment à réglage propre (`Building.filter`). Il passe par les instantanés d'annulation (`BuildingSnap.filter`), le presse-papiers (`ClipBuilding.filter`) et la sauvegarde ; le changer est une action annulable (`World.setSorterFilter`).
@@ -661,6 +661,7 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
 - **Écartés** : Concaténateur (sa vitesse suit la piste du ×), Filon éphémère (une quinzaine de nombres au niveau 6), Marqueurs (l'usine tient à l'écran), Téléporteur (trop tôt).
 - **Test** : sur 60 graines, en suivant chaque choix possible, les magasins 1 à 4 (niveaux 6 à 9) sont pleins, sans deux cartes du même genre, et sans Éventail aux deux premiers.
 - **Simulation** (`npm run sim`) : aucune régression, 20 objets sur 21 OK comme avant. Visibilité des Éditions en baisse (brillante 82 → 70 %, légendaire 90 → 72 %), au-dessus du plancher de 50 %. Rythme inchangé.
+- **2026-12-28, Trieur repoussé, Copier-coller avancé** (retour de l'auteur : le Trieur n'a aucun intérêt en début de partie) : le Trieur passe au niveau 13, ses filtres aux niveaux 15 et 18 (÷ exigé pour Multiples). Le **Copier-coller** prend sa place au 1er magasin (niveau 8 → 6). Le tas des niveaux 6 et 7 : 2 Éditions, Nombres livrés, Copier-coller (2 genres) ; le test des 4 premiers magasins reste vert. Détails : `docs/objets/sorter.md`, `docs/objets/clipboard.md`.
 
 ## Nouveau nom : Chalkflow
 
