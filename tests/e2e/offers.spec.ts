@@ -440,8 +440,8 @@ test('first shop: the left card shows its back once by itself, a click keeps it 
   const cards = page.locator('.offer-card');
   await expect(cards.first()).toHaveClass(/is-hinting/);
   await expect(cards.nth(1)).not.toHaveClass(/is-hinting/);
-  await expect(cards.first().locator('.offer-front .offer-flip-mark')).toHaveClass(/is-art/);
-  await expect(cards.first().locator('.offer-back .offer-flip-mark')).toHaveClass(/is-text/);
+  await expect(cards.first().locator('.offer-front .offer-flip-mark')).toHaveClass(/is-text/);
+  await expect(cards.first().locator('.offer-back .offer-flip-mark')).toHaveClass(/is-art/);
   // It turns, without being "pressed".
   await expect.poll(() => leftCardTurned(page)).toBe(true);
   await expect(cards.first()).toHaveAttribute('aria-pressed', 'false');
