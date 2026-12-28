@@ -20,11 +20,12 @@ import { Effects } from './layers/effects';
 import { drawGhosts } from './layers/ghosts';
 import { drawTeleporterLink } from './layers/teleporter';
 import { drawBuildingEdition, drawGrading } from './gradeMark';
-import { drawBeaconMarks, drawBeaconWaves, drawBeaconZone } from './layers/beacon';
+import { addBeaconMarks, drawBeaconWaves, drawBeaconZone } from './layers/beacon';
 import { BEACON, BIG_BEACON } from '../config/beacon';
 import { isBeaconType } from '../config/buildings';
 import { drawGrid } from './layers/grid';
 import { clearItemSprites, drawItems } from './layers/items';
+import { DustBatch, pixelRatio } from './dustBatch';
 import { drawMarkers } from './layers/markers';
 import { drawWave } from './layers/wave';
 import { drawSourceMark, type SourceMark } from './layers/sourceMark';
@@ -90,6 +91,8 @@ export class Renderer {
   private reduced = false;
   private readonly depositCache = new RegionCache();
   private readonly beltCache = new RegionCache();
+  /** Grains of the frame's chalk dust (balises, editions), drawn at once. */
+  private readonly dust = new DustBatch();
   private world: World | null = null;
   private unwatch: (() => void) | null = null;
   private inputsOf: InputsOf = straightInputs;
@@ -216,7 +219,7 @@ export class Renderer {
       const { w, h } = buildingSize(b.type, b.rot);
       return b.x <= v.x1 && b.y <= v.y1 && b.x + w > v.x0 && b.y + h > v.y0;
     });
-    // Balises (docs/objets/beacon.md): their zone under the buildings, the echoes over them.
+    // Balises (docs/objets/beacon.md): their zone under the buildings, the smoke over them.
     // Sim time: the waves stop with the game, as the belt chevrons do.
     const simTime = this.reducedMotion ? undefined : state.tick * TICK_DT;
     const reach = Math.max(BEACON.radius, BIG_BEACON.radius) + 2;
@@ -229,15 +232,17 @@ export class Renderer {
     }
     if (beacons.length > 0) drawBeaconWaves(ctx, camera, beacons, simTime);
     drawBuildings(ctx, camera, buildings, state, this.reducedMotion, settled);
-    if (beacons.length > 0) drawBeaconMarks(ctx, camera, world, buildings, simTime, settled);
+    if (beacons.length > 0) addBeaconMarks(this.dust, camera, world, buildings, simTime);
     // Editions: their outline, over every building (it stands across the edges).
     const grading: { b: Building; edition: SpecialEdition; age: number }[] = [];
     for (const b of buildings) {
       if (b.edition === undefined || b.id === ghost.preview?.id) continue;
       const age = this.effects.gradingAge(b.id, b.edition, nowMs);
-      if (age === null) drawBuildingEdition(ctx, camera, b, b.edition, simTime, settled);
+      if (age === null) drawBuildingEdition(ctx, camera, b, b.edition, simTime, settled, this.dust);
       else grading.push({ b, edition: b.edition, age });
     }
+    // The smoke of the balises and the dust of the editions, all at once (render/dustBatch.ts).
+    this.dust.flush(ctx, camera.scale, pixelRatio(ctx));
     drawItems(ctx, camera, belts, this.itemValuesAlways, settled);
     // A grade being written passes in front of the numbers: it is there for a moment only.
     for (const g of grading) drawGrading(ctx, camera, g.b, g.edition, g.age, simTime);

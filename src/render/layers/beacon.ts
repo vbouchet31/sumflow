@@ -4,10 +4,11 @@
  *   grow from the disc to its edge and fade, in the chalk of its edition;
  * - its zone shows as a big faint wave leaving it every few seconds, fading at the radius;
  *   placing or selecting one shows the exact tiles (hatched) and the compass circle;
- * - a building it speeds up carries an "echo" (a small pulsar) in its bottom-left corner and
- *   lights up a moment when the wave goes over it.
+ * - a building it speeds up gives off a chalk smoke that rises, in the chalk of the balise
+ *   (`render/beaconDust.ts`, issue 205).
  */
 import { BEACON, BEACON_CHALK, BEACON_WAVE_SECONDS } from '../../config/beacon';
+import { BEACON_FIZZ } from '../../config/effects';
 import { BUILDINGS, isBeaconType } from '../../config/buildings';
 import type { SpecialEdition } from '../../config/cards';
 import { CHALK, COLORS, FONT_NUM } from '../../config/colors';
@@ -17,16 +18,16 @@ import {
   beaconCoverage,
   beaconRadius,
   bestBeacon,
-  buildingDistance,
   inZone,
   isLit,
 } from '../../sim/beacon';
-import { buildingSize, type Building } from '../../sim/entities';
+import type { Building } from '../../sim/entities';
 import type { World } from '../../sim/world';
 import type { Camera } from '../camera';
+import { addBeaconDust, beaconTier } from '../beaconDust';
 import { sketchCircle, sketchRect, tileSeed } from '../chalk';
+import type { DustBatch } from '../dustBatch';
 import { LOD } from '../lod';
-import { drawPicture } from '../pictures';
 
 /** Seconds for one ring of the pulsar to go from the disc to the edge. */
 const PULSE_SECONDS = 2.4;
@@ -268,81 +269,24 @@ export function drawBeaconWaves(
   ctx.restore();
 }
 
-/** The echo: a dot and two arcs opening to the top right, centred at `(x, y)`. */
-export function drawEcho(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  unit: number,
-  chalk: string,
-): void {
-  ctx.save();
-  ctx.fillStyle = chalk;
-  ctx.strokeStyle = chalk;
-  ctx.lineCap = 'round';
-  ctx.lineWidth = Math.max(1.2, unit * 0.05);
-  ctx.beginPath();
-  ctx.arc(x, y, unit * 0.08, 0, Math.PI * 2);
-  ctx.fill();
-  for (const [r, a] of [
-    [0.2, 1],
-    [0.32, 0.6],
-  ] as const) {
-    ctx.globalAlpha = a;
-    ctx.beginPath();
-    ctx.arc(x, y, unit * r, -Math.PI / 2, 0);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
 /**
- * Over the buildings: the echo of every building a lit balise speeds up, in that balise's
- * chalk (the best one: they do not stack), and its flash when the wave goes over it.
+ * Over the buildings: the smoke of every building a lit balise speeds up, in that balise's
+ * chalk (the best one: they do not stack), added to the frame's `dust` (the caller draws it).
+ * `time`: simulated seconds; without it (reduced motion), the smoke stands still.
  */
-export function drawBeaconMarks(
-  ctx: CanvasRenderingContext2D,
+export function addBeaconMarks(
+  dust: DustBatch,
   cam: Camera,
   world: World,
   buildings: readonly Building[],
   time: number | undefined,
-  settled = true,
 ): void {
-  if (cam.zoom < LOD.buildingText) return;
+  if (cam.zoom < BEACON_FIZZ.minZoom) return;
   const cover = beaconCoverage(world);
   if (cover.size === 0) return;
-  const s = cam.scale;
   for (const b of buildings) {
     if (!cover.has(b.id)) continue;
     const best = bestBeacon(world, b.id);
-    if (!best) continue;
-    const w = time === undefined ? null : wave(time, beaconRadius(best));
-    const chalk = beaconChalk(best.edition, true);
-    const size = buildingSize(b.type, b.rot);
-    const p = cam.worldToScreen(b.x, b.y);
-    if (w) {
-      // The wave lights the building up as it passes its closest point.
-      const d = buildingDistance(beaconCentre(best), b);
-      const glow = Math.max(0, 1 - Math.abs(w.r - d) / 0.9) * w.a;
-      if (glow > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = 0.32 * glow;
-        ctx.fillStyle = chalk;
-        ctx.fillRect(p.x + 0.08 * s, p.y + 0.08 * s, size.w * s - 0.16 * s, size.h * s - 0.16 * s);
-        ctx.restore();
-      }
-    }
-    drawPicture(ctx, cam, settled, {
-      key: `echo|${chalk}`,
-      x: b.x,
-      y: b.y + size.h - 1,
-      w: 1,
-      h: 1,
-      pad: 0,
-      paint: (c, local) => {
-        const at = local.worldToScreen(0.3, 0.7);
-        drawEcho(c, at.x, at.y, local.scale, chalk);
-      },
-    });
+    if (best) addBeaconDust(dust, cam, b, beaconTier(best.edition), time);
   }
 }

@@ -6,10 +6,11 @@
  */
 import type { SpecialEdition } from '../config/cards';
 import { EDITION_COLORS } from '../config/colors';
-import { EDITION_FIZZ, EDITION_OUTLINE } from '../config/effects';
+import { DUST_ALPHA_STEPS, EDITION_FIZZ, EDITION_OUTLINE } from '../config/effects';
 import { type Graded, type Shape, along, outlineCorners, shapeOf } from './buildingOutline';
 import type { Camera } from './camera';
 import { hash01 } from './chalk';
+import { type DustBatch, type DustGroup, drawGroups, groupGrains, pixelRatio } from './dustBatch';
 
 /** Which take of the film a building plays, and at which frame it is: from its place only. */
 export function dustFrame(
@@ -71,24 +72,27 @@ export function dustGrains(
 }
 
 /**
- * The images of the film, as lists of grains: a few squares each, cheaper to draw and far
- * lighter to keep than bitmaps, and sharp at every zoom. Buildings of one footprint share them.
+ * The images of the film, as grains grouped by colour and opacity: a few squares each, cheaper
+ * to draw and far lighter to keep than bitmaps, and sharp at every zoom. Buildings of one
+ * footprint share them. Bounded: 2 editions × footprints × takes × frames.
  */
-const images = new Map<string, readonly Grain[]>();
+const images = new Map<string, readonly DustGroup[]>();
 
 function image(shape: Shape, edition: SpecialEdition, take: number, frame: number) {
   const key = `${edition}|${shape.key}|${take}|${frame}`;
-  let grains = images.get(key);
-  if (!grains) {
-    grains = dustGrains(shape, edition, take, frame / EDITION_FIZZ.frames);
-    images.set(key, grains);
+  let groups = images.get(key);
+  if (!groups) {
+    const grains = dustGrains(shape, edition, take, frame / EDITION_FIZZ.frames);
+    groups = groupGrains(grains, DUST_ALPHA_STEPS);
+    images.set(key, groups);
   }
-  return grains;
+  return groups;
 }
 
 /**
- * The dust of a building at `time` (simulated seconds, so that it stops with the game), with
- * the opacity of `ctx`. `ratio`: device pixels per CSS pixel.
+ * The dust of a building at `time` (simulated seconds, so that it stops with the game). Into
+ * `batch` when given (the map: drawn with the rest of the frame's dust), else drawn now with
+ * the opacity of `ctx` (a ghost, an edition being applied).
  */
 export function drawDust(
   ctx: CanvasRenderingContext2D,
@@ -96,18 +100,12 @@ export function drawDust(
   b: Graded,
   edition: SpecialEdition,
   time: number,
-  ratio: number,
+  batch?: DustBatch,
 ): void {
   if (cam.zoom < EDITION_FIZZ.minZoom) return;
-  const s = cam.scale;
   const { take, frame } = dustFrame(b, time);
   const o = cam.worldToScreen(b.x, b.y);
-  const alpha = ctx.globalAlpha;
-  for (const g of image(shapeOf(b), edition, take, frame)) {
-    const px = Math.max(1.5 / ratio, g.size * s);
-    ctx.globalAlpha = alpha * g.alpha;
-    ctx.fillStyle = g.color;
-    ctx.fillRect(o.x + g.x * s - px / 2, o.y + g.y * s - px / 2, px, px);
-  }
-  ctx.globalAlpha = alpha;
+  const groups = image(shapeOf(b), edition, take, frame);
+  if (batch) batch.add(groups, o.x, o.y);
+  else drawGroups(ctx, groups, o.x, o.y, cam.scale, pixelRatio(ctx));
 }
