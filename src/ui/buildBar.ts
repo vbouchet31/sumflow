@@ -95,7 +95,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: 'A+' },
   { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
   { tool: 'select', label: 'tool.select', icon: '⬚' },
-  { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '⚒' },
+  { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '🗑' },
   { tool: 'clear', label: 'tool.clear', key: 'C', icon: '▱' },
 ];
 
@@ -140,15 +140,25 @@ const HOLD_MS = 400;
 /** A press that moves farther than this is a drag towards the family's tools (px). */
 const DRAG_PX = 10;
 
-/** A chalk hammer: Démolir. The cross is kept for « Ranger » (put the tool away). */
+/**
+ * Démolir: a waste bin in white chalk, like the other tools (yellow when taken). The cross
+ * is kept for « Ranger » (put the tool away). The body is lightly shaded.
+ */
 export function demolishIcon(): SVGSVGElement {
   const svg = document.createElementNS(SVG, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('build-icon', 'build-icon-svg', 'build-icon-hammer');
-  for (const d of ['M5 7.5 11 4.5 15 8.5 12 10.5Z', 'M12 10.5 19 19.5', 'M4 20h6']) {
+  svg.classList.add('build-icon', 'build-icon-svg', 'build-icon-bin');
+  const parts: [string, boolean][] = [
+    ['M4 6.5h16', false],
+    ['M9.5 6.5V4h5v2.5', false],
+    ['M6 6.5 7.2 20.5h9.6L18 6.5', true],
+    ['M10 10v7M14 10v7', false],
+  ];
+  for (const [d, shaded] of parts) {
     const path = document.createElementNS(SVG, 'path');
     path.setAttribute('d', d);
+    if (shaded) path.classList.add('build-icon-bin-body');
     svg.append(path);
   }
   return svg;
@@ -283,7 +293,7 @@ interface Head {
   canvas: HTMLCanvasElement;
   glyph: HTMLElement;
   svg: SVGSVGElement;
-  hammer: SVGSVGElement;
+  bin: SVGSVGElement;
   badge: HTMLElement;
   /** Tool pictured, and the key of its last drawing. */
   shown: ToolId | null;
@@ -552,13 +562,13 @@ export class BuildBar {
     canvas.setAttribute('aria-hidden', 'true');
     const glyph = glyphIcon('');
     const svg = selectIcon();
-    const hammer = demolishIcon();
+    const bin = demolishIcon();
     const label = document.createElement('span');
     label.className = 'build-label';
     label.textContent = t(family.label);
     const badge = addBadge(btn);
-    btn.prepend(canvas, glyph, svg, hammer, label);
-    return { btn, canvas, glyph, svg, hammer, badge, shown: null, drawn: '' };
+    btn.prepend(canvas, glyph, svg, bin, label);
+    return { btn, canvas, glyph, svg, bin, badge, shown: null, drawn: '' };
   }
 
   /**
@@ -753,7 +763,7 @@ export class BuildBar {
           tool !== null && (isIconTool(tool) || tool === 'edition' || isVeinTool(tool));
         head.canvas.hidden = !pictured;
         head.svg.style.display = tool === 'select' ? '' : 'none';
-        head.hammer.style.display = tool === 'demolish' ? '' : 'none';
+        head.bin.style.display = tool === 'demolish' ? '' : 'none';
         head.glyph.hidden = pictured || tool === 'select' || tool === 'demolish';
         head.glyph.textContent = tool ? (toolFace(tool)?.icon ?? '') : '';
         head.btn.classList.toggle('build-btn-piece', pictured);

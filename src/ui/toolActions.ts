@@ -262,7 +262,7 @@ export class ToolActions {
       btn.dataset['action'] = def.id;
       if (def.icon === null) btn.classList.add('hint-btn-text');
       if (def.id === 'place') btn.classList.add('hint-btn-primary');
-      // « Ranger »: the only cross of the bars (Démolir is a hammer).
+      // « Ranger »: the only cross of the bars (Démolir is a waste bin).
       if (def.id === 'quit') btn.prepend(el('span', 'hint-x', '✕'));
       btn.title = t(`${def.label}Title` as MessageKey);
       btn.setAttribute('aria-label', t(def.label));
