@@ -190,7 +190,8 @@ describe('card catalogue', () => {
       legendaire: { speed: 1.5 },
     });
     expect(EDITION_EFFECTS.extractor?.legendaire).toEqual({ rate: 1.5 });
-    expect(EDITION_EFFECTS.storage?.brillante).toEqual({ capacity: 1.25 });
+    // Issue 204: a storage takes no edition, its capacity never changes.
+    expect(EDITION_EFFECTS.storage).toBeUndefined();
     expect(GUARDS).toEqual([]);
   });
 });

@@ -565,7 +565,7 @@ export const fr = {
   'help.value':
     'Les gisements de {n} sont maintenant extractibles. Chaque nouvelle valeur débloque la suivante.',
   'help.edition.brillante':
-    'Un bâtiment brillant va plus vite, ou extrait et stocke davantage. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
+    'Un bâtiment brillant va plus vite, ou extrait davantage. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.edition.legendaire':
     'Un bâtiment légendaire fait encore mieux qu’un brillant. Une carte Édition s’applique sur un bâtiment posé, avec l’outil Édition (G) ou sa bulle ; le démolir te la rend.',
   'help.concat':
@@ -694,7 +694,6 @@ export const fr = {
   'offer.copies.many': '{n} exemplaires',
   'offer.effect.ownSpeed': 'Vitesse × {x}',
   'offer.effect.ownRate': 'Débit × {x}',
-  'offer.effect.ownCapacity': 'Capacité × {x}',
   'offer.genre.value': 'Valeur',
   'offer.genre.unlock': 'Bâtiment',
   'offer.genre.feature': 'Fonction',
@@ -716,7 +715,6 @@ export const fr = {
   'tool.editionFree': 'Cartes libres : brillante {b}, légendaire {l}',
   'tip.editionSpeed': 'Édition {edition} : vitesse × {x}',
   'tip.editionRate': 'Édition {edition} : débit × {x}',
-  'tip.editionCapacity': 'Édition {edition} : capacité × {x}',
   'tip.editionPlain': 'Édition {edition}',
   'tip.editionApplied': 'Appliquée (démolir rend la carte)',
   'tip.editionPermanent': 'Appliquée (définitive)',

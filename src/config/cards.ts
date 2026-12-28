@@ -132,8 +132,6 @@ export interface EditionEffect {
   speed?: number;
   /** Extractor output. */
   rate?: number;
-  /** Storage capacity. */
-  capacity?: number;
   /** Balise (docs/objets/beacon.md): acceleration added on top of its tuned `boost`. */
   boost?: number;
 }
@@ -160,7 +158,6 @@ export const EDITION_EFFECTS: Partial<
   square: operatorEdition,
   negate: operatorEdition,
   extractor: { brillante: { rate: 1.25 }, legendaire: { rate: 1.5 } },
-  storage: { brillante: { capacity: 1.25 }, legendaire: { capacity: 1.5 } },
   sorter: operatorEdition,
   concat: operatorEdition,
   totalizer: operatorEdition,

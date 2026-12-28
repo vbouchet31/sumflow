@@ -561,7 +561,7 @@ export const en: Record<MessageKey, string> = {
   'help.title.value': 'New value',
   'help.value': 'Deposits of {n} can now be extracted. Each new value unlocks the next one.',
   'help.edition.brillante':
-    'A shiny building runs faster, or extracts and stores more. An edition card goes on a placed building, with the Edition tool (G) or its bubble; demolishing it gives the card back.',
+    'A shiny building runs faster, or extracts more. An edition card goes on a placed building, with the Edition tool (G) or its bubble; demolishing it gives the card back.',
   'help.edition.legendaire':
     'A legendary building does even better than a shiny one. An edition card goes on a placed building, with the Edition tool (G) or its bubble; demolishing it gives the card back.',
   'help.concat':
@@ -687,7 +687,6 @@ export const en: Record<MessageKey, string> = {
   'offer.copies.many': '{n} copies',
   'offer.effect.ownSpeed': 'Speed × {x}',
   'offer.effect.ownRate': 'Output × {x}',
-  'offer.effect.ownCapacity': 'Capacity × {x}',
   'offer.genre.value': 'Value',
   'offer.genre.unlock': 'Building',
   'offer.genre.feature': 'Feature',
@@ -710,7 +709,6 @@ export const en: Record<MessageKey, string> = {
   'tool.editionFree': 'Free cards: shiny {b}, legendary {l}',
   'tip.editionSpeed': '{Edition} edition: speed × {x}',
   'tip.editionRate': '{Edition} edition: output × {x}',
-  'tip.editionCapacity': '{Edition} edition: capacity × {x}',
   'tip.editionPlain': '{Edition} edition',
   'tip.editionApplied': 'Applied (demolishing gives the card back)',
   'tip.editionPermanent': 'Applied (permanent)',

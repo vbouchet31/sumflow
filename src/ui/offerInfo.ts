@@ -53,11 +53,10 @@ export interface OfferView {
 }
 
 /** Effects of a native edition listed on the back of a special building. */
-const EFFECT_KEYS = ['speed', 'rate', 'capacity'] as const satisfies (keyof EditionEffect)[];
+const EFFECT_KEYS = ['speed', 'rate'] as const satisfies (keyof EditionEffect)[];
 const OWN_KEY: Record<(typeof EFFECT_KEYS)[number], MessageKey> = {
   speed: 'offer.effect.ownSpeed',
   rate: 'offer.effect.ownRate',
-  capacity: 'offer.effect.ownCapacity',
 };
 
 /** The edition of an offer card as a building's (base = none). */
