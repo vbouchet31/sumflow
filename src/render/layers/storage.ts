@@ -1,6 +1,6 @@
+import { STORAGE_CAPACITY } from '../../config/balance';
 import { BUILDING_COLORS, CHALK, COLORS, FONT_NUM, HUB_COLORS } from '../../config/colors';
 import { formatCompact } from '../../core/format';
-import { storageCapacity } from '../../sim/belts';
 import type { Building } from '../../sim/entities';
 import type { Camera } from '../camera';
 import { LOD } from '../lod';
@@ -42,7 +42,7 @@ export function drawStorage(
     },
   });
   if (cam.zoom < LOD.buildingText) return;
-  const capacity = storageCapacity(b);
+  const capacity = STORAGE_CAPACITY;
 
   const count = b.storeCount ?? 0;
   const cx = p.x + 1.5 * s;

@@ -10,7 +10,7 @@ import { EDITION_RULES, type EditionRules } from '../../src/config/cards';
 import { E } from '../../src/core/grid';
 import { SaveError, validateSave } from '../../src/save/schema';
 import { deserialize, serialize, stateHash } from '../../src/save/serialize';
-import { storageCapacity, storeItem } from '../../src/sim/belts';
+import { storeItem } from '../../src/sim/belts';
 import { type Building, dirMask } from '../../src/sim/entities';
 import { extractorRate } from '../../src/sim/extractor';
 import {
@@ -440,22 +440,16 @@ describe('edition effects (provisional EDITION_EFFECTS)', () => {
     expect(ex.extractAcc).toBeCloseTo(rate * 1.5 * TICK_DT, 10);
   });
 
-  it('storage: capacity 12 500 brillante, 15 000 légendaire, displayed per building', () => {
+  it('storage: no edition, its capacity stays 10 000 (issue 204)', () => {
     const s = setup({ brillante: 1, legendaire: 1 });
     const st = s.world.addBuilding('storage', 20, 20, 0);
-    expect(storageCapacity(st)).toBe(STORAGE_CAPACITY);
-    applyEdition(s.world, st, 'brillante');
-    expect(storageCapacity(st)).toBe(12_500);
+    expect(editionCheck(s.world.state, st, 'brillante')).toBe('unsupported');
+    expect(applyEdition(s.world, st, 'legendaire')).toBe(false);
+    expect(st.edition).toBeUndefined();
+    expect(freeEditionCards(s.world.state, 'legendaire')).toBe(1);
     st.storeValue = 3;
-    st.storeCount = 12_499;
+    st.storeCount = STORAGE_CAPACITY - 1;
     expect(storeItem(st, 3)).toBe(true);
-    expect(storeItem(st, 3)).toBe(false);
-    applyEdition(s.world, st, 'legendaire');
-    expect(storageCapacity(st)).toBe(15_000);
-    expect(storeItem(st, 3)).toBe(true);
-    // Back to base: nothing is destroyed, it only stops taking more.
-    removeEdition(s.world, st);
-    expect(st.storeCount).toBe(12_501);
     expect(storeItem(st, 3)).toBe(false);
   });
 });
@@ -473,7 +467,7 @@ describe('save with editions', () => {
   function worldWithEditions(): World {
     const s = setup({ brillante: 2, legendaire: 1 });
     const m = s.world.addBuilding('multiplier', 20, 20, 0);
-    const st = s.world.addBuilding('storage', 30, 20, 0);
+    const st = s.world.addBuilding('adder', 30, 20, 0);
     applyEdition(s.world, m, 'legendaire');
     applyEdition(s.world, st, 'brillante');
     s.world.state.editionsLost.brillante = 1;

@@ -28,9 +28,9 @@ Sans objet : la carte s'applique sur un bâtiment existant.
 
 ## 4. Éditions
 
-| Édition   | Effet                                                                                                           |
-| --------- | --------------------------------------------------------------------------------------------------------------- |
-| Brillante | effets provisoires de la phase 1 : opérateurs vitesse × 1,25, extracteur débit × 1,25, stockage capacité × 1,25 |
+| Édition   | Effet                                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Brillante | effets provisoires de la phase 1 : opérateurs vitesse × 1,25, extracteur débit × 1,25 ; le stockage ne prend pas d'édition (issue 204) |
 
 ## 5. Boutons du régleur et bornes
 
@@ -52,6 +52,7 @@ Aucun.
 
 ## 8. Décisions
 
+- 2026-12-28, issue 204 : **le stockage ne prend plus d'édition**. Sa capacité (× 1,25, × 1,5) intéressait peu et posait une question sans bonne réponse : que faire du surplus quand on retire l'édition ? La balise ne l'accélérait déjà pas. Une édition sans effet serait un piège : l'outil Édition le refuse donc, comme le Hub.
 - 2026-11-25 : poids de la carte divisé par 2 (`weightScale` = 0,5), proposé par le régleur et validé par l'auteur. La carte reste proposée souvent, mais moins systématiquement avant le niveau 15.
 - 2026-11-25 : `weightScale` = 0,3 (pilote Concaténateur). Le retrait de l'Additionneur ancien allège l'Atelier et faisait passer la visibilité avant le niveau 15 de 73 % à 92 % ; le régleur la ramène à 68 à 72 %, validé par l'auteur.
 

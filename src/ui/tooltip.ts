@@ -1,10 +1,11 @@
+import { STORAGE_CAPACITY } from '../config/balance';
 import { filterLabel } from '../config/sorter';
 import { totalSizeOf } from '../sim/totalizer';
 import { DEFAULT_SORTER_FILTER, sorterCycle } from '../sim/sorter';
 import { formatFull } from '../core/format';
 import { key } from '../core/grid';
 import { getLocale, t } from '../i18n';
-import { beltStatus, storageCapacity } from '../sim/belts';
+import { beltStatus } from '../sim/belts';
 import { type Building, OUTPUT_BUFFER } from '../sim/entities';
 import { extractorRate } from '../sim/extractor';
 import { editionEffect } from '../sim/inventory';
@@ -72,8 +73,6 @@ export function editionLines(world: World, b: Building): string[] {
   const lines: string[] = [];
   if (fx.speed !== undefined) lines.push(t('tip.editionSpeed', { ...params, x: factor(fx.speed) }));
   if (fx.rate !== undefined) lines.push(t('tip.editionRate', { ...params, x: factor(fx.rate) }));
-  if (fx.capacity !== undefined)
-    lines.push(t('tip.editionCapacity', { ...params, x: factor(fx.capacity) }));
   if (fx.boost !== undefined) lines.push(t('tip.editionBoost', { ...params, x: factor(fx.boost) }));
   if (lines.length === 0) lines.push(t('tip.editionPlain', params));
   if (b.editionApplied !== true) lines.push(t('tip.editionNative'));
@@ -186,7 +185,7 @@ function describeObject(world: World, x: number, y: number): string[] {
       count > 0 && b.storeValue != null
         ? t('tip.storeValue', { value: num(b.storeValue) })
         : t('tip.storeEmpty'),
-      t('tip.storeFill', { n: num(count), max: num(storageCapacity(b)) }),
+      t('tip.storeFill', { n: num(count), max: num(STORAGE_CAPACITY) }),
       ...editionLines(world, b),
     ];
   }
