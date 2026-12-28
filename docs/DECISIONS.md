@@ -890,7 +890,13 @@ Choix pris quand `PLAN.md` est muet ou ambigu. Une entrée par décision, la plu
   - **Icône de famille fixe**, avec son nom, toujours affiché (même en icônes seules) : le premier outil disponible de la famille. La famille de l'outil tenu garde le cadre jaune d'aujourd'hui (pas de pastille dorée, choix de l'auteur). Le coin marqué passe en haut à droite pour ne pas couvrir le nom.
   - **Bandeau « En main »** posé sur la barre, dans le même bois : le dessin de l'outil (comme sur son bouton, rotation et édition comprises), « En main », son nom, puis ses actions (Pivoter, variantes d'édition, presse-papiers...) et **✕ Ranger** (ex-« Fermer »).
   - **Une seule place au-dessus de la barre** (retour de l'auteur : empilés, volet et bandeau mangeaient la carte) : ouvrir une famille **remplace** le bandeau « En main » (ou les actions de l'objet sélectionné) par le volet, posé sur la barre et **centré sur elle** comme le bandeau (pas sur le bouton touché). Choisir un outil referme le volet et le bandeau revient avec le nouvel outil ; `Échap` ou un appui ailleurs le rend tel quel.
-  - **Démolir devient un marteau** rouge : la croix ne veut plus dire que « Ranger ».
+  - **Démolir devient un marteau** rouge : la croix ne veut plus dire que « Ranger ». _Revu : voir « Icône Démolir : la poubelle »._
   - **Balises dans le volet de leur famille** (barre repliée) : le bouton Balises laisse place à un bouton par balise libre, son nombre dessiné dedans et écrit dessous (« Petite 2411 », « Grande 3232 »). Un appui la prend et « En main » la montre, avec son nombre ; retouchée, elle se range. Plus de bandeau « Balise à poser » en plus. Barre dépliée (grand écran), le bandeau au-dessus du bouton reste, comme la touche `O`.
 - **Inchangé** : clavier (touches, `Échap`), geste appui-glisser-relâcher, appui tenu ou clic droit pour ouvrir sans prendre.
 - **Rendu de la carte** : aucun changement (interface DOM seulement), donc pas de mesure `bench:render`.
+
+## Icône Démolir : la poubelle (2026-12-28)
+
+- **Constat de l'auteur** : le marteau rouge n'était pas assez clair, et trop voyant.
+- **Choix** : une poubelle en blanc craie, comme les autres outils (jaune quand elle est en main). Retenue parmi sept dessins capturés en jeu (marteau, masse, marteau qui frappe, bloc fissuré, pioche, bloc et marteau, poubelle).
+- **Pourquoi** : comprise partout, nette à 22 px. Le marteau peut se lire « construire ». La croix reste réservée à « Ranger ». Vider garde sa gomme : pas de confusion.

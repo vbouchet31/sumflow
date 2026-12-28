@@ -470,12 +470,15 @@ body::before {
   stroke-linecap: round;
 }
 
-/* Démolir: a hammer in red chalk. The cross is kept for « Ranger ». */
-.build-icon-hammer {
-  stroke: var(--chalk-red);
+/* Démolir: a waste bin in white chalk (yellow when taken). The cross is kept for « Ranger ». */
+.build-icon-bin {
   stroke-dasharray: none;
-  stroke-width: 2.2;
   stroke-linejoin: round;
+}
+
+.build-icon-bin-body {
+  fill: currentcolor;
+  fill-opacity: 0.12;
 }
 
 /*
