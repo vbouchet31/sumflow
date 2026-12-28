@@ -8,7 +8,7 @@ import type { SourceMark } from '../render/layers/sourceMark';
 import { DEMOS, type DemoId } from '../tutorial/scenes';
 import { DemoScript } from '../tutorial/script';
 import { drawToolIcon } from '../render/toolIcons';
-import { toolFace } from './buildBar';
+import { demolishIcon, toolFace } from './buildBar';
 import { el } from './dom';
 import { bounds } from './sourceNavigator';
 import { DeliveredOverlay, type DemoOverlay, UpgradesOverlay } from './tutorialUi';
@@ -285,7 +285,11 @@ export class TutorialDemo {
       this.toolChip.hidden = face === null;
       if (face) {
         this.toolChip.replaceChildren(
-          tool === 'clear' ? this.chipPicture() : el('span', 'build-icon', face.icon),
+          tool === 'clear'
+            ? this.chipPicture()
+            : tool === 'demolish'
+              ? demolishIcon()
+              : el('span', 'build-icon', face.icon),
           el('span', 'tut-tool-label', t(face.label)),
         );
       }

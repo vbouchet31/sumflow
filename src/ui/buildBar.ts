@@ -94,7 +94,7 @@ const BUTTONS: readonly ToolButton[] = [
   { tool: 'edition', label: 'tool.edition', key: 'G', icon: 'A+' },
   { tool: 'marker', label: 'tool.marker', key: 'B', icon: '⚑' },
   { tool: 'select', label: 'tool.select', icon: '⬚' },
-  { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '✕' },
+  { tool: 'demolish', label: 'tool.demolish', key: 'X', icon: '⚒' },
   { tool: 'clear', label: 'tool.clear', key: 'C', icon: '▱' },
 ];
 
@@ -111,6 +111,13 @@ const TRAY: readonly (Omit<ToolButton, 'tool'> & { tool: TrayAction })[] = [
 
 /** Tray buttons that show their name: the shared plans (docs/plans.md). */
 const LABELLED: readonly TrayAction[] = ['savePlan', 'plans'];
+
+/** The face of a tool without a picture, as on its button: an SVG or a text glyph. */
+export function toolGlyph(tool: ToolId): Element {
+  if (tool === 'select') return selectIcon();
+  if (tool === 'demolish') return demolishIcon();
+  return glyphIcon(toolFace(tool)?.icon ?? '');
+}
 
 /** Icon and name of a tool, as on its build bar button. */
 export function toolFace(tool: ToolId): { icon: string; label: MessageKey } | null {
@@ -131,6 +138,20 @@ const STATUS_ROOM = 420;
 const HOLD_MS = 400;
 /** A press that moves farther than this is a drag towards the family's tools (px). */
 const DRAG_PX = 10;
+
+/** A chalk hammer: Démolir. The cross is kept for « Ranger » (put the tool away). */
+export function demolishIcon(): SVGSVGElement {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('build-icon', 'build-icon-svg', 'build-icon-hammer');
+  for (const d of ['M5 7.5 11 4.5 15 8.5 12 10.5Z', 'M12 10.5 19 19.5', 'M4 20h6']) {
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', d);
+    svg.append(path);
+  }
+  return svg;
+}
 
 /** Dashed rectangle of the selection tool. */
 function selectIcon(): SVGSVGElement {
@@ -236,14 +257,16 @@ interface Picture {
 }
 
 /**
- * The button of a folded family: the picture of the tool it would take (the last one used
- * in the family), with that tool's badge, and the family's name as label.
+ * The button of a folded family: a fixed picture (its first tool available, whatever tool
+ * is in hand), with that tool's badge, and the family's name as label, always shown. A
+ * press opens the family's tools without taking one.
  */
 interface Head {
   btn: HTMLButtonElement;
   canvas: HTMLCanvasElement;
   glyph: HTMLElement;
   svg: SVGSVGElement;
+  hammer: SVGSVGElement;
   badge: HTMLElement;
   /** Tool pictured, and the key of its last drawing. */
   shown: ToolId | null;
@@ -256,7 +279,6 @@ interface FamilyState {
   /** Holds the family's tool buttons, except while they are in the open family panel. */
   box: HTMLElement;
   head: Head;
-  last: ToolId | undefined;
   /** More than one of its tools is available: a press opens them. */
   many: boolean;
 }
@@ -343,7 +365,6 @@ export class BuildBar {
         group,
         box,
         head: this.makeHead(family),
-        last: undefined,
         many: false,
       };
       group.append(state.head.btn, box);
@@ -427,10 +448,9 @@ export class BuildBar {
         // A tool chosen by a key or the pipette may be scrolled out of the bar.
         if (pressed) btn.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
       }
+      // The family of the tool in hand keeps the yellow frame of a pressed button.
       for (const state of this.families) {
-        const pressed = state.family === family;
-        if (pressed) state.last = tool;
-        state.head.btn.setAttribute('aria-pressed', String(pressed));
+        state.head.btn.setAttribute('aria-pressed', String(state.family === family));
       }
       this.updateHeads();
     };
@@ -493,6 +513,8 @@ export class BuildBar {
       this.edition = { canvas, badge: addBadge(btn), drawn: '' };
     } else if (def.tool === 'select') {
       btn.prepend(selectIcon());
+    } else if (def.tool === 'demolish') {
+      btn.prepend(demolishIcon());
     } else {
       btn.prepend(glyphIcon(def.icon));
     }
@@ -513,24 +535,27 @@ export class BuildBar {
     canvas.setAttribute('aria-hidden', 'true');
     const glyph = glyphIcon('');
     const svg = selectIcon();
+    const hammer = demolishIcon();
     const label = document.createElement('span');
     label.className = 'build-label';
     label.textContent = t(family.label);
     const badge = addBadge(btn);
-    btn.prepend(canvas, glyph, svg, label);
-    return { btn, canvas, glyph, svg, badge, shown: null, drawn: '' };
-  }
-
-  /** A tool button was pressed, in the bar or in a family panel. */
-  private chooseTool(tool: ToolId): void {
-    // In a family panel, the tool already taken stays taken (the panel just closes).
-    if (this.open && this.tools.tool === tool) this.closeFly();
-    else this.tools.setTool(tool);
+    btn.prepend(canvas, glyph, svg, hammer, label);
+    return { btn, canvas, glyph, svg, hammer, badge, shown: null, drawn: '' };
   }
 
   /**
-   * A family button was pressed: it takes the family's tool (the last one used) and opens
-   * the others above it. Pressed again, the panel closes. A family of one tool is that tool.
+   * A tool button was pressed, in the bar or in a family panel: it takes the tool, or puts
+   * it away when it is the one in hand. The panel closes either way (the tool changed).
+   */
+  private chooseTool(tool: ToolId): void {
+    this.tools.setTool(tool);
+  }
+
+  /**
+   * A family button was pressed: it opens the family's tools above it, without taking one
+   * (looking is not choosing). Pressed again, the panel closes. A family of one tool is
+   * that tool: the press takes it, or puts it away.
    */
   private pressFamily(state: FamilyState, fromKeyboard: boolean): void {
     const tool = state.head.shown;
@@ -543,7 +568,6 @@ export class BuildBar {
       this.tools.setTool(tool);
       return;
     }
-    if (familyOf(this.tools.tool) !== state.family) this.tools.setTool(tool);
     this.openFly(state, fromKeyboard);
   }
 
@@ -697,7 +721,7 @@ export class BuildBar {
     for (const state of this.families) {
       const head = state.head;
       if (head.btn.hidden || state.group.hidden) continue;
-      const tool = shownTool(state.family, state.last, available);
+      const tool = shownTool(state.family, undefined, available);
       if (tool !== head.shown) {
         head.shown = tool;
         head.drawn = '';
@@ -705,12 +729,15 @@ export class BuildBar {
           tool !== null && (isIconTool(tool) || tool === 'edition' || isVeinTool(tool));
         head.canvas.hidden = !pictured;
         head.svg.style.display = tool === 'select' ? '' : 'none';
-        head.glyph.hidden = pictured || tool === 'select';
+        head.hammer.style.display = tool === 'demolish' ? '' : 'none';
+        head.glyph.hidden = pictured || tool === 'select' || tool === 'demolish';
         head.glyph.textContent = tool ? (toolFace(tool)?.icon ?? '') : '';
         head.btn.classList.toggle('build-btn-piece', pictured);
         const veinLabel = tool && isVeinTool(tool) ? this.buttons.get(tool)?.title : undefined;
         const name = veinLabel ?? (tool ? t(toolFace(tool)?.label ?? 'tool.belt') : '');
-        const title = t('family.title', { family: t(state.family.label), tool: name });
+        // Several tools: the button opens them, it is named after the family alone.
+        const family = t(state.family.label);
+        const title = state.many ? family : t('family.title', { family, tool: name });
         head.btn.title = title;
         head.btn.setAttribute('aria-label', title);
       }
@@ -728,37 +755,67 @@ export class BuildBar {
     const tool = head.shown;
     const size = head.canvas.clientWidth;
     if (!tool || size === 0) return;
+    const key = this.pictureKey(tool, size);
+    if (key === null || (!force && key === head.drawn)) return;
+    head.drawn = key;
+    this.paintTool(head.canvas, tool, size);
+  }
+
+  /** The name of `tool`, as on its button (a vein slot names its number). */
+  toolName(tool: ToolId): string {
+    if (isVeinTool(tool)) {
+      const value = this.tools.veinOfTool(tool)?.vein.value;
+      return value === undefined
+        ? t('tool.vein')
+        : t('tool.veinValue', { value: formatFull(value, getLocale()) });
+    }
+    const face = toolFace(tool);
+    return face ? t(face.label) : '';
+  }
+
+  /**
+   * What the picture of `tool` depends on now (size, rotation, edition...): redraw it when
+   * this changes. Null: the tool has no picture, only a glyph.
+   */
+  pictureKey(tool: ToolId, size: number): string | null {
+    const dpr = devicePixelRatio;
+    if (tool === 'edition') return `${size}|edition|${this.tools.editionVariant}|${dpr}`;
+    if (isVeinTool(tool))
+      return `${size}|${tool}|${this.tools.veinOfTool(tool)?.vein.value}|${dpr}`;
+    if (!isIconTool(tool)) return null;
+    const rot = iconRotates(tool) ? this.rot : 0;
+    const beacon = tool === 'beacon' ? this.tools.nextBeacon : null;
+    const variant = isSpecial(tool) ? this.tools.specialVariant(tool) : (beacon?.edition ?? 'base');
+    return `${size}|${tool}|${rot}|${variant}|${beacon?.size === 'big'}|${dpr}`;
+  }
+
+  /**
+   * Draw `tool` on `canvas`, `size` CSS pixels square, as on its button: in the current
+   * rotation, edition and balise. False when the tool has no picture (see `toolGlyph`).
+   */
+  paintTool(canvas: HTMLCanvasElement, tool: ToolId, size: number): boolean {
     if (tool === 'edition') {
-      const key = `${size}|edition|${this.tools.editionVariant}|${devicePixelRatio}`;
-      if (!force && key === head.drawn) return;
-      head.drawn = key;
-      const ctx = prepareCanvas(head.canvas, size);
+      const ctx = prepareCanvas(canvas, size);
       if (ctx) drawCardArt(ctx, { kind: 'edition', edition: this.tools.editionVariant }, size);
-      return;
+      return true;
     }
     if (isVeinTool(tool)) {
       // Filon éphémère (docs/objets/ephemeral-vein.md): the vein of that slot, its number.
-      const value = this.tools.veinOfTool(tool)?.vein.value;
-      const key = `${size}|${tool}|${value}|${devicePixelRatio}`;
-      if (!force && key === head.drawn) return;
-      head.drawn = key;
-      const ctx = prepareCanvas(head.canvas, size);
-      if (ctx) drawVeinShape(ctx, 0, 0, size, { value });
-      return;
+      const ctx = prepareCanvas(canvas, size);
+      if (ctx) drawVeinShape(ctx, 0, 0, size, { value: this.tools.veinOfTool(tool)?.vein.value });
+      return true;
     }
-    if (!isIconTool(tool)) return;
+    if (!isIconTool(tool)) return false;
     const rot = iconRotates(tool) ? this.rot : 0;
     // A balise: the one the tool places next, its edition and size (docs/objets/big-beacon.md).
     const beacon = tool === 'beacon' ? this.tools.nextBeacon : null;
     const variant = isSpecial(tool) ? this.tools.specialVariant(tool) : (beacon?.edition ?? 'base');
-    const big = beacon?.size === 'big';
-    const key = `${size}|${tool}|${rot}|${variant}|${big}|${devicePixelRatio}`;
-    if (!force && key === head.drawn) return;
-    head.drawn = key;
-    const ctx = prepareCanvas(head.canvas, size);
-    if (!ctx) return;
+    const ctx = prepareCanvas(canvas, size);
+    if (!ctx) return true;
     const time = this.reducedMotion ? 0 : performance.now() / 1000;
-    drawToolIcon(ctx, tool, rot, size, time, variant === 'base' ? undefined : variant, big);
+    const edition = variant === 'base' ? undefined : variant;
+    drawToolIcon(ctx, tool, rot, size, time, edition, beacon?.size === 'big');
+    return true;
   }
 
   private runTray(action: TrayAction): void {
@@ -801,7 +858,11 @@ export class BuildBar {
   refresh(): void {
     for (const [tool, btn] of this.buttons) btn.hidden = !this.tools.isAvailable(tool);
     for (const v of this.veins) v.drawn = '';
-    for (const { head } of this.families) head.drawn = '';
+    for (const { head } of this.families) {
+      head.drawn = '';
+      // Its title depends on how many tools the family has: recomputed below.
+      head.shown = null;
+    }
     for (const state of this.families) {
       const count = state.family.tools.filter((tool) => this.tools.isAvailable(tool)).length;
       state.group.hidden = count === 0;

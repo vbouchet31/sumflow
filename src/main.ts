@@ -37,7 +37,7 @@ import { SimLoop } from './sim/loop';
 import { hasEditionCards } from './sim/inventory';
 import { createInitialState, isFeatureUnlocked, offerKey } from './sim/state';
 import { World } from './sim/world';
-import { BuildBar } from './ui/buildBar';
+import { BuildBar, toolGlyph } from './ui/buildBar';
 import { CatchUpBar } from './ui/catchUp';
 import { PerfOverlay } from './ui/perfOverlay';
 import { DebugPanel } from './ui/debugPanel';
@@ -358,6 +358,13 @@ async function bootstrap(): Promise<void> {
   const toasts = new Toasts(uiRoot);
   const endScreen = new EndScreen(uiRoot);
   const toolActions = new ToolActions(uiRoot, tools, (x, y) => describeTile(world, x, y)[0] ?? '');
+  // The tool in hand is drawn as on its button (« En main »).
+  toolActions.picture = {
+    key: (tool, size) => buildBar.pictureKey(tool, size),
+    paint: (canvas, tool, size) => buildBar.paintTool(canvas, tool, size),
+    glyph: toolGlyph,
+    name: (tool) => buildBar.toolName(tool),
+  };
   const selectionBubble = new SelectionBubble(uiRoot, tools, camera);
   // Shared plans (docs/plans.md): every copy is a plan, named, shared as a text code.
   const plansWindow = new PlansWindow(uiRoot, {
