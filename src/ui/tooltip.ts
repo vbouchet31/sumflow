@@ -194,7 +194,7 @@ function describeObject(world: World, x: number, y: number): string[] {
     const list = (buf: number[] | undefined): string =>
       buf && buf.length > 0 ? buf.map(num).join(', ') : t('tip.none');
     const filter = b.filter ?? DEFAULT_SORTER_FILTER;
-    const rate = 1 / sorterCycle(world.state, b);
+    const rate = 1 / sorterCycle(world, b);
     return [
       t('tool.sorter'),
       t('tip.sorterFilter', { filter: filterLabel(filter, num) }),
@@ -204,6 +204,7 @@ function describeObject(world: World, x: number, y: number): string[] {
       t('tip.sorterSpeed', {
         rate: rate.toLocaleString(getLocale(), { maximumFractionDigits: 3 }),
       }),
+      ...beaconLines(world, b),
       ...editionLines(world, b),
     ];
   }

@@ -1,6 +1,6 @@
 /**
  * Balise (docs/objets/beacon.md): a 2×2 building that burns its own number and, while lit,
- * speeds up the operators and extractors touching its circle. Balance and drawing values
+ * speeds up the operators, extractors and Trieurs touching its circle. Balance and drawing values
  * only; the rules are in `sim/beacon.ts`.
  */
 import type { SpecialEdition } from './cards';

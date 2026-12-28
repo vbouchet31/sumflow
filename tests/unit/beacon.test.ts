@@ -14,12 +14,14 @@ import {
   beaconCoverage,
   beaconFactor,
   beaconSpeed,
+  coveredBy,
   demandedNumbers,
   drawFuel,
   freeBeacon,
   fuelOf,
   fuelRange,
   inZone,
+  isAccelerable,
   isLit,
   MAX_LIGHT,
   ownedBeacons,
@@ -29,6 +31,9 @@ import { extractorRate } from '../../src/sim/extractor';
 import { ensureLevels } from '../../src/sim/levels';
 import { drawOffer, isAvailable } from '../../src/sim/offers';
 import { cycleDuration } from '../../src/sim/operators';
+import { describeTile } from '../../src/ui/tooltip';
+import { setLocale } from '../../src/i18n';
+import { sorterCycle } from '../../src/sim/sorter';
 import { grantCard, obtainCard, offerContext } from '../../src/sim/rewards';
 import { runTicks } from '../../src/sim/tick';
 import { ensureSequence } from '../../src/sim/upgrades';
@@ -246,6 +251,73 @@ describe('Balise (docs/objets/beacon.md)', () => {
     const rate = extractorRate(world, ext);
     bc.fuel = MAX_LIGHT;
     expect(extractorRate(world, ext)).toBeCloseTo(rate * 1.5, 10);
+  });
+
+  it('Trieurs sort faster too, by the same factors, times their edition (issue 203)', () => {
+    const world = withBeacons(1);
+    world.state.unlockedBuildings.push('sorter');
+    const bc = place(world, 0, 0); // centre (1, 1)
+    const near = world.addBuilding('sorter', O + 4, O + 4, 0); // corner (4, 4): 4.24 away
+    const far = world.addBuilding('sorter', O + 5, O + 4, 0); // corner (5, 4): 5 away
+    expect(isAccelerable('sorter')).toBe(true);
+    expect(beaconCoverage(world).get(near.id)).toEqual([bc]);
+    expect(beaconCoverage(world).has(far.id)).toBe(false);
+    expect(coveredBy(world, bc)).toEqual([near]);
+    const base = sorterCycle(world, far);
+    // Unlit: no effect.
+    expect(sorterCycle(world, near)).toBeCloseTo(base, 10);
+    bc.fuel = MAX_LIGHT;
+    expect(sorterCycle(world, far)).toBeCloseTo(base, 10);
+    // Without an id (not placed), no balise.
+    expect(sorterCycle(world, { type: 'sorter' })).toBeCloseTo(base, 10);
+    // Edition of the Trieur × edition of the balise: the table of issue 203.
+    const table = [
+      [null, null, 1.5],
+      [null, 'brillante', 1.75],
+      [null, 'legendaire', 2],
+      ['brillante', null, 1.875],
+      ['brillante', 'brillante', 2.1875],
+      ['brillante', 'legendaire', 2.5],
+      ['legendaire', null, 2.25],
+      ['legendaire', 'brillante', 2.625],
+      ['legendaire', 'legendaire', 3],
+    ] as const;
+    for (const [own, beacon, x] of table) {
+      world.setBuildingEdition(bc, beacon, true);
+      world.setBuildingEdition(near, own, true);
+      expect(sorterCycle(world, near)).toBeCloseTo(base / x, 10);
+    }
+  });
+
+  it('the tooltip of a Trieur gives its speed with the balise, and which balise', () => {
+    setLocale('en');
+    const world = withBeacons(1);
+    world.state.unlockedBuildings.push('sorter');
+    const bc = place(world, 0, 0);
+    const s = world.addBuilding('sorter', O + 3, O + 0, 0);
+    const speed = (): string | undefined =>
+      describeTile(world, s.x, s.y).find((l) => l.startsWith('Speed'));
+    const before = speed();
+    expect(describeTile(world, s.x, s.y).some((l) => l.startsWith('Sped up'))).toBe(false);
+    bc.fuel = MAX_LIGHT;
+    expect(speed()).not.toBe(before);
+    expect(describeTile(world, s.x, s.y)).toContain('Sped up × 1.5 (beacon 1)');
+  });
+
+  it('a Trieur in the zone sorts 1.5 times more items in the same time', () => {
+    const sorted = (lit: boolean): number => {
+      const world = withBeacons(1);
+      world.state.unlockedBuildings.push('sorter');
+      const bc = place(world, 0, 0);
+      const s = world.addBuilding('sorter', O + 3, O + 0, 0, { filter: { mode: 'gt', n: 4 } });
+      bc.fuel = lit ? 1e9 : 0;
+      // Alternately through ✓ and ✗: two outputs of 2 each, nothing waits.
+      s.inA = [1, 5, 2, 6, 3, 7];
+      runTicks(world, TICK_RATE);
+      return 6 - (s.inA?.length ?? 0);
+    };
+    expect(sorted(false)).toBe(2);
+    expect(sorted(true)).toBe(3);
   });
 
   it('each balise has its index, native edition and number; placing takes the lowest free', () => {

@@ -12,6 +12,7 @@ import {
   passesFilter,
   type SorterFilter,
 } from '../config/sorter';
+import { beaconSpeed } from './beacon';
 import { EPS } from './belts';
 import type { Building } from './entities';
 import { editionEffect } from './inventory';
@@ -37,12 +38,16 @@ export function ownedFilterModes(state: GameState): FilterMode[] {
   return FILTER_MODES.filter((m) => owned.has(m));
 }
 
-/** Seconds per item of a Trieur: its track's level and its edition. */
+/**
+ * Seconds per item of a Trieur: its track's level, its edition and, for a placed one (`id`),
+ * the best lit balise reaching it (docs/objets/beacon.md), the factors multiplied.
+ */
 export function sorterCycle(
-  state: GameState,
-  b: { type: Building['type']; edition?: Building['edition'] | undefined },
+  world: World,
+  b: { type: Building['type']; edition?: Building['edition'] | undefined; id?: number },
 ): number {
-  return 1 / (sorterSpeed(state.upgrades.sorter) * (editionEffect(b).speed ?? 1));
+  const beacon = b.id === undefined ? 1 : beaconSpeed(world, b.id);
+  return 1 / (sorterSpeed(world.state.upgrades.sorter) * (editionEffect(b).speed ?? 1) * beacon);
 }
 
 /** Output buffer the head item goes to, or null when there is no item. */
@@ -59,12 +64,11 @@ function canStart(b: Building): boolean {
 
 /** Step of the tick after the operators: every Trieur advances its item. */
 export function stepSorters(world: World): void {
-  const { state } = world;
   for (const b of simLists(world).sorters) {
     let cycle = b.cycle ?? -1;
     if (cycle < 0) {
       if (!canStart(b)) continue;
-      cycle = sorterCycle(state, b);
+      cycle = sorterCycle(world, b);
     }
     cycle -= TICK_DT;
     while (cycle <= EPS) {
@@ -76,7 +80,7 @@ export function stepSorters(world: World): void {
         cycle = -1;
         break;
       }
-      cycle += sorterCycle(state, b);
+      cycle += sorterCycle(world, b);
     }
     b.cycle = cycle;
   }

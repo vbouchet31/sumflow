@@ -191,13 +191,13 @@ export const fr = {
   'tip.editionBoost': 'Édition {edition} : accélération + {x}',
   'card.beacon.title': 'Petite balise',
   'card.beacon.text':
-    'Applique une accélération **× {x}** aux opérateurs et extracteurs dans un rayon de **{r} cases** tant qu’elle reçoit des **{n}**.',
+    'Applique une accélération **× {x}** aux opérateurs, extracteurs et trieurs dans un rayon de **{r} cases** tant qu’elle reçoit des **{n}**.',
   'card.bigBeacon.title': 'Grande balise',
   'offer.genre.beacon': 'Bâtiment',
   'help.bigBeacon':
     'Grande balise : un bâtiment 3×3 au cercle bien plus large. Elle accélère comme la petite, mais chaque nombre ne l’éclaire qu’une seconde : il lui en faut deux fois plus. Avec la touche O, ou dans le bandeau au-dessus du bouton, choisis quelle balise poser.',
   'help.beacon':
-    'Balise : elle ne prend qu’un nombre, écrit dessus, que rien d’autre ne demande. Tant qu’elle en brûle, les opérateurs et extracteurs qui touchent son cercle vont plus vite (× 1,5, plus avec une édition). Deux balises ne se cumulent pas : la meilleure compte.',
+    'Balise : elle ne prend qu’un nombre, écrit dessus, que rien d’autre ne demande. Tant qu’elle en brûle, les opérateurs, extracteurs et trieurs qui touchent son cercle vont plus vite (× 1,5, plus avec une édition). Deux balises ne se cumulent pas : la meilleure compte.',
   'tool.vein': 'Filon éphémère',
   'tool.veinValue': 'Filon {value}',
   'tool.veinTitle': 'Filon éphémère de {value} · {goal}',
