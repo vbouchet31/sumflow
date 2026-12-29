@@ -157,8 +157,6 @@ export interface ToolPicture {
   key: (tool: ToolId, size: number) => string | null;
   paint: (canvas: HTMLCanvasElement, tool: ToolId, size: number) => boolean;
   glyph: (tool: ToolId) => Element;
-  /** The tool's name, as on its button. */
-  name: (tool: ToolId) => string;
 }
 
 /** Size of the picture of the tool in hand (CSS px). */
@@ -167,12 +165,12 @@ const HELD_PX = 34;
 export class ToolActions {
   private readonly box = el('div', 'tool-hint');
   private readonly label = el('span', 'tool-hint-text');
-  /** The tool in hand: its picture, « En main » and its name (the label) beside it. */
+  /** The tool in hand: its picture, « En main » and its name or its hint (the label). */
   private readonly held = el('span', 'hint-held');
   private readonly pic = el('span', 'hint-pic');
   private readonly canvas = document.createElement('canvas');
-  /** « En main », with the tool's name when the label below says something else. */
-  private readonly caption = el('span', 'hint-caption');
+  /** « En main », alone for every tool: the picture names it (one line, as for a building). */
+  private readonly caption = el('span', 'hint-caption', t('act.inHand'));
   private picKey = '';
   /** Set by main.ts once the build bar exists. */
   picture: ToolPicture | null = null;
@@ -367,10 +365,6 @@ export class ToolActions {
     if (key === this.last) return;
     this.last = key;
     this.held.classList.toggle('is-holding', holding);
-    // The label is often a hint (« Un objet, ou glisser... »): the name goes above it.
-    const name = holding ? (this.picture?.name(tools.tool) ?? '') : '';
-    this.caption.textContent =
-      name && name !== text ? t('act.inHandOf', { tool: name }) : t('act.inHand');
     if (picKey !== this.picKey) {
       this.picKey = picKey;
       const pic = this.picture;

@@ -363,7 +363,6 @@ async function bootstrap(): Promise<void> {
     key: (tool, size) => buildBar.pictureKey(tool, size),
     paint: (canvas, tool, size) => buildBar.paintTool(canvas, tool, size),
     glyph: toolGlyph,
-    name: (tool) => buildBar.toolName(tool),
   };
   const selectionBubble = new SelectionBubble(uiRoot, tools, camera);
   // Shared plans (docs/plans.md): every copy is a plan, named, shared as a text code.
