@@ -4,7 +4,7 @@ import { type Edition, EDITIONS, SPECIAL_EDITIONS, type SpecialEdition } from '.
 import { formatFull } from '../core/format';
 import { getLocale, type MessageKey, t } from '../i18n';
 import { el } from './dom';
-import { veinGoalLabel } from './labels';
+import { veinRibbon } from './labels';
 import { type Rect, rectSize } from '../build/area';
 
 function zoneSize(zone: Rect | null): { w: number; h: number } | null {
@@ -317,7 +317,7 @@ export class ToolActions {
         const next = tools.nextBeacon;
         return next
           ? t('hint.beacon', {
-              name: t(`beacon.the.${next.size}`),
+              name: t(`beacon.name.${next.size}`),
               n: next.index + 1,
               fuel: formatFull(next.fuel, getLocale()),
             })
@@ -330,7 +330,7 @@ export class ToolActions {
         if (!held) return t('tool.vein');
         const value = formatFull(held.vein.value, getLocale());
         return held.open
-          ? t('hint.vein', { value, goal: veinGoalLabel(held.vein.goal) })
+          ? t('hint.vein', { value, goal: veinRibbon(held.vein.goal) })
           : t('hint.veinStale', { value });
       }
       case 'teleporter':

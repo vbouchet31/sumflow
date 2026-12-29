@@ -86,7 +86,7 @@ test('Beacons: the strip and the O key choose which one to place', async ({ page
   await expect(choices.nth(0)).toHaveAttribute('aria-pressed', 'true');
   await choices.nth(1).click();
   await page.mouse.move(...tileCentre(page, 10, -10));
-  await expect(page.locator('.tool-hint-text')).toContainText('large beacon 2');
+  await expect(page.locator('.tool-hint-text')).toContainText('Large beacon 2');
 
   // Placed: a 3×3 centred on the cursor; it leaves the strip.
   await page.mouse.click(...tileCentre(page, 10, -10));
@@ -134,14 +134,14 @@ test('Beacons: a folded bar lists each balise in its family panel', async ({ pag
   expect(await tool()).toBe('beacon');
   await expect(panel).toBeHidden();
   await expect(page.locator('.choice-strip')).toBeHidden();
-  await expect(page.locator('.tool-hint-text')).toContainText('large beacon 2');
+  await expect(page.locator('.tool-hint-text')).toContainText('Large beacon 2');
 
   // The other one, then the one in hand again: put away.
   await head.click();
   await expect(balises.nth(1)).toHaveAttribute('aria-pressed', 'true');
   await balises.nth(0).click();
   await expect(panel).toBeHidden();
-  await expect(page.locator('.tool-hint-text')).toContainText('small beacon 1');
+  await expect(page.locator('.tool-hint-text')).toContainText('Small beacon 1');
   await head.click();
   await balises.nth(0).click();
   expect(await tool()).toBe('none');
