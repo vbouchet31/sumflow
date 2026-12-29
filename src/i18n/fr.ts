@@ -248,7 +248,7 @@ export const fr = {
   'toolbar.selection': 'Sélection',
   'btn.undo': 'Annuler (Ctrl+Z)',
   'btn.redo': 'Rétablir (Ctrl+Y)',
-  'hint.demolish': 'Un objet, ou glisser pour une zone (128 × 128 max)',
+  'hint.demolish': 'Un objet, ou glisser pour une zone',
   'hint.clear': 'Glisser : effacer les nombres d’une zone. Les bâtiments restent.',
   'hint.copy': 'Glisser : copier une zone (128 × 128 max)',
   'hint.cut': 'Glisser : couper une zone (128 × 128 max)',

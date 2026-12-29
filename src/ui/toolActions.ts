@@ -367,8 +367,9 @@ export class ToolActions {
     if (key === this.last) return;
     this.last = key;
     this.held.classList.toggle('is-holding', holding);
-    // The label is often a hint (« Un objet, ou glisser... »): the name goes above it.
-    const name = holding ? (this.picture?.name(tools.tool) ?? '') : '';
+    // The label is often a hint (« Glisser : copier une zone »): the name goes above it.
+    // Démolir: its waste bin says it already, « En main » alone, as for a building.
+    const name = holding && tools.tool !== 'demolish' ? (this.picture?.name(tools.tool) ?? '') : '';
     this.caption.textContent =
       name && name !== text ? t('act.inHandOf', { tool: name }) : t('act.inHand');
     if (picKey !== this.picKey) {
