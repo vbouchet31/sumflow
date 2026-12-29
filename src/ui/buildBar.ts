@@ -795,18 +795,6 @@ export class BuildBar {
     this.paintTool(head.canvas, tool, size);
   }
 
-  /** The name of `tool`, as on its button (a vein slot names its number). */
-  toolName(tool: ToolId): string {
-    if (isVeinTool(tool)) {
-      const value = this.tools.veinOfTool(tool)?.vein.value;
-      return value === undefined
-        ? t('tool.vein')
-        : t('tool.veinValue', { value: formatFull(value, getLocale()) });
-    }
-    const face = toolFace(tool);
-    return face ? t(face.label) : '';
-  }
-
   /**
    * What the picture of `tool` depends on now (size, rotation, edition...): redraw it when
    * this changes. Null: the tool has no picture, only a glyph.
